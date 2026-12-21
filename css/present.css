@@ -497,3 +497,6 @@ body.pv-fs .pv-bar { z-index: 4; }
 .lc-key { padding-top: .36em; padding-bottom: .24em; }
 /* 한글은 낱말(띄어쓰기) 단위로 줄바꿈 — '넣으세/요' · '점수/는'처럼 낱말 중간에서 끊기지 않게 (2026-12 사용자) */
 html { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
+
+/* 교실 화면 · 리모컨에는 자판 바꾸기 버튼 안 보임 */
+.kb-swap { display: none !important; }

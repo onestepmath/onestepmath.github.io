@@ -170,7 +170,7 @@ export function problemHtml(p, no, saved, extra = '') {
         <span class="mark">${k + 1}</span><span class="ctext">${mathText(c)}</span></button>`).join('')}</div>`;
   } else {
     answer = `<label class="q-answer"><span>답</span>
-      <input type="text" class="short-input" inputmode="text" maxlength="50" aria-label="${no}번 답" value="${esc(saved ?? '')}"></label>`;
+      <input type="text" class="short-input" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="50" aria-label="${no}번 답" value="${esc(saved ?? '')}"><button type="button" class="kb-swap" aria-label="글자 자판으로 바꾸기">가</button></label>`;
   }
   return `
     <div class="problem q" data-pid="${esc(p.id)}">

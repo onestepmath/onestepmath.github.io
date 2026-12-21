@@ -1,8 +1,8 @@
 import { api, isDemo, demoByUrl } from './api.js?v=74';
-import { problemHtml, bodyHtml, mathText, fracText } from './paper.js?v=15';
+import { problemHtml, bodyHtml, mathText, fracText } from './paper.js?v=16';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
-import { conceptHtml } from './concept.js?v=7';
+import { conceptHtml } from './concept.js?v=8';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
 import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=30';
@@ -479,6 +479,22 @@ $('cl-problem').addEventListener('click', (ev) => {
   current.answers[box.dataset.pid] = b.dataset.val;
   classTouched();
   saveDraft();
+});
+// 단답형 답 칸: 숫자 자판이 먼저(답은 거의 자연수), 옆 [가]를 누르면 글자 자판 ↔ [123]이면 다시 숫자
+document.addEventListener('pointerdown', (ev) => {
+  if (ev.target.closest('.kb-swap')) ev.preventDefault();   // 답 칸에서 커서가 빠져 자판이 닫혔다 열리지 않게
+});
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.kb-swap');
+  if (!b) return;
+  ev.preventDefault();
+  const inp = b.parentElement.querySelector('.short-input');
+  if (!inp) return;
+  const toText = inp.inputMode !== 'text';
+  inp.inputMode = toText ? 'text' : 'numeric';
+  b.textContent = toText ? '123' : '가';
+  b.setAttribute('aria-label', toText ? '숫자 자판으로 바꾸기' : '글자 자판으로 바꾸기');
+  inp.blur(); inp.focus();   // 바뀐 자판을 바로 띄움
 });
 $('cl-problem').addEventListener('input', (ev) => {
   if (!ev.target.classList.contains('short-input')) return;

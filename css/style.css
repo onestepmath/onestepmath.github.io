@@ -2600,3 +2600,13 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 #events .ev-detail { margin: 6px 0 0; padding-top: 6px; border-top: 1px dashed #e6dccb; white-space: pre-wrap; line-height: 1.55; }
 .dlg-ev textarea { width: 100%; box-sizing: border-box; font: inherit; }
 @media (max-width: 380px) { #events .ev-det { margin-left: 0; } }
+
+/* 단답형 답 칸 옆 자판 바꾸기 [가] / [123] (숫자 자판이 먼저 뜸) */
+.q-answer .kb-swap {
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  font-size: .78rem; font-weight: 600; line-height: 1; color: var(--muted, #6b5f53);
+  min-width: 40px; min-height: 32px; padding: 0 10px; align-self: center;
+  border: 1px solid #d9cdb9; border-radius: 999px; background: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.q-answer .kb-swap:active { background: #f1e9dc; }
+#fc-problem .kb-swap { display: none; }

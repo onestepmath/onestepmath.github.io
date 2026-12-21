@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: write   # 맨 아래 '예약 작업 꺼짐 방지'에 필요
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -56,3 +57,12 @@ jobs:
           path: out/*.gpg
           retention-days: 90
           if-no-files-found: error
+      # keepalive.yml과 같이: 60일 동안 커밋이 없어도 예약 작업이 꺼지지 않게 '켜기'를 다시 누름
+      - name: 예약 작업 꺼짐 방지
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in keepalive.yml backup.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable"
+          done

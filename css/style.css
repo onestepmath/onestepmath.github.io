@@ -2845,3 +2845,12 @@ html[data-app=student]:root { --text-2: #6b5d4e; }
 html[data-app=student] .my-pick :is(.my-p, .my-cancel) { color: #6b5d4e; }
 html[data-app=student] .sp-st { font-size: .76rem; color: #7d6c58; }
 html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c58; }
+
+/* 이름 옆 속도 뱃지 다듬기 (폰, 2026-12 사용자): 조금 크게, 3등급 동 · 2등급 은 · 1등급 금 두꺼운 테두리 */
+@media (max-width: 699px) {
+  .topbar #who .who-ani { width: 25px; height: 25px; border-width: 2.5px; }
+  .topbar #who .who-ani svg { width: 15px; height: 15px; }
+  .topbar #who .who-ani.ring-1 { border-color: #e9bd55; box-shadow: 0 0 0 1px #a97c25; }
+  .topbar #who .who-ani.ring-2 { border-color: #c3cbd4; box-shadow: 0 0 0 1px #7f8a96; }
+  .topbar #who .who-ani.ring-3 { border-color: #d0874f; box-shadow: 0 0 0 1px #8c4f24; }
+}

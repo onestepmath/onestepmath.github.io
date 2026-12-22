@@ -2044,7 +2044,7 @@ function renderClassRec() {
     <p class="muted small" style="margin:6px 0 0">제때 들어오기 2 · 문제 답하기 4 · 풀이 쓰기 2 · 화면 지키기 2 (맞고 틀림은 안 들어가요)</p>`;
 }
 // 등산로 위 내 동물 테두리: 학년 1위 · 반 1~3등(금 · 은 · 동), 아니면 1등급이면 금색
-const ringOf = (sp) => (lastRank?.grade_top ? ' ring-top' : lastRank?.cls_rank ? ` ring-${lastRank.cls_rank}` : sp.cur === 1 ? ' ring-1' : '');
+const ringOf = (sp) => (sp.cur <= 3 ? ` ring-${sp.cur}` : '');   // 테두리 색 = 속도 등급 3 동 · 2 은 · 1 금
 // 처음 도착한 순간 한 번만 축하 (3 · 2 · 1등급은 학기마다, 순위는 주마다)
 function speedCelebrate(sp, semKey) {
   const k = (x) => `math-quiz-cele:${student.no}:${x}`, todo = [];

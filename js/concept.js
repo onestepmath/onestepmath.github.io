@@ -82,7 +82,7 @@ export function parseLesson(src) {
   return slides;
 }
 export const lessonSteps = (s) => s.lines.filter((l) => l.step).length;
-const IMG_V = 3;   // img/ 그림을 고치면 올림(브라우저가 옛 그림을 기억하므로)
+const IMG_V = 4;   // img/ 그림을 고치면 올림(브라우저가 옛 그림을 기억하므로)
 const safeSrc = (u) => (/^(https?:\/\/|img\/)[^"'<>\s]+$/i.test(u) ? u : '');
 function lcLine(t) {
   let m;

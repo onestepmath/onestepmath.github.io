@@ -312,9 +312,77 @@ function setCanRetry(s) {
   const t = setCache.done.get(s.id);
   return kstDay(t[t.length - 1].created_at) + RETRY_DAYS <= kstDay(Date.now());
 }
-// 수업 중 카드 (처음 화면 · 문제지 목록 맨 위)
+// ---------------- 내 과목 (여러 개, 학번별로 이 기기에 기억) ----------------
+// 고른 적이 없으면 낸 적 있는 과목을 내 과목으로 봄. '과목' 상자(SUBJECT_KEY)는 목록 보기 거르기일 뿐 따로
+const RECENT_DAYS = 14;   // 빨간 숫자의 '다시 풀 것'은 최근 2주 안에 푼 것만
+const myKey = () => `math-quiz-my-subjects-${isDemo ? 'demo-' : ''}${student.no}`;
+function savedMine() {
+  try { const a = JSON.parse(localStorage.getItem(myKey())); return Array.isArray(a) && a.length ? a : null; } catch { return null; }
+}
+const mySubjects = () => new Set(savedMine() || setCache.sets.filter((s) => (setCache.done.get(s.id) || []).length).map(subjOf));
+// 지금 다시 풀 수 있고 최근에 푼 것
+function retryNow(s) {
+  if (!setCanRetry(s)) return false;
+  const t = setCache.done.get(s.id);
+  return kstDay(t[t.length - 1].created_at) >= kstDay(Date.now()) - RECENT_DAYS;
+}
+// 과제 = 낸 문제지의 두 · 세 걸음에 아직 안 푼 문제 → Map(문제지 id → 남은 가장 앞 걸음).
+// untried에는 문제지 id가 없어 (제목 · 낸 시각)으로 응시 기록과 맞춤. 내 기록의 별 거르기(untriedOf)와 상관없이 모두
+function homework() {
+  const key = (title, at) => `${title}|${at}`;
+  const ids = new Map((lastRec?.attempts || []).map((a) => [key(a.set_title, a.created_at), a.set_id]));
+  const m = new Map();
+  for (const u of lastRec?.untried || []) {
+    const id = ids.get(key(u.set_title, u.created_at));
+    if (id) m.set(id, Math.min(u.stage || 2, m.get(id) || 3));
+  }
+  return m;
+}
+let myPick = null;    // 칩을 누른 뒤 아직 확인 전인 선택 { key, set }
+let myEdit = false;   // 문제지 목록에서 [내 과목 바꾸기]를 연 상태
+const pickNow = () => (myPick?.key === myKey() ? myPick.set : new Set([...mySubjects()].filter((x) => SUBJECTS.includes(x))));
+function pickHtml(cancel) {
+  const sel = pickNow();
+  return `<h2 class="my-h">듣는 과목을 골라 주세요</h2><p class="muted small my-p">여러 개 고를 수 있어요.</p>
+    <div class="chips">${SUBJECTS.map((x) => `<button type="button" class="chip" aria-pressed="${sel.has(x)}" data-my="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="my-acts"><button type="button" class="primary auto" data-my-ok${sel.size ? '' : ' disabled'}>확인</button>${cancel ? '<button type="button" class="link small" data-my-cancel>취소</button>' : ''}</div>`;
+}
+// 처음 화면: 아직 고른 적 없을 때만
+function renderMyHome() {
+  const need = homeLoaded && !!student && !savedMine();
+  $('my-pick').classList.toggle('hidden', !need);
+  $('my-pick').innerHTML = need ? pickHtml(false) : '';
+}
+// 문제지 목록: 지금 내 과목 + [내 과목 바꾸기]
+function renderMyRow() {
+  const mine = [...mySubjects()];
+  $('subject-hint').innerHTML = myEdit ? `<div class="card my-pick">${pickHtml(true)}</div>`
+    : `<div class="my-row"><span class="muted small">${mine.length ? `내 과목: ${mine.map(esc).join(' · ')}` : '내 과목을 아직 안 골랐어요'}</span><button type="button" class="link small" data-my-edit>${mine.length ? '내 과목 바꾸기' : '내 과목 고르기'}</button></div>`;
+}
+function onMyClick(ev) {
+  const home = ev.currentTarget.id === 'my-pick';
+  const redraw = () => (home ? renderMyHome() : renderMyRow());
+  const chip = ev.target.closest('[data-my]');
+  if (chip) {
+    const set = new Set(pickNow()), x = chip.dataset.my;
+    if (set.has(x)) set.delete(x); else set.add(x);
+    myPick = { key: myKey(), set }; redraw(); return;
+  }
+  if (ev.target.closest('[data-my-edit]')) { myEdit = true; myPick = null; redraw(); return; }
+  if (ev.target.closest('[data-my-cancel]')) { myEdit = false; myPick = null; redraw(); return; }
+  if (!ev.target.closest('[data-my-ok]')) return;
+  const sel = pickNow();
+  if (!sel.size) return;
+  localStorage.setItem(myKey(), JSON.stringify(SUBJECTS.filter((x) => sel.has(x))));
+  myEdit = false; myPick = null;
+  if (home) renderHome(); else renderSetList();
+}
+$('my-pick').addEventListener('click', onMyClick);
+$('subject-hint').addEventListener('click', onMyClick);
+// 수업 중 카드 (처음 화면 · 문제지 목록 맨 위). 거르지 않고 모두, 내 과목을 위로
 function renderLive() {
-  const html = setCache.sets.filter((s) => s.live_on).map((s) => `
+  const mine = mySubjects(), rank = (s) => (mine.has(subjOf(s)) ? 0 : 1);
+  const html = setCache.sets.filter((s) => s.live_on).sort((a, b) => rank(a) - rank(b)).map((s) => `
     <div class="live-card"><div class="live-tag"><span class="live-dot"></span>수업 중</div>
       <strong>${esc(s.title)}</strong><span class="muted small">${s.problem_count}문항 · 태블릿에 풀이를 쓰며 풀어요</span>
       <button class="primary" data-live-set="${esc(s.id)}">수업 들어가기</button></div>`).join('');
@@ -322,6 +390,8 @@ function renderLive() {
 }
 // 문제지 종류 (학습지 · 실전 점검 · 보충 …, 교사가 정함). 고른 것은 기억하지 않음
 let kindFilter = 'all';
+let listMine = false;   // 오늘 할 일에서 들어온 목록: '과목' 상자 대신 내 과목만 (상자에 기억한 값은 그대로)
+let hwLeft = new Map();   // 과제(두 · 세 걸음)가 남은 문제지 → [다음 걸음] 버튼에 빨간 점
 function renderSetList() {
   const { done } = setCache;
   const live = setCache.sets.filter((s) => s.live_on);
@@ -330,13 +400,15 @@ function renderSetList() {
   renderLive();
   const saved = localStorage.getItem(SUBJECT_KEY);
   const subjects = [...new Set([...SUBJECTS, ...sets.map(subjOf)])];
-  const sel = saved && subjects.includes(saved) ? saved : 'all';
+  const mine = mySubjects();
+  hwLeft = homework();
+  const sel = listMine ? 'mine' : saved && subjects.includes(saved) ? saved : 'all';
+  const selName = (v) => (v === 'all' ? '전체' : v === 'mine' ? '내 과목' : v);
   // 과목 상자 (과목이 늘어나도 되게 펼침 상자, 고른 과목은 기기에 기억). 이름이 잘리지 않게 개수는 안 붙임
-  $('f-subject').innerHTML = ['all', ...subjects].map((sub) =>
-    `<option value="${esc(sub)}"${sub === sel ? ' selected' : ''}>${sub === 'all' ? '전체' : esc(sub)}</option>`).join('');
-  $('subject-hint').innerHTML = saved ? ''
-    : `<span class="subject-first">‘과목’ 상자를 눌러 내 과목을 골라 주세요. 다음부터 그 과목 문제지만 먼저 보여요.</span>`;
-  const bySubject = sets.filter((s) => sel === 'all' || subjOf(s) === sel);
+  $('f-subject').innerHTML = [...(listMine ? ['mine'] : []), 'all', ...subjects].map((sub) =>
+    `<option value="${esc(sub)}"${sub === sel ? ' selected' : ''}>${esc(selName(sub))}</option>`).join('');
+  renderMyRow();
+  const bySubject = sets.filter((s) => sel === 'all' || (sel === 'mine' ? mine.has(subjOf(s)) : subjOf(s) === sel));
   // 종류 상자: 정해 둔 순서(KINDS) 먼저, 새로 생긴 종류는 그 뒤에
   const kinds = [...new Set([...KINDS, ...bySubject.map(kindOf)])].filter((k) => bySubject.some((s) => kindOf(s) === k));
   if (!kinds.includes(kindFilter)) kindFilter = 'all';
@@ -347,20 +419,22 @@ function renderSetList() {
   const stateOf = setState, canRetry = setCanRetry;
   renderHero(live, bySubject, stateOf, canRetry, sel);
   const STATES = [['all', '전체'], ['todo', '안 푼 것'], ['retry', '다시 풀 것'], ['perfect', '다 맞음'], ['over', '기회 끝']];
+  if (doneFilter === 'now') STATES.splice(2, 0, ['now', '지금 다시 풀 것']);
   if (!STATES.some(([v]) => v === doneFilter)) doneFilter = 'all';
+  const inState = (s, v) => v === 'all' || (v === 'now' ? retryNow(s) : stateOf(s) === v);
   $('f-done').innerHTML = STATES.map(([v, t]) => {
-    const n = byKind.filter((s) => v === 'all' || stateOf(s) === v).length;
+    const n = byKind.filter((s) => inState(s, v)).length;
     return (v === 'all' || n || v === doneFilter) ? `<option value="${v}"${v === doneFilter ? ' selected' : ''}>${t} (${n})</option>` : '';
   }).join('');
-  const list = byKind.filter((s) => doneFilter === 'all' || stateOf(s) === doneFilter).sort(setSort);
+  const list = byKind.filter((s) => inState(s, doneFilter)).sort(setSort);
   const grouped = kindFilter === 'all' && new Set(list.map(kindOf)).size > 1;   // 종류가 섞이면 종류마다 작은 제목
   $('set-empty').textContent = sets.length === 0 ? '지금 풀 수 있는 문제지가 없습니다.'
-    : bySubject.length === 0 ? `‘${sel}’ 과목에 공개된 문제지가 아직 없어요. 과목을 ‘전체’로 바꾸면 다른 과목도 볼 수 있어요.`
-    : ({ todo: '안 푼 문제지가 없어요. 모두 풀었어요!', retry: '다시 풀 문제지가 없어요.', perfect: '아직 다 맞은 문제지가 없어요.', over: '기회를 다 쓴 문제지가 없어요.' })[doneFilter] || '문제지가 없어요.';
+    : bySubject.length === 0 ? `‘${selName(sel)}’ 과목에 공개된 문제지가 아직 없어요. 과목을 ‘전체’로 바꾸면 다른 과목도 볼 수 있어요.`
+    : ({ todo: '안 푼 문제지가 없어요. 모두 풀었어요!', now: '지금 다시 풀 문제지가 없어요.', retry: '다시 풀 문제지가 없어요.', perfect: '아직 다 맞은 문제지가 없어요.', over: '기회를 다 쓴 문제지가 없어요.' })[doneFilter] || '문제지가 없어요.';
   $('set-empty').classList.toggle('hidden', list.length > 0);
   $('set-list').innerHTML = list.map((s, i) => {
     const head = grouped && (i === 0 || kindOf(list[i - 1]) !== kindOf(s)) ? `<li class="set-group">${esc(kindOf(s))}<span>${list.filter((x) => kindOf(x) === kindOf(s)).length}</span></li>` : '';
-    return head + setRowHtml(s, sel);
+    return head + setRowHtml(s, sel === 'mine' ? 'all' : sel);
   }).join('');
 }
 // 문제지 한 줄 (문제지 목록 · 단원 문제집이 같이 씀). title · meta를 주면 그것으로
@@ -377,7 +451,7 @@ function setRowHtml(s, sel, title = null, meta = null) {
       ? `<button class="primary" data-set="${esc(s.id)}" data-title="${esc(s.title)}">풀기</button>`
       : `<div class="set-btns">${left > 0
           && !wait ? `<button class="primary" data-set="${esc(s.id)}" data-title="${esc(s.title)}">풀기</button>` : ''}
-          <button class="soft" data-review="${esc(s.id)}" data-title="${esc(s.title)}">해설</button>${s.challenge_count ? `<button class="soft chal-btn" data-chal="${esc(s.id)}" data-title="${esc(s.title)}" title="심화 ${s.challenge_count}문제">다음 걸음 ›</button>` : ''}</div>`;
+          <button class="soft" data-review="${esc(s.id)}" data-title="${esc(s.title)}">해설</button>${s.challenge_count ? `<button class="soft chal-btn${hwLeft.has(s.id) ? ' left' : ''}" data-chal="${esc(s.id)}" data-title="${esc(s.title)}" title="심화 ${s.challenge_count}문제">${hwLeft.has(s.id) ? '과제 ›' : '다음 ›'}</button>` : ''}</div>`;
     const scores = tries.map((a, k) => `<span class="try-n">${k + 1}회</span> ${a.score}/${a.total}`);
     return `<li class="set-row${tries.length ? ' set-done' : ' set-todo'}${stateOf(s) === 'perfect' ? ' set-perfect' : ''}"><strong class="set-title">${esc(title ?? s.title)}</strong>
         <div class="muted small set-meta">${meta ?? `${sel === 'all' ? `<span class="subject-tag">${esc(subjOf(s))}</span> · ` : ''}${s.problem_count}문항`}</div>
@@ -385,7 +459,7 @@ function setRowHtml(s, sel, title = null, meta = null) {
         ${tries.length ? `<div class="set-tries"><span class="done-mark">✓ 완료 <span class="done-score">${scores[0]}</span></span>${scores.slice(1).map((x) => `<span class="done-mark more">${x}</span>`).join('')}${stateOf(s) === 'perfect' ? '<span class="perfect-tag">다 맞음</span>' : left > 0 && wait ? `<span class="retry-wait" title="다시 풀기는 마지막으로 푼 날부터 ${RETRY_DAYS}일 뒤부터">다시 풀기 ${fromLabel()}</span>` : ''}${(() => { const l = tries[tries.length - 1]; const p = l.total ? Math.round(100 * l.score / l.total) : 0; return `<span class="try-bar" title="가장 최근 ${p}%"><i style="width:${p}%"></i></span>`; })()}</div>${btn}` : ''}</li>`;
 }
 $('f-subject').addEventListener('change', (ev) => {
-  localStorage.setItem(SUBJECT_KEY, ev.target.value);
+  if (ev.target.value !== 'mine') { listMine = false; localStorage.setItem(SUBJECT_KEY, ev.target.value); }
   renderSetList();
 });
 $('f-done').addEventListener('change', (ev) => { doneFilter = ev.target.value; renderSetList(); });
@@ -1564,12 +1638,20 @@ function renderHome() {
   renderEvents();
   renderLive();
   renderTaskCards();
+  renderMyHome();
   const live = setCache.sets.filter((s) => s.live_on), open = setCache.sets.filter((s) => !s.live_on && !s.series_step);
-  const todo = open.filter((s) => setState(s) === 'todo'), retry = open.filter(setCanRetry);
+  // 빨강 = 내 과목에서 과제(낸 문제지의 두 · 세 걸음)가 남은 문제지 + 최근에 푼 것 중 지금 다시 풀 것. 안 푼 문제지는 회색 글로만
+  const mine = mySubjects(), my = open.filter((s) => mine.has(subjOf(s)));
+  const left = homework();
+  const hw = my.filter((s) => left.has(s.id)).sort(setSort);
+  const retry = my.filter(retryNow).sort(setSort);
+  const todo = my.filter((s) => setState(s) === 'todo');
   const taskTodo = (setCache.tasks || []).filter((t) => !t.sub?.complete).length;
   // 오늘 할 일: [종류, 이름표, 내용, 버튼, 누르면 할 일]
   const lines = [];
-  if (todo.length) lines.push(['new', '새 문제지', `${esc(todo[0].title)}${todo.length > 1 ? ` 외 ${todo.length - 1}개` : ''}`, '풀기', 'go=todo']);
+  const more = (xs) => (xs.length > 1 ? ` 외 ${xs.length - 1}개` : '');
+  if (hw.length) lines.push(['hw', '과제', `${esc(hw[0].title)} ${STEP_NAMES[left.get(hw[0].id)]}${more(hw)}`, '풀기', `go=chal&c=${encodeURIComponent(hw[0].id)}`]);
+  if (retry.length) lines.push(['retry', '다시 풀기', `${esc(retry[0].title)}${more(retry)}`, '풀기', 'go=retry']);
   const q = lastNote ? noteQueue() : [], rv = q.filter(reviewDue).length, tw = q.length - rv;
   if (q.length) lines.push(['note', '오답노트', [tw ? `비슷한 문제 ${tw}개` : '', rv ? `복습 ${rv}개` : ''].filter(Boolean).join(' · '), '풀기', 'go=twin']);
   if (lastRec?.items?.length) {
@@ -1604,25 +1686,27 @@ function renderHome() {
   $('today-body').innerHTML = lines.length ? lines.map(([k, tag, tx, btn, go]) => `
     <button type="button" class="td-line" data-go="${go}"><span class="td-tag td-${k}">${tag}</span><span class="td-tx">${tx}</span><span class="td-go">${btn} ›</span></button>`).join('')
     + (fold ? `<button type="button" class="td-more" data-td-more>${tdAll ? '접기 ⌃' : `${lines.length - 5}개 더 보기 ⌄`}</button>` : '')
-    : '<p class="td-done">지금은 할 일을 다 했어요. <span class="muted small">새 문제지가 열리면 여기에 보여요.</span></p>';
+    : '<p class="td-done">지금은 할 일을 다 했어요. <span class="muted small">새로 할 일이 생기면 여기에 보여요.</span></p>';
   // 인사 띠
   $('home-main').textContent = `${student.name}님, 오늘도 한 걸음`;
   $('home-sub').textContent = live.length ? '지금 수업 중이에요 · 아래 [수업 들어가기]를 눌러요'
-    : taskTodo ? '지금 수행평가를 낼 수 있어요' : lines.length ? `오늘 할 일 ${lines.filter((l) => l[0] !== 'up').length || 1}가지가 있어요` : '오늘 할 일을 다 했어요';
+    : taskTodo ? '지금 수행평가를 낼 수 있어요' : hw.length ? `남은 과제가 ${hw.length}개 있어요` : lines.length ? `오늘 할 일 ${lines.filter((l) => l[0] !== 'up').length || 1}가지가 있어요` : '오늘 할 일을 다 했어요';
   const subj = localStorage.getItem(SUBJECT_KEY);
   $('home-art').innerHTML = heroArt(subj && SUBJECTS.includes(subj) ? subj : 'all');
   setHeadArt(subj);
   // 메뉴 안내 글
   const em = (n) => `<em>${n}</em>`;
+  const setParts = [hw.length ? `과제 ${em(hw.length + '개')}` : '', retry.length ? `다시 풀 것 ${em(retry.length + '개')}` : '',
+    todo.length ? `<span class="hm-gray">안 푼 것 ${todo.length}개</span>` : ''].filter(Boolean);
   $('hm-sets-sub').innerHTML = !open.length ? '열린 문제지가 없어요'
-    : todo.length || retry.length ? [todo.length ? `안 푼 것 ${em(todo.length + '개')}` : '', retry.length ? `다시 풀 것 ${em(retry.length + '개')}` : ''].filter(Boolean).join(' · ')
-    : '모두 풀었어요';
+    : !mine.size ? '듣는 과목을 골라 주세요' : !my.length ? '내 과목 문제지가 아직 없어요'
+    : setParts.join(' · ') || '모두 풀었어요';
   const notes = lastNote || [];
   $('hm-note-sub').innerHTML = !lastNote ? '' : notes.length ? `틀린 문제 ${notes.length}개 중 ${notes.filter(noteSolved).length}개 해결` : '아직 틀린 문제가 없어요';
   $('hm-note-n').textContent = q.length; $('hm-note-n').classList.toggle('hidden', !q.length);
   // 지금 할 일이 있는 메뉴만 진한 아이콘(2026-12 사용자와 의논: 늘 문제지 풀기만 진하면 뜻이 없음)
-  $('hm-sets').classList.toggle('main', !!(todo.length || retry.length));
-  const setsN = todo.length + retry.length;   // 지금 풀 수 있는 문제지 수 (사용자 요청: 오답노트처럼 빨간 숫자)
+  const setsN = new Set([...hw, ...retry].map((s) => s.id)).size;   // 문제지 수, 겹치면 한 번 (사용자 요청: 오답노트처럼 빨간 숫자)
+  $('hm-sets').classList.toggle('main', !!setsN);
   $('hm-sets-n').textContent = setsN; $('hm-sets-n').classList.toggle('hidden', !setsN);
   $('hm-note').classList.toggle('main', !!q.length);
   const items = lastRec?.items || [], hardFrom = recHardFrom();
@@ -2019,7 +2103,8 @@ function goRecType(cat) {
 const goHandler = (ev) => {
   const b = ev.target.closest('[data-go]'); if (!b) return;
   const p = new URLSearchParams(b.dataset.go), c = p.get('c');
-  if (p.get('go') === 'todo') { doneFilter = 'todo'; showSets(); }
+  if (p.get('go') === 'chal') { listView = 'sets'; startChallenge(c, setCache.sets.find((s) => s.id === c)?.title || '', 'home'); }
+  else if (p.get('go') === 'retry') { listMine = true; myEdit = false; kindFilter = 'all'; doneFilter = 'now'; showSets(); }
   else if (p.get('go') === 'series') { serUnit = c; serSubj = p.get('sj') || serSubj; showSeries(); }
   else if (p.get('go') === 'twin') startTwins();
   else if (p.get('go') === 'wrong') openGallery(c);
@@ -2043,7 +2128,7 @@ $('events').addEventListener('click', (ev) => {
   else if (ev.target.closest('.ev-h')) { box.classList.remove('wide'); evOpen = null; renderEvents(); }
 }, true);
 $('ev-body').addEventListener('click', (ev) => { if (ev.target.closest('[data-ev-more]')) { evMore = !evMore; renderEvents(); return; } const o = ev.target.closest('[data-ev-open]'); if (o) { evOpen = evOpen === o.dataset.evOpen ? null : o.dataset.evOpen; renderEvents(); return; } goHandler(ev); });
-$('hm-sets').addEventListener('click', () => { doneFilter = 'all'; showSets(); });
+$('hm-sets').addEventListener('click', () => { listMine = false; myEdit = false; doneFilter = 'all'; showSets(); });
 $('hm-note').addEventListener('click', () => showNotes());
 $('hm-ser').addEventListener('click', () => { serUnit = null; serSubj = null; showSeries(); });
 $('hm-rec').addEventListener('click', () => showRecord());
@@ -2570,7 +2655,7 @@ async function startChallenge(setId, title, from = 'sets') {
   if (!cs.list.length) { $('pr-main').innerHTML = '<div class="card"><p class="muted">이 문제지에는 심화 문제가 없어요.</p></div>'; return; }
   chShow();
 }
-function chalBack() { const from = cs?.from; cs = null; if (from === 'result') show('view-result'); else backToList(); }
+function chalBack() { const from = cs?.from; cs = null; if (from === 'result') show('view-result'); else if (from === 'home') showHome(); else backToList(); }
 // 053 단계: 한 걸음(학습지, 낸 뒤라 늘 끝) → 두 걸음(stage 2) → 세 걸음(stage 3). 다음 단계는 앞 단계 문제에 모두 답을 내면 열림(맞고 틀림 상관없이)
 const STEP_NAMES = ['', '한 걸음', '두 걸음', '세 걸음'];
 function stairsHtml(at, open = at) {

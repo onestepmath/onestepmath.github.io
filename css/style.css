@@ -1591,7 +1591,8 @@ details.acc[hidden] { display: none; }
 .td-line:first-child { border-top: none; }
 .td-tag { flex: none; display: inline-flex; align-items: center; gap: 3px; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f3ebdf; color: #7a5a3a; }
 .td-tag svg { width: 11px; height: 11px; }
-.td-new, .td-note { background: #3a2f25; color: #fff; }
+.td-hw, .td-note { background: #3a2f25; color: #fff; }
+.td-retry { background: #f3e0cf; color: #8a4a2b; }
 .td-concept { background: #f6dfdb; color: #a43d2f; }
 .td-speed { background: #f6ecd9; color: #8a5a2b; }
 .td-miss { background: #efe6f3; color: #6b4a7a; }
@@ -2799,6 +2800,20 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
   #view-sets #set-list { margin-top: 14px; }
   #view-sets #set-list > .set-group:first-child { padding-top: 0; }
 }
+
+/* 내 과목 고르기 (처음 화면 · 수업 문제지) */
+.my-pick { margin: 0 0 12px; }
+.my-pick .my-h { font-size: 1rem; margin: 0; }
+.my-pick .my-p { margin: 2px 0 8px; }
+.my-pick .chip { min-height: 40px; }
+.my-acts { display: flex; align-items: center; gap: 12px; }
+.my-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.my-row .link { flex: none; margin: 0 0 0 auto; }
+.set-btns .chal-btn { white-space: nowrap; }
+@media (max-width: 699px) { :is(#set-list, #ser-main .ser-sets) .set-btns button { padding-left: 9px; padding-right: 9px; min-width: 0; white-space: nowrap; } :is(#set-list, #ser-main .ser-sets) .set-btns { gap: 4px; } }
+.hm-t span.hm-gray { display: inline; font-size: inherit; margin: 0; color: #9a9086; }
+.chal-btn.left::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #c2412d; vertical-align: 1px; }
+@media (max-width: 699px) { #view-home > #my-pick { order: 3; } }
 
 /* 해설 속 그래프 (js/graph.js) */
 .exp-graph { display: block; width: 100%; max-width: 18em; margin: .4em auto; }

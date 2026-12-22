@@ -99,6 +99,7 @@ function setTab(tab) {
   if (tab === 'classes') renderGroups();
   if (tab === 'tasks') renderTasks();
   if (tab === 'settings') { renderColleagues(); renderDrive(); }
+  my.edit = null; my.draft = null; drawMy();
 }
 function go(tab) { setTab(tab); window.scrollTo({ top: 0 }); }
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) go(b.dataset.tab); });
@@ -142,7 +143,7 @@ function drawHomeRest() {
   const below = homeBelow(), stu = homeCache.students, tasks = homeCache.tasks || [];
   const newStu = stu ? stu.filter((x) => x.created_at && Date.now() - Date.parse(x.created_at) < 2 * 864e5).length : 0;
   $('home-live').innerHTML = state.sets.filter((x) => x.live_on).map((s) => `<button type="button" class="hd-row" data-home-live="${esc(s.id)}"><span class="hd-tag live">수업 중</span><span class="hd-t">${esc(s.title)}</span>›</button>`).join('');
-  const open = state.sets.filter((x) => x.is_open && !x.series_step).length, closed = state.sets.filter((x) => !x.is_open && !x.series_step).length;
+  const open = state.sets.filter((x) => x.is_open && !x.series_step && inMine(x)).length, closed = state.sets.filter((x) => !x.is_open && !x.series_step).length;
   const cards = [
     ['dash', '분석', below?.low && below.set ? `미도달 ${below.low}명 · ${below.set.title}` : '차시별 · 유형별 · 학생별', true],
     ['sets', '문제지 · 자료', isViewer() ? `문제지 ${open}개` : `공개 ${open} · 비공개 ${closed} · 문제 은행 · 수업 자료`],
@@ -1104,9 +1105,12 @@ function renderSets() {
   for (const r of state.summary) { if (!takers.has(r.set_id)) takers.set(r.set_id, new Set()); takers.get(r.set_id).add(r.student_no); }
   const subj = (s) => s.subject || '확률과 통계';
   const subjects = [...new Set([...SUBJECTS, ...state.sets.map(subj)])];
-  const selS = $('ts-subject').value || 'all', selO = $('ts-open').value || 'all';
-  $('ts-subject').innerHTML = ['all', ...subjects].map((x) => `<option value="${esc(x)}"${x === selS ? ' selected' : ''}>${x === 'all' ? '전체' : esc(x)} (${state.sets.filter((s) => x === 'all' || subj(s) === x).length})</option>`).join('');
-  const list = state.sets.filter((s) => (selS === 'all' || subj(s) === selS) && (selO === 'all' || (selO === 'open') === !!s.is_open)).sort(setSort);
+  const narrow = !!mySubj() && mySubj().length < SUBJECTS.length;   // 동료 교사가 일부 과목만 고른 때 → '내 과목'이 기본
+  const selS = $('ts-subject').value || (narrow ? 'mine' : 'all'), selO = $('ts-open').value || 'all';
+  const bySubj = (s, x) => x === 'all' || (x === 'mine' ? inMine(s) : subj(s) === x);
+  const optName = (x) => (x === 'mine' ? '내 과목' : x !== 'all' ? esc(x) : isViewer() ? '전체 보기' : '전체');
+  $('ts-subject').innerHTML = [...(narrow ? ['mine'] : []), 'all', ...subjects].map((x) => `<option value="${esc(x)}"${x === selS ? ' selected' : ''}>${optName(x)} (${state.sets.filter((s) => bySubj(s, x)).length})</option>`).join('');
+  const list = state.sets.filter((s) => bySubj(s, selS) && (selO === 'all' || (selO === 'open') === !!s.is_open)).sort(setSort);
   const grouped = new Set(list.map(kindOf)).size > 1;   // 종류가 섞이면 종류마다 작은 제목 (학생 목록과 같은 순서)
   const info = (s) => `${s.problem_ids.length}문항${s.example_ids?.length ? ` + 예제 ${s.example_ids.length}` : ''}${s.challenge_ids?.length ? ` + 심화 ${s.challenge_ids.length}` : ''} · ${takers.get(s.id)?.size || 0}명`;
   const sw = (s) => `<button class="sw ${s.is_open ? 'on' : ''}" data-toggle="${esc(s.id)}" aria-pressed="${!!s.is_open}" title="눌러서 공개/비공개 바꾸기"><span class="sw-knob"></span>${s.is_open ? '공개' : '비공개'}</button>`;
@@ -1114,7 +1118,7 @@ function renderSets() {
   const liveTag = (s) => (s.live_on ? '<span class="live-tag"><span class="live-dot"></span>수업 중</span> ' : '');
   const row = (s, inner) => `<li class="tset">
       <div class="tset-1"><strong class="tset-title">${liveTag(s)}${esc(s.title)}</strong>${sw(s)}</div>
-      <div class="tset-2"><span class="muted small grow">${inner ? '' : `${selS === 'all' ? esc(SUBJ_SHORT[subj(s)] || subj(s)) + ' · ' : ''}${esc(kindOf(s))} · `}${info(s)}</span>${btns(s)}</div></li>`;
+      <div class="tset-2"><span class="muted small grow">${inner ? '' : `${selS === 'all' || selS === 'mine' ? esc(SUBJ_SHORT[subj(s)] || subj(s)) + ' · ' : ''}${esc(kindOf(s))} · `}${info(s)}</span>${btns(s)}</div></li>`;
   // 단원 문제집: 회가 많아져도 짧게 — 단원 · STEP마다 한 줄(공개 n/m + 한꺼번에 공개), 누르면 회 목록
   const opened = stepOpen();
   const CAR = '<svg class="tstep-car" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -2286,11 +2290,66 @@ $('deck-list').addEventListener('click', async (e) => {
 // 동료 교사(보기 권한, 029): 대시보드 · 수업 · 수행평가 제출 현황만. 숨기는 것은 css 'body.viewer'
 let myRole = 'owner';
 const isViewer = () => myRole === 'viewer';
+
+// 동료 교사의 '내 과목': 문제지 목록을 먼저 좁혀 보여 주는 화면 편의일 뿐(권한과 무관). 계정마다 이 기기에만 저장
+const my = { key: '', edit: null, draft: null };   // edit = 카드를 다시 연 화면('home' | 'sets'), draft = 확인 전 선택
+function mySubj() {   // 관리자이거나 고른 적 없으면 null
+  if (!isViewer()) return null;
+  try { const a = JSON.parse(localStorage.getItem(my.key)).filter((x) => SUBJECTS.includes(x)); return a.length ? a : null; } catch { return null; }
+}
+const inMine = (s) => { const m = mySubj(); return !m || !!s.live_on || m.includes(s.subject || '확률과 통계'); };   // 수업 중은 늘 보임
+// 과목 타일 그림: student.js MY_IC와 같은 것 (viewBox 48 × 32)
+const MY_IC = {
+  '대수': '<path d="M6 26H42M12 4V28" stroke-width="1" stroke-opacity=".28"/><path d="M12 26L34 4" stroke-width="1" stroke-opacity=".32" stroke-dasharray="2 2.5"/><path d="M6 24.6C14 24 19.5 18.5 24 5"/><path d="M14 29C15.2 21.5 21.5 16.5 40 12.5"/>',
+  '미적분Ⅰ': '<path d="M6 27H42M8 5V29" stroke-width="1" stroke-opacity=".28"/><path d="M7 26Q21 0 41 20"/><path d="M8 19.2L31 5.1" stroke-width="1.35" stroke-opacity=".8"/><circle cx="17.5" cy="13.4" r="2.2" fill="currentColor" stroke="none"/>',
+  '미적분Ⅱ': '<path d="M5 27H43" stroke-width="1" stroke-opacity=".35"/><path d="M13 27V18C17 11 29 7 35 15V27Z" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M13 18V27M35 15V27" stroke-width="1.1" stroke-opacity=".45"/><path d="M6 23C9 22.5 11 21.5 13 18C17 11 29 7 35 15C37 17.7 39.5 18 42 15.5"/>',
+  '확률과 통계': '<path d="M5 27H43" stroke-width="1" stroke-opacity=".35"/><g stroke-width="1.5" fill="currentColor" fill-opacity=".14"><rect x="7.5" y="20" width="5" height="7" rx="1.2"/><rect x="14.5" y="13" width="5" height="14" rx="1.2"/><rect x="21.5" y="6" width="5" height="21" rx="1.2"/><rect x="28.5" y="11" width="5" height="16" rx="1.2"/><rect x="35.5" y="18" width="5" height="9" rx="1.2"/></g>',
+  '기하': '<path d="M4 16H44M24 3V29" stroke-width="1" stroke-opacity=".28"/><ellipse cx="24" cy="16" rx="15" ry="10"/><circle cx="12.8" cy="16" r="1.6" fill="currentColor" stroke="none"/><circle cx="35.2" cy="16" r="1.6" fill="currentColor" stroke="none"/><path d="M24 16L39 5M34.7 5.3L39 5L37.5 9"/>',
+};
+function myPickHtml(sel, cancel) {
+  return `<div class="card my-pick"><h2 class="my-h">수업하는 과목을 골라 주세요</h2><p class="my-p">여러 개 고를 수 있어요. 고른 과목의 문제지를 먼저 보여 줘요.</p>
+    <div class="my-grid">${SUBJECTS.map((x) => `<button type="button" class="my-tile" aria-pressed="${sel.has(x)}" data-my="${esc(x)}"><svg class="my-ic" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MY_IC[x] || ''}</svg><span class="my-name">${esc(x)}</span></button>`).join('')}</div>
+    <button type="button" class="my-ok" data-my-ok${sel.size ? '' : ' disabled'}>확인</button>${cancel ? '<button type="button" class="my-cancel" data-my-cancel>취소</button>' : ''}</div>`;
+}
+// 고른 적 없으면 처음 화면에 카드, 고른 뒤에는 작은 글(누르면 카드 다시)
+function drawMy() {
+  const mine = mySubj();
+  const label = !mine ? '내 과목 고르기' : `내 과목 · <b>${esc(mine.length === SUBJECTS.length ? '전체' : mine.length > 1 ? `${mine[0]} 외 ${mine.length - 1}개` : mine[0])}</b>`;
+  document.querySelectorAll('[data-my-box]').forEach((box) => {
+    const at = box.dataset.myBox, card = isViewer() && (my.edit === at || (!mine && at === 'home'));
+    box.classList.toggle('hidden', !isViewer());
+    box.innerHTML = !isViewer() ? '' : card ? myPickHtml(my.draft || new Set(mine), !!mine) : `<button type="button" class="t-my-mini" data-my-edit>${label} ›</button>`;
+  });
+}
+document.addEventListener('click', (e) => {
+  const box = e.target.closest('[data-my-box]'), b = e.target.closest('button');
+  if (!box || !b || !isViewer()) return;
+  if (b.dataset.my) {
+    const set = new Set(my.draft || mySubj()), x = b.dataset.my;
+    set.has(x) ? set.delete(x) : set.add(x);
+    my.draft = set;
+  } else if ('myEdit' in b.dataset) { my.edit = box.dataset.myBox; my.draft = null; }
+  else if ('myCancel' in b.dataset) { my.edit = null; my.draft = null; }
+  else if ('myOk' in b.dataset) {
+    const sel = my.draft || new Set(mySubj());
+    if (!sel.size) return;
+    localStorage.setItem(my.key, JSON.stringify(SUBJECTS.filter((x) => sel.has(x))));
+    my.edit = null; my.draft = null;
+    $('ts-subject').innerHTML = '';   // 과목 상자를 기본(내 과목)으로
+    if (state.tab === 'sets') renderSets(); else drawHomeRest();
+  } else return;
+  drawMy();
+});
+
 async function enter() {
   $('view-login').classList.add('hidden');
   $('tabs').classList.remove('hidden');
   $('btn-logout').classList.toggle('hidden', isDemo);
   try { myRole = await api.myRole(); } catch { myRole = 'owner'; }
+  if (isViewer()) {
+    const email = (await api.getSession().catch(() => null))?.user?.email?.toLowerCase() || 'teacher';
+    my.key = `math-quiz-teacher-my-subjects:${isDemo ? 'demo-' : ''}${email}`;
+  }
   document.body.classList.toggle('viewer', isViewer());
   $('viewer-note').classList.toggle('hidden', !isViewer());
   if (isViewer() && OWNER_VIEWS.includes(state.tab)) state.tab = 'home';

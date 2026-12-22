@@ -2821,6 +2821,9 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 .my-pick .my-cancel { display: block; width: 100%; margin-top: 4px; padding: 6px 0 2px; border: 0; background: transparent; color: #8a7b6a; font-size: .8rem; }
 .my-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .my-row .link { flex: none; margin: 0 0 0 auto; }
+/* 동료 교사 '내 과목 · 대수 외 1개 ›' */
+.t-my-mini { display: block; width: auto; min-height: 0; margin: 0 0 4px auto; padding: 6px 4px; border: 0; background: none; box-shadow: none; font-size: .8rem; font-weight: 500; color: var(--text-2); }
+.t-my-mini b { color: #8a5a2b; }
 .set-btns .chal-btn { white-space: nowrap; }
 @media (max-width: 699px) { :is(#set-list, #ser-main .ser-sets) .set-btns button { padding-left: 9px; padding-right: 9px; min-width: 0; white-space: nowrap; } :is(#set-list, #ser-main .ser-sets) .set-btns { gap: 4px; } }
 .hm-t span.hm-gray { display: inline; font-size: inherit; margin: 0; color: #9a9086; }

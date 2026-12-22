@@ -2748,3 +2748,19 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 .bdg-hidden i { display: flex; align-items: center; justify-content: center; width: 62px; height: 62px; margin: 3px; border-radius: 50%; background: #f4efe7; border: 1.5px dashed #c9bba6; color: #a8957c; font-style: normal; font-weight: 800; font-size: 1.5rem; }
 .bdg-hidden b { color: #a8957c; }
 .bdg-tip { margin: 6px 0 0; font-size: .76rem; color: #8a7968; text-align: center; }
+/* 윗줄 이름 칸의 속도 등급 동물 (폰, 2026-12 사용자): 흰 바탕 없이, 동물은 이름보다 조금만 크게 */
+.who-ani { display: none; }
+@media (max-width: 699px) {
+  .topbar:has(#who) #who { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; background: none !important; box-shadow: none; padding: 0 2px !important; font-size: 13px; font-weight: 600; color: var(--text); opacity: 1; }
+  .topbar:has(#who) #who:empty { display: none; }
+  .topbar #who .who-no { display: none; }
+  .topbar #who .who-nm { max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar:has(#who) #who.has-ani { cursor: pointer; }
+  .topbar #who .who-ani { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #3a2f25; color: #f1e9dc; border: 1px solid #3a2f25; font-style: normal; box-sizing: border-box; }
+  .topbar #who .who-ani svg { width: 14px; height: 14px; }
+  .topbar #who .who-ani:is(.ring-1, .ring-top) { border-color: #e2b864; }
+  .topbar #who .who-ani.ring-2 { border-color: #b9c0c8; }
+  .topbar #who .who-ani.ring-3 { border-color: #c07342; }
+  .topbar button#badges svg { width: 22px; height: 22px; }
+  .topbar #badges i { width: 21px; height: 21px; }
+}

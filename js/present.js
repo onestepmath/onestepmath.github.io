@@ -8,9 +8,9 @@
 import { api } from './api.js?v=74';
 import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=30';
 import { esc, CHOICE_MARKS } from './grade.js';
-import { fracText, mathText, problemHtml } from './paper.js?v=17';
+import { fracText, mathText, problemHtml } from './paper.js?v=18';
 import { Ink, inkTool, setInkWidth, INK_COLORS } from './ink.js?v=2';
-import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=9';
+import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'math-quiz-present-code', DKEY = 'math-quiz-present-deck';

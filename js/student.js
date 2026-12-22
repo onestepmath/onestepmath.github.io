@@ -1996,8 +1996,9 @@ $('today-body').addEventListener('click', (ev) => {
 $('events').addEventListener('click', (ev) => {
   if (!matchMedia('(max-width: 699px)').matches) return;
   const box = $('events');
-  if (!box.classList.contains('wide')) { ev.stopPropagation(); box.classList.add('wide'); }
-  else if (ev.target.closest('.ev-h')) box.classList.remove('wide');
+  // 한 번 누르면 가장 가까운 일정의 자세한 안내까지 펼침 (2026-12 사용자)
+  if (!box.classList.contains('wide')) { ev.stopPropagation(); box.classList.add('wide'); evOpen = box.querySelector('[data-ev-open]')?.dataset.evOpen || null; renderEvents(); }
+  else if (ev.target.closest('.ev-h')) { box.classList.remove('wide'); evOpen = null; renderEvents(); }
 }, true);
 $('ev-body').addEventListener('click', (ev) => { if (ev.target.closest('[data-ev-more]')) { evMore = !evMore; renderEvents(); return; } const o = ev.target.closest('[data-ev-open]'); if (o) { evOpen = evOpen === o.dataset.evOpen ? null : o.dataset.evOpen; renderEvents(); return; } goHandler(ev); });
 $('hm-sets').addEventListener('click', () => { doneFilter = 'all'; showSets(); });

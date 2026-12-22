@@ -2612,43 +2612,42 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 #fc-problem .kb-swap { display: none; }
 
 .td-more, .tk-left, .tk-hint { display: none; }
-/* 학생 처음 화면 · 폰만 (2026-12 사용자 고름): 인사말 + 납작한 산길(걸음수) → 수업 중 · 수행평가(열린 시간에만, 진한 카드) → 디데이 한 줄 → 메뉴 → 오늘 할 일 5줄.
+/* 학생 처음 화면 · 폰만 (2026-12 사용자 고름): 작은 인사말 + 큰 디데이 → 수업 중 · 수행평가(열린 시간에만, 진한 카드) → 메뉴 → 등산로 카드 → 오늘 할 일 5줄.
    태블릿(700px 이상)은 예전 그대로 */
 @media (max-width: 699px) {
   #view-home:not(.hidden) { display: flex; flex-direction: column; }
-  #view-home > * { flex: none; min-width: 0; order: 6; }
+  #view-home > * { flex: none; min-width: 0; order: 7; }
   #view-home > .sets-hero { order: 0; }
-  #view-home > #climb { order: 1; }
+  #view-home > #climb { order: 5; }
   #view-home > #class-note, #view-home > #live-sets { order: 2; }
+  /* D-day가 있으면 인사말 자리에(인사말은 작게). 순서: D-day → 수업 중 · 수행평가 → 메뉴 → 등산로 → 오늘 할 일 */
+  #view-home:has(> #events:not(.hidden)) #home-main { font-size: .9rem; font-weight: 600; color: var(--text-2); margin: 0; }
+  #view-home:has(> #events:not(.hidden)) #home-sub { display: none; }
+  #view-home:has(> #events:not(.hidden)) .sets-hero { min-height: 0; padding: 14px 0 8px; }
   #view-home > #task-cards { order: 2; }
-  #view-home > #events { order: 3; margin-bottom: 8px; }
+  #view-home > #events { order: 1; margin-bottom: 8px; }
   #view-home > .home-menu { order: 4; }
-  #view-home > #today { order: 5; }
+  #view-home > #today { order: 6; }
   /* 디데이 접힘: 가장 가까운 일정 하나 + 날짜 */
-  #view-home > #events:not(.wide) { padding: 10px 12px; cursor: pointer; }
+  #view-home > #events:not(.wide) { padding: 0 2px 4px; background: none; box-shadow: none; border: 0; cursor: pointer; }
+  #view-home > #events:not(.wide)::before { display: none; }
   #view-home #events:not(.wide) :is(.ev-h, .ev-more, .ev-acts, .ev-det, .ev-chev, .ev-k) { display: none; }
   #view-home #events:not(.wide) .ev-row { display: none; }
   #view-home #events:not(.wide) .ev-row:first-of-type { display: flex; align-items: center; gap: 10px; padding: 0; }
-  #view-home #events:not(.wide) .ev-d { width: auto; height: 34px; padding: 0 10px; }
+  #view-home #events:not(.wide) .ev-d { width: auto; height: 46px; padding: 0 14px; font-size: 1.15rem; }
   #view-home #events:not(.wide) .ev-tx { flex: 1; min-width: 0; }
   #view-home #events:not(.wide) .ev-tx > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #view-home #events:not(.wide) .ev-tx b { font-size: .86rem; }
+  #view-home #events:not(.wide) .ev-tx b { font-size: 1.15rem; }
+  #view-home #events:not(.wide) .ev-row:first-of-type::after { content: "⌄"; flex: none; color: #8a5a2b; }
+  /* 수업 중 · 수행평가가 열리면 디데이는 작은 한 줄 */
+  #view-home:has(.live-card, .task-card:not(.done)) #events:not(.wide) .ev-d { height: 28px; padding: 0 10px; font-size: .85rem; }
+  #view-home:has(.live-card, .task-card:not(.done)) #events:not(.wide) .ev-tx > :not(b) { display: none; }
+  #view-home:has(.live-card, .task-card:not(.done)) #events:not(.wide) .ev-tx b { font-size: .86rem; }
   #view-home #events.wide .ev-h { cursor: pointer; }
   #view-home #events.wide .ev-h::after { content: "접기 ⌃"; float: right; font-size: .8rem; color: #8a5a2b; }
-  /* 등산로: 카드 없이 인사말에 이어 붙임. 누르면 흰 카드로 자세히 */
+  /* 등산로: 흰 카드 통째로(제목 · 산길 · 속도 줄), 인사말 바로 아래. 수업 중 · 수행평가가 열리면 그 카드가 먼저 */
   #view-home .hero-art { display: none; }
-  #view-home .sets-hero { padding-bottom: 0; margin-bottom: 0; }
-  #view-home > #climb { background: none; box-shadow: none; padding: 2px 4px 0; margin: 0 0 8px; }
-  #view-home > #climb::before { display: none; }
-  #view-home > #climb:has(.climb-main[aria-expanded="true"]) { background: var(--surface); box-shadow: var(--shadow); padding: 10px 14px; }
-  #view-home #climb .climb-main { display: flex; flex-direction: column; }
-  #view-home #climb .climb-head { order: 1; }
-  #view-home #climb .climb-sub { order: 2; }
-  #view-home #climb .climb-arrive { order: 3; align-self: flex-start; }
-  #view-home #climb .climb-svg { order: 4; max-height: 84px; }
-  #view-home #climb:has(.climb-main[aria-expanded="false"]) :is(.climb-speed, .climb-head > b, .climb-head > .muted, .climb-sub > .muted) { display: none; }
-  #view-home #climb:has(.climb-main[aria-expanded="false"]) .climb-total { margin-left: 0; }
-  #view-home:has(.live-card, .task-card:not(.done)) #climb:has(.climb-main[aria-expanded="false"]) :is(.climb-svg, .climb-arrive) { display: none; }
+  #view-home .sets-hero { padding-bottom: 8px; margin-bottom: 0; }
   /* 수행평가: 열린 시간에만 '수업 중' 같은 진한 카드, 낸 뒤에는 낮게 */
   #view-home .task-card :is(.tk-kinds, .tk-state.todo) { display: none; }
   #view-home .task-card:not(.done) { background: #3a2f25; color: #fbf6ee; box-shadow: 0 12px 26px -16px rgba(58, 47, 37, .9); }
@@ -2673,4 +2672,24 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
   #view-home .hm-t b { font-size: clamp(.66rem, 3.05vw, .82rem); letter-spacing: -.04em; white-space: nowrap; }
   #view-home .hm-t span, #view-home .hm-ar { display: none; }
   #view-home .hm-badge { position: absolute; top: -2px; left: calc(50% + 11px); min-width: 20px; height: 20px; padding: 0 5px; box-shadow: 0 0 0 2px var(--surface); }
+}
+/* 메뉴 화면 머리 통일 (2026-12 사용자: '수업 문제지' 베이지 화면처럼, 돌아가기 버튼은 잘 보이게): 제목을 흰 카드 밖 베이지에, 그 위에 진한 알약 버튼 */
+.page-head { display: flex; flex-direction: column; align-items: flex-start; padding: 0 0 14px; }
+.page-head h1 { margin: 0; font-size: 1.25rem; color: var(--text); word-break: keep-all; }
+.page-head > .muted { margin-top: 4px; }
+#view-notes:not(.hidden) > .page-head { grid-column: 1 / -1; }
+.sets-view button.back-pill { display: inline-flex; align-items: center; width: auto; min-height: 34px; margin: 0 0 10px; padding: 5px 15px; border: 0; border-radius: 999px; background: var(--text); color: #fbf6ee; font-size: .85rem; font-weight: 700; text-decoration: none; }
+#view-sets .sets-hero { padding-top: 16px; }
+#view-sets .hero-text h1 { margin: 0; }
+/* 폰: 흰 네모창 없이 베이지 바탕에 바로 글씨, 칸 사이는 가는 줄 (2026-12 사용자). 수행평가 · 수업 중 진한 카드와 버튼은 그대로 */
+@media (max-width: 699px) {
+  body:has(#view-home) #view-home > :is(.home-menu, #climb, #today, #events.wide),
+  body:has(#view-home) main :is(#view-notes, #view-record, #view-series, #view-practice) .card,
+  body:has(#view-home) main #view-sets #set-list > li { background: none; box-shadow: none; border: 0; border-radius: 0; padding-left: 2px; padding-right: 2px; }
+  body:has(#view-home) #view-home > :is(.home-menu, #climb, #today, #events.wide)::before,
+  body:has(#view-home) main #view-sets #set-list > li::before { display: none; }
+  body:has(#view-home) #view-home > :is(.home-menu, #climb, #today),
+  body:has(#view-home) main :is(#view-notes, #view-record, #view-series, #view-practice) .card,
+  body:has(#view-home) main #view-sets #set-list > li { border-top: 1px solid #e6dac6; }
+  body:has(#view-home) #view-home .hm-badge { box-shadow: 0 0 0 2px var(--bg); }
 }

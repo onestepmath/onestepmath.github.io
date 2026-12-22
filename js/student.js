@@ -1174,6 +1174,7 @@ const onList = () => ['view-home', 'view-sets', 'view-series'].some((v) => !$(v)
 const refreshList = () => (!$('view-home').classList.contains('hidden') ? showHome() : !$('view-series').classList.contains('hidden') ? showSeries() : showSets());
 setInterval(async () => {
   if (!onList() || document.visibilityState !== 'visible' || !student) return;
+  document.querySelectorAll('.tk-left').forEach((el) => { el.textContent = leftText(el.dataset.until); });
   try {
     const [sets, tasks] = await Promise.all([api.listOpenSets(), api.listOpenTasks(student.no, student.name, student.pin).catch(() => setCache.tasks)]);
     const key = (xs) => xs.filter((x) => x.live_on).map((x) => x.id + x.live_at).join();
@@ -1207,6 +1208,11 @@ function subSummary(sub) {
   if ((sub.body || '').trim()) parts.push(`글 ${sub.body.trim().length}자`);
   return parts.join(' · ');
 }
+// 마감까지 3시간 안이면 남은 시간 (수업 시간에만 여는 과제)
+function leftText(until) {
+  const m = until ? Math.ceil((Date.parse(until) - Date.now()) / 60e3) : 0;
+  return m > 0 && m <= 180 ? ` · ${m}분 남음` : '';
+}
 function renderTaskCards() {
   const ts = setCache.tasks || [];
   $('task-cards').innerHTML = ts.map((t) => {
@@ -1215,8 +1221,8 @@ function renderTaskCards() {
       : !s.complete ? '<span class="tk-state warn">파일을 다 올리지 못했어요. 다시 내 주세요</span>'
       : `<span class="tk-state ok">✓ ${esc(fmtWhen(s.submitted_at))} 냄 · ${esc(subSummary(s))}</span>`;
     return `<div class="task-card${s?.complete ? ' done' : ''}"><div class="tk-tag">수행평가</div>
-      <strong>${esc(t.title)}</strong><span class="small tk-until">${esc(untilText(t))} · ${t.kinds.map((k) => TASK_KIND[k]).join(' · ')}</span>
-      ${state}<button class="${s?.complete ? 'soft' : 'primary'}" data-task="${esc(t.id)}">${s?.complete ? '다시 내기' : '제출하기'}</button></div>`;
+      <strong>${esc(t.title)}</strong><span class="small tk-until">${esc(untilText(t))}<span class="tk-left" data-until="${esc(t.open_until || '')}">${leftText(t.open_until)}</span><span class="tk-kinds"> · ${t.kinds.map((k) => TASK_KIND[k]).join(' · ')}</span></span>
+      ${state}${t.open_until ? '<span class="tk-hint">끝나기 전에 여유 있게 내세요</span>' : ''}<button class="${s?.complete ? 'soft' : 'primary'}" data-task="${esc(t.id)}">${s?.complete ? '다시 내기' : '제출하기'}</button></div>`;
   }).join('');
 }
 $('task-cards').addEventListener('click', (ev) => {
@@ -1559,25 +1565,17 @@ function renderHome() {
   const ups = speedUps();
   if (ups.length) lines.push(['up', `${ICON_SPARK}빨라졌어요`, `${esc(ups[0].c)} ${fmtX(ups[0].prev)} → ${fmtX(ups[0].now)}${ups.length > 1 ? ` 외 ${ups.length - 1}개` : ''}`, '보기', `go=type&c=${encodeURIComponent(ups[0].c)}`]);
   $('today').classList.toggle('hidden', !homeLoaded);
-  // 폰: 수행평가는 큰 카드 대신 '오늘 할 일' 줄 (안 낸 것은 맨 앞, 낸 것은 맨 뒤에 늘 보임). 태블릿은 카드 그대로
-  const taskLine = (t) => {
-    const s = t.sub, done = !!s?.complete;
-    const sub = done ? '냈어요 ✓' : s ? '파일을 다시 올려 주세요' : esc(untilText(t));
-    return `<button type="button" class="td-line ${done ? 'td-tdone' : 'td-task'}" data-go="go=task&c=${encodeURIComponent(t.id)}"><span class="td-tag">수행평가</span><span class="td-tx">${esc(t.title)}<small>${sub}</small></span><span class="td-go">${done ? '다시 내기' : '제출'} ›</span></button>`;
-  };
-  const tasks = setCache.tasks || [];
-  const todoTasks = tasks.filter((t) => !t.sub?.complete).map(taskLine).join('');
-  const doneTasks = tasks.filter((t) => t.sub?.complete).map(taskLine).join('');
-  const total = lines.length + taskTodo;
-  $('today-body').innerHTML = todoTasks + (lines.length ? lines.map(([k, tag, tx, btn, go]) => `
+  // 폰: 3줄까지, 나머지는 [더 보기] (딱 4줄이면 다 보임)
+  const fold = lines.length > 6;
+  $('today').classList.toggle('fold', fold);
+  $('today-body').innerHTML = lines.length ? lines.map(([k, tag, tx, btn, go]) => `
     <button type="button" class="td-line" data-go="${go}"><span class="td-tag td-${k}">${tag}</span><span class="td-tx">${tx}</span><span class="td-go">${btn} ›</span></button>`).join('')
-    + (total > 3 ? `<button type="button" class="td-more" data-td-more>${tdAll ? '접기 ⌃' : `${total - 3}개 더 보기 ⌄`}</button>` : '')
-    : '<p class="td-done">지금은 할 일을 다 했어요. <span class="muted small">새 문제지가 열리면 여기에 보여요.</span></p>') + doneTasks;
-  $('today-body').dataset.total = total;
+    + (fold ? `<button type="button" class="td-more" data-td-more>${tdAll ? '접기 ⌃' : `${lines.length - 5}개 더 보기 ⌄`}</button>` : '')
+    : '<p class="td-done">지금은 할 일을 다 했어요. <span class="muted small">새 문제지가 열리면 여기에 보여요.</span></p>';
   // 인사 띠
   $('home-main').textContent = `${student.name}님, 오늘도 한 걸음`;
   $('home-sub').textContent = live.length ? '지금 수업 중이에요 · 아래 [수업 들어가기]를 눌러요'
-    : taskTodo ? `낼 수행평가가 ${taskTodo}개 있어요` : lines.length ? `오늘 할 일 ${lines.filter((l) => l[0] !== 'up').length || 1}가지가 있어요` : '오늘 할 일을 다 했어요';
+    : taskTodo ? '지금 수행평가를 낼 수 있어요' : lines.length ? `오늘 할 일 ${lines.filter((l) => l[0] !== 'up').length || 1}가지가 있어요` : '오늘 할 일을 다 했어요';
   const subj = localStorage.getItem(SUBJECT_KEY);
   $('home-art').innerHTML = heroArt(subj && SUBJECTS.includes(subj) ? subj : 'all');
   // 메뉴 안내 글
@@ -1865,10 +1863,10 @@ function speedRow(sp) {
   return `<div class="sp-top"><span class="cl-lab">풀이 속도</span><span class="sp-badge${tier}"><i>${animalIc(sp.cur)}</i>${nm(sp.cur)} · ${sp.cur}등급${sp.cur <= 2 ? '<span class="shine"></span>' : ''}</span>${up ? TREND_UP : ''}${pill}${rank}</div>
     <div class="sp-lad">${lad}</div><div class="sp-line muted">${line}</div>`;
 }
-function climbSvg(f, g = null, ring = '') {   // g: 속도 등급이 있으면 내 점 대신 그 동물이 오름 (사용자 아이디어)
-  const X = (x) => 14 + (x - 12) * 7.3, Y = (y) => 8 + (y - 14) * 2.75;
+function climbSvg(f, g = null, ring = '', flat = false) {   // flat: 폰 인사말 아래 납작한 산길   // g: 속도 등급이 있으면 내 점 대신 그 동물이 오름 (사용자 아이디어)
+  const X = (x) => 14 + (x - 12) * 7.3, Y = (y) => (flat ? 14 + (y - 14) * 1.05 : 8 + (y - 14) * 2.75);
   const d = 'M' + LOGO_PTS.map(([x, y]) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(' L');
-  return `<svg class="climb-svg" viewBox="0 0 320 128" aria-hidden="true">
+  return `<svg class="climb-svg" viewBox="0 0 320 ${flat ? 76 : 128}" aria-hidden="true">
     <defs><linearGradient id="cl-gold" x1="0" x2="1"><stop offset="0" stop-color="#b9895a"/><stop offset="1" stop-color="#e2b864"/></linearGradient></defs>
     <path class="cl-trail" d="${d}"/><path class="cl-done" d="${d}" data-f="${f}"/><g class="cl-stops"></g>
     <circle class="cl-top" cx="${X(52)}" cy="${Y(14)}" r="6"/>${g ? `<g class="cl-me cl-me-an${ring}">${g === 1 ? '<circle r="20" class="cl-halo"/>' : ''}<circle r="13"/><g class="cl-me-ic" transform="translate(-9.6 -9.6) scale(.8)">${animalOf(g)[1]}</g></g>`
@@ -1949,7 +1947,7 @@ function renderClimb() {
     <button type="button" class="climb-main" aria-expanded="${climbOpen}">
       <div class="climb-head"><b>한 걸음 등산로</b><span class="muted small">${m.sem.name}${mi ? ` · ${mi + 1}번째 산` : ''}${m.peaks ? ` · 지난 학기 오른 산 ${m.peaks}개` : ''}</span><span class="climb-total"><b>${m.total.toLocaleString()}</b> 걸음</span></div>
       ${arrived ? `<div class="climb-arrive">${ICON_SPARK}${arrived}</div>` : ''}
-      ${climbSvg(null, sp.cur, ringOf(sp))}
+      ${climbSvg(null, sp.cur, ringOf(sp), matchMedia('(max-width: 699px)').matches)}
       <div class="climb-sub">${top ? '정상에 올랐어요! 걸음은 계속 쌓여요' : `${mName}${reached ? `${reached}번째 쉼터 지남 · ` : ''}${next === CLIMB_TOP ? '정상' : `${CLIMB_STOPS.indexOf(next) + 1}번째 쉼터`}까지 <b>${next - here}걸음</b>`}
         <span class="muted"> · 이번 주 +${m.week}</span></div>
     </button>
@@ -1966,7 +1964,6 @@ function renderClimb() {
 $('climb').addEventListener('click', (ev) => {
   if (!ev.target.closest('.climb-main')) return;
   climbOpen = !climbOpen;
-  if (climbOpen) $('events').classList.remove('wide');
   $('climb').querySelector('.climb-more').classList.toggle('hidden', !climbOpen);
   $('climb').querySelector('.climb-main').setAttribute('aria-expanded', climbOpen);
 });
@@ -1980,8 +1977,7 @@ function goRecType(cat) {
 const goHandler = (ev) => {
   const b = ev.target.closest('[data-go]'); if (!b) return;
   const p = new URLSearchParams(b.dataset.go), c = p.get('c');
-  if (p.get('go') === 'task') openTask(setCache.tasks.find((t) => t.id === c));
-  else if (p.get('go') === 'todo') { doneFilter = 'todo'; showSets(); }
+  if (p.get('go') === 'todo') { doneFilter = 'todo'; showSets(); }
   else if (p.get('go') === 'series') { serUnit = c; serSubj = p.get('sj') || serSubj; showSeries(); }
   else if (p.get('go') === 'twin') startTwins();
   else if (p.get('go') === 'wrong') openGallery(c);
@@ -1994,13 +1990,13 @@ $('today-body').addEventListener('click', goHandler);
 $('today-body').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-td-more]'); if (!b) return;
   tdAll = !tdAll; $('today').classList.toggle('all', tdAll);
-  b.textContent = tdAll ? '접기 ⌃' : `${$('today-body').dataset.total - 3}개 더 보기 ⌄`;
+  b.textContent = tdAll ? '접기 ⌃' : `${$('today-body').querySelectorAll('.td-line').length - 5}개 더 보기 ⌄`;
 });
 // 폰: 디데이 칸은 접혀 있다가 누르면 펼침, 제목을 누르면 다시 접힘 (태블릿은 늘 펼침)
 $('events').addEventListener('click', (ev) => {
   if (!matchMedia('(max-width: 699px)').matches) return;
   const box = $('events');
-  if (!box.classList.contains('wide')) { ev.stopPropagation(); box.classList.add('wide'); if (climbOpen) $('climb').querySelector('.climb-main').click(); }
+  if (!box.classList.contains('wide')) { ev.stopPropagation(); box.classList.add('wide'); }
   else if (ev.target.closest('.ev-h')) box.classList.remove('wide');
 }, true);
 $('ev-body').addEventListener('click', (ev) => { if (ev.target.closest('[data-ev-more]')) { evMore = !evMore; renderEvents(); return; } const o = ev.target.closest('[data-ev-open]'); if (o) { evOpen = evOpen === o.dataset.evOpen ? null : o.dataset.evOpen; renderEvents(); return; } goHandler(ev); });

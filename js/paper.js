@@ -28,7 +28,7 @@ const conv = (s, map, italic) => [...s].map((c) => {
 // 분수 a/b → 위아래 분수 (2026-12 사용자 요청: 1/3 대신 시험지 같은 분수)
 // n(A)/n(S) · V(X)/n 처럼 글자 + 괄호(함수 꼴)도 한 덩어리
 // 위·아래는 숫자 · 문자 · 첨자 · √ 덩어리 또는 괄호 하나 (괄호는 벗김: (n+1)/2 → n+1 위, 2 아래)
-const ATOM = String.raw`(?:[A-Za-z]\([^()]*\)|\([^()]*\)!?|[√−-]?[0-9A-Za-zσμπ.\u0304\u0302\u202f⁰¹²³⁴⁵⁶⁷⁸⁹ⁿₙᵣₖ₀₁₂₃₄₅₆₇₈₉ₘₚ₊₋]+!?)`;   // 059: 5!/(2! × 2!) · n!/(n − r)! 도 분수로
+const ATOM = String.raw`(?:[A-Za-z]\([^()]*\)|\([^()]*\)!?|[√−-]?[0-9A-Za-zσμπ.\u0304\u0302\u202f⁰¹²³⁴⁵⁶⁷⁸⁹ⁿₙᵣₖ₀₁₂₃₄₅₆₇₈₉ₘₚ₊₋\uE000-\uF8FF]+!?)`;   // 059: 5!/(2! × 2!) · n!/(n − r)! 도 분수로
 const FRAC = new RegExp(`(${ATOM})/(${ATOM})`, 'g');
 const unwrap = (t) => (/^\(.*\)$/.test(t) ? t.slice(1, -1) : t);
 // 근호 (2026-12 사용자 요청: 루트 기호를 교과서처럼) √n · √100 → 윗줄 아래에 n
@@ -87,10 +87,16 @@ function stretchDelims(html) {
   }
   return ps.join('');
 }
+// 로그의 밑처럼 아래 첨자 문자가 없는 것: log_{b} · log_{1/2} → 아래 첨자 (분수 처리 전에 한 글자로 빼 두었다가 되돌림)
+const withSub = (str, run) => {
+  const bag = [];
+  const out = run(String(str ?? '').replace(/_\{([^{}]*)\}/g, (_, x) => String.fromCharCode(0xE000 + bag.push(x) - 1)));
+  return bag.length ? out.replace(/[\uE000-\uF8FF]/g, (c) => `<sub class="ix">${run(bag[c.charCodeAt(0) - 0xE000] ?? '')}</sub>`) : out;
+};
 // 시험지 글씨(문자 기울임 · 첨자) + 분수
-export const mathText = (str) => fracWith(str, plainMath);
+export const mathText = (str) => withSub(str, (s) => fracWith(s, plainMath));
 // 분수만 (교사 화면 · 답 표시처럼 보통 글씨인 곳)
-export const fracText = (str) => fracWith(str, esc);
+export const fracText = (str) => withSub(str, (s) => fracWith(s, esc));
 // 해설 · 힌트: 한 줄씩. '@g …' 줄은 그래프 (js/graph.js)
 export const expHtml = (t) => String(t).split('\n').map((l) => (/^\s*@g\s/.test(l) ? graphSvg(l.replace(/^\s*@g\s+/, '')) : (l.trim() ? `<p>${mathText(l)}</p>` : ''))).join('');
 

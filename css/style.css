@@ -2802,3 +2802,7 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 
 /* 해설 속 그래프 (js/graph.js) */
 .exp-graph { display: block; width: 100%; max-width: 18em; margin: .4em auto; }
+
+/* 로그의 밑 log_{1/2} */
+sub.ix, .q sub.ix, .paper-text sub.ix, .pv-paper sub.ix { font-size: .68em; line-height: 1; vertical-align: -.4em; }
+sub.ix .frac { font-size: 1em; line-height: 1.05; }

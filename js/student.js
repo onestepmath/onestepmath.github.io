@@ -1,9 +1,9 @@
 import { api, isDemo, demoByUrl } from './api.js?v=74';
-import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=20';
+import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=21';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { earnedBadges, renderBadges } from './badges.js?v=1';
-import { conceptHtml } from './concept.js?v=12';
+import { conceptHtml } from './concept.js?v=13';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
 import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=30';

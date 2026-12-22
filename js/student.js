@@ -1519,6 +1519,7 @@ function renderEvents() {
   $('ev-body').innerHTML = list.map(row).join('') + more + acts;
 }
 
+let tdAll = false;
 function renderHome() {
   renderClimb();
   renderEvents();
@@ -1551,16 +1552,28 @@ function renderHome() {
   const ex = evExam();
   if (ex && ex.n <= 14) {
     const w = evWeak(ex);
-    if (w.length) lines.unshift(['exam', '시험 대비', `${esc(ex.title)} ${ddLabel(ex.n)} · ${w.slice(0, 2).map((x) => esc(x.c)).join(' · ')}${w.length > 2 ? ` 외 ${w.length - 2}개` : ''}`, w[0].p ? '연습' : '보기', `go=${w[0].p ? 'prac' : 'type'}&c=${encodeURIComponent(w[0].c)}`]);
+    if (w.length) lines.unshift(['exam', '시험 대비', `<span class="td-exn">${esc(ex.title)} ${ddLabel(ex.n)} · </span>${w.slice(0, 2).map((x) => esc(x.c)).join(' · ')}${w.length > 2 ? ` 외 ${w.length - 2}개` : ''}`, w[0].p ? '연습' : '보기', `go=${w[0].p ? 'prac' : 'type'}&c=${encodeURIComponent(w[0].c)}`]);
   }
   const sr = serRecs()[0];
   if (sr) lines.push(['ser', '단원 문제집', `${esc(sr.u.unit)} · ${SERIES[sr.u.rec].name}${sr.u.next.series_no ? ` · ${sr.u.next.series_no}회` : ''}`, '풀기', `go=series&c=${encodeURIComponent(sr.u.unit)}&sj=${encodeURIComponent(sr.sj)}`]);
   const ups = speedUps();
   if (ups.length) lines.push(['up', `${ICON_SPARK}빨라졌어요`, `${esc(ups[0].c)} ${fmtX(ups[0].prev)} → ${fmtX(ups[0].now)}${ups.length > 1 ? ` 외 ${ups.length - 1}개` : ''}`, '보기', `go=type&c=${encodeURIComponent(ups[0].c)}`]);
   $('today').classList.toggle('hidden', !homeLoaded);
-  $('today-body').innerHTML = lines.length ? lines.map(([k, tag, tx, btn, go]) => `
+  // 폰: 수행평가는 큰 카드 대신 '오늘 할 일' 줄 (안 낸 것은 맨 앞, 낸 것은 맨 뒤에 늘 보임). 태블릿은 카드 그대로
+  const taskLine = (t) => {
+    const s = t.sub, done = !!s?.complete;
+    const sub = done ? '냈어요 ✓' : s ? '파일을 다시 올려 주세요' : esc(untilText(t));
+    return `<button type="button" class="td-line ${done ? 'td-tdone' : 'td-task'}" data-go="go=task&c=${encodeURIComponent(t.id)}"><span class="td-tag">수행평가</span><span class="td-tx">${esc(t.title)}<small>${sub}</small></span><span class="td-go">${done ? '다시 내기' : '제출'} ›</span></button>`;
+  };
+  const tasks = setCache.tasks || [];
+  const todoTasks = tasks.filter((t) => !t.sub?.complete).map(taskLine).join('');
+  const doneTasks = tasks.filter((t) => t.sub?.complete).map(taskLine).join('');
+  const total = lines.length + taskTodo;
+  $('today-body').innerHTML = todoTasks + (lines.length ? lines.map(([k, tag, tx, btn, go]) => `
     <button type="button" class="td-line" data-go="${go}"><span class="td-tag td-${k}">${tag}</span><span class="td-tx">${tx}</span><span class="td-go">${btn} ›</span></button>`).join('')
-    : '<p class="td-done">지금은 할 일을 다 했어요. <span class="muted small">새 문제지가 열리면 여기에 보여요.</span></p>';
+    + (total > 3 ? `<button type="button" class="td-more" data-td-more>${tdAll ? '접기 ⌃' : `${total - 3}개 더 보기 ⌄`}</button>` : '')
+    : '<p class="td-done">지금은 할 일을 다 했어요. <span class="muted small">새 문제지가 열리면 여기에 보여요.</span></p>') + doneTasks;
+  $('today-body').dataset.total = total;
   // 인사 띠
   $('home-main').textContent = `${student.name}님, 오늘도 한 걸음`;
   $('home-sub').textContent = live.length ? '지금 수업 중이에요 · 아래 [수업 들어가기]를 눌러요'
@@ -1953,6 +1966,7 @@ function renderClimb() {
 $('climb').addEventListener('click', (ev) => {
   if (!ev.target.closest('.climb-main')) return;
   climbOpen = !climbOpen;
+  if (climbOpen) $('events').classList.remove('wide');
   $('climb').querySelector('.climb-more').classList.toggle('hidden', !climbOpen);
   $('climb').querySelector('.climb-main').setAttribute('aria-expanded', climbOpen);
 });
@@ -1966,7 +1980,8 @@ function goRecType(cat) {
 const goHandler = (ev) => {
   const b = ev.target.closest('[data-go]'); if (!b) return;
   const p = new URLSearchParams(b.dataset.go), c = p.get('c');
-  if (p.get('go') === 'todo') { doneFilter = 'todo'; showSets(); }
+  if (p.get('go') === 'task') openTask(setCache.tasks.find((t) => t.id === c));
+  else if (p.get('go') === 'todo') { doneFilter = 'todo'; showSets(); }
   else if (p.get('go') === 'series') { serUnit = c; serSubj = p.get('sj') || serSubj; showSeries(); }
   else if (p.get('go') === 'twin') startTwins();
   else if (p.get('go') === 'wrong') openGallery(c);
@@ -1974,6 +1989,20 @@ const goHandler = (ev) => {
   else goRecType(c);
 };
 $('today-body').addEventListener('click', goHandler);
+// 폰: 오늘 할 일은 3줄까지, 나머지는 [더 보기] (태블릿은 늘 다 보임)
+
+$('today-body').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-td-more]'); if (!b) return;
+  tdAll = !tdAll; $('today').classList.toggle('all', tdAll);
+  b.textContent = tdAll ? '접기 ⌃' : `${$('today-body').dataset.total - 3}개 더 보기 ⌄`;
+});
+// 폰: 디데이 칸은 접혀 있다가 누르면 펼침, 제목을 누르면 다시 접힘 (태블릿은 늘 펼침)
+$('events').addEventListener('click', (ev) => {
+  if (!matchMedia('(max-width: 699px)').matches) return;
+  const box = $('events');
+  if (!box.classList.contains('wide')) { ev.stopPropagation(); box.classList.add('wide'); if (climbOpen) $('climb').querySelector('.climb-main').click(); }
+  else if (ev.target.closest('.ev-h')) box.classList.remove('wide');
+}, true);
 $('ev-body').addEventListener('click', (ev) => { if (ev.target.closest('[data-ev-more]')) { evMore = !evMore; renderEvents(); return; } const o = ev.target.closest('[data-ev-open]'); if (o) { evOpen = evOpen === o.dataset.evOpen ? null : o.dataset.evOpen; renderEvents(); return; } goHandler(ev); });
 $('hm-sets').addEventListener('click', () => { doneFilter = 'all'; showSets(); });
 $('hm-note').addEventListener('click', () => showNotes());

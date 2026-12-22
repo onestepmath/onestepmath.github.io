@@ -2,6 +2,7 @@ import { api, isDemo, demoByUrl } from './api.js?v=74';
 import { problemHtml, bodyHtml, mathText, fracText } from './paper.js?v=16';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
+import { earnedBadges, renderBadges } from './badges.js?v=1';
 import { conceptHtml } from './concept.js?v=8';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
@@ -125,6 +126,7 @@ function resetNewBox() {
 for (const id of ['in-no', 'in-name']) $(id).addEventListener('input', () => { if (pendingNew) resetNewBox(); });
 
 function logout() {
+  renderBadges($('badges'), null);
   if (inSolve()) { tStop(); saveDraft(); leaveClass(); }
   sessionStorage.removeItem(PIN_KEY);
   localStorage.removeItem(PIN_KEEP_KEY);
@@ -1533,7 +1535,25 @@ function renderEvents() {
 }
 
 let tdAll = false;
+// 뱃지에 쓰는 값 (모두 이미 불러온 기록)
+function badgeValues() {
+  const days = new Map();
+  for (const [at, solved, correct, submit] of lastSteps || []) {
+    const k = kstDay(at), x = days.get(k) || [0, 0];
+    x[0] += solved + correct; x[1] += submit ? 1 : 0; days.set(k, x);
+  }
+  const steps = [...days.values()].reduce((a, [n, sub]) => a + Math.min(STEP_DAY_MAX, n + STEP_SUBMIT * sub), 0);
+  const keep = serSubj; let stair = 0;
+  for (const sj of new Set(serSets().map(subjOf))) { serSubj = sj; for (const u of serUnits()) stair += u.st.filter((x) => x?.pass).length; }
+  serSubj = keep;
+  return {
+    steps, days: days.size, stair, faster: speedUps().length,
+    perfect: [...setCache.done.values()].filter((t) => t.some((a) => a.total > 0 && a.score >= a.total)).length,
+    wrong: (lastNote || []).filter(noteSolved).length,
+  };
+}
 function renderHome() {
+  if (homeLoaded && student) renderBadges($('badges'), earnedBadges(badgeValues(), `math-quiz-badges-${isDemo ? 'demo-' : ''}${student.no}`));
   renderClimb();
   renderEvents();
   renderLive();

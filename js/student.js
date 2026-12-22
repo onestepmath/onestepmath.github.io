@@ -1553,7 +1553,7 @@ function renderHome() {
       const pSp = speed.find((x) => pracHas(x.c));
       lines.push(['speed', '속도 연습', fewNames(speed), pSp ? '연습' : '보기', pSp ? `go=prac&c=${encodeURIComponent(pSp.c)}` : `go=type&c=${encodeURIComponent(speed[0].c)}`]);
     }
-    if (miss.length) lines.push(['miss', '실수 줄이기', fewNames(miss), '보기', `go=type&c=${encodeURIComponent(miss[0].c)}`]);
+    if (miss.length) lines.push(['miss', '실수 주의', fewNames(miss), '보기', `go=type&c=${encodeURIComponent(miss[0].c)}`]);
   }
   const ex = evExam();
   if (ex && ex.n <= 14) {
@@ -1561,9 +1561,9 @@ function renderHome() {
     if (w.length) lines.unshift(['exam', '시험 대비', `<span class="td-exn">${esc(ex.title)} ${ddLabel(ex.n)} · </span>${w.slice(0, 2).map((x) => esc(x.c)).join(' · ')}${w.length > 2 ? ` 외 ${w.length - 2}개` : ''}`, w[0].p ? '연습' : '보기', `go=${w[0].p ? 'prac' : 'type'}&c=${encodeURIComponent(w[0].c)}`]);
   }
   const sr = serRecs()[0];
-  if (sr) lines.push(['ser', '단원 문제집', `${esc(sr.u.unit)} · ${SERIES[sr.u.rec].name}${sr.u.next.series_no ? ` · ${sr.u.next.series_no}회` : ''}`, '풀기', `go=series&c=${encodeURIComponent(sr.u.unit)}&sj=${encodeURIComponent(sr.sj)}`]);
+  if (sr) lines.push(['ser', '문제집', `${esc(sr.u.unit)} · ${SERIES[sr.u.rec].name}${sr.u.next.series_no ? ` · ${sr.u.next.series_no}회` : ''}`, '풀기', `go=series&c=${encodeURIComponent(sr.u.unit)}&sj=${encodeURIComponent(sr.sj)}`]);
   const ups = speedUps();
-  if (ups.length) lines.push(['up', `${ICON_SPARK}빨라졌어요`, `${esc(ups[0].c)} ${fmtX(ups[0].prev)} → ${fmtX(ups[0].now)}${ups.length > 1 ? ` 외 ${ups.length - 1}개` : ''}`, '보기', `go=type&c=${encodeURIComponent(ups[0].c)}`]);
+  if (ups.length) lines.push(['up', '속도 향상', `${esc(ups[0].c)} ${fmtX(ups[0].prev)} → ${fmtX(ups[0].now)}${ups.length > 1 ? ` 외 ${ups.length - 1}개` : ''}`, '보기', `go=type&c=${encodeURIComponent(ups[0].c)}`]);
   $('today').classList.toggle('hidden', !homeLoaded);
   // 폰: 3줄까지, 나머지는 [더 보기] (딱 4줄이면 다 보임)
   const fold = lines.length > 6;

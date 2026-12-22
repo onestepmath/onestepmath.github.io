@@ -2688,7 +2688,7 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 }
 /* 폰 첫 화면 D-day · 인사말 글씨체: 고운바탕 (2026-12 사용자: 다른 글씨체) */
 @media (max-width: 699px) {
-  body:has(#view-home) #view-home :is(#home-main, #events:not(.wide) .ev-d, #events:not(.wide) .ev-tx b, #events:not(.wide) .ev-tx) { font-family: "Gowun Batang", "Noto Serif KR", "Nanum Myeongjo", serif; letter-spacing: -.01em; }
+  body:has(#view-home) #view-home :is(#home-main, #events:not(.wide) .ev-d, #events:not(.wide) .ev-tx b, #events:not(.wide) .ev-tx) { font-family: "DdayPretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; letter-spacing: -.01em; }
   body:has(#view-home) #view-home #events:not(.wide) .ev-tx b { font-size: 1.3rem; font-weight: 700; }
 }
 /* 폰 첫 화면: 일정이 있으면 인사말 자리에 D-day, 오른쪽에 과목 그림 (2026-12 사용자) */
@@ -2697,11 +2697,21 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
   body:has(#view-home) #view-home:has(> #events:not(.hidden):not(.wide)) > .sets-hero { position: absolute; top: 14px; right: 0; margin: 0; padding: 0; min-height: 0; pointer-events: none; }
   body:has(#view-home) #view-home:has(> #events:not(.hidden)) .sets-hero .hero-text { display: none; }
   body:has(#view-home) #view-home:has(> #events.wide) > .sets-hero { display: none; }
-  body:has(#view-home) #view-home > #events:not(.wide) { min-height: 74px; display: flex; flex-direction: column; justify-content: center; margin: 12px 0 10px; padding: 0 92px 0 2px; }
+  body:has(#view-home) #view-home > #events:not(.wide) { min-height: 74px; display: flex; flex-direction: column; justify-content: center; margin: 12px 0 10px; padding: 0 82px 0 0; }
   body:has(#view-home) #view-home > #events:not(.wide) .ev-tx > * { white-space: normal; }
   body:has(#view-home) #view-home > #events:not(.wide) .ev-tx b { line-height: 1.3; word-break: keep-all; }
 }
 @media (max-width: 699px) {
-  body:has(#view-home) #view-home #events:not(.wide) .ev-row:first-of-type .ev-d b { font-family: "Gowun Batang", "Noto Serif KR", serif; font-size: 1.55rem; font-weight: 700; }
+  body:has(#view-home) #view-home #events:not(.wide) .ev-row:first-of-type .ev-d b { font-family: "DdayPretendard", "Malgun Gothic", sans-serif; font-size: 26px; font-weight: 800; color: #C2592B; }
   body:has(#view-home) #view-home:has(.live-card, .task-card:not(.done)) #events:not(.wide) .ev-row:first-of-type .ev-d b { font-size: 1rem; }
 }
+/* 오늘 할 일: 이름표 폭을 같게 해서 글 시작 위치를 맞춤 (2026-12 사용자) */
+.td-line .td-tag { width: 5.8em; box-sizing: border-box; justify-content: center; padding-left: 0; padding-right: 0; white-space: nowrap; }
+@media (max-width: 699px) {
+  body:has(#view-home) #view-home #events:not(.wide) .ev-row:first-of-type .ev-tx b { font-size: 20px; font-weight: 700; color: #3D2E24; }
+  body:has(#view-home) #view-home #events:not(.wide) .ev-row:first-of-type .ev-tx > span { font-size: 13px; font-weight: 500; color: #8A7968; }
+}
+/* D-day 전용 글꼴: 이름을 따로 두어 앱의 다른 글씨는 그대로 (Pretendard, OFL) */
+@font-face { font-family: "DdayPretendard"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-Medium.subset.woff2") format("woff2"); }
+@font-face { font-family: "DdayPretendard"; font-weight: 700; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-Bold.subset.woff2") format("woff2"); }
+@font-face { font-family: "DdayPretendard"; font-weight: 800; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-ExtraBold.subset.woff2") format("woff2"); }

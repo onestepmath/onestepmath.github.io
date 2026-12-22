@@ -1666,7 +1666,7 @@ function renderSeries() {
   const u = units.find((x) => x.unit === serUnit) || null;
   if (!u) serUnit = null;
   $('ser-title').textContent = u ? u.unit : serSubj || '단원 문제집';
-  $('ser-back').textContent = u ? '‹ 단원 목록' : serSubj ? '‹ 과목' : '처음 화면';
+  $('ser-back').textContent = u ? '‹ 단원 목록' : serSubj ? '‹ 과목' : '‹ 처음 화면';
   $('ser-sub').classList.toggle('hidden', !!serSubj);
   if (!all.length) { $('ser-main').innerHTML = '<div class="card"><p class="muted">아직 단원 문제집이 없어요. 선생님이 열면 여기에 보여요.</p></div>'; return; }
   if (!serSubj) {   // 과목 고르기
@@ -1863,10 +1863,10 @@ function speedRow(sp) {
   return `<div class="sp-top"><span class="cl-lab">풀이 속도</span><span class="sp-badge${tier}"><i>${animalIc(sp.cur)}</i>${nm(sp.cur)} · ${sp.cur}등급${sp.cur <= 2 ? '<span class="shine"></span>' : ''}</span>${up ? TREND_UP : ''}${pill}${rank}</div>
     <div class="sp-lad">${lad}</div><div class="sp-line muted">${line}</div>`;
 }
-function climbSvg(f, g = null, ring = '', flat = false) {   // flat: 폰 인사말 아래 납작한 산길   // g: 속도 등급이 있으면 내 점 대신 그 동물이 오름 (사용자 아이디어)
-  const X = (x) => 14 + (x - 12) * 7.3, Y = (y) => (flat ? 14 + (y - 14) * 1.05 : 8 + (y - 14) * 2.75);
+function climbSvg(f, g = null, ring = '') {   // g: 속도 등급이 있으면 내 점 대신 그 동물이 오름 (사용자 아이디어)
+  const X = (x) => 14 + (x - 12) * 7.3, Y = (y) => 8 + (y - 14) * 2.75;
   const d = 'M' + LOGO_PTS.map(([x, y]) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(' L');
-  return `<svg class="climb-svg" viewBox="0 0 320 ${flat ? 76 : 128}" aria-hidden="true">
+  return `<svg class="climb-svg" viewBox="0 0 320 128" aria-hidden="true">
     <defs><linearGradient id="cl-gold" x1="0" x2="1"><stop offset="0" stop-color="#b9895a"/><stop offset="1" stop-color="#e2b864"/></linearGradient></defs>
     <path class="cl-trail" d="${d}"/><path class="cl-done" d="${d}" data-f="${f}"/><g class="cl-stops"></g>
     <circle class="cl-top" cx="${X(52)}" cy="${Y(14)}" r="6"/>${g ? `<g class="cl-me cl-me-an${ring}">${g === 1 ? '<circle r="20" class="cl-halo"/>' : ''}<circle r="13"/><g class="cl-me-ic" transform="translate(-9.6 -9.6) scale(.8)">${animalOf(g)[1]}</g></g>`
@@ -1947,7 +1947,7 @@ function renderClimb() {
     <button type="button" class="climb-main" aria-expanded="${climbOpen}">
       <div class="climb-head"><b>한 걸음 등산로</b><span class="muted small">${m.sem.name}${mi ? ` · ${mi + 1}번째 산` : ''}${m.peaks ? ` · 지난 학기 오른 산 ${m.peaks}개` : ''}</span><span class="climb-total"><b>${m.total.toLocaleString()}</b> 걸음</span></div>
       ${arrived ? `<div class="climb-arrive">${ICON_SPARK}${arrived}</div>` : ''}
-      ${climbSvg(null, sp.cur, ringOf(sp), matchMedia('(max-width: 699px)').matches)}
+      ${climbSvg(null, sp.cur, ringOf(sp))}
       <div class="climb-sub">${top ? '정상에 올랐어요! 걸음은 계속 쌓여요' : `${mName}${reached ? `${reached}번째 쉼터 지남 · ` : ''}${next === CLIMB_TOP ? '정상' : `${CLIMB_STOPS.indexOf(next) + 1}번째 쉼터`}까지 <b>${next - here}걸음</b>`}
         <span class="muted"> · 이번 주 +${m.week}</span></div>
     </button>
@@ -2383,7 +2383,7 @@ function renderPracList(focus = null) {
   let u = flat ? tree[0] : tree.find((x) => (x.unit || '') === pracUnit) || null;
   if (!u) pracUnit = null;
   $('pr-title').textContent = u && !flat ? u.unit : pracSubj || '유형별 연습';
-  $('pr-back').textContent = u && !flat ? '‹ 단원 목록' : pracSubj ? '‹ 과목' : '처음 화면';
+  $('pr-back').textContent = u && !flat ? '‹ 단원 목록' : pracSubj ? '‹ 과목' : '‹ 처음 화면';
   $('pr-sub').textContent = '유형을 고르면 한 문제씩 나와요 · 횟수 제한 없음 · 처음 낸 답이 성취도에 들어가요';
   $('pr-sub').classList.toggle('hidden', !!pracSubj);
   if (!pracSubj) {   // 과목 고르기 (단원 문제집과 같게 4과목 늘 보임)
@@ -2516,7 +2516,7 @@ async function startChallenge(setId, title, from = 'sets') {
   cs = { setId, title, from, list: [], done: 0, ok: 0, last: null, stage: 0 };
   show('view-practice');
   $('pr-title').textContent = title;
-  $('pr-back').textContent = '뒤로'; $('pr-sub').classList.remove('hidden');
+  $('pr-back').textContent = '‹ 뒤로'; $('pr-sub').classList.remove('hidden');
   $('pr-sub').textContent = '';
   $('pr-main').innerHTML = '<div class="card"><p class="muted">불러오는 중…</p></div>';
   try { cs.list = await api.getChallenges(setId, student.no, student.name, student.pin); }

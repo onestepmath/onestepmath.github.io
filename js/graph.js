@@ -1,11 +1,12 @@
 // 해설 · 힌트 속 작은 그래프. 글 한 줄로 적으면 앱이 그려 줌 (답이 공개 저장소에 그림으로 남지 않게)
 //   @g x -3 4 ; y -1 7 ; x^2 ; x+2 ; 점 -1,1 2,4
 // 식: 숫자 x + - * / ^ ( ) abs( ) sqrt( ). 곱하기는 * 를 꼭 씀. 앞에 ~ 를 붙이면 점선. '빈점'은 속이 빈 점
-const FUNCS = { abs: Math.abs, sqrt: Math.sqrt };
+//     log( ) log2( ) log3( )도 됨. '세로 3 -1' = 세로 점선 x = 3, x = -1 (점근선 · 대칭축)
+const FUNCS = { abs: Math.abs, sqrt: Math.sqrt, log: Math.log10, log2: Math.log2, log3: (x) => Math.log(x) / Math.log(3) };
 
 // eval을 쓰지 않는 작은 식 읽기
 function compile(src) {
-  const t = src.replace(/\s+/g, '').match(/abs|sqrt|\d+(\.\d+)?|[x+\-*/^()]|./g) || [];
+  const t = src.replace(/\s+/g, '').match(/abs|sqrt|log[23](?=\()|log|\d+(\.\d+)?|[x+\-*/^()]|./g) || [];
   let i = 0;
   const take = (c) => { if (t[i] !== c) throw new Error('식'); i++; };
   const sum = () => { let a = term(); while (t[i] === '+' || t[i] === '-') { const l = a, op = t[i++], r = term(); a = op === '+' ? (x) => l(x) + r(x) : (x) => l(x) - r(x); } return a; };
@@ -33,14 +34,15 @@ const num = (v) => String(v).replace('-', '−');
 export function graphSvg(spec) {
   try {
     let xr = [-4, 4], yr = [-4, 4];
-    const curves = [], pts = [];
+    const curves = [], pts = [], verts = [];
     for (const part of spec.split(';').map((s) => s.trim()).filter(Boolean)) {
       const [head, ...rest] = part.split(/\s+/);
       if ((head === 'x' || head === 'y') && rest.length === 2 && rest.every((v) => Number.isFinite(Number(v)))) {
         if (head === 'x') xr = rest.map(Number); else yr = rest.map(Number);
       } else if (head === '점' || head === '빈점') {
         for (const p of rest) { const [a, b] = p.split(',').map(Number); if (Number.isFinite(a) && Number.isFinite(b)) pts.push([a, b, head === '빈점']); }
-      } else curves.push({ f: compile(part.replace(/^~/, '')), dash: part.startsWith('~') });
+      } else if (head === '세로') verts.push(...rest.map(Number).filter((v) => v >= xr[0] && v <= xr[1]));
+      else curves.push({ f: compile(part.replace(/^~/, '')), dash: part.startsWith('~') });
     }
     const W = 320, H = 260, m = 14, [x0, x1] = xr, [y0, y1] = yr;
     if (!(x1 > x0 && y1 > y0) || !curves.length) return '';
@@ -56,7 +58,7 @@ export function graphSvg(spec) {
       const line = flat(c);
       for (let i = 0; i <= 480; i++) { const y = c.f(x0 + (x1 - x0) * i / 480); if (Number.isFinite(y) && y >= y0 && y <= y1) dots.push([m + (W - 2 * m) * i / 480, Y(y), line ? .4 : 1]); }
     }
-    for (let y = m; y <= H - m; y += 3) dots.push([X(ax), y, .5]);
+    for (let y = m; y <= H - m; y += 3) for (const v of [ax, ...verts]) dots.push([X(v), y, .5]);
     for (let x = m; x <= W - m; x += 3) dots.push([x, Y(ay), .5]);
     const place = (t, cand) => {   // cand = [[왼쪽 x, 글자 밑줄 y], …]
       const w = t.length * 9.6; let best = null;
@@ -73,6 +75,11 @@ export function graphSvg(spec) {
     let names = '';
     for (const [a, b] of pts) { const t = `(${num(a)}, ${num(b)})`, w = t.length * 9.6, px = X(a), py = Y(b); names += place(t, [[px + 8, py + 19], [px - 8 - w, py + 19], [px + 8, py - 8], [px - 8 - w, py - 8]]); }
     for (const c of curves) if (flat(c)) { const h = c.f(x0), t = `y = ${num(h)}`, w = t.length * 9.6, ly = Y(h); names += place(t, [-5, 18].flatMap((d) => [[X(x0) + 2, ly + d], [X(ax) + 8, ly + d], [X(x1) - w - 2, ly + d], [X(ax) - w - 8, ly + d]])); }
+    for (const v of verts) {
+      const t = `x = ${num(v)}`, w = t.length * 9.6;
+      names += place(t, [Y(y1) + 12, Y(y0) - 4].flatMap((y) => [[X(v) + 5, y], [X(v) - w - 5, y]]));
+      if (v !== ax) s += `<path d="M${X(v)} ${Y(y0)}V${Y(y1)}" stroke="#d9614f" stroke-width="2" stroke-dasharray="5 5"/>`;
+    }
     curves.forEach((c, k) => {
       let d = '', pen = false;
       for (let i = 0; i <= 480; i++) {

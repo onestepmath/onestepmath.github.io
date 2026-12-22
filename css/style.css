@@ -2715,3 +2715,19 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 @font-face { font-family: "DdayPretendard"; font-weight: 500; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-Medium.subset.woff2") format("woff2"); }
 @font-face { font-family: "DdayPretendard"; font-weight: 700; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-Bold.subset.woff2") format("woff2"); }
 @font-face { font-family: "DdayPretendard"; font-weight: 800; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2-subset/Pretendard-ExtraBold.subset.woff2") format("woff2"); }
+/* 메뉴 화면 머리: 가벼운 뒤로 버튼 + 첫 화면과 같은 자리 · 크기의 과목 그림 (2026-12 사용자) */
+.sets-view button.back-pill { position: relative; min-height: 32px; margin: 0 0 8px; padding: 3px 12px 3px 10px; background: rgba(255, 255, 255, .78); border: 1px solid rgba(74, 46, 27, .22); color: var(--text); font-size: .8rem; font-weight: 600; }
+.sets-view button.back-pill::after { content: ""; position: absolute; inset: -6px -4px; }
+.head-art { display: none; }
+@media (max-width: 699px) {
+  #view-sets, #view-notes, #view-record, #view-series, #view-practice { position: relative; }
+  .head-art, #view-sets .sets-hero .hero-art { display: block; position: absolute; top: 14px; right: 0; width: 80px; height: 61px; margin: 0; pointer-events: none; }
+  #view-sets .sets-hero { position: static; min-height: 0; padding: 14px 0 14px; }
+  #view-sets .hero-text, .sets-view .page-head { padding-top: 0; }
+  .sets-view .page-head { padding-top: 14px; min-height: 89px; }
+  .sets-view .page-head h1, #view-sets .hero-text h1 { padding-right: 90px; }
+}
+@media (max-width: 699px) {
+  body:has(#view-home) main.wrap:has(> :is(#view-notes, #view-record, #view-series, #view-practice):not(.hidden)) { padding-top: 0; }
+  .head-art, #view-sets .sets-hero .hero-art { right: -6px; }
+}

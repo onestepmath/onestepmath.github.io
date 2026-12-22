@@ -515,3 +515,6 @@ html { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
 
 /* 교실 화면 · 리모컨에는 자판 바꾸기 버튼 안 보임 */
 .kb-swap { display: none !important; }
+
+/* 해설 속 그래프 (js/graph.js) */
+.exp-graph { display: block; width: 100%; max-width: 18em; margin: .4em auto; }

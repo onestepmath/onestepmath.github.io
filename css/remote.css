@@ -179,3 +179,6 @@ body.in-app .rm-back { display: block; }
 .rm-card { position: relative; padding-top: 62px; margin-top: 48px; }
 .rm-emblem { position: absolute; left: 50%; top: -48px; transform: translateX(-50%); width: 96px; height: 96px; border-radius: 50%; background: #b9895a; border: 6px solid #fff; box-shadow: 0 8px 20px -6px rgba(90,60,20,.45); display: grid; place-items: center; }
 .rm-emblem svg { width: 66px; height: 66px; margin-top: -2px; }
+
+/* 해설 속 그래프 (js/graph.js) */
+.exp-graph { display: block; width: 100%; max-width: 18em; margin: .4em auto; }

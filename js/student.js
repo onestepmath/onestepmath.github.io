@@ -1,9 +1,9 @@
 import { api, isDemo, demoByUrl } from './api.js?v=74';
-import { problemHtml, bodyHtml, mathText, fracText } from './paper.js?v=18';
+import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=19';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { earnedBadges, renderBadges } from './badges.js?v=1';
-import { conceptHtml } from './concept.js?v=10';
+import { conceptHtml } from './concept.js?v=11';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
 import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=30';
@@ -1399,8 +1399,6 @@ async function showReview(setId, title, btn) {
   finally { if (btn) btn.disabled = false; }
 }
 // 해설 글: 한 줄씩, 문자·지수·첨자는 시험지처럼
-const expHtml = (t) => String(t).split('\n').map((l) => l.trim() ? `<p>${mathText(l)}</p>` : '').join('');
-
 function renderResult(res, review = false) {
   $('result-title').textContent = current.set.title;
   $('result-score').textContent = `${res.total}문항 중 ${res.score}문항 정답`;

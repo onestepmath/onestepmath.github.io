@@ -8,9 +8,9 @@
 import { api } from './api.js?v=74';
 import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=30';
 import { esc, CHOICE_MARKS } from './grade.js';
-import { fracText, mathText, problemHtml } from './paper.js?v=18';
+import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=19';
 import { Ink, inkTool, setInkWidth, INK_COLORS } from './ink.js?v=2';
-import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=10';
+import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=11';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'math-quiz-present-code', DKEY = 'math-quiz-present-deck';
@@ -759,7 +759,6 @@ function openProbs(list, from, note, title = null) {
   probs = list; pIdx = 0; probFrom = from; probs.note = note; probs.title = title;
   drawProb(); show('pv-prob');
 }
-const expHtml = (t) => String(t).split('\n').map((l) => (l.trim() ? `<p>${mathText(l)}</p>` : '')).join('');
 function drawProb() {
   const it = probs[pIdx]; if (!it) return;
   const pct = pctOf(it);

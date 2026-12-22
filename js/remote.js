@@ -2,8 +2,8 @@
 // ◀ ▶를 누르면 칠판이 넘어감(서버 명령 번호). 판서 메모(수업 흐름의 % 줄) · 예제 정답 · 해설은 이 폰에만.
 import { api } from './api.js?v=74';
 import { esc, CHOICE_MARKS } from './grade.js';
-import { mathText, fracText, problemHtml } from './paper.js?v=18';
-import { conceptHtml, lessonSlideHtml } from './concept.js?v=10';
+import { mathText, fracText, problemHtml, expHtml } from './paper.js?v=19';
+import { conceptHtml, lessonSlideHtml } from './concept.js?v=11';
 import { setupBack } from './back.js?v=5';
 
 const $ = (id) => document.getElementById(id);
@@ -86,12 +86,13 @@ const ansText = (it) => {
 };
 // 해설: 첫 줄 '핵심:'은 위에 굵게, '답:' 줄은 빼고(정답 칸에 있음), 나머지는 번호 단계
 function solHtml(t) {
-  const ls = String(t || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const all = String(t || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const ls = all.filter((l) => !/^@g\s/.test(l)), graphs = expHtml(all.filter((l) => /^@g\s/.test(l)).join('\n'));
   const key = ls.find((l) => /^핵심\s*:/.test(l));
   const steps = ls.filter((l) => l !== key && !/^답\s*:/.test(l));
   if (!key && !steps.length) return '';
   return `<div class="rm-sol"><div class="rm-cap">풀이 요약</div>${key ? `<p class="rm-key">${mathText(key.replace(/^핵심\s*:\s*/, ''))}</p>` : ''}`
-    + (steps.length ? `<ol>${steps.map((l) => `<li>${mathText(l)}</li>`).join('')}</ol>` : '') + '</div>';
+    + (steps.length ? `<ol>${steps.map((l) => `<li>${mathText(l)}</li>`).join('')}</ol>` : '') + graphs + '</div>';
 }
 // 수업 메모(% 줄): '발문: …'처럼 앞 이름으로 색 칩, '시간: N분'은 카드 머리에
 const TAGS = { 발문: 'ask', 예상: 'exp', 판서: 'brd', 실수: 'err', 팁: 'tip', 확인: 'ask' };

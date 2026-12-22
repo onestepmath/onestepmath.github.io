@@ -2799,3 +2799,6 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
   #view-sets #set-list { margin-top: 14px; }
   #view-sets #set-list > .set-group:first-child { padding-top: 0; }
 }
+
+/* 해설 속 그래프 (js/graph.js) */
+.exp-graph { display: block; width: 100%; max-width: 18em; margin: .4em auto; }

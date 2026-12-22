@@ -31,7 +31,15 @@ function show(view) {
   if (typeof placeNote === 'function') placeNote();
 }
 function setWho() {
-  $('who').textContent = student ? `${student.no} ${student.name}` : '';
+  // 폰: 이름 왼쪽에 속도 등급 동물(어느 화면에서나 보임) · 학번은 태블릿에서만 (2026-12 사용자)
+  let ani = '', title = '';
+  try {
+    const sp = student && lastTime ? speedModel(lastTime) : null;
+    if (sp?.cur != null) { ani = `<i class="who-ani${ringOf(sp)}">${animalIc(sp.cur)}</i>`; title = `풀이 속도 ${animalOf(sp.cur)[0]} · ${sp.cur}등급`; }
+  } catch { /* 아직 준비 전이면 이름만 */ }
+  $('who').innerHTML = student ? `${ani}<span class="who-no">${esc(student.no)} </span><span class="who-nm">${esc(student.name)}</span>` : '';
+  $('who').title = title;
+  $('who').classList.toggle('has-ani', !!ani);
   $('btn-change').classList.toggle('hidden', !student);
 }
 function fail(e) { $('global-error').textContent = e?.message || String(e); }
@@ -1987,8 +1995,15 @@ function renderClimb() {
   box.classList.remove('hidden');
   box.classList.toggle('fx-1', sp.cur === 1); box.classList.toggle('fx-2', sp.cur === 2);
   placeClimb(box, here);
+  setWho();
   speedCelebrate(sp, m.sem.key);
 }
+// 윗줄 동물을 누르면 처음 화면의 속도 줄로
+$('who').addEventListener('click', () => {
+  if (!$('who').classList.contains('has-ani') || !matchMedia('(max-width: 699px)').matches) return;
+  if ($('view-home').classList.contains('hidden')) document.querySelector('.topbar .brand')?.click();
+  setTimeout(() => $('climb').querySelector('.climb-speed')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+});
 $('climb').addEventListener('click', (ev) => {
   if (!ev.target.closest('.climb-main')) return;
   climbOpen = !climbOpen;

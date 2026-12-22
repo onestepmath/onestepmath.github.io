@@ -2731,3 +2731,20 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
   body:has(#view-home) main.wrap:has(> :is(#view-notes, #view-record, #view-series, #view-practice):not(.hidden)) { padding-top: 0; }
   .head-art, #view-sets .sets-hero .hero-art { right: -6px; }
 }
+/* 뱃지 (2026-12 사용자): 폰 윗줄에 얻은 것 3개, 누르면 목록 */
+.topbar button#badges { display: inline-flex; align-items: center; gap: 3px; width: auto; min-height: 0; margin: 0 0 0 6px; padding: 5px 1px; border: 0; background: none; box-shadow: none; }
+.topbar button#badges.hidden { display: none; }
+#badges i { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px dashed #b9a48a; color: #8a7358; font-style: normal; font-weight: 800; font-size: .8rem; }
+@media (min-width: 700px) { .topbar button#badges { display: none; } }
+#badge-sheet { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(43, 37, 32, .45); }
+.bdg-panel { width: 100%; max-width: 360px; max-height: 100%; overflow: auto; background: #fff; border-radius: 18px; padding: 16px 14px 12px; color: var(--text); }
+.bdg-head { display: flex; align-items: center; justify-content: space-between; }
+.bdg-head em { font-style: normal; color: var(--accent); }
+.bdg-panel button.bdg-x { width: auto; min-height: 32px; margin: 0; padding: 4px 12px; border: 1px solid #e2d3bd; border-radius: 999px; background: #fff; box-shadow: none; color: var(--text); font-size: .8rem; font-weight: 700; }
+.bdg-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px 8px; margin: 16px 0 10px; }
+.bdg-cell { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
+.bdg-cell b { font-size: .84rem; margin-top: 3px; }
+.bdg-cell span { font-size: .7rem; color: #8a7968; word-break: keep-all; line-height: 1.35; }
+.bdg-hidden i { display: flex; align-items: center; justify-content: center; width: 62px; height: 62px; margin: 3px; border-radius: 50%; background: #f4efe7; border: 1.5px dashed #c9bba6; color: #a8957c; font-style: normal; font-weight: 800; font-size: 1.5rem; }
+.bdg-hidden b { color: #a8957c; }
+.bdg-tip { margin: 6px 0 0; font-size: .76rem; color: #8a7968; text-align: center; }

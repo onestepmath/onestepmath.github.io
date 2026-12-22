@@ -46,9 +46,33 @@ export function graphSvg(spec) {
     if (!(x1 > x0 && y1 > y0) || !curves.length) return '';
     const X = (x) => r1(m + (x - x0) / (x1 - x0) * (W - 2 * m)), Y = (y) => r1(m + (y1 - y) / (y1 - y0) * (H - 2 * m));
     const ax = Math.min(Math.max(0, x0), x1), ay = Math.min(Math.max(0, y0), y1);
-    const text = (x, y, s, a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" fill="#2f3440" stroke="#fff" stroke-width="3" paint-order="stroke">${s}</text>`;
+    const text = (x, y, s, a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="19" fill="#2f3440" stroke="#fff" stroke-width="4" paint-order="stroke">${s}</text>`;
     let s = `<path d="M${X(x0)} ${Y(ay)}H${X(x1)}M${X(ax)} ${Y(y0)}V${Y(y1)}" stroke="#888" stroke-width="1.2" fill="none"/>`
-      + text(X(x1), Y(ay) + 14, 'x', 'end') + text(X(ax) + 6, Y(y1) + 8, 'y') + text(X(ax) - 5, Y(ay) + 14, 'O', 'end');
+      + text(X(x1), Y(ay) + 18, 'x', 'end') + text(X(ax) + 7, Y(y1) + 10, 'y') + text(X(ax) - 5, Y(ay) + 18, 'O', 'end');
+    // 글자는 곡선 · 다른 글자와 덜 겹치는 자리에
+    const flat = (c) => { const h = c.f(x0); return h >= y0 && h <= y1 && [.31, .57, 1].every((r) => c.f(x0 + (x1 - x0) * r) === h); };
+    const boxes = [], dots = [];
+    for (const c of curves) {
+      const line = flat(c);
+      for (let i = 0; i <= 480; i++) { const y = c.f(x0 + (x1 - x0) * i / 480); if (Number.isFinite(y) && y >= y0 && y <= y1) dots.push([m + (W - 2 * m) * i / 480, Y(y), line ? .4 : 1]); }
+    }
+    for (let y = m; y <= H - m; y += 3) dots.push([X(ax), y, .5]);
+    for (let x = m; x <= W - m; x += 3) dots.push([x, Y(ay), .5]);
+    const place = (t, cand) => {   // cand = [[왼쪽 x, 글자 밑줄 y], …]
+      const w = t.length * 9.6; let best = null;
+      cand.forEach(([x, y], n) => {
+        const b = [x - 1, y - 16, x + w + 1, y + 3];
+        let bad = n * .3 + (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2 ? 500 : 0);
+        for (const [dx, dy, k] of dots) if (dx > b[0] && dx < b[2] && dy > b[1] && dy < b[3]) bad += k;
+        for (const o of boxes) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) bad += 200;
+        if (!best || bad < best.bad) best = { bad, b, x, y };
+      });
+      boxes.push(best.b); return text(r1(best.x), r1(best.y), t);
+    };
+    boxes.push([X(ax) + 6, Y(y1) - 6, X(ax) + 18, Y(y1) + 14], [X(ax) - 20, Y(ay) + 3, X(ax) - 4, Y(ay) + 21], [X(x1) - 11, Y(ay) + 3, X(x1), Y(ay) + 21]);
+    let names = '';
+    for (const [a, b] of pts) { const t = `(${num(a)}, ${num(b)})`, w = t.length * 9.6, px = X(a), py = Y(b); names += place(t, [[px + 8, py + 19], [px - 8 - w, py + 19], [px + 8, py - 8], [px - 8 - w, py - 8]]); }
+    for (const c of curves) if (flat(c)) { const h = c.f(x0), t = `y = ${num(h)}`, w = t.length * 9.6, ly = Y(h); names += place(t, [-5, 18].flatMap((d) => [[X(x0) + 2, ly + d], [X(ax) + 8, ly + d], [X(x1) - w - 2, ly + d], [X(ax) - w - 8, ly + d]])); }
     curves.forEach((c, k) => {
       let d = '', pen = false;
       for (let i = 0; i <= 480; i++) {
@@ -56,15 +80,12 @@ export function graphSvg(spec) {
         if (!Number.isFinite(y) || y < y0 || y > y1) { pen = false; continue; }
         d += (pen ? 'L' : 'M') + X(x) + ' ' + Y(y); pen = true;
       }
-      const h = c.f(x0);   // 가로선이면 높이를 적음
-      if (h >= y0 && h <= y1 && [.31, .57, 1].every((r) => c.f(x0 + (x1 - x0) * r) === h)) s += text(X(x0) + 2, Y(h) - 4, `y = ${num(h)}`);
-      s += `<path d="${d}" fill="none" stroke="${COLORS[k % COLORS.length]}" stroke-width="2.2"${c.dash ? ' stroke-dasharray="7 5"' : ''}/>`;
+      s += `<path d="${d}" fill="none" stroke="${COLORS[k % COLORS.length]}" stroke-width="2.6"${c.dash ? ' stroke-dasharray="7 5"' : ''}/>`;
     });
     for (const [a, b, hollow] of pts) {
       s += `<circle cx="${X(a)}" cy="${Y(b)}" r="4" fill="${hollow ? '#fff' : '#2f3440'}" stroke="#2f3440" stroke-width="1.6"/>`;
-      const right = X(a) < W - 70;
-      s += text(X(a) + (right ? 7 : -7), Y(b) + (Y(b) > H - 40 ? -8 : 16), `(${num(a)}, ${num(b)})`, right ? 'start' : 'end');
     }
+    s += names;
     return `<svg class="exp-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="그래프"><rect width="${W}" height="${H}" rx="8" fill="#fff"/>${s}</svg>`;
   } catch { return ''; }
 }

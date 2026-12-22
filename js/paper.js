@@ -2,7 +2,7 @@
 // - 한글은 명조, 숫자·영문은 Times 계열, 문자(x, a, f …)는 기울임
 // - (가)(나) 조건은 네모 상자, ㄱ.ㄴ.ㄷ.은 <보기> 상자
 // - 맨 끝 출처 줄 "[… · 3점]"에서 배점을 뽑아 문장 끝에 [3점]
-import { graphSvg } from './graph.js?v=1';
+import { graphSvg } from './graph.js?v=2';
 import { esc, imgHtml } from './grade.js';
 
 // 문제 그림(표·그래프)은 글자 크기에 맞춰 같이 커지고 작아지게: 원래 폭 20px = 1em (표 칸 여백이 넓어 본문보다 조금 작게)

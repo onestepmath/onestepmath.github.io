@@ -1,5 +1,5 @@
 // 개념 카드 글 꾸미기 (059) — 학생 풀기 화면 · 발표 화면(063)이 같이 씀
-import { mathText } from './paper.js?v=21';
+import { mathText } from './paper.js?v=22';
 
 // 개념 글 꾸미기 (2026-12 사용자: 글만 이어져 눈에 안 들어옴 → 공식 칸 · 그림 줄 · 요점 · 예시)
 // 줄 머리 '= ' 공식 칸(크게) · '> ' 그림 줄(바로 위 공식 칸 안, [묶음] · ∨ 끼울 자리 · | 칸막이 · ○ 공 · 나머지 상자, ' :: ' 뒤는 설명)
@@ -62,7 +62,7 @@ export function conceptHtml(body) {
 
 // ── 064 차시 수업 흐름 (수업 카드 글) — 발표 화면
 // '## 제목 [종류]'로 장을 나눔. 종류: 시작 · 도입 · 개념 · 확인 · 요약(그 유형 개념 카드) · 풀기 · 마무리, '## 예제 N'은 예제 자리
-// 줄: '? 질문' · '= 공식 :: 덧붙임' · '> 그림 줄' · '! 핵심' · '- 이름: 요점' · '예: 예시' · '| 표 | 칸' · '@ 그림 주소', '+'로 시작하면 누를 때 한 줄씩
+// 줄: '? 질문' · '= 공식 :: 덧붙임' · '> 그림 줄' · '! 핵심' · '- 이름: 요점' · '예: 예시' · '| 표 | 칸' · '@ 그림 주소'(띄어 쓰고 두 개면 나란히, 폰은 위아래), '+'로 시작하면 누를 때 한 줄씩
 export function parseLesson(src) {
   const slides = [];
   for (const raw of String(src || '').split('\n')) {
@@ -82,6 +82,7 @@ export function parseLesson(src) {
   return slides;
 }
 export const lessonSteps = (s) => s.lines.filter((l) => l.step).length;
+const IMG_V = 2;   // img/ 그림을 고치면 올림(브라우저가 옛 그림을 기억하므로)
 const safeSrc = (u) => (/^(https?:\/\/|img\/)[^"'<>\s]+$/i.test(u) ? u : '');
 function lcLine(t) {
   let m;
@@ -89,7 +90,7 @@ function lcLine(t) {
   if (t.startsWith('= ')) { const [a, b] = t.slice(2).split(' :: '); return `<div class="lc-f"><div>${ccFormula(a)}</div>${b ? `<small>(${mathText(b)})</small>` : ''}</div>`; }
   if (t.startsWith('> ')) return `<div class="lc-f">${ccDiagram(t.slice(2))}</div>`;
   if (t.startsWith('! ')) return `<div class="lc-key">${ccMath(t.slice(2))}</div>`;
-  if (t.startsWith('@ ')) { const u = safeSrc(t.slice(2).trim()); return u ? `<div class="lc-img"><img src="${u}" alt=""></div>` : ''; }
+  if (t.startsWith('@ ')) { const us = t.slice(2).trim().split(/\s+/).map(safeSrc).filter(Boolean); return us.length ? `<div class="lc-img${us.length > 1 ? ' two' : ''}">${us.map((u) => `<img src="${u}${u.startsWith('img/') ? `?v=${IMG_V}` : ''}" alt="">`).join('')}</div>` : ''; }
   if ((m = /^-\s*([^:]{1,14}):\s*(.+)$/.exec(t))) return `<div class="lc-pt"><b>${mathText(m[1])}</b>${ccMath(m[2])}</div>`;
   if ((m = /^예\s*:\s*(.+)$/.exec(t))) return `<div class="lc-ex"><b>예</b>${ccMath(m[1])}</div>`;
   return `<div class="lc-l">${ccMath(t)}</div>`;
@@ -109,5 +110,7 @@ export function lessonSlideHtml(s, esc) {
     out += ln.step ? h.replace('class="', 'class="lc-s ') : h;
   }
   flush();
-  return `${s.kind ? `<span class="lc-kind">${esc(s.kind)}</span>` : ''}<div class="lc-h">${mathText(s.h)}</div><div class="lc-body paper-text">${out}</div>`;
+  // 그림이 하나이고 그 뒤에 글이 있으면 넓은 화면에서 그림 왼쪽 크게 · 글 오른쪽
+  const im = s.lines.map((l, i) => (l.t.startsWith('@ ') ? i : -1)).filter((i) => i >= 0), side = im.length === 1 && im[0] < s.lines.length - 1;
+  return `${s.kind ? `<span class="lc-kind">${esc(s.kind)}</span>` : ''}<div class="lc-h">${mathText(s.h)}</div><div class="lc-body paper-text${side ? ' lc-side' : ''}">${out}</div>`;
 }

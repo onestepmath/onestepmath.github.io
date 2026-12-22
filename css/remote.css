@@ -181,4 +181,4 @@ body.in-app .rm-back { display: block; }
 .rm-emblem svg { width: 66px; height: 66px; margin-top: -2px; }
 
 /* 해설 속 그래프 (js/graph.js) */
-.exp-graph { display: block; width: 100%; max-width: 18em; margin: .4em auto; }
+.exp-graph { display: block; width: 100%; max-width: 22em; margin: .4em auto; }

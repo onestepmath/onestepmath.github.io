@@ -8,9 +8,9 @@
 import { api } from './api.js?v=74';
 import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=30';
 import { esc, CHOICE_MARKS } from './grade.js';
-import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=21';
+import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=22';
 import { Ink, inkTool, setInkWidth, INK_COLORS } from './ink.js?v=2';
-import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=13';
+import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=14';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'math-quiz-present-code', DKEY = 'math-quiz-present-deck';
@@ -225,7 +225,7 @@ $('pv-img').addEventListener('error', () => { if ($('pv-img').getAttribute('src'
 function fitLc() {
   const box = $('pv-lc'), card = $('pv-lc-card');
   card.style.fontSize = '';
-  let f = parseFloat(getComputedStyle(card).fontSize); const min = f * 0.7;
+  let f = parseFloat(getComputedStyle(card).fontSize); const min = f * (innerWidth <= 760 ? 0.95 : 0.7);   // 폰은 글자를 줄이지 않고 넘겨 봄
   while (box.scrollHeight > box.clientHeight + 1 && f > min) { f *= 0.95; card.style.fontSize = f + 'px'; }
 }
 // 내용은 왼쪽 위 제목 줄 바로 아래부터(제목 줄이 한 줄이든 두 줄이든 — 폰 가로에서 너무 아래서 시작했음)

@@ -348,6 +348,7 @@ function homework() {
 }
 let myPick = null;    // 칩을 누른 뒤 아직 확인 전인 선택 { key, set }
 let myEdit = false;   // 문제지 목록에서 [내 과목 바꾸기]를 연 상태
+let homeEdit = false; // 처음 화면 '오늘 할 일' 옆 [내 과목]으로 카드를 다시 연 상태
 const pickNow = () => (myPick?.key === myKey() ? myPick.set : new Set([...mySubjects()].filter((x) => SUBJECTS.includes(x))));
 // 과목 타일 그림 (2026-12 제미나이 디자인, viewBox 48 × 32)
 const MY_IC = {
@@ -363,11 +364,16 @@ function pickHtml(cancel) {
     <div class="my-grid">${SUBJECTS.map((x) => `<button type="button" class="my-tile" aria-pressed="${sel.has(x)}" data-my="${esc(x)}"><svg class="my-ic" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MY_IC[x] || ''}</svg><span class="my-name">${esc(x)}</span></button>`).join('')}</div>
     <button type="button" class="my-ok" data-my-ok${sel.size ? '' : ' disabled'}>확인</button>${cancel ? '<button type="button" class="my-cancel" data-my-cancel>취소</button>' : ''}`;
 }
-// 처음 화면: 아직 고른 적 없을 때만
+// 처음 화면: 카드는 아직 고른 적 없거나 다시 열었을 때만, 고른 뒤에는 '오늘 할 일' 제목 옆 작은 글
 function renderMyHome() {
-  const need = homeLoaded && !!student && !savedMine();
-  $('my-pick').classList.toggle('hidden', !need);
-  $('my-pick').innerHTML = need ? pickHtml(false) : '';
+  const on = homeLoaded && !!student, mine = on ? savedMine() : null;
+  const card = on && (!mine || homeEdit);
+  $('my-pick').classList.toggle('hidden', !card);
+  $('my-pick').classList.toggle('edit', !!mine && homeEdit);
+  $('my-pick').innerHTML = card ? pickHtml(!!mine) : '';
+  const t = !mine ? '' : mine.length === SUBJECTS.length ? '전체' : mine.length > 1 ? `${mine[0]} 외 ${mine.length - 1}개` : mine[0];
+  $('my-home-row').classList.toggle('hidden', !mine || card);
+  $('my-home-row').innerHTML = mine && !card ? `내 과목 · <b>${esc(t)}</b> ›` : '';
 }
 // 문제지 목록: 지금 내 과목 + [내 과목 바꾸기]
 function renderMyRow() {
@@ -376,6 +382,7 @@ function renderMyRow() {
     : `<div class="my-row"><span class="muted small">${mine.length ? `내 과목: ${mine.map(esc).join(' · ')}` : '내 과목을 아직 안 골랐어요'}</span><button type="button" class="link small" data-my-edit>${mine.length ? '내 과목 바꾸기' : '내 과목 고르기'}</button></div>`;
 }
 function onMyClick(ev) {
+  if (ev.target.closest('[data-my-home]')) { homeEdit = true; myPick = null; renderMyHome(); $('my-pick').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   const home = ev.currentTarget.id === 'my-pick';
   const redraw = () => (home ? renderMyHome() : renderMyRow());
   const chip = ev.target.closest('[data-my]');
@@ -385,16 +392,17 @@ function onMyClick(ev) {
     myPick = { key: myKey(), set }; redraw(); return;
   }
   if (ev.target.closest('[data-my-edit]')) { myEdit = true; myPick = null; redraw(); return; }
-  if (ev.target.closest('[data-my-cancel]')) { myEdit = false; myPick = null; redraw(); return; }
+  if (ev.target.closest('[data-my-cancel]')) { if (home) homeEdit = false; else myEdit = false; myPick = null; redraw(); return; }
   if (!ev.target.closest('[data-my-ok]')) return;
   const sel = pickNow();
   if (!sel.size) return;
   localStorage.setItem(myKey(), JSON.stringify(SUBJECTS.filter((x) => sel.has(x))));
-  myEdit = false;
+  if (home) homeEdit = false; else myEdit = false;
   myPick = null;
   if (home) renderHome(); else renderSetList();
 }
 $('my-pick').addEventListener('click', onMyClick);
+$('my-home-row').addEventListener('click', onMyClick);
 $('subject-hint').addEventListener('click', onMyClick);
 // 수업 중 카드 (처음 화면 · 문제지 목록 맨 위). 거르지 않고 모두, 내 과목을 위로
 function renderLive() {
@@ -1986,17 +1994,16 @@ function speedRow(sp) {
     : `<span class="sp-st${g > sp.cur ? ' past' : g === sp.cur ? ' me' : ''}" title="${g}등급 ${nm(g)}"><i>${animalIc(g)}</i><span>${g}</span></span>`)).join('');
   const down = sp.prev != null && sp.cur > sp.prev;   // 느려졌으면 탓하지 않고 '다시 올라가 봐요'
   const line = [
-    sp.prev == null ? '' : up ? `지난주 ${nm(sp.prev)} → 이번 주 <b>${nm(sp.cur)}</b>` : down ? `지난주엔 ${nm(sp.prev)}까지 갔어요` : '지난주와 같아요',
-    down ? '다시 올라가 봐요' : sp.cur > 1 ? (sp.cur - 1 >= seen ? `다음은 ${nm(sp.cur - 1)}` : `${sp.cur - 1}등급엔 어떤 동물이 있을까요?`) : '가장 빠른 동물까지 올라왔어요!',
-    sp.best != null && sp.best < sp.cur && sp.best !== sp.prev ? `학기 최고 ${nm(sp.best)}` : '',
+    sp.prev == null ? '' : up ? `지난주 ${nm(sp.prev)}보다 <b>빨라졌어요</b>` : down ? `지난주엔 ${nm(sp.prev)}까지 갔어요` : '지난주와 같아요',
+    down ? '다시 올라가 봐요' : sp.cur > 1 ? (sp.cur - 1 >= seen ? `다음은 ${nm(sp.cur - 1)}` : '다음은 누구일까요?') : '가장 빠른 동물까지 올라왔어요!',
+    sp.best != null && sp.best < sp.cur && sp.best !== sp.prev && !up && !down ? `학기 최고 ${nm(sp.best)}` : '',
   ].filter(Boolean).join(' · ');
   // 숨은 효과 (사용자 요청: 최상위 학생 만족감, 도착하기 전엔 어디에도 설명 없음): 3·2·1등급 금색 단계 + 이번 주 반 1~3등 · 학년 1위
   const tier = sp.cur <= 3 ? ` b${sp.cur}` : '';
-  const pill = sp.cur <= 3 ? `<span class="fx-pill p${sp.cur}">${ICON_SPARK}${['', '하늘 끝까지!', '최상위 속도', '상위 속도'][sp.cur]}</span>` : '';
   const rk = lastRank || {};
-  const rank = rk.grade_top ? `<span class="fx-pill rk top">${ICON_SPARK}이번 주 학년 속도 1위</span>`
-    : rk.cls_rank ? `<span class="fx-pill rk r${rk.cls_rank}">이번 주 우리 반 속도 ${rk.cls_rank}등</span>` : '';
-  return `<div class="sp-top"><span class="cl-lab">풀이 속도</span><span class="sp-badge${tier}"><i>${animalIc(sp.cur)}</i>${nm(sp.cur)} · ${sp.cur}등급${sp.cur <= 2 ? '<span class="shine"></span>' : ''}</span>${up ? TREND_UP : ''}${pill}${rank}</div>
+  const rank = rk.grade_top ? `<span class="fx-pill rk top">${ICON_SPARK}학년 1위</span>`
+    : rk.cls_rank ? `<span class="fx-pill rk r${rk.cls_rank}" title="이번 주 우리 반 속도 ${rk.cls_rank}등" aria-label="이번 주 우리 반 속도 ${rk.cls_rank}등">반 ${rk.cls_rank}등</span>` : '';
+  return `<div class="sp-top"><span class="cl-lab">풀이 속도</span><span class="sp-badge${tier}"><i>${animalIc(sp.cur)}</i>${nm(sp.cur)} · ${sp.cur}등급${sp.cur <= 2 ? '<span class="shine"></span>' : ''}</span>${rank}</div>
     <div class="sp-lad">${lad}</div><div class="sp-line muted">${line}</div>`;
 }
 function climbSvg(f, g = null, ring = '') {   // g: 속도 등급이 있으면 내 점 대신 그 동물이 오름 (사용자 아이디어)

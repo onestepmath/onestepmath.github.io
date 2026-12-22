@@ -14,6 +14,9 @@ button:disabled { opacity: .4; cursor: default; }
 #pv-form { display: flex; gap: 12px; margin: 18px 0 4px; flex-wrap: wrap; justify-content: center; }
 #pv-in { width: 7.4em; font-size: clamp(40px, 5vw, 60px); letter-spacing: .32em; text-indent: .32em; text-align: center; padding: .18em .2em; border: 3px solid #d8c8b0; border-radius: 22px; background: #fff; color: #3a2f25; outline: none; font-family: inherit; }
 #pv-in:focus { border-color: #8a5a2b; }
+/* 폰 키보드 위 비밀번호 · 결제 · 주소 아이콘이 안 뜨게 password 대신 search 칸을 점으로 가림 */
+#pv-in { -webkit-appearance: none; appearance: none; -webkit-text-security: disc; }
+#pv-in::-webkit-search-cancel-button, #pv-in::-webkit-search-decoration { -webkit-appearance: none; }
 #pv-in::placeholder { color: #e0d3c0; }
 #pv-go { font-size: clamp(20px, 2vw, 26px); padding: 0 1.8em; background: #3a2f25; color: #fff; }
 .pv-err { color: #b0402c !important; min-height: 1.4em; font-weight: 600; }

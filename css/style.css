@@ -2751,7 +2751,7 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 /* 윗줄 이름 칸의 속도 등급 동물 (폰, 2026-12 사용자): 흰 바탕 없이, 동물은 이름보다 조금만 크게 */
 .who-ani { display: none; }
 @media (max-width: 699px) {
-  .topbar:has(#who) #who { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; background: none !important; box-shadow: none; padding: 0 2px !important; font-size: 13px; font-weight: 600; color: var(--text); opacity: 1; }
+  .topbar:has(#who) #who { display: inline-flex; align-items: center; gap: 5px; position: relative; min-height: 28px; background: none !important; box-shadow: none; padding: 0 2px !important; font-size: 13px; font-weight: 600; color: var(--text); opacity: 1; }
   .topbar:has(#who) #who:empty { display: none; }
   .topbar #who .who-no { display: none; }
   .topbar #who .who-nm { max-width: 5.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2764,3 +2764,26 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
   .topbar button#badges svg { width: 22px; height: 22px; }
   .topbar #badges i { width: 21px; height: 21px; }
 }
+/* 폰 머리 위로 (2026-12 사용자): 윗줄을 낮추고 뒤로 버튼 · 제목 · 그림 · D-day를 함께 올림. 띠 끝이 제목을 가르지 않게 */
+@media (max-width: 699px) {
+  .topbar:has(#who) #who.has-ani::after { content: ""; position: absolute; inset: -6px 0; }
+  .sets-view button.back-pill { min-height: 30px; margin: 0 0 4px; }
+  .sets-view button.back-pill::after { inset: -7px -4px; }
+  .head-art, #view-sets .sets-hero .hero-art { top: 8px; }
+  #view-sets .sets-hero { padding: 8px 0 14px; }
+  .sets-view .page-head { padding-top: 8px; min-height: 88px; }
+  .sets-view .page-head > .muted { margin-top: 14px; }
+  body:has(#view-home) #view-home:has(> #events:not(.hidden):not(.wide)) > .sets-hero { top: 8px; }
+  body:has(#view-home) #view-home > #events:not(.wide) { margin: 6px 0 10px; }
+}
+/* 폰 메뉴 화면: 첫 내용이 구분선 바로 아래에서 시작 (2026-12 사용자). 짧은 상태 글은 제목 옆, 긴 설명은 목록 아래 */
+.foot-note { margin: 12px 4px 0; font-size: .78rem; line-height: 1.5; color: var(--text-2); }
+@media (max-width: 699px) {
+  #view-sets .sets-hero { padding: 8px 0 0; min-height: 88px; box-sizing: border-box; align-items: flex-start; }
+  #view-sets .hero-text { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; align-content: start; padding-right: 84px; }
+  #view-sets .hero-text .back-pill { grid-column: 1 / -1; justify-self: start; }
+  #view-sets .hero-text h1 { padding-right: 0; }
+  #view-sets .hero-text p:not(:empty) { margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #view-series #ser-sub, #view-practice #pr-sub[data-list] { display: none; }
+}
+@media (min-width: 700px) { .foot-note { display: none; } }

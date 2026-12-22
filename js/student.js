@@ -266,6 +266,11 @@ function heroArt(subject) {
   return [['∫', 14, 62, 40, -6, .9], ['√x', 64, 40, 22, 0, .85], ['π', 128, 34, 24, 8, .65], ['lim', 52, 90, 18, -4, .75], ['Σ', 112, 92, 32, 6, .9], ['∞', 10, 118, 20, 0, .55], ['log', 64, 122, 15, 0, .6], ['f′(x)', 116, 124, 15, -6, .65]]
     .map(([v, x, y, sz, r, o]) => `<text x="${x}" y="${y}" font-size="${sz}" fill="${W(o)}" font-style="italic" font-family="STIX Two Text, serif" transform="rotate(${r} ${x} ${y})">${v}</text>`).join('');
 }
+// 다른 메뉴 화면 오른쪽 위에도 첫 화면과 같은 과목 그림 (2026-12 사용자)
+function setHeadArt(subj) {
+  const art = heroArt(subj && SUBJECTS.includes(subj) ? subj : 'all');
+  document.querySelectorAll('.head-art').forEach((el) => { el.innerHTML = art; });
+}
 // 목록 맨 위 문구: 지금 할 일 (수업 중 → 안 푼 것 → 다시 풀 것 → 모두 풂)
 function renderHero(live, inSubject, stateOf, canRetry, subject) {
   const todo = inSubject.filter((s) => stateOf(s) === 'todo').length;
@@ -277,9 +282,11 @@ function renderHero(live, inSubject, stateOf, canRetry, subject) {
   else if (retry) { main = `다시 풀 문제지 <b>${retry}</b>개`; sub = ''; }
   else if (inSubject.length) { main = '모두 풀었어요'; sub = ''; }
   else { main = '아직 열린 문제지가 없어요'; sub = ''; }
-  $('hero-main').innerHTML = main;
-  $('hero-sub').innerHTML = esc(sub);   // 과목은 아래 과목 버튼 줄에 보이므로 뺌 (띠를 작게)
+  // 제목은 다른 메뉴처럼 메뉴 이름, 지금 상태는 아랫줄 (2026-12 사용자: 일관성)
+  $('hero-main').innerHTML = '수업 문제지';
+  $('hero-sub').innerHTML = sub ? `<b>${main}</b> · ${esc(sub)}` : main;   // 과목은 아래 과목 버튼 줄에 보이므로 뺌 (띠를 작게)
   $('hero-art').innerHTML = heroArt(subject);
+  setHeadArt(subject);
 }
 // 상태: 안 푼 것 / 다시 풀 것(가장 최근 점수가 만점이 아니고 기회가 남음) / 다 맞음(가장 최근 만점) / 기회 끝
 function setState(s) {
@@ -1578,6 +1585,7 @@ function renderHome() {
     : taskTodo ? '지금 수행평가를 낼 수 있어요' : lines.length ? `오늘 할 일 ${lines.filter((l) => l[0] !== 'up').length || 1}가지가 있어요` : '오늘 할 일을 다 했어요';
   const subj = localStorage.getItem(SUBJECT_KEY);
   $('home-art').innerHTML = heroArt(subj && SUBJECTS.includes(subj) ? subj : 'all');
+  setHeadArt(subj);
   // 메뉴 안내 글
   const em = (n) => `<em>${n}</em>`;
   $('hm-sets-sub').innerHTML = !open.length ? '열린 문제지가 없어요'

@@ -2610,3 +2610,20 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 }
 .q-answer .kb-swap:active { background: #f1e9dc; }
 #fc-problem .kb-swap { display: none; }
+
+/* 학생 처음 화면 · 폰만 (2026-12 사용자 고름): 메뉴 5개를 아이콘 한 줄로 줄여 위로.
+   급한 카드(수업 · 수행평가) → 메뉴 → 다가오는 일정 → 오늘 할 일 → 등산로. 태블릿(700px 이상)은 예전 그대로 */
+@media (max-width: 699px) {
+  #view-home:not(.hidden) { display: flex; flex-direction: column; }
+  #view-home > * { flex: none; min-width: 0; }
+  #view-home > .home-menu { order: 1; }
+  #view-home > #today { order: 3; }
+  #view-home > #events { order: 2; margin-bottom: 12px; }
+  #view-home > #climb { order: 4; }
+  #view-home > .home-menu { display: flex; gap: 0; margin: 0 0 12px; padding: 10px 6px 9px; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); }
+  #view-home .hm { position: relative; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; gap: 5px; padding: 2px 0; background: none; box-shadow: none; border-radius: 12px; }
+  #view-home .hm-t { flex: none; width: 100%; text-align: center; }
+  #view-home .hm-t b { font-size: clamp(.66rem, 3.05vw, .82rem); letter-spacing: -.04em; white-space: nowrap; }
+  #view-home .hm-t span, #view-home .hm-ar { display: none; }
+  #view-home .hm-badge { position: absolute; top: -2px; left: calc(50% + 11px); min-width: 20px; height: 20px; padding: 0 5px; box-shadow: 0 0 0 2px var(--surface); }
+}

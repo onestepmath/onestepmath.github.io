@@ -1704,6 +1704,7 @@ function renderSeries() {
   $('ser-title').textContent = u ? u.unit : serSubj || '단원 문제집';
   $('ser-back').textContent = u ? '‹ 단원 목록' : serSubj ? '‹ 과목' : '‹ 처음 화면';
   $('ser-sub').classList.toggle('hidden', !!serSubj);
+  $('ser-foot').classList.toggle('hidden', !!serSubj || !all.length);   // 폰: 설명은 목록 아래
   if (!all.length) { $('ser-main').innerHTML = '<div class="card"><p class="muted">아직 단원 문제집이 없어요. 선생님이 열면 여기에 보여요.</p></div>'; return; }
   if (!serSubj) {   // 과목 고르기
     const keep = serSubj;
@@ -2372,6 +2373,7 @@ async function showPractice(cat = null) {
   show('view-practice');
   $('pr-title').textContent = '유형별 연습';
   $('pr-sub').textContent = '유형을 고르면 한 문제씩 나와요 · 횟수 제한 없음 · 처음 낸 답이 성취도에 들어가요';
+  $('pr-sub').dataset.list = '1';   // 폰: 목록의 설명은 아래(pr-foot)에
   if (lastPrac) renderPracList(cat); else $('pr-main').innerHTML = '<div class="card"><p class="muted">불러오는 중…</p></div>';
   try { lastPrac = await api.getPracticeList(student.no, student.name, student.pin); renderPracList(cat); }
   catch (e) { if (isAuthError(e.message)) { authFailed(e.message); return; } $('pr-main').innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`; }
@@ -2429,7 +2431,9 @@ function renderPracList(focus = null) {
   $('pr-title').textContent = u && !flat ? u.unit : pracSubj || '유형별 연습';
   $('pr-back').textContent = u && !flat ? '‹ 단원 목록' : pracSubj ? '‹ 과목' : '‹ 처음 화면';
   $('pr-sub').textContent = '유형을 고르면 한 문제씩 나와요 · 횟수 제한 없음 · 처음 낸 답이 성취도에 들어가요';
+  $('pr-sub').dataset.list = '1';   // 폰: 목록의 설명은 아래(pr-foot)에
   $('pr-sub').classList.toggle('hidden', !!pracSubj);
+  $('pr-foot').classList.toggle('hidden', !!pracSubj);
   if (!pracSubj) {   // 과목 고르기 (단원 문제집과 같게 4과목 늘 보임)
     $('pr-main').innerHTML = `<div class="card su-list">${subjects.map((sj) => {
       if (!has.has(sj)) return `<div class="su-row sj off"><span class="su-name"><b>${esc(sj)}</b><span class="small muted">준비 중</span></span></div>`;
@@ -2484,7 +2488,7 @@ function startPractice(cat) {
   ps = { cat, done: 0, ok: 0, last: null }; cs = null;
   show('view-practice');
   $('pr-title').textContent = cat;
-  $('pr-back').textContent = '‹ 유형 목록'; $('pr-sub').classList.remove('hidden');
+  $('pr-back').textContent = '‹ 유형 목록'; $('pr-sub').classList.remove('hidden'); delete $('pr-sub').dataset.list; $('pr-foot').classList.add('hidden');
   prShow();
 }
 // 그 문제를 보고 있는 동안만 시간을 셈 (화면을 내리면 멈춤)
@@ -2560,7 +2564,7 @@ async function startChallenge(setId, title, from = 'sets') {
   cs = { setId, title, from, list: [], done: 0, ok: 0, last: null, stage: 0 };
   show('view-practice');
   $('pr-title').textContent = title;
-  $('pr-back').textContent = '‹ 뒤로'; $('pr-sub').classList.remove('hidden');
+  $('pr-back').textContent = '‹ 뒤로'; $('pr-sub').classList.remove('hidden'); delete $('pr-sub').dataset.list; $('pr-foot').classList.add('hidden');
   $('pr-sub').textContent = '';
   $('pr-main').innerHTML = '<div class="card"><p class="muted">불러오는 중…</p></div>';
   try { cs.list = await api.getChallenges(setId, student.no, student.name, student.pin); }

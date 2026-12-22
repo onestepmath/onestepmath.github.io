@@ -2787,3 +2787,12 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
   #view-series #ser-sub, #view-practice #pr-sub[data-list] { display: none; }
 }
 @media (min-width: 700px) { .foot-note { display: none; } }
+/* 폰 메뉴 화면 간격: 구분선 → 첫 내용 14px, 필터 → 목록 14px (2026-12 사용자) */
+@media (max-width: 699px) {
+  #view-sets .sets-hero, .sets-view .page-head { min-height: 94px; }
+  #view-sets .set-filters { margin-bottom: 0; }
+  #view-sets #subject-hint:empty { display: none; }
+  #view-sets #subject-hint { margin: 10px 0 0; }
+  #view-sets #set-list { margin-top: 14px; }
+  #view-sets #set-list > .set-group:first-child { padding-top: 0; }
+}

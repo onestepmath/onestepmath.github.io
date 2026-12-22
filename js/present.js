@@ -5,8 +5,8 @@
 // - [열기]를 누르면 바로 전체 화면(사용자 요청: 화면 가득)
 // - 연결된 문제지가 있으면 수업 모드 시작/끝(사용자 선택: 교실 컴퓨터에서도 가능) · 상태(숫자만) · 결과(문항별 정답률, 이름 없음)
 // - 선생님이 코드를 끄거나 시간이 지나면 다음 확인(5초) 때 코드 화면으로 돌아감
-import { api } from './api.js?v=74';
-import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=30';
+import { api } from './api.js?v=75';
+import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=31';
 import { esc, CHOICE_MARKS } from './grade.js';
 import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=23';
 import { Ink, inkTool, setInkWidth, INK_COLORS } from './ink.js?v=2';
@@ -61,7 +61,7 @@ async function open(c, deckId = null) {
 }
 
 // ── 수업 자료 고르기 (2026-12 사용자 요청)
-// 맨 윗줄 필터 [전체] + 과목(미적분Ⅱ까지 4과목은 자료가 없어도 늘 보임) + [기타](있을 때만)
+// 맨 윗줄 필터 [전체] + 과목(SUBJECTS는 자료가 없어도 늘 보임) + [기타](있을 때만)
 // 맨 위 '최근에 띄운 자료' = 마지막으로 띄운 자료와 같은 과목에서 과목 전체를 한 줄로(지난 것이 가운데, 옆으로 넘김), 아래는 가나다 순(숫자는 크기대로: 2차시 → 10차시)
 const subjOf = (d) => d.subject || '기타';
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'ko', { numeric: true });

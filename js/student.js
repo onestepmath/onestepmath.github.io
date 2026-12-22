@@ -1,4 +1,4 @@
-import { api, isDemo, demoByUrl } from './api.js?v=74';
+import { api, isDemo, demoByUrl } from './api.js?v=75';
 import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=23';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
@@ -6,7 +6,7 @@ import { earnedBadges, renderBadges } from './badges.js?v=1';
 import { conceptHtml } from './concept.js?v=15';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
-import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=30';
+import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=31';
 
 const $ = (id) => document.getElementById(id);
 // 데모(?demo)는 다른 이름으로 저장 → 실제 로그인 정보와 섞이지 않음
@@ -272,6 +272,14 @@ function heroArt(subject) {
     return h.map((v, i) => `<rect x="${12 + i * 17}" y="${118 - v * 3.6}" width="13" height="${v * 3.6}" rx="3" fill="${i === 4 ? INK : W(.45)}"/>`).join('')
       + `<line x1="4" y1="118" x2="166" y2="118" stroke="${W(.7)}" stroke-width="1.5"/>` + T(6, 22, 'B(n, p)', 13, .85);
   }
+  if (subject === '기하') {
+    // 타원과 두 초점, 벡터
+    return `<line x1="4" y1="72" x2="168" y2="72" stroke="${W(.5)}" stroke-width="1.5"/><line x1="86" y1="10" x2="86" y2="128" stroke="${W(.5)}" stroke-width="1.5"/>`
+      + `<ellipse cx="86" cy="72" rx="70" ry="44" fill="none" stroke="${INK}" stroke-width="2.5"/>`
+      + `<path d="M32 72L118 33L140 72" fill="none" stroke="${W(.75)}" stroke-width="1.6" stroke-dasharray="5 3"/>`
+      + `<circle cx="32" cy="72" r="3.5" fill="${INK}"/><circle cx="140" cy="72" r="3.5" fill="${INK}"/><circle cx="118" cy="33" r="4.5" fill="${INK}"/>`
+      + T(124, 30, 'P', 13) + T(28, 90, 'F′', 12) + T(136, 90, 'F', 12);
+  }
   // 전체: 여러 과목 기호
   return [['∫', 14, 62, 40, -6, .9], ['√x', 64, 40, 22, 0, .85], ['π', 128, 34, 24, 8, .65], ['lim', 52, 90, 18, -4, .75], ['Σ', 112, 92, 32, 6, .9], ['∞', 10, 118, 20, 0, .55], ['log', 64, 122, 15, 0, .6], ['f′(x)', 116, 124, 15, -6, .65]]
     .map(([v, x, y, sz, r, o]) => `<text x="${x}" y="${y}" font-size="${sz}" fill="${W(o)}" font-style="italic" font-family="STIX Two Text, serif" transform="rotate(${r} ${x} ${y})">${v}</text>`).join('');
@@ -341,11 +349,19 @@ function homework() {
 let myPick = null;    // 칩을 누른 뒤 아직 확인 전인 선택 { key, set }
 let myEdit = false;   // 문제지 목록에서 [내 과목 바꾸기]를 연 상태
 const pickNow = () => (myPick?.key === myKey() ? myPick.set : new Set([...mySubjects()].filter((x) => SUBJECTS.includes(x))));
+// 과목 타일 그림 (2026-12 제미나이 디자인, viewBox 48 × 32)
+const MY_IC = {
+  '대수': '<path d="M6 26H42M12 4V28" stroke-width="1" stroke-opacity=".28"/><path d="M12 26L34 4" stroke-width="1" stroke-opacity=".32" stroke-dasharray="2 2.5"/><path d="M6 24.6C14 24 19.5 18.5 24 5"/><path d="M14 29C15.2 21.5 21.5 16.5 40 12.5"/>',
+  '미적분Ⅰ': '<path d="M6 27H42M8 5V29" stroke-width="1" stroke-opacity=".28"/><path d="M7 26Q21 0 41 20"/><path d="M8 19.2L31 5.1" stroke-width="1.35" stroke-opacity=".8"/><circle cx="17.5" cy="13.4" r="2.2" fill="currentColor" stroke="none"/>',
+  '미적분Ⅱ': '<path d="M5 27H43" stroke-width="1" stroke-opacity=".35"/><path d="M13 27V18C17 11 29 7 35 15V27Z" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M13 18V27M35 15V27" stroke-width="1.1" stroke-opacity=".45"/><path d="M6 23C9 22.5 11 21.5 13 18C17 11 29 7 35 15C37 17.7 39.5 18 42 15.5"/>',
+  '확률과 통계': '<path d="M5 27H43" stroke-width="1" stroke-opacity=".35"/><g stroke-width="1.5" fill="currentColor" fill-opacity=".14"><rect x="7.5" y="20" width="5" height="7" rx="1.2"/><rect x="14.5" y="13" width="5" height="14" rx="1.2"/><rect x="21.5" y="6" width="5" height="21" rx="1.2"/><rect x="28.5" y="11" width="5" height="16" rx="1.2"/><rect x="35.5" y="18" width="5" height="9" rx="1.2"/></g>',
+  '기하': '<path d="M4 16H44M24 3V29" stroke-width="1" stroke-opacity=".28"/><ellipse cx="24" cy="16" rx="15" ry="10"/><circle cx="12.8" cy="16" r="1.6" fill="currentColor" stroke="none"/><circle cx="35.2" cy="16" r="1.6" fill="currentColor" stroke="none"/><path d="M24 16L39 5M34.7 5.3L39 5L37.5 9"/>',
+};
 function pickHtml(cancel) {
   const sel = pickNow();
-  return `<h2 class="my-h">듣는 과목을 골라 주세요</h2><p class="muted small my-p">여러 개 고를 수 있어요.</p>
-    <div class="chips">${SUBJECTS.map((x) => `<button type="button" class="chip" aria-pressed="${sel.has(x)}" data-my="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-    <div class="my-acts"><button type="button" class="primary auto" data-my-ok${sel.size ? '' : ' disabled'}>확인</button>${cancel ? '<button type="button" class="link small" data-my-cancel>취소</button>' : ''}</div>`;
+  return `<h2 class="my-h">듣는 과목을 골라 주세요</h2><p class="my-p">여러 개 고를 수 있어요.</p>
+    <div class="my-grid">${SUBJECTS.map((x) => `<button type="button" class="my-tile" aria-pressed="${sel.has(x)}" data-my="${esc(x)}"><svg class="my-ic" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MY_IC[x] || ''}</svg><span class="my-name">${esc(x)}</span></button>`).join('')}</div>
+    <button type="button" class="my-ok" data-my-ok${sel.size ? '' : ' disabled'}>확인</button>${cancel ? '<button type="button" class="my-cancel" data-my-cancel>취소</button>' : ''}`;
 }
 // 처음 화면: 아직 고른 적 없을 때만
 function renderMyHome() {
@@ -374,7 +390,8 @@ function onMyClick(ev) {
   const sel = pickNow();
   if (!sel.size) return;
   localStorage.setItem(myKey(), JSON.stringify(SUBJECTS.filter((x) => sel.has(x))));
-  myEdit = false; myPick = null;
+  myEdit = false;
+  myPick = null;
   if (home) renderHome(); else renderSetList();
 }
 $('my-pick').addEventListener('click', onMyClick);
@@ -1777,7 +1794,7 @@ async function showSeries() {
 let serUnit = null;   // 보고 있는 단원 (null = 단원 목록)
 function renderSeries() {
   const all = serSets();
-  // 과목은 늘 4개(SUBJECTS) 보여 줌, 문제집이 없는 과목은 '준비 중' (2026-12 사용자: 확통부터 만들고 대수 · 미적분Ⅰ도 만들 것)
+  // 과목은 늘 모두(SUBJECTS) 보여 줌, 문제집이 없는 과목은 '준비 중' (2026-12 사용자: 확통부터 만들고 대수 · 미적분Ⅰ도 만들 것)
   const subjects = [...SUBJECTS, ...new Set(all.map(subjOf).filter((x) => !SUBJECTS.includes(x)))];
   if (serSubj && !all.some((x) => subjOf(x) === serSubj)) serSubj = null;
   const units = serSubj ? serUnits() : [];

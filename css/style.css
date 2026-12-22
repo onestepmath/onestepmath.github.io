@@ -2427,7 +2427,7 @@ html { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
 .ttc span { font-size: .72rem; color: var(--text-2); }
 .ttc small { font-size: .62rem; color: #a8977f; }
 .ttc.e { background: #faf7f1; border: 1px dashed #e2d3bd; }
-.ttc.s0 { background: #e7ecf3; } .ttc.s1 { background: #dfe8dc; } .ttc.s2 { background: #e6e0ee; } .ttc.s3 { background: #efe2cf; }
+.ttc.s0 { background: #e7ecf3; } .ttc.s1 { background: #dfe8dc; } .ttc.s2 { background: #e6e0ee; } .ttc.s3 { background: #efe2cf; } .ttc.s4 { background: #f0dede; }
 .ttc:active { transform: scale(.96); }
 .tt-note { margin: 10px 0 0; }
 /* 칸 고르기 창 */
@@ -2802,11 +2802,21 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 }
 
 /* 내 과목 고르기 (처음 화면 · 수업 문제지) */
-.my-pick { margin: 0 0 12px; }
-.my-pick .my-h { font-size: 1rem; margin: 0; }
-.my-pick .my-p { margin: 2px 0 8px; }
-.my-pick .chip { min-height: 40px; }
-.my-acts { display: flex; align-items: center; gap: 12px; }
+.my-pick { margin: 0 0 12px; padding: 16px 16px 14px; }
+.my-pick .my-h { font-size: 1rem; margin: 0 0 2px; letter-spacing: -.02em; }
+.my-pick .my-p { margin: 0 0 12px; font-size: .8rem; color: #8a7b6a; }
+.my-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.my-pick .my-tile { grid-column: span 2; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 0; padding: 12px 4px 10px; border: 1.5px solid #ebe2d3; border-radius: 14px; background: #fbf8f3; color: #3a2f25; }
+.my-pick .my-tile:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
+.my-pick .my-tile::after { content: ""; position: absolute; top: 6px; right: 6px; box-sizing: border-box; width: 17px; height: 17px; border: 1.5px solid #dcd0be; border-radius: 50%; background: #fff; }
+.my-pick .my-tile[aria-pressed=true] { border-color: #8a5a2b; background: #f2e9da; box-shadow: inset 0 0 0 .5px #8a5a2b; }
+.my-pick .my-tile[aria-pressed=true]::after { border-color: #8a5a2b; background: #8a5a2b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 5 8.8 9.5 3.6'/%3E%3C/svg%3E") center / 11px 11px no-repeat; }
+.my-ic { display: block; width: 45px; height: 30px; color: #9c8670; }
+.my-tile[aria-pressed=true] .my-ic { color: #8a5a2b; }
+.my-name { font-size: .84rem; font-weight: 600; line-height: 1.25; letter-spacing: -.03em; white-space: nowrap; }
+.my-pick .my-ok { display: block; width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: #3a2f25; color: #fff; font-weight: 700; }
+.my-pick .my-ok:disabled { background: #d8cebe; }
+.my-pick .my-cancel { display: block; width: 100%; margin-top: 4px; padding: 6px 0 2px; border: 0; background: transparent; color: #8a7b6a; font-size: .8rem; }
 .my-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .my-row .link { flex: none; margin: 0 0 0 auto; }
 .set-btns .chal-btn { white-space: nowrap; }
@@ -2821,3 +2831,11 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 /* 로그의 밑 log_{1/2} */
 sub.ix, .q sub.ix, .paper-text sub.ix, .pv-paper sub.ix { font-size: .68em; line-height: 1; vertical-align: -.4em; }
 sub.ix .frac { font-size: 1em; line-height: 1.05; }
+
+/* 학생 화면 글꼴 · 보조 글씨 · 작은 숫자 (2026-12 제미나이 피드백, 교사 · 교실 화면은 그대로) */
+html[data-app=student] body, html[data-app=student] body :is(button, input, select, textarea) { font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
+html[data-app=student]:root { --text-2: #6b5d4e; }
+html[data-app=student] .my-pick :is(.my-p, .my-cancel) { color: #6b5d4e; }
+html[data-app=student] .my-pick .my-tile:not([aria-pressed=true]) { border-color: #d9cbb4; }
+html[data-app=student] .sp-st { font-size: .76rem; color: #7d6c58; }
+html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c58; }

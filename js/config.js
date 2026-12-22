@@ -7,7 +7,7 @@ export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiO
 export const DEFAULT_THRESHOLD = 60;
 
 // 과목 목록 (문제지 과목 고르기 · 학생 화면 과목 필터 순서)
-export const SUBJECTS = ['대수', '미적분Ⅰ', '미적분Ⅱ', '확률과 통계'];
+export const SUBJECTS = ['대수', '미적분Ⅰ', '미적분Ⅱ', '확률과 통계', '기하'];
 // 문제지 종류 (교사가 문제지를 만들 때 고름. 여기 없는 종류도 직접 적어 넣을 수 있음)
 // 난이도: 별 개수 1~5 (★5 = 고난도: 학생 '내 기록' 정답률에서 빼고 따로 보여 줌). 대시보드에서 '★ N개까지'만 거르기
 export const HARD_LEVEL = 5;

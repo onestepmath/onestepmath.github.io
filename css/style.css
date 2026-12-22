@@ -2206,6 +2206,9 @@ body:has(#view-home) #set-list > li.set-row { padding-top: 10px; padding-bottom:
 .rad.tall { padding-left: .62em; }
 .rad.tall > .rs { width: .62em; }
 .rad.tall > .rb { padding-top: .26em; }
+/* 분수 · 근호 지수 a^{2/3} · 2^{√2} (paper.js) */
+sup.ex, .q sup.ex, .paper-text sup.ex { font-size: .68em; line-height: 1; vertical-align: .75em; }
+sup.ex .frac { font-size: 1em; line-height: 1.05; }
 /* X̄ · x̄ 윗줄: 글자 폭만큼 (기울임이라 오른쪽으로 조금) */
 .ovl { position: relative; }   /* inline이어야 X̄ 뒤 조사와 줄이 안 갈림 */
 .ovl::after { content: ''; position: absolute; left: .16em; right: -.06em; top: .01em; border-top: .065em solid currentColor; }

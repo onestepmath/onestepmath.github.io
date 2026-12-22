@@ -39,6 +39,12 @@ const radAtoms = (s, inner) => s.split(RAD_ATOM).map((t, k) => (k % 2 ? radHtml(
 function fracWith(str, inner) {
   const s = String(str ?? '');
   const i = s.indexOf('√(');
+  const e = s.indexOf('^{');   // 분수 · 근호 지수: a^{2/3} · 2^{5√2} → 위첨자 (바깥에 있는 것부터)
+  if (e >= 0 && (i < 0 || e < i)) {
+    let depth = 0, j = e + 1;
+    for (; j < s.length; j++) { if (s[j] === '{') depth++; else if (s[j] === '}' && --depth === 0) break; }
+    if (j < s.length) return fracWith(s.slice(0, e), inner) + `<sup class="ex">${fracWith(s.slice(e + 2, j), inner)}</sup>` + fracWith(s.slice(j + 1), inner);
+  }
   if (i >= 0) {   // √( … ) 짝 괄호 찾기
     let depth = 0, j = i + 1;
     for (; j < s.length; j++) { if (s[j] === '(') depth++; else if (s[j] === ')' && --depth === 0) break; }

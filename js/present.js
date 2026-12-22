@@ -62,7 +62,7 @@ async function open(c, deckId = null) {
 
 // ── 수업 자료 고르기 (2026-12 사용자 요청)
 // 맨 윗줄 필터 [전체] + 과목(미적분Ⅱ까지 4과목은 자료가 없어도 늘 보임) + [기타](있을 때만)
-// 맨 위 '최근에 띄운 자료' = 마지막으로 띄운 자료와 같은 과목에서 앞뒤 2개씩(±2차시, 5개), 아래는 가나다 순(숫자는 크기대로: 2차시 → 10차시)
+// 맨 위 '최근에 띄운 자료' = 마지막으로 띄운 자료와 같은 과목에서 과목 전체를 한 줄로(지난 것이 가운데, 옆으로 넘김), 아래는 가나다 순(숫자는 크기대로: 2차시 → 10차시)
 const subjOf = (d) => d.subject || '기타';
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'ko', { numeric: true });
 const safeImg = (u) => (u && /^(https?:\/\/|data:image\/)/i.test(u) ? `<img src="${esc(u)}" alt="" loading="lazy">` : '<span></span>');
@@ -94,17 +94,16 @@ function renderPick() {
   const q = norm($('pv-q').value);
   const shown = list.filter((d) => inTab(d, tab) && (!q || norm(d.title).includes(q) || norm(d.set_title).includes(q))).sort(byTitle);
   found = q ? shown : [];
-  // 최근에 띄운 자료: 과목마다 한 줄(그 과목에서 마지막으로 띄운 것 ±2, 가나다 순) — 방금 띄운 과목이 위, 30일 넘게 안 띄운 과목은 숨김
+  // 최근에 띄운 자료: 과목마다 한 줄(그 과목 전체를 가나다 순, 마지막으로 띄운 것이 가운데) — 방금 띄운 과목이 위, 30일 넘게 안 띄운 과목은 숨김
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const rows = q ? [] : [...new Set(shown.map(subjOf))].map((sub) => {
     const same = shown.filter((d) => subjOf(d) === sub);
     const last = same.filter((d) => d.last_shown_at && d.last_shown_at >= since).sort((x, y) => y.last_shown_at.localeCompare(x.last_shown_at))[0];
     if (!last) return null;
-    const i = same.indexOf(last), from = Math.max(0, Math.min(i - 2, same.length - 5));
-    return { sub, last, near: same.slice(from, from + 5) };
+    return { sub, last, near: same };
   }).filter(Boolean).sort((x, y) => y.last.last_shown_at.localeCompare(x.last.last_shown_at));
   $('pv-recent').innerHTML = rows.length ? `<h2>최근에 띄운 자료</h2>${rows.map((r) => `<div class="pv-row-near">
-      <span class="pv-sub">${esc(r.sub)}</span><div class="pv-grid pv-near">${r.near.map((d) => cardHtml(d, d === r.last)).join('')}</div></div>`).join('')}` : '';
+      <span class="pv-sub">${esc(r.sub)}</span><div class="pv-strip"><button type="button" class="pv-arrow prev" data-slide="-1" aria-label="이전 자료 보기">‹</button><div class="pv-grid pv-near">${r.near.map((d) => cardHtml(d, d === r.last)).join('')}</div><button type="button" class="pv-arrow next" data-slide="1" aria-label="다음 자료 보기">›</button></div></div>`).join('')}` : '';
   const head = q ? `<h2>찾은 자료 <small>${shown.length}개${shown.length === 1 ? ' · Enter를 누르면 열려요' : ''}</small></h2>` : `<h2>${esc(tab)} <small>가나다 순</small></h2>`;
   let body;
   if (!shown.length) body = `<p class="pv-empty">${q ? '찾는 자료가 없어요.' : list.length ? `'${esc(tab)}' 과목 수업 자료가 아직 없어요.` : '아직 올린 수업 자료가 없어요. 선생님 화면 → 문제지 → 수업 자료에서 PDF를 올려 주세요.'}</p>`;
@@ -113,7 +112,24 @@ function renderPick() {
     body = `<div class="pv-cols">${cols.map(([sub, l]) => `<div class="pv-col"><h3>${esc(sub)} <small>${l.length}</small></h3>${l.map(rowHtml).join('')}</div>`).join('')}</div>`;
   } else body = `<div class="pv-flow">${shown.map(rowHtml).join('')}</div>`;
   $('pv-grid').innerHTML = head + body;
+  centerRecent();
 }
+// 최근 줄: 지난번에 띄운 카드를 가운데에. 화살표는 넘길 것이 있을 때만 (scrollIntoView는 화면까지 움직여서 안 씀)
+function stripArrows(el) {
+  const max = el.scrollWidth - el.clientWidth;
+  const [prev, next] = el.parentElement.querySelectorAll('.pv-arrow');
+  prev.classList.toggle('hidden', max < 2); next.classList.toggle('hidden', max < 2);
+  prev.disabled = el.scrollLeft < 2; next.disabled = el.scrollLeft > max - 2;
+}
+function centerRecent() {
+  for (const el of $('pv-recent').querySelectorAll('.pv-near')) {
+    const card = el.querySelector('.pv-card.last');
+    if (card) el.scrollLeft = card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2;
+    el.onscroll = () => stripArrows(el);
+    stripArrows(el);
+  }
+}
+window.addEventListener('resize', () => { if (!$('pv-pick').classList.contains('hidden')) centerRecent(); });
 $('pv-tabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
   tab = b.dataset.tab; renderPick();
@@ -123,7 +139,11 @@ $('pv-q').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && found.length === 1) pick(found[0].id);
   else if (e.key === 'Escape') { $('pv-q').value = ''; renderPick(); }
 });
-$('pv-recent').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id); });
+$('pv-recent').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-slide]');
+  if (a) { const el = a.parentElement.querySelector('.pv-near'); el.scrollBy({ left: Number(a.dataset.slide) * el.clientWidth * 0.8, behavior: 'smooth' }); return; }
+  const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id);
+});
 $('pv-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id); });
 $('pv-pick-out').addEventListener('click', () => { if (confirm('교실 화면을 나갈까요? 다시 열려면 코드를 넣어야 해요.')) toCode(); });
 async function pick(id, review = true) {

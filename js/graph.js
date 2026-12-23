@@ -2,6 +2,11 @@
 //   @g x -3 4 ; y -1 7 ; x^2 ; x+2 ; 점 -1,1 2,4
 // 식: 숫자 x + - * / ^ ( ) abs( ) sqrt( ). 곱하기는 * 를 꼭 씀. 앞에 ~ 를 붙이면 점선. '빈점'은 속이 빈 점
 //     log( ) log2( ) log3( )도 됨. '세로 3 -1' = 세로 점선 x = 3, x = -1 (점근선 · 대칭축)
+// 점 뒤에 붙이는 선택 표시 (띄어쓰기 없이, 빈점도 같음)
+//   2,4=A  이름만 · 2,4=A+  이름과 좌표 A(2, 4) · 2,4=  이름표 없음
+//   2,4>α  점에서 x축까지 점선, x축에 점과 α · 2,4>  x축에 값(2) · 2,4=A>α  둘 다
+import { esc } from './grade.js';
+
 const FUNCS = { abs: Math.abs, sqrt: Math.sqrt, log: Math.log10, log2: Math.log2, log3: (x) => Math.log(x) / Math.log(3) };
 
 // eval을 쓰지 않는 작은 식 읽기
@@ -40,7 +45,11 @@ export function graphSvg(spec) {
       if ((head === 'x' || head === 'y') && rest.length === 2 && rest.every((v) => Number.isFinite(Number(v)))) {
         if (head === 'x') xr = rest.map(Number); else yr = rest.map(Number);
       } else if (head === '점' || head === '빈점') {
-        for (const p of rest) { const [a, b] = p.split(',').map(Number); if (Number.isFinite(a) && Number.isFinite(b)) pts.push([a, b, head === '빈점']); }
+        for (const p of rest) {
+          const [, xy, name, xm] = p.match(/^([^=>]*)(?:=([^>]*))?(?:>(.*))?$/);
+          const [a, b] = xy.split(',').map(Number);
+          if (Number.isFinite(a) && Number.isFinite(b)) pts.push([a, b, head === '빈점', name, xm]);
+        }
       } else if (head === '세로') verts.push(...rest.map(Number).filter((v) => v >= xr[0] && v <= xr[1]));
       else curves.push({ f: compile(part.replace(/^~/, '')), dash: part.startsWith('~') });
     }
@@ -60,8 +69,14 @@ export function graphSvg(spec) {
     }
     for (let y = m; y <= H - m; y += 3) for (const v of [ax, ...verts]) dots.push([X(v), y, .5]);
     for (let x = m; x <= W - m; x += 3) dots.push([x, Y(ay), .5]);
-    const place = (t, cand) => {   // cand = [[왼쪽 x, 글자 밑줄 y], …]
-      const w = t.length * 9.6; let best = null;
+    // x축으로 내리는 점선 (이름표 자리를 잡기 전에 선 · 점 자리를 알려 둠)
+    const marks = pts.filter((p) => p[4] !== undefined);
+    for (const [a, b] of marks) {
+      s += `<path d="M${X(a)} ${Y(b)}V${Y(ay)}" stroke="#666" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>`;
+      for (let y = Math.min(Y(b), Y(ay)); y <= Math.max(Y(b), Y(ay)); y += 3) dots.push([X(a), y, .5]);
+    }
+    const place = (t, cand, w = t.length * 9.6) => {   // cand = [[왼쪽 x, 글자 밑줄 y], …]
+      let best = null;
       cand.forEach(([x, y], n) => {
         const b = [x - 1, y - 16, x + w + 1, y + 3];
         let bad = n * .3 + (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2 ? 500 : 0);
@@ -73,7 +88,25 @@ export function graphSvg(spec) {
     };
     boxes.push([X(ax) + 6, Y(y1) - 6, X(ax) + 18, Y(y1) + 14], [X(ax) - 20, Y(ay) + 3, X(ax) - 4, Y(ay) + 21], [X(x1) - 11, Y(ay) + 3, X(x1), Y(ay) + 21]);
     let names = '';
-    for (const [a, b] of pts) { const t = `(${num(a)}, ${num(b)})`, w = t.length * 9.6, px = X(a), py = Y(b); names += place(t, [[px + 8, py + 19], [px - 8 - w, py + 19], [px + 8, py - 8], [px - 8 - w, py - 8]]); }
+    // 선생님이 붙인 이름: 글자 폭을 따로 재고 esc()를 거침
+    const wide = (t) => [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 18 : /[A-Z]/.test(c) ? 13 : 10), 0);
+    const minus = (t) => t.replace(/-/g, '−');
+    for (const [a] of marks) boxes.push([X(a) - 3, Y(ay) - 3, X(a) + 3, Y(ay) + 3]);
+    for (const [a, b, , , xm] of marks) {   // x축 위 이름(값)은 자리가 좁아 먼저 놓음
+      const t = xm ? minus(xm) : num(a), w = wide(t), px = X(a), y = Y(ay);
+      const under = [[px - w / 2, y + 19], [px + 5, y + 19], [px - 5 - w, y + 19]], over = [[px - w / 2, y - 8], [px + 5, y - 8], [px - 5 - w, y - 8]];
+      names += place(esc(t), [...(b < 0 ? [...over, ...under] : [...under, ...over]), [px - w / 2, y + 38]], w);
+    }
+    for (const [a, b, , name] of pts) {
+      if (name === '') continue;
+      const xy = `(${num(a)}, ${num(b)})`;
+      const t = name === undefined ? xy : name.endsWith('+') ? minus(name.slice(0, -1)) + xy : minus(name);
+      const w = name === undefined ? t.length * 9.6 : wide(t), px = X(a), py = Y(b);
+      const cand = [[px + 8, py + 19], [px - 8 - w, py + 19], [px + 8, py - 8], [px - 8 - w, py - 8]];
+      // 이름은 짧아서 점 바로 옆 · 위아래 · 조금 먼 자리도 살펴봄
+      if (name !== undefined) cand.push([px - w - 10, py + 1], [px + 10, py + 1], [px - w - 10, py + 6],[px + 10, py + 6], [px - w / 2, py - 10], [px - w / 2, py + 23], [px - w - 14, py - 12], [px + 14, py - 12], [px - w - 14, py + 24], [px + 14, py + 24]);
+      names += place(esc(t), cand, w);
+    }
     for (const c of curves) if (flat(c)) { const h = c.f(x0), t = `y = ${num(h)}`, w = t.length * 9.6, ly = Y(h); names += place(t, [-5, 18].flatMap((d) => [[X(x0) + 2, ly + d], [X(ax) + 8, ly + d], [X(x1) - w - 2, ly + d], [X(ax) - w - 8, ly + d]])); }
     for (const v of verts) {
       const t = `x = ${num(v)}`, w = t.length * 9.6;
@@ -92,6 +125,7 @@ export function graphSvg(spec) {
     for (const [a, b, hollow] of pts) {
       s += `<circle cx="${X(a)}" cy="${Y(b)}" r="4" fill="${hollow ? '#fff' : '#2f3440'}" stroke="#2f3440" stroke-width="1.6"/>`;
     }
+    for (const [a] of marks) s += `<circle cx="${X(a)}" cy="${Y(ay)}" r="3.5" fill="#2f3440"/>`;
     s += names;
     return `<svg class="exp-graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="그래프"><rect width="${W}" height="${H}" rx="8" fill="#fff"/>${s}</svg>`;
   } catch { return ''; }

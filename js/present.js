@@ -5,12 +5,13 @@
 // - [열기]를 누르면 바로 전체 화면(사용자 요청: 화면 가득)
 // - 연결된 문제지가 있으면 수업 모드 시작/끝(사용자 선택: 교실 컴퓨터에서도 가능) · 상태(숫자만) · 결과(문항별 정답률, 이름 없음)
 // - 선생님이 코드를 끄거나 시간이 지나면 다음 확인(5초) 때 코드 화면으로 돌아감
-import { api } from './api.js?v=75';
-import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=31';
+import { api } from './api.js?v=76';
+import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=32';
 import { esc, CHOICE_MARKS } from './grade.js';
 import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=27';
 import { Ink, inkTool, setInkWidth, INK_COLORS } from './ink.js?v=2';
 import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=22';
+import { drawWorkThumb } from './pad.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'math-quiz-present-code', DKEY = 'math-quiz-present-deck';
@@ -315,7 +316,7 @@ document.addEventListener('keydown', (e) => {
   if (!$('pv-res').classList.contains('hidden')) { if (e.key === 'Escape') closeResult(); return; }
   if (!$('pv-rv').classList.contains('hidden')) { if (e.key === 'Escape') show('pv-show'); return; }
   if (!$('pv-prob').classList.contains('hidden')) {
-    if (e.key === 'Escape') closeResult();
+    if (e.key === 'Escape') { if (gw) gwClose(); else closeResult(); }
     else if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); probGo(1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); probGo(-1); }
     return;
@@ -801,9 +802,76 @@ function drawProb() {
   $('pv-prob').querySelector('.pv-prob-main').scrollTop = 0;
   if (probFrom !== 'review') setFocus(it.id || null, false);
   $('pv-psl').disabled = $('pv-pprev').disabled; $('pv-psr').disabled = $('pv-pnext').disabled;
-  const k = `w:${it.id || it.label}`;
+  gwReset();
+  probBind();
+}
+// 필기는 문제마다, 맞힌 풀이를 띄운 동안은 풀이마다 따로(화면 배치가 달라서)
+function probBind() {
+  const it = probs[pIdx]; if (!it) return;
+  const k = `w:${it.id || it.label}${gw ? '~g' + gw.list[gw.i].id : ''}`;
   probInk.bind(k, inkList(k)); setTimeout(() => probInk.layout(), 300);   // 글꼴이 늦게 와도 필기 칸이 문제 길이를 덮게
 }
+// ── 맞힌 풀이 보기 (075): 마감 뒤 이번 수업에서 이 문제를 맞힌 풀이가 있을 때만 버튼, 누를 때만 받아 옴. 이름 · 학번은 서버가 안 줌.
+// 자동으로 띄우지 않음. [숨기기]한 풀이는 이 탭에서 다시 안 보임
+let gw = null;   // 열려 있을 때 { list: [{id, data}], i }
+const GW_HIDE = 'math-quiz-present-gwhide:';
+function gwHidden() { try { return new Set(JSON.parse(sessionStorage.getItem(GW_HIDE + deck.id)) || []); } catch { return new Set(); } }
+function gwReset() {
+  gw = null;
+  $('pv-prob').classList.remove('gw'); $('pv-gw').classList.add('hidden'); $('pv-good').classList.add('hidden');
+  const it = probs[pIdx];
+  if (probFrom === 'res' && it?.id) gwPeek(it);
+}
+async function gwPeek(it) {
+  try {
+    const list = await api.presentGoodWork(code, deck.id, it.id, false);
+    if (probs[pIdx] !== it || probFrom !== 'res') return;
+    const hid = gwHidden();
+    $('pv-good').classList.toggle('hidden', !list.some((x) => !hid.has(x.id)));
+  } catch { /* 못 받으면 버튼 없이 */ }
+}
+async function gwOpen() {
+  const it = probs[pIdx]; if (!it?.id) return;
+  $('pv-good').disabled = true;
+  try {
+    const hid = gwHidden();
+    const list = (await api.presentGoodWork(code, deck.id, it.id, true)).filter((x) => !hid.has(x.id));
+    if (probs[pIdx] !== it || !vis('pv-prob')) return;
+    if (!list.length) { $('pv-good').classList.add('hidden'); toast('보여 줄 풀이가 없어요'); return; }
+    gw = { list, i: 0 };
+    $('pv-prob').classList.add('gw'); $('pv-gw').classList.remove('hidden');
+    $('pv-prob').querySelector('.pv-prob-main').scrollTop = 0;
+    gwDraw(); probBind();
+  } catch (err) { toast(err.message); }
+  finally { $('pv-good').disabled = false; }
+}
+function gwDraw() {
+  if (!gw) return;
+  $('pv-gw-pg').textContent = `풀이 ${gw.i + 1} / ${gw.list.length}`;
+  $('pv-gw-prev').disabled = gw.i === 0; $('pv-gw-next').disabled = gw.i >= gw.list.length - 1;
+  const box = $('pv-gw-body'), c = $('pv-gw-canvas'), data = gw.list[gw.i].data;
+  box.scrollTop = 0;
+  const w = box.clientWidth - 24, h = box.clientHeight - 24;
+  drawWorkThumb(c, data, w);
+  const ch = parseFloat(c.style.height);
+  if (h > 100 && ch > h) drawWorkThumb(c, data, Math.max(w * 0.6, (w * h) / ch));   // 긴 풀이는 한 화면에 들어오게 조금 줄임(너무 작아지면 밀어서 봄)
+}
+const gwStep = (d) => { if (!gw) return; const n = gw.i + d; if (n >= 0 && n < gw.list.length) { gw.i = n; gwDraw(); probBind(); } };
+function gwClose() { if (!gw) return; gw = null; $('pv-prob').classList.remove('gw'); $('pv-gw').classList.add('hidden'); probBind(); }
+function gwHide() {
+  if (!gw) return;
+  const hid = gwHidden().add(gw.list[gw.i].id);
+  try { sessionStorage.setItem(GW_HIDE + deck.id, JSON.stringify([...hid])); } catch { /* 무시 */ }
+  gw.list.splice(gw.i, 1);
+  if (!gw.list.length) { gwClose(); $('pv-good').classList.add('hidden'); return; }
+  gw.i = Math.min(gw.i, gw.list.length - 1); gwDraw(); probBind();
+}
+$('pv-good').addEventListener('click', gwOpen);
+$('pv-gw-prev').addEventListener('click', () => gwStep(-1));
+$('pv-gw-next').addEventListener('click', () => gwStep(1));
+$('pv-gw-hide').addEventListener('click', gwHide);
+$('pv-gw-close').addEventListener('click', gwClose);
+addEventListener('resize', () => { if (gw && vis('pv-prob')) gwDraw(); });
 // 정답 · 해설 보이기/가리기 (많이 틀린 문제 · 복습 · 예제 같이 씀) → 열렸으면 true
 function toggleReveal(it, paper, exp, btn) {
   if (!it || it.answer == null) return null;

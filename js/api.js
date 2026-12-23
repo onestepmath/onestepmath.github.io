@@ -1,5 +1,5 @@
 // 데이터 저장소: Supabase(실제 운영) 또는 데모(브라우저 localStorage)
-import { SUPABASE_URL, SUPABASE_ANON_KEY, MAX_TRIES, RETRY_DAYS, kstDay, kindOf, GRADE_CUTS, TIME_MIN_TAKERS, TIME_EST_WEIGHT, timeEst, blendTargets, timeRatio } from './config.js?v=31';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, MAX_TRIES, RETRY_DAYS, kstDay, kindOf, GRADE_CUTS, TIME_MIN_TAKERS, TIME_EST_WEIGHT, timeEst, blendTargets, timeRatio } from './config.js?v=32';
 import { answersMatch, easyPinReason } from './grade.js';
 import { makeDemoData, seedPractice, DEMO_HINTS, DEMO_CONCEPTS } from './demo-data.js?v=11';
 import { blobToDataUrl } from './image.js';
@@ -154,15 +154,19 @@ const supabaseApi = {
   // 수업 모드 (교사): 시작/끝 → { live_on, live_at }
   async setLive(setId, on) { return ok(await (await client()).rpc('set_live', { p_set_id: setId, p_on: on })); },
   async setSolve(setId, act) { return unwrap(ok(await (await client()).rpc('set_solve', { p_set_id: setId, p_act: act }))); },
-  // 수업 화면: 참여 기록 · (since 이후 바뀐) 펜 풀이 · 이 수업 뒤 제출
+  // 수업 화면: 참여 기록 · (since 이후 바뀐) 펜 풀이가 있다는 표시(그림 data 없이) · 이 수업 뒤 제출
   async liveBoard(setId, liveAt, since = null) {
     const c = await client();
     const [seen, work, attempts] = await Promise.all([
       c.from('live_seen').select('*').eq('set_id', setId).eq('live_at', liveAt),
-      c.from('work').select('student_no, problem_id, data, updated_at, attempt_id').eq('set_id', setId).gt('updated_at', since || liveAt).order('updated_at').limit(2000),
+      c.from('work').select('student_no, problem_id, updated_at, attempt_id').eq('set_id', setId).gt('updated_at', since || liveAt).order('updated_at').limit(2000),
       c.from('attempts').select('id, student_no, student_name, score, total, created_at').eq('set_id', setId).gte('created_at', liveAt),
     ]);
     return { seen: ok(seen), work: ok(work), attempts: ok(attempts) };
+  },
+  // 수업 화면: 필요한 풀이 그림만 (한 문항의 학생 몇 명) [{student_no, problem_id, data, updated_at}]
+  async liveWork(setId, liveAt, problemId, nos) {
+    return ok(await (await client()).from('work').select('student_no, problem_id, data, updated_at').eq('set_id', setId).eq('problem_id', problemId).in('student_no', nos).gt('updated_at', liveAt).order('updated_at'));
   },
   // 대시보드: 한 문항의 제출된 펜 풀이 [{student_no, attempt_id, data}]
   async listWork(setId, problemId) {
@@ -238,6 +242,8 @@ const supabaseApi = {
     return unwrap(ok(await (await client()).rpc('get_my_focus_notes', { p_student_no: no, p_student_name: name, p_pin: pin }))).rows || [];
   },
   async presentResult(code, deck) { return unwrap(ok(await (await client()).rpc('present_result', { p_code: code, p_deck: deck }))); },
+  // 맞힌 풀이 (075): 마감 뒤에만, 이름 · 학번 없이 [{id, data?}] (withData false = 있는지만)
+  async presentGoodWork(code, deck, pid, withData = false) { return unwrap(ok(await (await client()).rpc('present_good_work', { p_code: code, p_deck: deck, p_problem: pid, p_data: withData }))).items || []; },
   // 지난 수업 복습 (047): cls 없으면 { classes }, 있으면 { set, items(아직 해결 못 한 학생 많은 2문제) }
   async presentReview(code, deck, cls = null) { return unwrap(ok(await (await client()).rpc('present_review', { p_code: code, p_deck: deck, p_class: cls }))); },
   // 동료 교사(보기 권한, 029): 'owner' | 'viewer'
@@ -1294,6 +1300,24 @@ const demoApi = {
     });
     return delay({ title: s.title, students: atts.size, items });
   },
+  // SQL present_good_work 와 같게
+  async presentGoodWork(code, deck, pid, withData = false) {
+    const db = load(); if (!demoCodeOk(db, code)) throw new Error('코드 시간이 지났어요.');
+    const d = demoDeckByCode(db, code, deck);
+    const s = d && db.sets.find((x) => x.id === d.set_id);
+    if (!s || !s.live_at || (demoPhase(s) || 'closed') !== 'closed') return delay([]);
+    const fastOk = demoFastOk(db), by = new Map();
+    const atts = db.attempts.filter((a) => a.set_id === s.id && a.in_class && a.created_at >= s.live_at).sort((a, b) => a.created_at.localeCompare(b.created_at));
+    for (const a of atts) {
+      const r = db.responses.find((x) => x.attempt_id === a.id && x.problem_id === pid);
+      if (!r || !r.is_correct || r.carried || (r.seconds != null && r.seconds <= 5 && !fastOk(a.id, pid))) continue;
+      const i = (db.work || []).findIndex((w) => w.attempt_id === a.id && w.problem_id === pid && String(w.data).includes('"s":[['));
+      if (i >= 0) by.set(a.student_no, { id: i + 1, data: db.work[i].data });
+    }
+    // 섞되 같은 수업에서는 같은 순서
+    const mix = (x) => [...`${x}|${s.live_at}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    return delay([...by.values()].sort((a, b) => mix(a.id) - mix(b.id)).slice(0, 8).map((x) => (withData ? x : { id: x.id })));
+  },
   // 데모: localStorage 'math-quiz-demo-role' = 'viewer'면 보기 권한 화면
   async myRole() { try { return localStorage.getItem('math-quiz-demo-role') || 'owner'; } catch { return 'owner'; } },
   async listTeachers() {
@@ -1473,9 +1497,14 @@ const demoApi = {
     const db = load();
     return delay({
       seen: (db.liveSeen || []).filter((x) => x.set_id === setId && x.live_at === liveAt),
-      work: (db.work || []).filter((w) => w.set_id === setId && w.updated_at > (since || liveAt)).sort((a, b) => a.updated_at.localeCompare(b.updated_at)),
+      work: (db.work || []).filter((w) => w.set_id === setId && w.updated_at > (since || liveAt)).sort((a, b) => a.updated_at.localeCompare(b.updated_at)).map(({ student_no, problem_id, attempt_id, updated_at }) => ({ student_no, problem_id, attempt_id, updated_at })),
       attempts: db.attempts.filter((a) => a.set_id === setId && a.created_at >= liveAt).map(({ id, student_no, student_name, score, total, created_at }) => ({ id, student_no, student_name, score, total, created_at })),
     });
+  },
+  async liveWork(setId, liveAt, problemId, nos) {
+    const db = load();
+    return delay((db.work || []).filter((w) => w.set_id === setId && w.problem_id === problemId && nos.includes(w.student_no) && w.updated_at > liveAt)
+      .sort((a, b) => a.updated_at.localeCompare(b.updated_at)).map(({ student_no, problem_id, data, updated_at }) => ({ student_no, problem_id, data, updated_at })));
   },
   async listWork(setId, problemId) {
     const db = load();

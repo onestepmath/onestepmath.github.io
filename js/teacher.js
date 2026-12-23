@@ -1,10 +1,10 @@
-import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=75';
+import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=76';
 import { esc, imgHtml, CHOICE_MARKS } from './grade.js';
 import { resizeImage } from './image.js';
 import { drawWorkThumb } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { fracText } from './paper.js?v=27';
-import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=31';
+import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=32';
 
 const $ = (id) => document.getElementById(id);
 const state = { problems: [], sets: [], summary: [], tab: 'home', last: null, groups: [], groupSet: new Map() };
@@ -1220,12 +1220,12 @@ $('btn-new-set').addEventListener('click', () => openSetDialog(null));
 // ---------------- 수업 모드 (교사) ----------------
 // 문제지 목록의 [수업] → 수업 화면: 시작/끝, 학생마다 상태 · 답한 수 · 펜 풀이(지금 보는 문항 또는 고른 문항)를 5초마다 새로
 const LV_IDLE_MS = 3 * 60e3, LV_STALL_MS = 5 * 60e3, LV_LOST_MS = 45e3;
-const live = { set: null, liveAt: null, seen: new Map(), work: new Map(), atts: new Map(), since: null, timer: null, roster: null, cls: null, sig: '', list: [] };
+const live = { set: null, liveAt: null, seen: new Map(), work: new Map(), data: new Map(), atts: new Map(), since: null, timer: null, roster: null, cls: null, sig: '', list: [] };
 const probLabel = (s, pid) => { const i = s.problem_ids.indexOf(pid); const p = state.problems.find((x) => x.id === pid); return p?.label || String(i + 1); };
 async function openLive(setId) {
   const s = state.sets.find((x) => x.id === setId);
   if (!s) return;
-  Object.assign(live, { set: s, liveAt: s.live_at, seen: new Map(), work: new Map(), atts: new Map(), since: null, cls: null, sig: '' });
+  Object.assign(live, { set: s, liveAt: s.live_at, seen: new Map(), work: new Map(), data: new Map(), loading: false, phase: null, atts: new Map(), since: null, cls: null, sig: '' });
   try { live.roster = await api.listStudents(); } catch { live.roster = live.roster || []; }
   $('lv-prob').innerHTML = `<option value="cur">학생이 지금 보는 문항</option>` + s.problem_ids.map((pid) => `<option value="${esc(pid)}">${esc(probLabel(s, pid))}번</option>`).join('');
   liveHead();
@@ -1287,7 +1287,7 @@ $('lv-toggle').addEventListener('click', async () => {
     const r = await api.setLive(s.id, !s.live_on);
     if (r.live_on) Object.assign(s, { live_on: true, live_at: r.live_at, live_ended_at: null, is_open: true });
     else Object.assign(s, { live_on: false, live_ended_at: new Date().toISOString() });
-    Object.assign(live, { liveAt: s.live_at, seen: new Map(), work: new Map(), atts: new Map(), since: null, sig: '' });
+    Object.assign(live, { liveAt: s.live_at, seen: new Map(), work: new Map(), data: new Map(), loading: false, atts: new Map(), since: null, sig: '' });
     liveHead();
     await pollLive();
   } catch (e) { alert(e.message); }
@@ -1311,6 +1311,33 @@ async function pollLive() {
     }
     $('lv-error').textContent = '';
   } catch (e) { $('lv-error').textContent = '불러오기 실패 (5초 뒤 다시): ' + e.message; }
+  renderLive();
+  if ($('dlg-work').open && wk.list[wk.i]?.live) drawWork();   // 크게 열어 둔 풀이는 바뀌면 새로
+}
+// 풀이 그림은 필요한 것만 받음(전송량 줄이기): 마감 뒤의 학생 칸 · 크게 연 학생. 같은 것은 live.data에 두고 다시 안 받음
+const workKey = (no, pid) => no + '|' + pid;
+const workStale = (k) => { const w = live.work.get(k); return !!w && live.data.get(k)?.at !== w.updated_at; };
+async function loadWorks(keys) {
+  const cache = live.data, setId = live.set.id, at = live.liveAt, by = new Map();
+  for (const k of keys) { const w = live.work.get(k); if (w) (by.get(w.problem_id) || by.set(w.problem_id, []).get(w.problem_id)).push(w); }
+  await Promise.all([...by].map(async ([pid, ws]) => {
+    const rows = await api.liveWork(setId, at, pid, ws.map((w) => w.student_no));
+    for (const w of ws) {
+      const r = rows.filter((x) => x.student_no === w.student_no).pop();   // 가장 최근 것
+      cache.set(workKey(w.student_no, pid), { at: r?.updated_at || w.updated_at, data: r?.data || '' });
+    }
+  }));
+}
+// 마감 뒤에만 학생 칸 그림 (풀이 중에는 상태만)
+const liveClosed = () => !live.set.live_on || live.phase === 'closed';
+async function loadThumbs(keys) {
+  if (live.loading || !keys.length) return;
+  const cache = live.data;
+  live.loading = true;
+  try { await loadWorks(keys); }
+  catch (e) { if (cache === live.data) { live.loading = false; $('lv-error').textContent = '풀이 그림 불러오기 실패 (5초 뒤 다시): ' + e.message; } return; }
+  if (cache !== live.data) return;
+  live.loading = false;
   renderLive();
 }
 $('lv-class').addEventListener('change', () => { live.cls = $('lv-class').value; live.sig = ''; renderLive(); });
@@ -1363,13 +1390,15 @@ function renderLive() {
   let nos = cls === 'joined' ? [...new Set([...live.seen.keys(), ...live.atts.keys()])]
     : [...names.keys()].filter((no) => inCls(no, cls));
   nos.sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
-  const pick = $('lv-prob').value;
+  const pick = $('lv-prob').value, closed = liveClosed(), need = [];
   live.list = nos.map((no) => {
     const x = live.seen.get(no), st = liveStatus(no);
     const pid = pick === 'cur' ? (x?.cur ? s.problem_ids[x.cur - 1] : s.problem_ids[0]) : pick;
-    const w = live.work.get(no + '|' + pid);
-    return { no, name: names.get(no) || '', st, x, pid, data: w?.data || '', at: w?.updated_at || '' };
+    const k = workKey(no, pid), w = live.work.get(k);
+    if (closed && workStale(k)) need.push(k);
+    return { no, name: names.get(no) || '', st, x, pid, has: !!w, data: closed ? live.data.get(k)?.data || '' : '', at: w?.updated_at || '' };
   });
+  if (s.live_at && need.length) loadThumbs(need);
   const cnt = (k) => live.list.filter((v) => v.st.k === k).length;
   $('lv-kpis').innerHTML = s.live_at ? `
     <span><b>${live.list.filter((v) => v.x).length}</b> 들어옴</span>
@@ -1378,7 +1407,7 @@ function renderLive() {
     <span><b>${cnt('stall') + cnt('lost')}</b> 멈춤 · 끊김</span>
     <span class="${cnt('away') ? 'bad' : ''}"><b>${live.list.filter((v) => v.x?.away_n || v.st.k === 'away').length}</b> 다른 화면 감</span>
     ${cls === 'joined' ? '' : `<span><b>${cnt('out')}</b> ${s.live_on ? '안 들어옴' : '참여 안 함'}</span>`}` : '';
-  const sig = JSON.stringify(live.list.map((v) => [v.no, v.st.t, v.pid, v.at, v.x?.answered, v.x?.wrote, v.x?.away_n, v.x?.away_secs, v.x?.pen]));
+  const sig = JSON.stringify(live.list.map((v) => [v.no, v.st.t, v.pid, v.at, !!v.data, closed, v.x?.answered, v.x?.wrote, v.x?.away_n, v.x?.away_secs, v.x?.pen]));
   if (sig === live.sig) return;
   live.sig = sig;
   $('lv-grid').innerHTML = !s.live_at ? '' : live.list.map((v, i) => `
@@ -1387,7 +1416,7 @@ function renderLive() {
       <div class="lv-st">${esc(v.st.t)}${v.x ? `<span class="lv-pts" title="수업 참여 점수 (10점)">참여 ${classPoints({ ...v.x, live_at: s.live_at }, s.problem_ids.length).total}</span>` : ''}</div>
       <div class="lv-c2 muted small">${v.x ? `답 ${v.x.answered}/${s.problem_ids.length} · 풀이 ${v.x.wrote}문항` : '&nbsp;'}${pick === 'cur' && v.x ? ` · <b>${esc(probLabel(s, v.pid))}번</b>` : ''}</div>
       ${v.x?.away_n ? `<div class="lv-away">다른 화면 ${v.x.away_n}번 · ${fmtDur(v.x.away_secs || 0)}</div>` : ''}
-      ${v.data ? '<canvas class="lv-thumb"></canvas>' : `<div class="lv-empty">${v.x ? '이 문항 풀이 없음' : ''}</div>`}
+      ${v.data ? '<canvas class="lv-thumb"></canvas>' : `<div class="lv-empty">${v.has ? (closed ? '풀이 불러오는 중' : '풀이 있음 · 눌러서 보기') : v.x ? '이 문항 풀이 없음' : ''}</div>`}
     </button>`).join('') || `<p class="muted">${cls === 'joined' ? '아직 들어온 학생이 없어요.' : '이 반 학생이 없어요.'}</p>`;
   $('lv-grid').querySelectorAll('.lv-card').forEach((card) => {
     const c = card.querySelector('canvas');
@@ -1398,7 +1427,7 @@ $('lv-grid').addEventListener('click', (e) => {
   const c = e.target.closest('.lv-card');
   if (!c) return;
   const s = live.set;
-  openWorkView(live.list.map((v) => ({ title: `${v.no} ${v.name}`, sub: `${probLabel(s, v.pid)}번 · ${v.st.t}`, data: v.data, no: v.no, setId: s.id })), Number(c.dataset.i));
+  openWorkView(live.list.map((v) => ({ title: `${v.no} ${v.name}`, sub: `${probLabel(s, v.pid)}번 · ${v.st.t}`, data: '', no: v.no, setId: s.id, pid: v.pid, live: true })), Number(c.dataset.i));
 });
 
 // 풀이 크게 보기 (수업 화면 · 대시보드 공통): ◀ ▶로 다음 학생
@@ -1414,12 +1443,30 @@ function showWork() {
   $('wk-sub').textContent = v.sub || '';
   $('wk-prev').disabled = wk.i === 0;
   $('wk-next').disabled = wk.i === wk.list.length - 1;
-  const c = $('wk-canvas');
-  if (v.data) { c.classList.remove('hidden'); $('wk-empty').classList.add('hidden'); drawWorkThumb(c, v.data, $('wk-body').clientWidth - 24); }
-  else { c.classList.add('hidden'); $('wk-empty').classList.remove('hidden'); }
+  wk.drawn = null;
+  drawWork();
   $('wk-body').scrollTop = 0;
   $('wk-note').classList.toggle('hidden', !v.no);   // 수업 화면에서 연 것만: 그 학생 관찰 메모
   $('wk-note-in').value = '';
+}
+function drawWork() {
+  const v = wk.list[wk.i], c = $('wk-canvas');
+  let wait = false;
+  if (v.live) {   // 수업 화면에서 연 것: 이 학생의 풀이만 받아 옴, 열어 둔 동안 바뀌면 다시
+    const k = workKey(v.no, v.pid);
+    v.data = live.data.get(k)?.data || '';
+    if (workStale(k)) {
+      wait = !v.data;
+      if (!v.busy) {
+        v.busy = true;
+        loadWorks([k]).then(() => { v.busy = false; if ($('dlg-work').open && wk.list[wk.i] === v) drawWork(); })
+          .catch((e) => { v.busy = false; if (wk.list[wk.i] === v && !v.data) $('wk-empty').textContent = '풀이를 불러오지 못했어요: ' + e.message; });
+      }
+    }
+  }
+  $('wk-empty').textContent = wait ? '풀이를 불러오는 중…' : '이 문항 풀이가 없어요.';
+  c.classList.toggle('hidden', !v.data); $('wk-empty').classList.toggle('hidden', !!v.data);
+  if (v.data && wk.drawn !== v.data) { wk.drawn = v.data; drawWorkThumb(c, v.data, $('wk-body').clientWidth - 24); }
 }
 $('wk-note').addEventListener('submit', async (e) => {
   e.preventDefault();

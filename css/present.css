@@ -556,3 +556,22 @@ html { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
 /* 로그의 밑 log_{1/2} */
 sub.ix, .q sub.ix, .paper-text sub.ix, .pv-paper sub.ix { font-size: .68em; line-height: 1; vertical-align: -.4em; }
 sub.ix .frac { font-size: 1em; line-height: 1.05; }
+
+/* 075: 맞힌 풀이 보기 — 문제 왼쪽, 풀이 한 장 오른쪽에 크게 */
+.pv-good { background: #8a5a2b; }
+.pv-gw { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.pv-gw.hidden { display: none; }
+.pv-gw-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pv-gw-head b { font-size: clamp(18px, 1.6vw, 26px); margin-right: 4px; white-space: nowrap; }
+.pv-gw-head button { background: #3a2f25; color: #fff; font-size: clamp(15px, 1.2vw, 19px); white-space: nowrap; min-width: 56px; }
+.pv-gw-head button.soft { background: #f1e9dc; color: #3a2f25; }
+.pv-gw-sp { flex: 1; }
+.pv-gw-body { flex: 1; min-height: 0; overflow: auto; background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 6px 18px rgba(80, 60, 20, .08); }
+.pv-gw-body canvas { display: block; margin: 0 auto; }
+.pv-prob.gw .pv-side { display: none; }
+.pv-prob.gw .pv-prob-main { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+.pv-prob.gw .pv-paper { align-self: start; max-width: 100%; }
+@media (max-width: 760px) {
+  .pv-prob.gw .pv-prob-main { grid-template-columns: 1fr; grid-template-rows: none; }
+  .pv-gw-body { flex: none; height: 60vh; }
+}

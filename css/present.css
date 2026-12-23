@@ -537,6 +537,7 @@ html { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
   .lc-side .lc-img.two { width: 58%; }
   .lc-side .lc-img img { width: 100%; max-height: 62dvh; }
   .lc-side .lc-img.two img { width: calc(50% - .25em); }
+  .lc-side .lc-img:has(img[src*="-wide"]) { width: 61%; }   /* 납작한 도형은 크게(파일 이름 …-wide.svg) */
   .lc-side > .lc-img ~ *:not(.lc-f):not(.lc-tbl) { display: flow-root; }
   .lc-side .lc-tbl td, .lc-side .lc-tbl th { padding: .3em .6em; }
 }

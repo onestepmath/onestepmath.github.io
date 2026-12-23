@@ -246,10 +246,12 @@ const supabaseApi = {
     return unwrap(ok(await (await client()).rpc('get_my_focus_notes', { p_student_no: no, p_student_name: name, p_pin: pin }))).rows || [];
   },
   async presentResult(code, deck) { return unwrap(ok(await (await client()).rpc('present_result', { p_code: code, p_deck: deck }))); },
-  // 맞힌 풀이 (075): 마감 뒤에만, 이름 · 학번 없이 [{id, data?, picked}] (withData false = 있는지만)
+  // 맞힌 풀이 (075): 마감 뒤에만, 이름 · 학번 없이 [{id, data?, picked, talked}] (withData false = 있는지만)
   async presentGoodWork(code, deck, pid, withData = false) { return unwrap(ok(await (await client()).rpc('present_good_work', { p_code: code, p_deck: deck, p_problem: pid, p_data: withData }))).items || []; },
   // [좋은 풀이] (076): 서버가 학생을 찾아 관찰 메모에 남김 → { picked }
   async presentPickWork(code, deck, pid, work, on) { return unwrap(ok(await (await client()).rpc('present_pick_work', { p_code: code, p_deck: deck, p_problem: pid, p_work: work, p_on: on }))); },
+  // [발표함] (077): 고른 풀이의 발표를 관찰 메모 '발표'로 → { talked }
+  async presentTalkWork(code, deck, pid, work, on) { return unwrap(ok(await (await client()).rpc('present_talk_work', { p_code: code, p_deck: deck, p_problem: pid, p_work: work, p_on: on }))); },
   // 지난 수업 복습 (047): cls 없으면 { classes }, 있으면 { set, items(아직 해결 못 한 학생 많은 2문제) }
   async presentReview(code, deck, cls = null) { return unwrap(ok(await (await client()).rpc('present_review', { p_code: code, p_deck: deck, p_class: cls }))); },
   // 동료 교사(보기 권한, 029): 'owner' | 'viewer'
@@ -1327,7 +1329,7 @@ const demoApi = {
     });
     return delay({ title: s.title, students: atts.size, items });
   },
-  // SQL present_good_work · present_pick_work 와 같게
+  // SQL present_good_work · present_pick_work · present_talk_work 와 같게
   async presentGoodWork(code, deck, pid, withData = false) {
     const db = load(); if (!demoCodeOk(db, code)) throw new Error('코드 시간이 지났어요.');
     const { s, list } = demoGoodWork(db, code, deck, pid);
@@ -1336,7 +1338,8 @@ const demoApi = {
     const by = new Map(list.map((x) => [x.no, x]));
     return delay([...by.values()].sort((a, b) => mix(a.id) - mix(b.id)).slice(0, 8).map((x) => {
       const picked = (db.notes || []).some((n) => n.student_no === x.no && n.set_id === s.id && n.pick_problem === pid);
-      return withData ? { id: x.id, data: x.data, picked } : { id: x.id, picked };
+      const talked = (db.notes || []).some((n) => n.student_no === x.no && n.set_id === s.id && n.talk_problem === pid);
+      return withData ? { id: x.id, data: x.data, picked, talked } : { id: x.id, picked, talked };
     }));
   },
   async presentPickWork(code, deck, pid, work, on) {
@@ -1354,6 +1357,23 @@ const demoApi = {
         ctx: s.title.slice(0, 80 - tail.length) + tail, author: 'demo@teacher', created_at: new Date().toISOString() });
     }
     save(db); return delay({ picked: !!on });
+  },
+  async presentTalkWork(code, deck, pid, work, on) {
+    const db = load(); if (!demoCodeOk(db, code)) throw new Error('코드 시간이 지났어요.');
+    const { s, list } = demoGoodWork(db, code, deck, pid);
+    const x = list.find((w) => w.id === work);
+    if (!x || !db.students?.[x.no]) throw new Error('지금은 이 풀이에 발표 기록을 남길 수 없어요.');
+    const mine = (n) => n.student_no === x.no && n.set_id === s.id;
+    db.notes ||= [];
+    if (!on) db.notes = db.notes.filter((n) => !(mine(n) && n.talk_problem === pid));
+    else if (!db.notes.some((n) => mine(n) && n.pick_problem === pid)) throw new Error('먼저 좋은 풀이로 골라 주세요.');
+    else if (!db.notes.some((n) => mine(n) && n.talk_problem === pid)) {
+      const raw = String(db.problems.find((p) => p.id === pid)?.label || '').trim() || String(s.problem_ids.indexOf(pid) + 1);
+      const tail = ` · ${/^\d{1,4}$/.test(raw) ? `${Number(raw)}번` : raw.slice(0, 20)}`;
+      db.notes.push({ id: Date.now() + Math.random(), student_no: x.no, set_id: s.id, talk_problem: pid, body: '', tag: '발표',
+        ctx: s.title.slice(0, 80 - tail.length) + tail, author: 'demo@teacher', created_at: new Date().toISOString() });
+    }
+    save(db); return delay({ talked: !!on });
   },
   // 데모: localStorage 'math-quiz-demo-role' = 'viewer'면 보기 권한 화면
   async myRole() { try { return localStorage.getItem('math-quiz-demo-role') || 'owner'; } catch { return 'owner'; } },

@@ -10,7 +10,7 @@ import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=31';
 import { esc, CHOICE_MARKS } from './grade.js';
 import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=26';
 import { Ink, inkTool, setInkWidth, INK_COLORS } from './ink.js?v=2';
-import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=20';
+import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=21';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'math-quiz-present-code', DKEY = 'math-quiz-present-deck';

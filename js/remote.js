@@ -3,7 +3,7 @@
 import { api } from './api.js?v=75';
 import { esc, CHOICE_MARKS } from './grade.js';
 import { mathText, fracText, problemHtml, expHtml } from './paper.js?v=26';
-import { conceptHtml, lessonSlideHtml } from './concept.js?v=20';
+import { conceptHtml, lessonSlideHtml } from './concept.js?v=21';
 import { setupBack } from './back.js?v=5';
 
 const $ = (id) => document.getElementById(id);

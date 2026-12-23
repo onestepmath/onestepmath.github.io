@@ -565,6 +565,8 @@ sub.ix .frac { font-size: 1em; line-height: 1.05; }
 .pv-gw-head b { font-size: clamp(18px, 1.6vw, 26px); margin-right: 4px; white-space: nowrap; }
 .pv-gw-head button { background: #3a2f25; color: #fff; font-size: clamp(15px, 1.2vw, 19px); white-space: nowrap; min-width: 56px; }
 .pv-gw-head button.soft { background: #f1e9dc; color: #3a2f25; }
+.pv-gw-head button.pv-gw-pick { background: #fff; color: #8a5a2b; border: 2px solid #8a5a2b; font-weight: 800; }
+.pv-gw-head button.pv-gw-pick[aria-pressed="true"] { background: #b7791f; border-color: #b7791f; color: #fff; }
 .pv-gw-sp { flex: 1; }
 .pv-gw-body { flex: 1; min-height: 0; overflow: auto; background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 6px 18px rgba(80, 60, 20, .08); }
 .pv-gw-body canvas { display: block; margin: 0 auto; }

@@ -5,7 +5,7 @@
 // - [열기]를 누르면 바로 전체 화면(사용자 요청: 화면 가득)
 // - 연결된 문제지가 있으면 수업 모드 시작/끝(사용자 선택: 교실 컴퓨터에서도 가능) · 상태(숫자만) · 결과(문항별 정답률, 이름 없음)
 // - 선생님이 코드를 끄거나 시간이 지나면 다음 확인(5초) 때 코드 화면으로 돌아감
-import { api } from './api.js?v=76';
+import { api } from './api.js?v=77';
 import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=32';
 import { esc, CHOICE_MARKS } from './grade.js';
 import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=27';
@@ -849,6 +849,8 @@ function gwDraw() {
   if (!gw) return;
   $('pv-gw-pg').textContent = `풀이 ${gw.i + 1} / ${gw.list.length}`;
   $('pv-gw-prev').disabled = gw.i === 0; $('pv-gw-next').disabled = gw.i >= gw.list.length - 1;
+  const on = !!gw.list[gw.i].picked, pick = $('pv-gw-pick');
+  pick.setAttribute('aria-pressed', String(on)); pick.textContent = on ? '✓ 좋은 풀이' : '좋은 풀이';
   const box = $('pv-gw-body'), c = $('pv-gw-canvas'), data = gw.list[gw.i].data;
   box.scrollTop = 0;
   const w = box.clientWidth - 24, h = box.clientHeight - 24;
@@ -866,6 +868,19 @@ function gwHide() {
   if (!gw.list.length) { gwClose(); $('pv-good').classList.add('hidden'); return; }
   gw.i = Math.min(gw.i, gw.list.length - 1); gwDraw(); probBind();
 }
+// [좋은 풀이] (076): 다시 누르면 취소. 누구 풀이인지는 서버만 알고, 선생님 학생 창의 관찰 메모에 남음
+async function gwPick() {
+  const it = probs[pIdx], w = gw?.list[gw.i]; if (!it?.id || !w) return;
+  const btn = $('pv-gw-pick'); btn.disabled = true;
+  try {
+    const r = await api.presentPickWork(code, deck.id, it.id, w.id, !w.picked);
+    w.picked = !!r.picked;
+    toast(w.picked ? '좋은 풀이로 골랐어요' : '고른 것을 취소했어요');
+    gwDraw();
+  } catch (err) { toast(err.message); }
+  finally { btn.disabled = false; }
+}
+$('pv-gw-pick').addEventListener('click', gwPick);
 $('pv-good').addEventListener('click', gwOpen);
 $('pv-gw-prev').addEventListener('click', () => gwStep(-1));
 $('pv-gw-next').addEventListener('click', () => gwStep(1));

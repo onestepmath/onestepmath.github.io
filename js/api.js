@@ -125,6 +125,10 @@ const supabaseApi = {
   },
   // 풀이 시간 비교: 문항마다 내가 처음 푼 시간 · 맞힌 학생 중 상위 4% · 평균 (처음 푼 기록 기준)
   // 처음 화면 등산로: 걸음 계산용 기록 [[시각, 푼 수, 맞힌 수, 제출 보너스], …] (036)
+  // 좋은 풀이에 뽑힌 횟수(본인 것만, 076)
+  async getMyPickCount(no, name, pin) {
+    return unwrap(ok(await (await client()).rpc('get_my_pick_count', { p_student_no: no, p_student_name: name, p_pin: pin }))).n || 0;
+  },
   async getMySteps(no, name, pin) {
     return unwrap(ok(await (await client()).rpc('get_my_steps', { p_student_no: no, p_student_name: name, p_pin: pin })));
   },
@@ -242,8 +246,10 @@ const supabaseApi = {
     return unwrap(ok(await (await client()).rpc('get_my_focus_notes', { p_student_no: no, p_student_name: name, p_pin: pin }))).rows || [];
   },
   async presentResult(code, deck) { return unwrap(ok(await (await client()).rpc('present_result', { p_code: code, p_deck: deck }))); },
-  // 맞힌 풀이 (075): 마감 뒤에만, 이름 · 학번 없이 [{id, data?}] (withData false = 있는지만)
+  // 맞힌 풀이 (075): 마감 뒤에만, 이름 · 학번 없이 [{id, data?, picked}] (withData false = 있는지만)
   async presentGoodWork(code, deck, pid, withData = false) { return unwrap(ok(await (await client()).rpc('present_good_work', { p_code: code, p_deck: deck, p_problem: pid, p_data: withData }))).items || []; },
+  // [좋은 풀이] (076): 서버가 학생을 찾아 관찰 메모에 남김 → { picked }
+  async presentPickWork(code, deck, pid, work, on) { return unwrap(ok(await (await client()).rpc('present_pick_work', { p_code: code, p_deck: deck, p_problem: pid, p_work: work, p_on: on }))); },
   // 지난 수업 복습 (047): cls 없으면 { classes }, 있으면 { set, items(아직 해결 못 한 학생 많은 2문제) }
   async presentReview(code, deck, cls = null) { return unwrap(ok(await (await client()).rpc('present_review', { p_code: code, p_deck: deck, p_class: cls }))); },
   // 동료 교사(보기 권한, 029): 'owner' | 'viewer'
@@ -618,6 +624,21 @@ function demoExSeed(db) {
   d.pages.splice(2, 0, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#fff"/><text x="120" y="190" font-size="76" font-weight="700" fill="#3a2f25" font-family="sans-serif">예제 1</text></svg>'));
   d.ex_marks = { 1: { p: 2, ph: true, h: 2 } };
 }
+// 이번 수업에서 이 문제를 맞힌 펜 풀이(마감 뒤에만) → { s, list: [{ id, no, data }] } 학생마다 마지막 것이 뒤
+function demoGoodWork(db, code, deck, pid) {
+  const d = demoDeckByCode(db, code, deck);
+  const s = d && db.sets.find((x) => x.id === d.set_id);
+  if (!s || !s.live_at || (demoPhase(s) || 'closed') !== 'closed') return { s, list: [] };
+  const fastOk = demoFastOk(db), list = [];
+  const atts = db.attempts.filter((a) => a.set_id === s.id && a.in_class && a.created_at >= s.live_at).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  for (const a of atts) {
+    const r = db.responses.find((x) => x.attempt_id === a.id && x.problem_id === pid);
+    if (!r || !r.is_correct || r.carried || (r.seconds != null && r.seconds <= 5 && !fastOk(a.id, pid))) continue;
+    const i = (db.work || []).findIndex((w) => w.attempt_id === a.id && w.problem_id === pid && String(w.data).includes('"s":[['));
+    if (i >= 0) list.push({ id: i + 1, no: a.student_no, data: db.work[i].data });
+  }
+  return { s, list };
+}
 const demoCodeOk = (db, code) => !!(db.presentCode && db.presentCode.code === String(code || '').trim() && new Date(db.presentCode.until) > new Date());
 // 설명 중 (048): 수업 중이고 설명 시작이 이번 수업 시작보다 나중
 const demoExplaining = (s) => !!s.live_on && !!s.explain_at && !!s.live_at && s.explain_at > s.live_at;
@@ -910,6 +931,11 @@ const demoApi = {
     const db = load();
     return delay((db.twinTries || []).filter((x) => (!filter.student_no || x.student_no === filter.student_no) && (!filter.problem_ids || filter.problem_ids.includes(x.problem_id))));
   },
+  async getMyPickCount(no, name, pin) {
+    if ((await this.checkStudent(no, name, pin)).status !== 'ok') throw new Error('아직 등록되지 않은 학생입니다.');
+    no = String(no).trim();
+    return delay((load().notes || []).filter((x) => x.student_no === no && x.pick_problem).length);
+  },
   async getMySteps(no, name, pin) {
     if ((await this.checkStudent(no, name, pin)).status !== 'ok') throw new Error('아직 등록되지 않은 학생입니다.');
     const db = load(); no = String(no).trim();
@@ -1060,6 +1086,7 @@ const demoApi = {
     if (no !== oldNo && db.students[no]) throw new Error(`학번 ${no}은(는) 이미 가입한 학생이 있어요.`);
     const st = db.students[oldNo]; delete db.students[oldNo]; db.students[no] = { ...st, name };
     for (const a of db.attempts) if (a.student_no === oldNo) { a.student_no = no; a.student_name = name; }
+    for (const n of db.notes || []) if (n.student_no === oldNo) n.student_no = no;   // 관찰 메모(외래키 cascade와 같게)
     save(db); return delay();
   },
   async listStudents() {
@@ -1300,23 +1327,33 @@ const demoApi = {
     });
     return delay({ title: s.title, students: atts.size, items });
   },
-  // SQL present_good_work 와 같게
+  // SQL present_good_work · present_pick_work 와 같게
   async presentGoodWork(code, deck, pid, withData = false) {
     const db = load(); if (!demoCodeOk(db, code)) throw new Error('코드 시간이 지났어요.');
-    const d = demoDeckByCode(db, code, deck);
-    const s = d && db.sets.find((x) => x.id === d.set_id);
-    if (!s || !s.live_at || (demoPhase(s) || 'closed') !== 'closed') return delay([]);
-    const fastOk = demoFastOk(db), by = new Map();
-    const atts = db.attempts.filter((a) => a.set_id === s.id && a.in_class && a.created_at >= s.live_at).sort((a, b) => a.created_at.localeCompare(b.created_at));
-    for (const a of atts) {
-      const r = db.responses.find((x) => x.attempt_id === a.id && x.problem_id === pid);
-      if (!r || !r.is_correct || r.carried || (r.seconds != null && r.seconds <= 5 && !fastOk(a.id, pid))) continue;
-      const i = (db.work || []).findIndex((w) => w.attempt_id === a.id && w.problem_id === pid && String(w.data).includes('"s":[['));
-      if (i >= 0) by.set(a.student_no, { id: i + 1, data: db.work[i].data });
-    }
+    const { s, list } = demoGoodWork(db, code, deck, pid);
     // 섞되 같은 수업에서는 같은 순서
     const mix = (x) => [...`${x}|${s.live_at}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
-    return delay([...by.values()].sort((a, b) => mix(a.id) - mix(b.id)).slice(0, 8).map((x) => (withData ? x : { id: x.id })));
+    const by = new Map(list.map((x) => [x.no, x]));
+    return delay([...by.values()].sort((a, b) => mix(a.id) - mix(b.id)).slice(0, 8).map((x) => {
+      const picked = (db.notes || []).some((n) => n.student_no === x.no && n.set_id === s.id && n.pick_problem === pid);
+      return withData ? { id: x.id, data: x.data, picked } : { id: x.id, picked };
+    }));
+  },
+  async presentPickWork(code, deck, pid, work, on) {
+    const db = load(); if (!demoCodeOk(db, code)) throw new Error('코드 시간이 지났어요.');
+    const { s, list } = demoGoodWork(db, code, deck, pid);
+    const x = list.find((w) => w.id === work);
+    if (!x || !db.students?.[x.no]) throw new Error('지금은 이 풀이를 고를 수 없어요.');
+    const same = (n) => n.student_no === x.no && n.set_id === s.id && n.pick_problem === pid;
+    db.notes ||= [];
+    if (!on) db.notes = db.notes.filter((n) => !same(n));
+    else if (!db.notes.some(same)) {
+      const raw = String(db.problems.find((p) => p.id === pid)?.label || '').trim() || String(s.problem_ids.indexOf(pid) + 1);
+      const tail = ` · ${/^\d{1,4}$/.test(raw) ? `${Number(raw)}번` : raw.slice(0, 20)}`;
+      db.notes.push({ id: Date.now() + Math.random(), student_no: x.no, set_id: s.id, pick_problem: pid, body: '', tag: '풀이 선정',
+        ctx: s.title.slice(0, 80 - tail.length) + tail, author: 'demo@teacher', created_at: new Date().toISOString() });
+    }
+    save(db); return delay({ picked: !!on });
   },
   // 데모: localStorage 'math-quiz-demo-role' = 'viewer'면 보기 권한 화면
   async myRole() { try { return localStorage.getItem('math-quiz-demo-role') || 'owner'; } catch { return 'owner'; } },

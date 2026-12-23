@@ -1,8 +1,8 @@
-import { api, isDemo, demoByUrl } from './api.js?v=76';
+import { api, isDemo, demoByUrl } from './api.js?v=77';
 import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=27';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
-import { earnedBadges, renderBadges } from './badges.js?v=1';
+import { earnedBadges, renderBadges } from './badges.js?v=2';
 import { conceptHtml } from './concept.js?v=22';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
@@ -140,7 +140,7 @@ function logout() {
   localStorage.removeItem(PIN_KEEP_KEY);
   student = null;
   // 다른 학생이 들어올 수 있으니 앞 학생 자료를 비움
-  homeLoaded = false; lastRec = null; lastTime = null; lastSteps = null; lastPrac = null; lastNote = null; setCache = { sets: [], done: new Map(), tasks: [] };
+  homeLoaded = false; lastRec = null; lastTime = null; lastSteps = null; lastPrac = null; lastNote = null; lastPicks = 0; setCache = { sets: [], done: new Map(), tasks: [] };
   setWho();
   $('in-pin').value = ''; $('in-pin2').value = '';
   resetNewBox();
@@ -176,6 +176,7 @@ async function doneSets() {
 // 과목 필터: 고른 과목은 이 기기에 기억해 두고 다음에도 그 과목부터 보여 줌
 const SUBJECT_KEY = 'math-quiz-subject';
 let setCache = { sets: [], done: new Map(), tasks: [] };
+let lastPicks = 0;   // 좋은 풀이에 뽑힌 횟수(076)
 let doneFilter = 'all';
 // 갤럭시에서 폰 글꼴을 바꾸면 삼성 인터넷 등은 사이트 글꼴(명조·STIX)을 폰 글꼴로 덮어씀 → 크롬으로 열도록 안내
 // 확인 방법: 시험지 글꼴로 잰 글자 폭이 기본 글꼴과 같으면 덮어쓰인 것
@@ -213,7 +214,8 @@ async function loadAll() {
     api.getPracticeList(student.no, student.name, student.pin).catch(() => null), loadNote(),
     api.getSpeedRank(student.no, student.name, student.pin).then((r) => { lastRank = r; }).catch(() => { lastRank = null; }),
     api.getMyClassLog(student.no, student.name, student.pin).then((r) => { lastClass = r; }).catch(() => {}),
-    api.getMyEvents(student.no, student.name, student.pin).then((r) => { lastEvents = r; }).catch(() => { lastEvents = null; })]);
+    api.getMyEvents(student.no, student.name, student.pin).then((r) => { lastEvents = r; }).catch(() => { lastEvents = null; }),
+    api.getMyPickCount(student.no, student.name, student.pin).then((n) => { lastPicks = n; }).catch(() => {})]);
   setCache = { sets, done, tasks };
   // 048: 지금 수업에서 이미 낸 문제지면 설명 시간을 따라감 (앱을 다시 열어도)
   const lv = sets.find((s) => s.live_on && (done.get(s.id) || []).some((a) => a.created_at && Date.parse(a.created_at) >= Date.parse(s.live_at) - 2000));
@@ -1652,7 +1654,7 @@ function badgeValues() {
   for (const sj of new Set(serSets().map(subjOf))) { serSubj = sj; for (const u of serUnits()) stair += u.st.filter((x) => x?.pass).length; }
   serSubj = keep;
   return {
-    steps, days: days.size, stair, faster: speedUps().length,
+    steps, days: days.size, stair, faster: speedUps().length, picked: lastPicks,
     perfect: [...setCache.done.values()].filter((t) => t.some((a) => a.total > 0 && a.score >= a.total)).length,
     wrong: (lastNote || []).filter(noteSolved).length,
   };

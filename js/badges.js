@@ -6,6 +6,7 @@ const ICON = {
   perfect: '<path d="M9.5 12.5l.8-4.5a2.5 2.5 0 1 1 3.4 0l.8 4.5M5 20.5h14"/><rect x="4.5" y="12.5" width="15" height="4.5" rx="1.5"/>',
   wrong: '<path d="M19.7 14.1A8 8 0 1 1 17.66 6.34M17.66 3.5v2.84h-2.84M8.8 12.2l2.3 2.3 4.4-4.5"/>',
   stair: '<path d="M4 20h5.5v-5h5v-5H20M16 10V3.5l4.5 2-4.5 2"/>',
+  picked: '<path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9Z"/>',
   faster: '<circle cx="14" cy="13.5" r="6.5"/><path d="M11.5 4.5h5M14 4.5V7M14 13.5l2.8-2.8M2.5 11h3M3.5 15.5h2"/>',
 };
 export const BADGES = [
@@ -15,6 +16,7 @@ export const BADGES = [
   { key: 'wrong', name: '오답극복', levels: [5, 30, 100], text: (n) => `틀린 문제 ${n}개를 해결했어요` },
   { key: 'stair', name: '계단오름', levels: [1, 6, 18], text: (n) => `문제집 STEP ${n}개를 넘었어요` },
   { key: 'faster', name: '어제보다', levels: [1, 3, 8], text: (n) => `풀이가 빨라진 유형 ${n}개` },
+  { key: 'picked', name: '빛난풀이', levels: [1, 3, 6], text: (n) => `좋은 풀이에 ${n}번 뽑혔어요` },
 ];
 const TONE = [['#F2C29B', '#C07342', '#783E1E', '#4D2410'], ['#F3F6FA', '#AEB8C6', '#5F6B7A', '#333D4B'], ['#FBE7A1', '#D9A234', '#8C5B12', '#5A3608']];
 // 바깥 모양: 동그라미 · 방패 · 별(12각)

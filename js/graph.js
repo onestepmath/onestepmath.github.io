@@ -7,11 +7,11 @@
 //   2,4>α  점에서 x축까지 점선, x축에 점과 α · 2,4>  x축에 값(2) · 2,4=A>α  둘 다
 import { esc } from './grade.js';
 
-const FUNCS = { abs: Math.abs, sqrt: Math.sqrt, log: Math.log10, log2: Math.log2, log3: (x) => Math.log(x) / Math.log(3) };
+const FUNCS = { sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, sqrt: Math.sqrt, log: Math.log10, log2: Math.log2, log3: (x) => Math.log(x) / Math.log(3) };
 
 // eval을 쓰지 않는 작은 식 읽기
 function compile(src) {
-  const t = src.replace(/\s+/g, '').match(/abs|sqrt|log[23](?=\()|log|\d+(\.\d+)?|[x+\-*/^()]|./g) || [];
+  const t = src.replace(/\s+/g, '').match(/sin|cos|tan|abs|sqrt|log[23](?=\()|log|\d+(\.\d+)?|[x+\-*/^()]|./g) || [];
   let i = 0;
   const take = (c) => { if (t[i] !== c) throw new Error('식'); i++; };
   const sum = () => { let a = term(); while (t[i] === '+' || t[i] === '-') { const l = a, op = t[i++], r = term(); a = op === '+' ? (x) => l(x) + r(x) : (x) => l(x) - r(x); } return a; };

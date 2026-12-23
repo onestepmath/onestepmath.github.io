@@ -35,6 +35,41 @@ const COLORS = ['#2f3440', '#d9614f', '#3f6fb5', '#4c8c62'];
 const r1 = (v) => Math.round(v * 10) / 10;
 const num = (v) => String(v).replace('-', '−');
 
+// 이름표 속 분수 · 근호 (π/4, −√3/2): 위아래 분수 · 윗줄 있는 근호로. 음수 부호는 분수선 앞. 없으면 null
+const MATH = /([0-9A-Za-zπθ]*√[0-9A-Za-zπθ]+|[0-9A-Za-zπθ.]+)\/([0-9A-Za-zπθ]*√[0-9A-Za-zπθ]+|[0-9A-Za-zπθ.]+)|√(\d+|[A-Za-zπθ])/g;
+const cw = (t) => [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 18 : /[A-Z]/.test(c) ? 13 : /[ ().,]/.test(c) ? 6 : 10), 0);
+function mathLabel(t) {
+  if (!t.match(MATH)) return null;
+  const line = (d) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="5"/><path d="${d}" fill="none" stroke="#2f3440" stroke-width="1.3"/>`;
+  // 한 덩어리(글자 + 근호)의 폭과 그리기
+  const word = (w) => {
+    const i = w.indexOf('√');
+    if (i < 0) return { w: cw(w), draw: (x, y, text) => text(r1(x), r1(y), w) };
+    const a = w.slice(0, i), b = w.slice(i + 1);
+    return { w: cw(a) + 11 + cw(b) + 2, rad: true, draw: (x, y, text) => {
+      const s = x + cw(a);
+      return (a ? text(r1(x), r1(y), a) : '') + text(r1(s + 11), r1(y), b)
+        + line(`M${r1(s)} ${r1(y - 6)}l2.5 -1.5l3 8.5l4.5 -18H${r1(s + 12 + cw(b))}`);
+    } };
+  };
+  const bits = [];
+  let at = 0, up = 16, down = 3;
+  for (const m of t.matchAll(MATH)) {
+    if (m.index > at) bits.push(word(t.slice(at, m.index)));
+    if (m[3]) { bits.push(word(m[0])); up = Math.max(up, 18); }
+    else {
+      const n = word(m[1]), d = word(m[2]), w = Math.max(n.w, d.w) + 4;
+      up = Math.max(up, n.rad ? 28 : 24); down = Math.max(down, 13);
+      bits.push({ w: w + 2, draw: (x, y, text) => n.draw(x + 1 + (w - n.w) / 2, y - (n.rad ? 11 : 9.5), text)
+        + d.draw(x + 1 + (w - d.w) / 2, y + (d.rad ? 14 : 11), text) + line(`M${r1(x + 1)} ${r1(y - 5.5)}h${r1(w)}`) });
+    }
+    at = m.index + m[0].length;
+  }
+  if (at < t.length) bits.push(word(t.slice(at)));
+  return { w: bits.reduce((n, b) => n + b.w, 0), up, down,
+    draw: (x, y, text) => bits.map((b) => { const s = b.draw(x, y, text); x += b.w; return s; }).join('') };
+}
+
 // 못 읽는 줄이면 '' (해설 글은 그대로 보임)
 export function graphSvg(spec) {
   try {
@@ -75,16 +110,21 @@ export function graphSvg(spec) {
       s += `<path d="M${X(a)} ${Y(b)}V${Y(ay)}" stroke="#666" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>`;
       for (let y = Math.min(Y(b), Y(ay)); y <= Math.max(Y(b), Y(ay)); y += 3) dots.push([X(a), y, .5]);
     }
-    const place = (t, cand, w = t.length * 9.6) => {   // cand = [[왼쪽 x, 글자 밑줄 y], …]
+    const place = (t, cand, w = t.length * 9.6, ref) => {   // cand = [[왼쪽 x, 글자 밑줄 y], …], ref = 이름을 붙이는 점의 높이
+      const m = mathLabel(t), up = m ? m.up : 16, down = m ? m.down : 3;
+      if (m) {   // 분수 · 근호는 키가 크므로 점 아래 자리는 더 아래로, 위 자리는 더 위로
+        cand = cand.map(([x, y]) => [x + (w - m.w) / 2, ref === undefined ? y : y > ref ? y + up - 16 : y - down + 3]);
+        w = m.w;
+      }
       let best = null;
       cand.forEach(([x, y], n) => {
-        const b = [x - 1, y - 16, x + w + 1, y + 3];
+        const b = [x - 1, y - up, x + w + 1, y + down];
         let bad = n * .3 + (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2 ? 500 : 0);
         for (const [dx, dy, k] of dots) if (dx > b[0] && dx < b[2] && dy > b[1] && dy < b[3]) bad += k;
         for (const o of boxes) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) bad += 200;
         if (!best || bad < best.bad) best = { bad, b, x, y };
       });
-      boxes.push(best.b); return text(r1(best.x), r1(best.y), t);
+      boxes.push(best.b); return m ? m.draw(best.x, best.y, text) : text(r1(best.x), r1(best.y), t);
     };
     boxes.push([X(ax) + 6, Y(y1) - 6, X(ax) + 18, Y(y1) + 14], [X(ax) - 20, Y(ay) + 3, X(ax) - 4, Y(ay) + 21], [X(x1) - 11, Y(ay) + 3, X(x1), Y(ay) + 21]);
     let names = '';
@@ -95,7 +135,7 @@ export function graphSvg(spec) {
     for (const [a, b, , , xm] of marks) {   // x축 위 이름(값)은 자리가 좁아 먼저 놓음
       const t = xm ? minus(xm) : num(a), w = wide(t), px = X(a), y = Y(ay);
       const under = [[px - w / 2, y + 19], [px + 5, y + 19], [px - 5 - w, y + 19]], over = [[px - w / 2, y - 8], [px + 5, y - 8], [px - 5 - w, y - 8]];
-      names += place(esc(t), [...(b < 0 ? [...over, ...under] : [...under, ...over]), [px - w / 2, y + 38]], w);
+      names += place(esc(t), [...(b < 0 ? [...over, ...under] : [...under, ...over]), [px - w / 2, y + 38]], w, y);
     }
     for (const [a, b, , name] of pts) {
       if (name === '') continue;
@@ -105,7 +145,7 @@ export function graphSvg(spec) {
       const cand = [[px + 8, py + 19], [px - 8 - w, py + 19], [px + 8, py - 8], [px - 8 - w, py - 8]];
       // 이름은 짧아서 점 바로 옆 · 위아래 · 조금 먼 자리도 살펴봄
       if (name !== undefined) cand.push([px - w - 10, py + 1], [px + 10, py + 1], [px - w - 10, py + 6],[px + 10, py + 6], [px - w / 2, py - 10], [px - w / 2, py + 23], [px - w - 14, py - 12], [px + 14, py - 12], [px - w - 14, py + 24], [px + 14, py + 24]);
-      names += place(esc(t), cand, w);
+      names += place(esc(t), cand, w, py);
     }
     for (const c of curves) if (flat(c)) { const h = c.f(x0), t = `y = ${num(h)}`, w = t.length * 9.6, ly = Y(h); names += place(t, [-5, 18].flatMap((d) => [[X(x0) + 2, ly + d], [X(ax) + 8, ly + d], [X(x1) - w - 2, ly + d], [X(ax) - w - 8, ly + d]])); }
     for (const v of verts) {

@@ -2,7 +2,7 @@
 // - 한글은 명조, 숫자·영문은 Times 계열, 문자(x, a, f …)는 기울임
 // - (가)(나) 조건은 네모 상자, ㄱ.ㄴ.ㄷ.은 <보기> 상자
 // - 맨 끝 출처 줄 "[… · 3점]"에서 배점을 뽑아 문장 끝에 [3점]
-import { graphSvg } from './graph.js?v=5';
+import { graphSvg } from './graph.js?v=6';
 import { esc, imgHtml } from './grade.js';
 
 // 문제 그림(표·그래프)은 글자 크기에 맞춰 같이 커지고 작아지게: 원래 폭 20px = 1em (표 칸 여백이 넓어 본문보다 조금 작게)
@@ -60,8 +60,9 @@ function fracOnly(s, inner) {
   let out = '', at = 0;
   for (const m of s.matchAll(FRAC)) {
     if (!/[0-9A-Za-zσμπ]/.test(m[1]) || !/[0-9A-Za-zσμπ]/.test(m[2])) continue;   // 숫자나 문자가 있어야 분수
-    out += inner(s.slice(at, m.index))
-      + `<span class="frac"><span class="fn">${inner(unwrap(m[1]))}</span><span class="fd">${inner(unwrap(m[2]))}</span></span>`;
+    const sign = /^[−-]./.test(m[1]) ? 1 : 0;   // −1/4 → 부호는 분수선 앞
+    out += inner(s.slice(at, m.index + sign))
+      + `<span class="frac"><span class="fn">${inner(unwrap(m[1].slice(sign)))}</span><span class="fd">${inner(unwrap(m[2]))}</span></span>`;
     at = m.index + m[0].length;
   }
   out += inner(s.slice(at));

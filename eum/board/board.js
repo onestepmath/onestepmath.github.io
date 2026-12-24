@@ -1003,7 +1003,7 @@ function showPick(message) {
   $('stage').hidden = true;
   $('pick').hidden = false;
   $('pickMsg').textContent = message || '';
-  $('banInput').focus();
+  $('banChange').hidden = true;
 }
 function showBoard() {
   $('pick').hidden = true;

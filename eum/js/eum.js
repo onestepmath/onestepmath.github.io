@@ -1,5 +1,6 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리
-import { api, isDemo } from './api.js?v=2';
+import { api, isDemo } from './api.js?v=3';
+import { initBoard, clearBoard } from './board-admin.js?v=1';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -41,6 +42,7 @@ async function start() {
   const roster = head || (me.role === '담임' && !!me.ban);
   $('roster-card').classList.toggle('hidden', !roster);
   show('main');
+  initBoard(me, toast);
   if (roster) await loadRoster();
   if (head) await loadHead();
 }
@@ -274,7 +276,7 @@ document.addEventListener('click', async (e) => {
   const go = e.target.closest('[data-go]');
   if (go) return show(go.dataset.go);
   if (e.target.closest('[data-logout]')) {
-    try { await api.signOut(); me = null; openRows.clear(); rosterBan = null; pasted = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; $('ro-code').textContent = ''; show('login'); } catch (x) { toast(x.message); }
+    try { await api.signOut(); clearBoard(); me = null; openRows.clear(); rosterBan = null; pasted = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; $('ro-code').textContent = ''; show('login'); } catch (x) { toast(x.message); }
   }
 });
 

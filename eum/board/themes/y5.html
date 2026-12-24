@@ -1,0 +1,57 @@
+<!-- 칠판 디자인 y5 : 글꼴, 색, 배경 그림만. 화면 구성과 동작은 Board.html -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@2.0/nanumsquare.css">
+<style>
+.bg svg{position:absolute;inset:0}
+html,body{font-family:'NanumSquare','Malgun Gothic',sans-serif;background:var(--ivory)}
+.bg{display:none}
+.date-line,.exam-title,.dday-num,.tile-d,.pill-main,.ov-title,.ex-bigd,.ex-bigt,.card-title,.ev-label{font-family:'NanumSquare','Malgun Gothic',sans-serif;font-weight:800}
+.dday-num{font-size:60px}
+.clock-svg .c-bezel{stroke:none}.clock-svg .c-face{stroke:none}.clock-svg .c-inner{display:none}
+#numerals text{font-family:'NanumSquare',sans-serif;font-weight:800}
+#arcs path{stroke-linecap:butt}
+.exam-head,.bottom-row{border-color:var(--beige)}
+.bottom-row{border-top:2px solid var(--beige);padding-top:4px}
+.overlay{background:var(--ivory)}
+.ex-detail,.ex-row.sel,.tt-row{background:var(--face);box-shadow:none}
+.close-btn{color:var(--ivory)}
+.ov-num{color:var(--onsun)}.dot-시험.ex-cat{color:var(--onsun)}
+#arcs path[stroke="var(--sun)"]{stroke:var(--ring);stroke-opacity:1}
+.list li,.tile-t{font-weight:700}
+body{--gl:rgba(255,255,255,.16);--hl:rgba(255,255,255,.75);--rim:var(--brown);--dk1:.5;--dk2:.42;--dk3:.4}
+.c-bezel,.c-face{fill:none!important;filter:none!important}
+.c-bezel{stroke:var(--rim)!important;stroke-width:1.5px!important;stroke-opacity:.4!important}
+.c-face{stroke:var(--rim)!important;stroke-width:1px!important;stroke-opacity:.3!important}
+.c-inner{display:none}
+.clock-svg{filter:none!important}
+body #arcs path{stroke-opacity:.42!important;filter:none!important}
+body #arcs path[stroke="var(--coral)"]{stroke:var(--coral)!important;stroke-opacity:.4!important}
+body #arcs text{fill:var(--ink)!important}
+body .exam-panel,body .tile,body .csat-pill,body .csat-pill.active{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+body .card,body .card.meal,body .card.closing,body .tile.now{background:var(--gl)!important;backdrop-filter:blur(16px) saturate(1.15)!important;border:1px solid var(--hl)!important;box-shadow:none!important}
+body .card,body .card.closing{border-radius:28px!important}.closing::after{display:none!important}
+body .tile.now{border-color:var(--coral)!important;border-radius:16px!important}
+body .dday-box,body .dday-box.main,body .dday-box.school{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 10px!important;border-radius:0!important}
+body .dday-box.main .dday-num,body .dday-box.main .dday-name{color:var(--coral)!important;opacity:1}
+body .dday-box.school .dday-num,body .dday-box.school .dday-name{color:var(--school)!important}
+.dday-num{font-size:60px!important}
+body .num{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--coral)!important}
+body .cls{background:transparent!important;color:var(--brown)!important;border:1.5px solid currentColor!important;box-shadow:none!important}
+#timeline>rect:first-child{fill-opacity:.55}
+body .prog{background:color-mix(in srgb,var(--brown) 22%,transparent)!important;border-color:transparent!important}
+body .overlay{background:color-mix(in srgb,var(--ivory) 62%,transparent)!important;backdrop-filter:blur(26px)}
+body .ex-detail,body .tt-row{background:var(--gl)!important;border:1px solid var(--hl)!important;box-shadow:none!important}
+body .ex-row.sel{background:var(--gl)!important;box-shadow:none!important}
+.depth .o1{opacity:var(--dk1)}.depth .o2{opacity:var(--dk2)}.depth .o3{opacity:var(--dk3)}
+.pill-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;white-space:nowrap}
+.pill-row .pill-main{font-size:40px!important;letter-spacing:-.04em;overflow:visible}
+.pill-main small{font-size:23px;font-weight:700;color:var(--brown);margin-right:8px;letter-spacing:0}
+.pill-time{font-size:41px;font-weight:800;letter-spacing:-.03em;line-height:1.18;color:var(--ink);font-variant-numeric:tabular-nums}
+.pill-left{font-size:28px;font-weight:800;color:var(--coral);white-space:nowrap}
+body .tt-t{font-size:46px!important;font-weight:800!important;color:var(--ink)!important;white-space:nowrap}.tt-row{grid-template-columns:160px 1fr 380px 130px!important}
+.bg{display:block}body{--dk1:1;--dk2:.9;--dk3:.9}
+.bottom-row{border-top:0!important}
+</style>
+<div class="bg" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg"/>
+<svg class="depth" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="dg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--d1)"/><stop offset="1" stop-color="var(--d1)" stop-opacity=".08"/></linearGradient><linearGradient id="dg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--d2)"/><stop offset="1" stop-color="var(--d2)" stop-opacity=".08"/></linearGradient><linearGradient id="dg3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--d3)"/><stop offset="1" stop-color="var(--d3)" stop-opacity=".08"/></linearGradient><filter id="dblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="70"/></filter></defs>
+<g filter="url(#dblur)"><circle class="o1" cx="180" cy="180" r="230" fill="var(--d2)"/><circle class="o2" cx="1500" cy="330" r="260" fill="var(--d1)"/><circle class="o3" cx="900" cy="980" r="250" fill="var(--d3)"/></g>
+<circle class="o1" cx="455" cy="520" r="250" fill="url(#dg1)"/><circle class="o2" cx="165" cy="255" r="150" fill="url(#dg3)"/><circle class="o2" cx="1150" cy="720" r="215" fill="url(#dg2)"/><circle class="o3" cx="1690" cy="985" r="190" fill="url(#dg1)"/><circle class="o3" cx="1760" cy="235" r="130" fill="url(#dg3)"/></svg></div>

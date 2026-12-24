@@ -1,6 +1,6 @@
 // 이음 학생 화면: 로그인 · 처음 가입(반 코드) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
-import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=2';
-import { easyPinReason } from '../../../js/grade.js';
+import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=3';
+import { easyPinReason, esc } from '../../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
 const STUDENT_KEY = isDemo ? 'math-quiz-student-demo' : 'math-quiz-student';
@@ -52,6 +52,29 @@ function askConsent() {
 }
 $('cs-chk').addEventListener('change', () => { $('cs-ok').disabled = !$('cs-chk').checked; });
 
+// 오늘 공지 · 종례 (칠판과 같은 자료). "짧은 제목 | 내용"은 두 줄로
+function noticeItem(n, tag) {
+  const s = String(n.t), cut = s.search(/[|｜]/);
+  const head = cut < 0 ? '' : s.slice(0, cut).trim(), rest = cut < 0 ? s : s.slice(cut + 1).trim();
+  return `<div class="item">${tag ? `<span class="pill">${esc(tag)}</span> ` : ''}${head ? `<b>${esc(head)}</b>${rest ? '<br>' : ''}` : ''}${esc(rest)}</div>`;
+}
+async function loadNotices(ban) {
+  const fill = (id, list, empty, tag) => { $(id).innerHTML = list.length ? list.map((n) => noticeItem(n, tag(n))).join('') : `<p class="muted">${esc(empty)}</p>`; };
+  $('own-heading').textContent = `${ban}반 공지`;
+  try {
+    const res = await api.board(ban, null);
+    if (!res.ok) throw new Error();
+    fill('own-list', res.notice.filter((n) => n.c), '오늘은 반 공지가 없습니다.', () => '');
+    fill('common-list', res.notice.filter((n) => !n.c), '오늘은 전체 공지가 없습니다.', () => '');
+    fill('closing-list', res.closing, '', (n) => (n.c ? ban + '반' : ''));
+    $('closing-card').classList.toggle('hidden', !res.closing.length);
+  } catch {
+    fill('own-list', [], '공지를 불러오지 못했어요.', () => '');
+    fill('common-list', [], '공지를 불러오지 못했어요.', () => '');
+    $('closing-card').classList.add('hidden');
+  }
+}
+
 // 확인 → (이음 동의를 아직 안 했으면 물어봄) → 첫 화면
 async function enter(no, name, pin) {
   const me = await api.studentHome(no, name, pin);
@@ -62,6 +85,7 @@ async function enter(no, name, pin) {
   $('me-name').textContent = `${me.name} 학생`;
   $('me-ban').textContent = `${me.ban}반`;
   show('home');
+  loadNotices(me.ban);
   return true;
 }
 

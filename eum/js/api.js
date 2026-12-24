@@ -19,6 +19,16 @@ const BAD_LOGIN = '이름이나 비밀번호가 맞지 않아요. 가입 신청�
 export const STU_CONSENT_VER = 1;   // 이음 학생 동의 안내문 판
 const OTHER_BAN = '다른 반에 이미 올라 있는 학번이 있어요. 부장 선생님께 알려 주세요.';
 
+async function anonRpc(name, args) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+  if (!res.ok) throw new Error('불러오지 못했어요.');
+  return res.json();
+}
+
 // ===================== Supabase =====================
 let sb;
 async function client() {
@@ -88,6 +98,21 @@ const supabaseApi = {
   async getCode(ban) { return ok(await (await client()).from('eum_codes').select('code').eq('ban', ban).maybeSingle())?.code || null; },
   async setCode(ban, code) { ok(await (await client()).from('eum_codes').upsert({ ban, code }, { onConflict: 'ban' })); },
   async studentResetPin(no) { await rpc('eum_student_reset_pin', { p_no: no }); },
+  // ── 전자칠판 (081) ──
+  // 칠판(로그인 없음): 교사 로그인과 섞이지 않게 anon 키로만 부름
+  async board(ban, ver) { return anonRpc('eum_board', { p_ban: ban, p_ver: ver || null }); },
+  async boardTt(ban, num) { return anonRpc('eum_board_tt', { p_ban: ban, p_num: num }); },
+  async listNotices() { return await rpc('eum_list_notices'); },
+  async addNotice(n) { await rpc('eum_add_notice', { p_ban: n.ban, p_kind: n.kind, p_text: n.text, p_start: n.start || null, p_end: n.end || null }); },
+  async deleteNotice(id) { await rpc('eum_delete_notice', { p_id: id }); },
+  async sendVideo(v) { await rpc('eum_send_video', { p_ban: v.ban, p_mode: v.mode, p_video_id: v.id, p_start: v.start, p_title: v.title }); },
+  async listVideos() { return await rpc('eum_list_videos'); },
+  async stopVideo(key) { await rpc('eum_stop_video', { p_key: key }); },
+  async boardSettings() { return await rpc('eum_board_settings'); },
+  async setTheme(ban, theme) { await rpc('eum_set_theme', { p_ban: ban, p_theme: theme }); },
+  async setGrade(grade) { await rpc('eum_set_grade', { p_grade: grade }); },
+  async listTimetables() { return await rpc('eum_list_timetables'); },
+  async saveTimetables(students) { return await rpc('eum_save_timetables', { p_students: students }); },
 };
 
 // ===================== 데모 (이 브라우저에만 저장) =====================
@@ -155,6 +180,31 @@ function verify(db, no, name, pin) {
   }
   s.fail = 0; save(db);
   return { r, status: 'ok' };
+}
+
+// 칠판 데모 자료: 없으면 가짜 공지 · 시간표를 채움
+const kstDay = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+const themeOf = (db, ban) => (ban && db.settings['theme:' + ban]) || db.settings.theme || 'v5';
+async function loadBoard() {
+  const db = await load();
+  if (db.notices) return db;
+  const today = kstDay();
+  const note = (ban, kind, text) => ({ id: crypto.randomUUID(), ban, kind, text, start: today, end: today, author: '관리자' });
+  const subjects = ['확률과 통계 / 김교사(3-1)', '영어 독해 / 이교사(3-2)', '문학 / 박교사(3-3)', '미적분 / 최교사(수학실)', '체육 / 정교사(체육관)', '자율 / 담임(3-3)', '진로 / 윤교사(3-3)'];
+  Object.assign(db, {
+    notices: [note(0, '공지', '겨울방학 안전 교육 | 강당에서 2교시에 합니다'), note(0, '공지', '도서관 책 반납 기한 안내'), note(3, '공지', '3반 사물함 정리'),
+      note(0, '종례', '교실 창문 닫고 가기'), note(0, '종례', '에어컨 · 전등 끄기'), note(3, '종례', '청소 당번은 남아 주세요')],
+    videos: [], settings: {},
+    timetables: Array.from({ length: 30 }, (_, i) => ({ b: 3, n: i + 1, t: i ? '' : '파란색 부분도 수업합니다',
+      d: [0, 1, 2, 3, 4].map((day) => subjects.map((_, p) => (p === 6 && day === 4 ? '' : subjects[(p + day + i) % 7] + (p === 1 && day === 3 ? ' [파랑]' : '')))) })),
+  });
+  save(db);
+  return db;
+}
+function staffMe(db) {
+  const me = db.staff.find((s) => s.email === db.me && s.active);
+  if (!me) throw new Error('이음 교사만 할 수 있어요.');
+  return me;
 }
 
 const demoApi = {
@@ -279,6 +329,111 @@ const demoApi = {
     s.pin = null; s.fail = 0; s.locked = 0; r.joined_at = null;
     db.tries = db.tries.filter((t) => t.no !== no);
     save(db);
+  },
+  // ── 전자칠판 (081 과 같은 규칙) ──
+  async board(ban, ver) {
+    const db = await loadBoard();
+    if (!(ban >= 1 && ban <= 10)) return { ok: false, badBan: true, message: '올바른 반 번호를 입력해 주세요.' };
+    const today = kstDay();
+    const pick = (kind) => db.notices.filter((n) => n.kind === kind && (n.ban === 0 || n.ban === ban) && n.start <= today && today <= n.end)
+      .sort((a, b) => (a.ban !== 0) - (b.ban !== 0)).map((n) => ({ t: n.text, c: n.ban ? 1 : 0 }));
+    const v = db.videos.filter((x) => x.day === today && (x.ban === 0 || x.ban === ban)).sort((a, b) => b.ban - a.ban)[0];
+    const tt = db.timetables.filter((t) => t.b === ban).sort((a, b) => a.n - b.n);
+    const out = {
+      ok: true, today, notice: pick('공지'), closing: pick('종례'), school: [], adm: [],
+      video: v ? { id: v.id, title: v.title, mode: v.mode, key: v.key, start: v.start } : null,
+      theme: themeOf(db, ban), grade: db.settings.grade || 3, nums: tt.map((t) => t.n), ttv: await hash(JSON.stringify(tt)),
+    };
+    const now = await hash(JSON.stringify(out));
+    return now === ver ? { same: true } : { ...out, ver: now };
+  },
+  async boardTt(ban, num) {
+    const db = await loadBoard(), mine = db.timetables.find((t) => t.b === ban && t.n === num);
+    if (!mine) return { ok: false };
+    const note = mine.t || [...db.timetables].filter((t) => t.b === ban && t.t).sort((a, b) => b.n - a.n)[0]?.t || '';
+    return { ok: true, n: num, d: mine.d, t: note };
+  },
+  async listNotices() {
+    const db = await loadBoard(), me = staffMe(db), today = kstDay(), head = ['관리자', '부장'].includes(me.role);
+    return {
+      today,
+      notices: db.notices.filter((n) => n.end >= today && (head || n.ban === 0 || n.ban === me.ban))
+        .map((n) => ({ ...n, canDelete: canEdit(db, n.ban) })),
+    };
+  },
+  async addNotice(n) {
+    const db = await loadBoard(), me = staffMe(db), text = String(n.text || '').trim();
+    if (!canEdit(db, n.ban)) throw new Error('이 대상에는 안내를 등록할 권한이 없습니다.');
+    if (!n.start || !n.end) throw new Error('날짜를 올바르게 입력해 주세요.');
+    if (n.end < n.start) throw new Error('끝나는 날은 시작일보다 빠를 수 없습니다.');
+    if (text.length < 1 || text.length > 500) throw new Error('안내 내용은 1자 이상 500자 이하로 입력해 주세요.');
+    db.notices.push({ id: crypto.randomUUID(), ban: n.ban, kind: n.kind === '종례' ? '종례' : '공지', text, start: n.start, end: n.end, author: me.name });
+    save(db);
+  },
+  async deleteNotice(id) {
+    const db = await loadBoard(); staffMe(db);
+    const n = db.notices.find((x) => x.id === id);
+    if (!n) throw new Error('이미 삭제되었거나 찾을 수 없는 안내입니다.');
+    if (!canEdit(db, n.ban)) throw new Error('이 안내를 삭제할 권한이 없습니다.');
+    db.notices = db.notices.filter((x) => x !== n); save(db);
+  },
+  async sendVideo(v) {
+    const db = await loadBoard(), me = staffMe(db);
+    if (!canEdit(db, v.ban)) throw new Error('이 대상에는 영상을 보낼 권한이 없습니다.');
+    if (!/^[A-Za-z0-9_-]{11}$/.test(v.id)) throw new Error('유튜브 영상 주소를 확인해 주세요.');
+    if (v.title.length > 60) throw new Error('제목은 60자 이하로 입력해 주세요.');
+    db.videos = db.videos.filter((x) => x.ban !== v.ban);
+    db.videos.push({ ban: v.ban, mode: v.mode === 'show' ? 'show' : 'link', id: v.id, start: v.start, title: v.title, day: kstDay(), author: me.name, key: crypto.randomUUID() });
+    save(db);
+  },
+  async listVideos() {
+    const db = await loadBoard(), me = staffMe(db), head = ['관리자', '부장'].includes(me.role);
+    return db.videos.filter((x) => x.day === kstDay() && (head || x.ban === 0 || x.ban === me.ban))
+      .sort((a, b) => a.ban - b.ban).map((x) => ({ ...x, canStop: canEdit(db, x.ban) }));
+  },
+  async stopVideo(key) {
+    const db = await loadBoard(); staffMe(db);
+    const v = db.videos.find((x) => x.key === key);
+    if (!v) throw new Error('이미 끝났거나 바뀐 영상입니다. 새로고침해 주세요.');
+    if (!canEdit(db, v.ban)) throw new Error('이 영상을 끝낼 권한이 없습니다.');
+    db.videos = db.videos.filter((x) => x !== v); save(db);
+  },
+  async boardSettings() {
+    const db = await loadBoard(); staffMe(db);
+    return { grade: db.settings.grade || 3, current: Array.from({ length: 11 }, (_, b) => themeOf(db, b)) };
+  },
+  async setTheme(ban, theme) {
+    const db = await loadBoard(); staffMe(db);
+    if (!canEdit(db, ban)) throw new Error('이 대상의 디자인을 바꿀 권한이 없습니다.');
+    if (!/^(v[1-6]|y[1-4]|y5-(sky|cream|mint|lavender|pink|navy|forest|charcoal))$/.test(theme)) throw new Error('디자인을 다시 골라 주세요.');
+    if (ban === 0) for (const k of Object.keys(db.settings)) if (k.startsWith('theme:')) delete db.settings[k];
+    db.settings[ban ? 'theme:' + ban : 'theme'] = theme; save(db);
+  },
+  async setGrade(grade) {
+    const db = await loadBoard(), me = staffMe(db);
+    if (!['관리자', '부장'].includes(me.role)) throw new Error('부장이나 관리자만 바꿀 수 있습니다.');
+    if (![1, 2, 3].includes(grade)) throw new Error('학년을 다시 골라 주세요.');
+    db.settings.grade = grade; save(db);
+  },
+  async listTimetables() {
+    const db = await loadBoard(); staffMe(db);
+    return Array.from({ length: 10 }, (_, i) => i + 1).filter((b) => canEdit(db, b))
+      .map((ban) => ({ ban, nums: db.timetables.filter((t) => t.b === ban).map((t) => t.n).sort((a, b) => a - b) }));
+  },
+  async saveTimetables(list) {
+    const db = await loadBoard(); staffMe(db);
+    if (!list.length) throw new Error('넣을 시간표가 없습니다.');
+    const bans = [...new Set(list.map((x) => x.b))].sort((a, b) => a - b), seen = new Set();
+    for (const x of list) {
+      if (!canEdit(db, x.b)) throw new Error(x.b + '반은 올릴 수 없습니다. 담임은 자기 반만 올립니다.');
+      if (!(x.n >= 1 && x.n <= 60)) throw new Error('번호를 1~60 숫자로 적어 주세요.');
+      if (seen.has(x.b + '-' + x.n)) throw new Error(x.b + '반 ' + x.n + '번 표가 두 개 있습니다.');
+      seen.add(x.b + '-' + x.n);
+    }
+    const res = { bans: bans.map((ban) => ({ ban, count: list.filter((x) => x.b === ban).length, before: db.timetables.filter((t) => t.b === ban).length })) };
+    db.timetables = db.timetables.filter((t) => !bans.includes(t.b)).concat(list.map(({ b, n, t, d }) => ({ b, n, t, d })));
+    save(db);
+    return res;
   },
   async resetDemo() { localStorage.removeItem(KEY); },
 };

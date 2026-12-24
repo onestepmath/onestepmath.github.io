@@ -1,0 +1,1058 @@
+<!-- 칠판 디자인 y4 : 글꼴, 색, 배경 그림만. 화면 구성과 동작은 Board.html -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@2.0/nanumsquare.css">
+<link rel="stylesheet" href="https://spoqa.github.io/spoqa-han-sans/css/SpoqaHanSansNeo.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+.bg svg{position:absolute;inset:0}
+:root {
+  --ivory: #e9ebee;
+  --beige: #cdd2dc;
+  --ink: #0e1015;
+  --brown: #404754;
+  --sun: #c7ee3b;
+  --coral: #1241e6;
+  --school: #0b583d;
+  --white: #f4f6f8;
+  --onaccent: #ffffff;
+  --face: #f3f5f8;
+  --bezel: #d7dce4;
+}
+body > svg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+html, body {
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.c-bezel {
+  fill: var(--bezel);
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-opacity: 1;
+}
+.c-face {
+  fill: var(--face);
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-opacity: 1;
+}
+.c-inner {
+  display: none;
+}
+#arcs path {
+  stroke-linecap: butt;
+  stroke-width: 40;
+  stroke-opacity: 1;
+}
+#arcs path[stroke="var(--sun)"] {
+  stroke: var(--sun);
+  stroke-opacity: 1;
+}
+#arcs path[stroke="var(--coral)"] {
+  stroke: var(--coral);
+  stroke-opacity: 1;
+  stroke-width: 40;
+}
+#arcs text {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  font-size: 23px;
+  letter-spacing: -0.02em;
+}
+#ticks line {
+  display: none;
+}
+#ticks line:nth-child(5n+1) {
+  display: inline;
+  stroke: var(--ink);
+  stroke-width: 5.5;
+  stroke-linecap: butt;
+  opacity: 1;
+}
+#ticks line:nth-child(15n+1) {
+  stroke-width: 8.5;
+}
+#numerals text {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  fill: var(--ink);
+  letter-spacing: -0.04em;
+}
+#numerals text:nth-child(3n) {
+  font-weight: 900;
+  font-size: 38px;
+}
+#hand-h line {
+  stroke: var(--ink);
+  stroke-width: 14;
+  stroke-linecap: butt;
+}
+#hand-m line {
+  stroke: var(--ink);
+  stroke-width: 9.5;
+  stroke-linecap: butt;
+}
+#hand-s line {
+  stroke: var(--coral);
+  stroke-width: 3.5;
+  stroke-linecap: butt;
+}
+#hand-s circle {
+  fill: var(--coral);
+}
+.dt-row {
+  gap: 18px;
+}
+.date-line {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.digital-time {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--coral);
+}
+.csat-pill,
+.csat-pill.active {
+  border-top: 4px solid var(--ink);
+  padding: 14px 2px 6px;
+  background: transparent;
+}
+.pill-top {
+  margin-bottom: 6px;
+}
+.pill-kicker {
+  font-family: 'NanumSquare', 'Noto Sans KR', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--brown);
+}
+.csat-pill.active .pill-kicker {
+  color: var(--coral);
+}
+.pill-sub {
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--brown);
+  letter-spacing: -0.01em;
+}
+.pill-main {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.pill-next {
+  margin-top: 4px;
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--brown);
+}
+.prog {
+  margin-top: 12px;
+  height: 10px;
+  border-radius: 0;
+  background: var(--beige);
+}
+.prog i {
+  border-radius: 0;
+  background: var(--coral);
+}
+.csat-pill.gap .prog {
+  background: var(--ink);
+}
+.csat-pill.gap .prog i {
+  background: var(--sun);
+}
+.exam-panel {
+  border-top: 4px solid var(--ink);
+  padding: 18px 30px 18px;
+}
+.exam-head {
+  align-items: center;
+  margin: 0 -30px;
+}
+.exam-title {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+.dday-pair {
+  gap: 26px;
+  align-items: center;
+}
+.dday-box {
+  padding: 8px 0;
+  gap: 14px;
+  border-radius: 0;
+  align-items: baseline;
+}
+.dday-box.main {
+  background: var(--coral);
+  color: var(--onaccent);
+  padding: 8px 22px 10px;
+}
+.dday-box.main .dday-name {
+  color: var(--onaccent);
+  opacity: 0.88;
+}
+.dday-box.school {
+  border-bottom: 4px solid var(--school);
+  padding: 6px 4px 6px;
+}
+.dday-name {
+  font-family: 'NanumSquare', 'Noto Sans KR', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--brown);
+}
+.dday-box.school .dday-name {
+  color: var(--brown);
+}
+.dday-num {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 60px;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+}
+#timeline rect {
+  rx: 0;
+  ry: 0;
+}
+#timeline text {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  letter-spacing: -0.03em;
+}
+#timeline path {
+  stroke-width: 2;
+  stroke-opacity: 0.78;
+}
+#timeline line[y1="146"] {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-opacity: 0.34;
+}
+.ev-rows {
+  gap: 14px 14px;
+  margin: 0 -30px;
+}
+.ev-label {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.ev-label small {
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brown);
+  opacity: 0.8;
+  margin-top: 3px;
+}
+.tile-row {
+  gap: 18px;
+}
+.tile {
+  border-top: 3px solid var(--ink);
+  padding: 9px 4px 4px 0;
+  gap: 7px;
+  background: transparent;
+}
+.tile-d {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  gap: 7px;
+}
+.tile-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 0;
+}
+.dot-시험 {
+  background: var(--sun);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.tile-date {
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--brown);
+  letter-spacing: -0.03em;
+}
+.tile-t {
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.tile-q {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--brown);
+  margin-left: 3px;
+}
+.card {
+  border-top: 4px solid var(--ink);
+  padding: 16px 8px 14px 0;
+  background: transparent;
+}
+.card-title {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+.sample-tag {
+  right: 2px;
+  top: 20px;
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brown);
+  opacity: 0.65;
+}
+.meal .sample-tag {
+  top: 20px;
+  bottom: auto;
+  right: 0;
+}
+.list li {
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.closing {
+  border-top: 4px solid var(--coral);
+  padding: 16px 8px 14px 0;
+  background: transparent;
+}
+.closing .card-title {
+  color: var(--coral);
+  font-size: 30px;
+}
+.closing .sample-tag {
+  right: 2px;
+}
+.num {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 0;
+  background: var(--sun);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+}
+.cls {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--onaccent);
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
+  padding: 5px 10px 6px;
+  letter-spacing: -0.02em;
+}
+.overlay {
+  background: var(--ivory);
+  padding: 36px 64px 40px;
+}
+.ov-head {
+  padding-bottom: 20px;
+  border-bottom: 4px solid var(--ink);
+}
+.ov-title {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 50px;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  gap: 18px;
+}
+.ov-title::before {
+  width: 14px;
+  height: 44px;
+  border-radius: 0;
+  background: var(--coral);
+}
+.ov-badge {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--onaccent);
+  background: var(--coral);
+  padding: 8px 22px;
+  border-radius: 0;
+  letter-spacing: -0.02em;
+}
+.close-btn {
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--onaccent);
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  padding: 14px 46px;
+  letter-spacing: -0.02em;
+}
+.close-btn:active {
+  background: var(--coral);
+  border-color: var(--coral);
+}
+.ov-item {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.ov-num {
+  width: 82px;
+  height: 82px;
+  border-radius: 0;
+  background: var(--sun);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-size: 46px;
+  font-weight: 900;
+}
+.ov-item .cls {
+  font-size: 44px;
+  padding: 12px 26px 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--onaccent);
+}
+.tt-row {
+  background: transparent;
+  border: 0;
+  border-top: 3px solid var(--ink);
+  border-radius: 0;
+  padding: 18px 28px;
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+}
+.tt-row.now {
+  background: var(--coral);
+  border: 0;
+  border-top: 3px solid var(--coral);
+  box-shadow: none;
+  color: var(--onaccent);
+}
+.tt-p {
+  font-family: 'NanumSquare', 'Noto Sans KR', sans-serif;
+  font-weight: 800;
+  color: var(--brown);
+}
+.tt-s {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.tt-t {
+  color: var(--brown);
+}
+.tt-row.now .tt-p,
+.tt-row.now .tt-s,
+.tt-row.now .tt-t {
+  color: var(--onaccent);
+}
+.tt-tag {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--sun);
+  border-radius: 0;
+  padding: 7px 20px;
+}
+.ex-row {
+  border-radius: 0;
+  border: 2px solid transparent;
+  border-left: 6px solid transparent;
+  padding: 5px 16px;
+}
+.ex-row.mg {
+  border-top: 2px solid rgba(14, 16, 21, 0.18);
+}
+.ex-row.sel {
+  background: var(--white);
+  border: 2.5px solid var(--ink);
+  border-left: 8px solid var(--coral);
+  border-radius: 0;
+  box-shadow: none;
+}
+.ex-m {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  color: var(--ink);
+}
+.ex-dt {
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  color: var(--brown);
+}
+.ex-bar {
+  width: 8px;
+  height: 26px;
+  border-radius: 0;
+}
+.ex-ti {
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.ex-dd {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.ex-detail {
+  background: var(--white);
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 10px 10px 0 var(--ink);
+  padding: 44px 48px;
+}
+.ex-cat {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  border-radius: 0;
+  padding: 8px 22px;
+}
+.ex-cat.cat-시험 {
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  box-shadow: none;
+}
+.ex-bigd {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+.ex-bigt {
+  font-family: 'Noto Sans KR', 'NanumSquare', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.ex-bigdt {
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  color: var(--brown);
+  border-bottom: 3px solid var(--ink);
+}
+.ex-lines li {
+  font-family: 'Spoqa Han Sans','Spoqa Han Sans Neo', 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ex-lines li::before {
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  margin-top: 17px;
+}
+body {
+  --sn-sepia: 0;
+  --sn-hue: 0deg;
+  --sn-sat: 1;
+  --sn-bright: 1;
+  --tm-sepia: 0;
+  --tm-hue: 0deg;
+  --tm-sat: 1;
+  --tm-bright: 1;
+  --tm-contrast: 1;
+}
+.bg svg:first-child {
+  filter:
+    sepia(var(--sn-sepia))
+    hue-rotate(var(--sn-hue))
+    saturate(var(--sn-sat))
+    brightness(var(--sn-bright))
+    sepia(var(--tm-sepia))
+    hue-rotate(var(--tm-hue))
+    saturate(var(--tm-sat))
+    brightness(var(--tm-bright))
+    contrast(var(--tm-contrast));
+}
+body[data-season="spring"] {
+  --ivory: #efe9ec;
+  --beige: #d6ccd3;
+  --face: #f6f2f5;
+  --bezel: #dfd6dc;
+  --sun: #f89ab6;
+  --sn-sepia: 0.14;
+  --sn-hue: 295deg;
+  --sn-sat: 1.25;
+  --sn-bright: 1.01;
+}
+body[data-season="summer"] {
+  --ivory: #e7eeef;
+  --beige: #c9d5d8;
+  --face: #f3f8f8;
+  --bezel: #d3e0e2;
+  --sun: #c7ee3b;
+  --sn-sepia: 0;
+  --sn-hue: -22deg;
+  --sn-sat: 1.25;
+  --sn-bright: 1.02;
+}
+body[data-season="autumn"] {
+  --ivory: #efeae3;
+  --beige: #d8cfc3;
+  --face: #f7f4ef;
+  --bezel: #e0d8cc;
+  --sun: #ff9b38;
+  --sn-sepia: 0.22;
+  --sn-hue: -8deg;
+  --sn-sat: 1.12;
+  --sn-bright: 1.00;
+}
+body[data-season="winter"] {
+  --ivory: #e6ecf3;
+  --beige: #c8d3e0;
+  --face: #f2f6fb;
+  --bezel: #d2dce8;
+  --sun: #8ed2f7;
+  --sn-sepia: 0;
+  --sn-hue: -6deg;
+  --sn-sat: 1.55;
+  --sn-bright: 1.00;
+}
+body[data-time="morning"] {
+  --tm-sepia: 0.08;
+  --tm-hue: 0deg;
+  --tm-sat: 1.06;
+  --tm-bright: 1.02;
+  --tm-contrast: 1.00;
+}
+body[data-time="day"] {
+  --tm-sepia: 0;
+  --tm-hue: 0deg;
+  --tm-sat: 1.00;
+  --tm-bright: 1.03;
+  --tm-contrast: 1.01;
+}
+body[data-time="evening"] {
+  --tm-sepia: 0;
+  --tm-hue: 0deg;
+  --tm-sat: 1.04;
+  --tm-bright: 0.92;
+  --tm-contrast: 1.03;
+}
+.csat-pill.gap .prog{background:var(--beige)}
+#ov-body .ex-list{gap:0}#ov-body .ex-row{padding-top:0;padding-bottom:0;line-height:1.15;border-top-width:1px;border-bottom-width:1px;min-height:0}#ov-body .ex-row *{line-height:1.15}
+body{--gl:rgba(255,255,255,.16);--hl:rgba(255,255,255,.75);--rim:var(--brown);--dk1:.5;--dk2:.42;--dk3:.4}
+.c-bezel,.c-face{fill:none!important;filter:none!important}
+.c-bezel{stroke:var(--rim)!important;stroke-width:1.5px!important;stroke-opacity:.4!important}
+.c-face{stroke:var(--rim)!important;stroke-width:1px!important;stroke-opacity:.3!important}
+.c-inner{display:none}
+.clock-svg{filter:none!important}
+body #arcs path{stroke-opacity:.42!important;filter:none!important}
+body #arcs path[stroke="var(--coral)"]{stroke:var(--coral)!important;stroke-opacity:.4!important}
+body #arcs text{fill:var(--ink)!important}
+body .exam-panel,body .tile,body .csat-pill,body .csat-pill.active{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+body .card,body .card.meal,body .card.closing,body .tile.now{background:var(--gl)!important;backdrop-filter:blur(16px) saturate(1.15)!important;border:1px solid var(--hl)!important;box-shadow:none!important}
+body .card,body .card.closing{border-radius:28px!important}.closing::after{display:none!important}
+body .tile.now{border-color:var(--coral)!important;border-radius:16px!important}
+body .dday-box,body .dday-box.main,body .dday-box.school{background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 10px!important;border-radius:0!important}
+body .dday-box.main .dday-num,body .dday-box.main .dday-name{color:var(--coral)!important;opacity:1}
+body .dday-box.school .dday-num,body .dday-box.school .dday-name{color:var(--school)!important}
+.dday-num{font-size:60px!important}
+body .num{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--coral)!important}
+body .cls{background:transparent!important;color:var(--brown)!important;border:1.5px solid currentColor!important;box-shadow:none!important}
+#timeline>rect:first-child{fill-opacity:.55}
+body .prog{background:color-mix(in srgb,var(--brown) 22%,transparent)!important;border-color:transparent!important}
+body .overlay{background:color-mix(in srgb,var(--ivory) 62%,transparent)!important;backdrop-filter:blur(26px)}
+body .ex-detail,body .tt-row{background:var(--gl)!important;border:1px solid var(--hl)!important;box-shadow:none!important}
+body .ex-row.sel{background:var(--gl)!important;box-shadow:none!important}
+.depth .o1{opacity:var(--dk1)}.depth .o2{opacity:var(--dk2)}.depth .o3{opacity:var(--dk3)}
+.pill-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;white-space:nowrap}
+.pill-row .pill-main{font-size:40px!important;letter-spacing:-.04em;overflow:visible}
+.pill-main small{font-size:23px;font-weight:700;color:var(--brown);margin-right:8px;letter-spacing:0}
+.pill-time{font-size:41px;font-weight:800;letter-spacing:-.03em;line-height:1.18;color:var(--ink);font-variant-numeric:tabular-nums}
+.pill-left{font-size:28px;font-weight:800;color:var(--coral);white-space:nowrap}
+body .tt-t{font-size:46px!important;font-weight:800!important;color:var(--ink)!important;white-space:nowrap}.tt-row{grid-template-columns:160px 1fr 380px 130px!important}
+body{--rim:var(--ink);--d1:var(--sun);--d2:var(--sun);--d3:var(--coral);--dk1:.42;--dk2:.3;--dk3:.1;--gl:rgba(255,255,255,.22);--hl:rgba(255,255,255,.9)}
+body #arcs path{stroke-opacity:.62!important}
+.c-bezel{stroke-width:2px!important;stroke-opacity:.85!important}
+body .card,body .card.closing,body .tile.now{border-radius:0!important;border-top:3px solid var(--ink)!important;padding:18px 20px!important}body .card.closing,body .tile.now{border-top-color:var(--coral)!important}
+body .card.meal{border-top:3px solid var(--ink)!important}
+body[data-season]{--brown:#30333c!important}
+</style>
+<div class="bg" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <clipPath id="bg-canvas">
+      <rect x="0" y="0" width="1920" height="1080"/>
+    </clipPath>
+    <mask id="bg-ring-mask">
+      <rect x="0" y="0" width="1920" height="1080" fill="#ffffff"/>
+      <circle cx="1765" cy="125" r="340" fill="#000000"/>
+    </mask>
+  </defs>
+  <g clip-path="url(#bg-canvas)">
+    
+    <rect x="0" y="0" width="1920" height="1080" fill="#e9ebee"/>
+
+    
+    <circle cx="125" cy="-15" r="305" fill="#d7dce4"/>
+
+    
+    <circle cx="715" cy="1095" r="285" fill="#f5f7fa"/>
+
+    
+    <circle cx="1765" cy="125" r="640" fill="#f5f7fa" mask="url(#bg-ring-mask)"/>
+
+    
+    <polygon points="1172,1080 1434,1080 1920,481 1920,158" fill="#d8dde5"/>
+
+    
+    <line x1="1138" y1="1080" x2="1920" y2="116" stroke="#c3cad5" stroke-width="2"/>
+
+    
+    <line x1="696" y1="24" x2="696" y2="1056" stroke="#c9cfd9" stroke-width="1.5"/>
+
+    
+    <g stroke="#0e1015" stroke-opacity="0.38" stroke-width="1.5" fill="none">
+      <path d="M 10 24 L 20 24 M 15 19 L 15 29"/>
+      <path d="M 1900 24 L 1910 24 M 1905 19 L 1905 29"/>
+      <path d="M 1900 1056 L 1910 1056 M 1905 1051 L 1905 1061"/>
+    </g>
+
+    
+    <polygon points="0,1004 574,1004 512,1080 0,1080" fill="#1241e6"/>
+    <polygon points="592,1004 630,1004 568,1080 530,1080" fill="#c7ee3b"/>
+  </g>
+</svg>
+<svg class="depth" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><circle class="o1" cx="470" cy="520" r="285" fill="var(--d1)"/><circle class="o2" cx="1130" cy="1010" r="230" fill="var(--d2)"/><circle class="o3" cx="1690" cy="800" r="170" fill="var(--d3)"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <clipPath id="sn-clip">
+      <rect x="0" y="0" width="1920" height="1080"/>
+    </clipPath>
+
+    
+    <radialGradient id="sn-morn-glow" cx="10%" cy="12%" r="72%" fx="6%" fy="8%">
+      <stop offset="0%" stop-color="#ffe7a8" stop-opacity="0.34"/>
+      <stop offset="42%" stop-color="#ffd58a" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffd58a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sn-morn-beam" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d6" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#fff4d6" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#fff4d6" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="sn-day-glow" cx="50%" cy="-8%" r="78%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="52%" stop-color="#ffffff" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="sn-eve-warm" cx="6%" cy="94%" r="64%">
+      <stop offset="0%" stop-color="#f29e68" stop-opacity="0.22"/>
+      <stop offset="48%" stop-color="#e5936a" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#e5936a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sn-eve-dusk" x1="100%" y1="0%" x2="12%" y2="100%">
+      <stop offset="0%" stop-color="#485999" stop-opacity="0.21"/>
+      <stop offset="55%" stop-color="#5869a3" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#6b7aa8" stop-opacity="0.03"/>
+    </linearGradient>
+
+    
+    <path id="sn-petal" d="M 0 -13 C 7.5 -6 7.5 6 0 13 C -7.5 6 -7.5 -6 0 -13 Z"/>
+    <g id="sn-ginkgo-sm">
+      <path d="M 0 0 L -29.7 -26.8 A 40 40 0 0 1 -4.9 -39.7 L 0 -22 L 4.9 -39.7 A 40 40 0 0 1 29.7 -26.8 Z"/>
+      <rect x="-2" y="-1" width="4" height="16"/>
+    </g>
+    <g id="sn-snow-sm">
+      <rect x="-2.2" y="-32" width="4.4" height="64"/>
+      <rect x="-2.2" y="-32" width="4.4" height="64" transform="rotate(60)"/>
+      <rect x="-2.2" y="-32" width="4.4" height="64" transform="rotate(120)"/>
+      <polygon points="0,-19 -9.5,-24.5 -7.8,-27.4 0,-22.9 7.8,-27.4 9.5,-24.5"/>
+      <polygon points="0,-19 -9.5,-24.5 -7.8,-27.4 0,-22.9 7.8,-27.4 9.5,-24.5" transform="rotate(60)"/>
+      <polygon points="0,-19 -9.5,-24.5 -7.8,-27.4 0,-22.9 7.8,-27.4 9.5,-24.5" transform="rotate(120)"/>
+      <polygon points="0,-19 -9.5,-24.5 -7.8,-27.4 0,-22.9 7.8,-27.4 9.5,-24.5" transform="rotate(180)"/>
+      <polygon points="0,-19 -9.5,-24.5 -7.8,-27.4 0,-22.9 7.8,-27.4 9.5,-24.5" transform="rotate(240)"/>
+      <polygon points="0,-19 -9.5,-24.5 -7.8,-27.4 0,-22.9 7.8,-27.4 9.5,-24.5" transform="rotate(300)"/>
+    </g>
+    <polygon id="sn-diamond" points="0,-8 8,0 0,8 -8,0"/>
+    <polygon id="sn-star4" points="0,-10 2.6,-2.6 10,0 2.6,2.6 0,10 -2.6,2.6 -10,0 -2.6,-2.6"/>
+  </defs>
+
+  <g clip-path="url(#sn-clip)">
+    
+
+    
+    <g class="t-morning">
+      <rect x="0" y="0" width="1920" height="1080" fill="url(#sn-morn-glow)"/>
+      <polygon points="0,0 640,0 1320,1080 560,1080" fill="url(#sn-morn-beam)"/>
+      <line x1="1152" y1="1080" x2="1920" y2="133" stroke="#fff3cf" stroke-opacity="0.55" stroke-width="2"/>
+    </g>
+
+    
+    <g class="t-day">
+      <rect x="0" y="0" width="1920" height="1080" fill="url(#sn-day-glow)"/>
+      <line x1="1148" y1="1080" x2="1920" y2="128" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>
+    </g>
+
+    
+    <g class="t-evening">
+      <rect x="0" y="0" width="1920" height="1080" fill="url(#sn-eve-dusk)"/>
+      <rect x="0" y="0" width="1920" height="1080" fill="url(#sn-eve-warm)"/>
+    </g>
+
+    
+
+    
+    <g class="s-spring">
+      
+      <polygon points="0,1003.5 574.5,1003.5 512,1080.5 0,1080.5" fill="#f89ab6"/>
+      <polygon points="592,1003.5 630.5,1003.5 568,1080.5 529.5,1080.5" fill="#1241e6"/>
+
+      
+      <g fill="#f89ab6">
+        <circle cx="68" cy="-12" r="58"/>
+        <circle cx="136.5" cy="37.8" r="58"/>
+        <circle cx="110.3" cy="118.2" r="58"/>
+        <circle cx="25.7" cy="118.2" r="58"/>
+        <circle cx="-0.5" cy="37.8" r="58"/>
+      </g>
+      <circle cx="68" cy="60" r="30" fill="#efe9ec"/>
+      <circle cx="68" cy="60" r="18" fill="#1241e6"/>
+
+      
+      <g fill="#f89ab6">
+        <circle cx="644" cy="53" r="15"/>
+        <circle cx="662.1" cy="66.1" r="15"/>
+        <circle cx="655.2" cy="87.4" r="15"/>
+        <circle cx="632.8" cy="87.4" r="15"/>
+        <circle cx="625.9" cy="66.1" r="15"/>
+      </g>
+      <circle cx="644" cy="72" r="8" fill="#efe9ec"/>
+      <circle cx="644" cy="72" r="4.5" fill="#1241e6"/>
+      <use href="#sn-petal" transform="translate(588,42) rotate(-34) scale(1.05)" fill="#d5ccd4"/>
+      <use href="#sn-petal" transform="translate(672,134) rotate(28) scale(0.9)" fill="#f89ab6"/>
+
+      
+      <g fill="#d5ccd4">
+        <circle cx="46" cy="642" r="11"/>
+        <circle cx="59.3" cy="651.7" r="11"/>
+        <circle cx="54.2" cy="667.3" r="11"/>
+        <circle cx="37.8" cy="667.3" r="11"/>
+        <circle cx="32.7" cy="651.7" r="11"/>
+      </g>
+      <circle cx="46" cy="656" r="5.5" fill="#f89ab6"/>
+      <use href="#sn-petal" transform="translate(82,704) rotate(42) scale(0.85)" fill="#f89ab6"/>
+
+      <use href="#sn-petal" transform="translate(652,676) rotate(-24) scale(1.0)" fill="#f89ab6"/>
+      <circle cx="670" cy="652" r="4.5" fill="#1241e6"/>
+
+      
+      <g fill="#d8d3db">
+        <circle cx="1836" cy="140" r="7.5"/>
+        <circle cx="1845.5" cy="146.9" r="7.5"/>
+        <circle cx="1841.9" cy="158.1" r="7.5"/>
+        <circle cx="1830.1" cy="158.1" r="7.5"/>
+        <circle cx="1826.5" cy="146.9" r="7.5"/>
+      </g>
+      <circle cx="1836" cy="150" r="4.2" fill="#efe9ec"/>
+      <use href="#sn-petal" transform="translate(1772,152) rotate(36) scale(0.68)" fill="#dcd7df"/>
+      <use href="#sn-petal" transform="translate(764,404) rotate(-28) scale(0.72)" fill="#dad5dd"/>
+      <use href="#sn-petal" transform="translate(1486,406) rotate(46) scale(0.72)" fill="#dad5dd"/>
+      <use href="#sn-petal" transform="translate(1894,658) rotate(-18) scale(0.65)" fill="#dad5dd"/>
+
+      
+      <path d="M 10 24 L 20 24 M 15 19 L 15 29" stroke="#0e1015" stroke-opacity="0.38" stroke-width="1.5" fill="none"/>
+    </g>
+
+    
+    <g class="s-summer">
+      
+      <polygon points="0,1003.5 574.5,1003.5 512,1080.5 0,1080.5" fill="#c7ee3b"/>
+      <polygon points="592,1003.5 630.5,1003.5 568,1080.5 529.5,1080.5" fill="#1241e6"/>
+
+      
+      <g transform="translate(58,52)" fill="#c7ee3b">
+        <circle cx="0" cy="0" r="88"/>
+        <rect x="-7.5" y="-144" width="15" height="40"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(30)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(60)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(90)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(120)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(150)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(180)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(210)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(240)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(270)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(300)"/>
+        <rect x="-7.5" y="-144" width="15" height="40" transform="rotate(330)"/>
+      </g>
+
+      
+      <g transform="translate(644,68)" fill="#c7ee3b">
+        <circle cx="0" cy="0" r="16"/>
+        <rect x="-2.2" y="-32" width="4.4" height="10"/>
+        <rect x="-2.2" y="-32" width="4.4" height="10" transform="rotate(45)"/>
+        <rect x="-2.2" y="-32" width="4.4" height="10" transform="rotate(90)"/>
+        <rect x="-2.2" y="-32" width="4.4" height="10" transform="rotate(135)"/>
+        <rect x="-2.2" y="-32" width="4.4" height="10" transform="rotate(180)"/>
+        <rect x="-2.2" y="-32" width="4.4" height="10" transform="rotate(225)"/>
+        <rect x="-2.2" y="-32" width="4.4" height="10" transform="rotate(270)"/>
+        <rect x="-2.2" y="-32" width="4.4" height="10" transform="rotate(315)"/>
+      </g>
+      
+      <rect x="622" y="118" width="44" height="5" fill="#1241e6"/>
+      <rect x="632" y="129" width="28" height="5" fill="#c7d3d9"/>
+
+      
+      <rect x="18" y="644" width="56" height="7" fill="#c7ee3b"/>
+      <rect x="18" y="659" width="40" height="7" fill="#cbd5da"/>
+      <rect x="18" y="674" width="24" height="7" fill="#1241e6"/>
+      <circle cx="76" cy="677.5" r="5" fill="#c7ee3b"/>
+
+      <g transform="translate(650,676)" fill="#c7ee3b">
+        <circle cx="0" cy="0" r="7.5"/>
+        <rect x="-1.8" y="-17" width="3.6" height="6"/>
+        <rect x="-1.8" y="-17" width="3.6" height="6" transform="rotate(90)"/>
+        <rect x="-1.8" y="-17" width="3.6" height="6" transform="rotate(180)"/>
+        <rect x="-1.8" y="-17" width="3.6" height="6" transform="rotate(270)"/>
+      </g>
+      <rect x="668" y="646" width="8" height="8" fill="#1241e6"/>
+
+      
+      <g transform="translate(1836,150)" fill="#d2d9df">
+        <circle cx="0" cy="0" r="7.5"/>
+        <rect x="-1.4" y="-17" width="2.8" height="6"/>
+        <rect x="-1.4" y="-17" width="2.8" height="6" transform="rotate(45)"/>
+        <rect x="-1.4" y="-17" width="2.8" height="6" transform="rotate(90)"/>
+        <rect x="-1.4" y="-17" width="2.8" height="6" transform="rotate(135)"/>
+        <rect x="-1.4" y="-17" width="2.8" height="6" transform="rotate(180)"/>
+        <rect x="-1.4" y="-17" width="2.8" height="6" transform="rotate(225)"/>
+        <rect x="-1.4" y="-17" width="2.8" height="6" transform="rotate(270)"/>
+        <rect x="-1.4" y="-17" width="2.8" height="6" transform="rotate(315)"/>
+      </g>
+      <rect x="1754" y="145" width="26" height="3.5" fill="#d7dde3"/>
+      <rect x="1762" y="153" width="18" height="3.5" fill="#d7dde3"/>
+
+      <rect x="752" y="400" width="28" height="3.5" fill="#d5dce2"/>
+      <rect x="752" y="408" width="18" height="3.5" fill="#d5dce2"/>
+      <rect x="1474" y="400" width="28" height="3.5" fill="#d5dce2"/>
+      <rect x="1484" y="408" width="18" height="3.5" fill="#d5dce2"/>
+
+      <rect x="1882" y="655" width="20" height="3.5" fill="#d5dce2"/>
+      <rect x="1888" y="663" width="14" height="3.5" fill="#d5dce2"/>
+
+      <path d="M 10 24 L 20 24 M 15 19 L 15 29" stroke="#0e1015" stroke-opacity="0.38" stroke-width="1.5" fill="none"/>
+    </g>
+
+    
+    <g class="s-autumn">
+      
+      <polygon points="0,1003.5 574.5,1003.5 512,1080.5 0,1080.5" fill="#ff9b38"/>
+      <polygon points="592,1003.5 630.5,1003.5 568,1080.5 529.5,1080.5" fill="#1241e6"/>
+
+      
+      <path d="M 36 178 L -49.4 17.3 A 182 182 0 0 1 83.1 2.2 L 74.2 83.4 L 124.2 18.8 A 182 182 0 0 1 207.0 115.8 Z" fill="#ff9b38"/>
+      <line x1="36" y1="176" x2="10" y2="241" stroke="#ff9b38" stroke-width="11" stroke-linecap="butt"/>
+
+      
+      <use href="#sn-ginkgo-sm" transform="translate(642,92) rotate(24) scale(1.05)" fill="#ff9b38"/>
+      <use href="#sn-ginkgo-sm" transform="translate(592,48) rotate(-32) scale(0.56)" fill="#d2cbc2"/>
+
+      
+      <use href="#sn-ginkgo-sm" transform="translate(52,666) rotate(-135) scale(0.84)" fill="#ff9b38"/>
+      <rect x="20" y="618" width="8" height="8" fill="#1241e6"/>
+
+      <use href="#sn-ginkgo-sm" transform="translate(652,684) rotate(148) scale(0.74)" fill="#d2cbc2"/>
+      <rect x="668" y="646" width="8" height="8" fill="#ff9b38"/>
+
+      
+      <use href="#sn-ginkgo-sm" transform="translate(1834,158) rotate(18) scale(0.56)" fill="#d8d2ca"/>
+      <use href="#sn-ginkgo-sm" transform="translate(1772,152) rotate(-40) scale(0.36)" fill="#ded8d0"/>
+      <use href="#sn-ginkgo-sm" transform="translate(764,412) rotate(30) scale(0.46)" fill="#d9d3cb"/>
+      <use href="#sn-ginkgo-sm" transform="translate(1482,412) rotate(-26) scale(0.46)" fill="#d9d3cb"/>
+      <use href="#sn-ginkgo-sm" transform="translate(1892,662) rotate(-18) scale(0.42)" fill="#d9d3cb"/>
+
+      <path d="M 10 24 L 20 24 M 15 19 L 15 29" stroke="#0e1015" stroke-opacity="0.38" stroke-width="1.5" fill="none"/>
+    </g>
+
+    
+    <g class="s-winter">
+      
+      <polygon points="0,1003.5 574.5,1003.5 512,1080.5 0,1080.5" fill="#8ed2f7"/>
+      <polygon points="592,1003.5 630.5,1003.5 568,1080.5 529.5,1080.5" fill="#1241e6"/>
+
+      
+      <g transform="translate(66,60) rotate(-10)" fill="#8ed2f7">
+        <rect x="-7" y="-148" width="14" height="296"/>
+        <rect x="-7" y="-148" width="14" height="296" transform="rotate(60)"/>
+        <rect x="-7" y="-148" width="14" height="296" transform="rotate(120)"/>
+        <polygon points="0,-90 -36,-111 -30.5,-120.5 0,-103 30.5,-120.5 36,-111"/>
+        <polygon points="0,-90 -36,-111 -30.5,-120.5 0,-103 30.5,-120.5 36,-111" transform="rotate(60)"/>
+        <polygon points="0,-90 -36,-111 -30.5,-120.5 0,-103 30.5,-120.5 36,-111" transform="rotate(120)"/>
+        <polygon points="0,-90 -36,-111 -30.5,-120.5 0,-103 30.5,-120.5 36,-111" transform="rotate(180)"/>
+        <polygon points="0,-90 -36,-111 -30.5,-120.5 0,-103 30.5,-120.5 36,-111" transform="rotate(240)"/>
+        <polygon points="0,-90 -36,-111 -30.5,-120.5 0,-103 30.5,-120.5 36,-111" transform="rotate(300)"/>
+        <polygon points="0,-20 17.3,-10 17.3,10 0,20 -17.3,10 -17.3,-10" fill="#e6ecf3"/>
+        <polygon points="0,-11 9.5,-5.5 9.5,5.5 0,11 -9.5,5.5 -9.5,-5.5" fill="#1241e6"/>
+      </g>
+
+      
+      <use href="#sn-snow-sm" transform="translate(646,74) rotate(15)" fill="#8ed2f7"/>
+      <use href="#sn-diamond" transform="translate(594,42) scale(0.75)" fill="#1241e6"/>
+      <use href="#sn-star4" transform="translate(672,130) scale(0.8)" fill="#cdd6e2"/>
+
+      
+      <use href="#sn-snow-sm" transform="translate(46,656) rotate(30) scale(0.76)" fill="#cdd6e2"/>
+      <use href="#sn-diamond" transform="translate(76,624) scale(0.75)" fill="#8ed2f7"/>
+      <use href="#sn-diamond" transform="translate(28,704) scale(0.65)" fill="#8ed2f7"/>
+
+      <use href="#sn-snow-sm" transform="translate(652,676) scale(0.56)" fill="#8ed2f7"/>
+      <use href="#sn-diamond" transform="translate(672,648) scale(0.65)" fill="#1241e6"/>
+
+      
+      <use href="#sn-snow-sm" transform="translate(1836,150) rotate(15) scale(0.50)" fill="#d3dce6"/>
+      <use href="#sn-diamond" transform="translate(1772,150) scale(0.65)" fill="#dae2eb"/>
+      <use href="#sn-snow-sm" transform="translate(764,405) scale(0.38)" fill="#d5dee8"/>
+      <use href="#sn-snow-sm" transform="translate(1482,405) rotate(30) scale(0.38)" fill="#d5dee8"/>
+      <use href="#sn-star4" transform="translate(1894,658) scale(0.75)" fill="#d5dee8"/>
+
+      <path d="M 10 24 L 20 24 M 15 19 L 15 29" stroke="#0e1015" stroke-opacity="0.38" stroke-width="1.5" fill="none"/>
+    </g>
+  </g>
+</svg>
+</div>

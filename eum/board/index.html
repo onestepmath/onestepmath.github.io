@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>학년 공지</title>
+<link rel="stylesheet" href="board.css?v=1">
+</head>
+<body>
+<div id="themeRoot" data-theme=""></div>
+  <section id="pick" hidden>
+    <h1>학년 공지 안내판</h1>
+    <p>반 번호를 입력하면 전자칠판 안내를 보여 줍니다.</p>
+    <form id="pickForm" novalidate>
+      <input id="banInput" type="number" min="1" step="1" inputmode="numeric" placeholder="반 번호" aria-label="반 번호">
+      <button id="banSubmit" type="submit">열기</button>
+    </form>
+    <div id="pickMsg" role="status" aria-live="polite"></div>
+  </section>
+<div id="stage" hidden>
+<main class="board" id="board" hidden>
+  <section class="clock-col" id="clock-col" role="button" tabindex="0" aria-label="수능 시간표 보기">
+    <svg class="clock-svg" viewBox="54 44 472 472" aria-hidden="true">
+      <circle cx="290" cy="280" r="230" class="c-bezel" fill="var(--bezel)" stroke="var(--brown)" stroke-opacity="0.2" stroke-width="1.5"/>
+      <g id="arcs"></g>
+      <circle cx="290" cy="280" r="188" class="c-face" fill="var(--face)" stroke="var(--brown)" stroke-opacity="0.14" stroke-width="1"/>
+      <circle cx="290" cy="280" r="162" class="c-inner" fill="none" stroke="var(--beige)" stroke-width="1.5"/>
+      <g id="ticks"></g><g id="numerals"></g>
+      <g id="hand-h"><line x1="290" y1="302" x2="290" y2="174" stroke="var(--ink)" stroke-width="8.5" stroke-linecap="round"/></g>
+      <g id="hand-m"><line x1="290" y1="308" x2="290" y2="128" stroke="var(--ink)" stroke-width="5.5" stroke-linecap="round"/></g>
+      <g id="hand-s"><line x1="290" y1="316" x2="290" y2="114" stroke="var(--coral)" stroke-width="2.5" stroke-linecap="round"/><circle cx="290" cy="306" r="4.5" fill="var(--coral)"/></g>
+      <circle cx="290" cy="280" r="9.5" fill="var(--ink)"/><circle cx="290" cy="280" r="4.5" fill="var(--sun)"/>
+    </svg>
+    <div class="dt-row"><div id="date-line" class="date-line"></div><div id="digital-time" class="digital-time"></div></div>
+    <div id="csat-pill" class="csat-pill">
+      <div class="pill-top"><span class="pill-kicker"><span id="pill-kick"></span></span><span id="pill-left" class="pill-left"></span></div>
+      <div class="pill-row"><div id="pill-main" class="pill-main"></div><div id="pill-sub" class="pill-time"></div></div>
+      <div class="prog"><i id="pill-bar"></i></div>
+    </div>
+  </section>
+  <section class="right-col">
+    <article class="exam-panel" id="exam-panel" role="button" tabindex="0">
+      <div class="exam-head">
+        <h2 class="exam-title" id="cheer"></h2>
+        <button type="button" id="videoBar" hidden></button>
+        <div class="dday-pair">
+          <div class="dday-box main" id="csatBox"><span class="dday-name" id="dn-csat">수능</span><span id="dd-csat" class="dday-num"></span></div>
+          <div class="dday-box school" id="schoolBox"><span class="dday-name" id="dn-school"></span><span id="dd-school" class="dday-num"></span></div>
+        </div>
+      </div>
+      <svg id="timeline" class="timeline-svg" viewBox="0 0 1100 176" aria-label="올해 대입 · 학교 시험 시간표"></svg>
+      <div class="ev-rows"><div class="ev-label c-학교">학교<small id="more-school"></small></div><div id="tiles-school" class="tile-row"></div><div class="ev-label c-수시">대입<small id="more-exam"></small></div><div id="tiles-exam" class="tile-row"></div></div>
+    </article>
+    <div class="bottom-row">
+      <article class="card" data-ov="notice" role="button" tabindex="0"><h2 class="card-title">공지사항</h2><ul class="list" id="list-notice"></ul></article>
+      <article class="card closing" data-ov="closing" role="button" tabindex="0"><h2 class="card-title">종례사항</h2><ul class="list" id="list-closing"></ul></article>
+      <article class="card meal" data-ov="meal" role="button" tabindex="0"><h2 class="card-title">오늘의 급식</h2><ul class="list" id="list-meal"></ul></article>
+    </div>
+  </section>
+  <button type="button" id="tt-btn">개인 시간표 확인</button>
+  <section id="tt-panel" aria-labelledby="tt-title" hidden>
+    <div class="tt-head">
+      <h2 id="tt-title"></h2>
+      <div id="tt-nav"><button type="button" class="tt-b" id="tt-prev" aria-label="앞 요일">&lt;</button><span id="tt-day" role="status"></span><button type="button" class="tt-b" id="tt-next" aria-label="다음 요일">&gt;</button></div>
+      <button type="button" class="tt-b" id="tt-back">번호</button>
+      <button type="button" class="tt-b" id="tt-close">닫기</button>
+    </div>
+    <div id="tt-body"></div>
+  </section>
+</main>
+<div id="overlay" class="overlay" role="dialog" aria-modal="true">
+  <div class="ov-head">
+    <div class="ov-title-wrap"><h2 id="ov-title" class="ov-title"></h2><span id="ov-badge" class="ov-badge" hidden></span></div>
+    <button id="close-btn" class="close-btn" type="button">닫기</button>
+  </div>
+  <div id="ov-body" class="ov-body"></div>
+</div>
+<div id="state" role="status" aria-live="polite"></div>
+</div>
+  <div id="player" role="dialog" aria-labelledby="playerTitle" hidden>
+    <div class="player-head">
+      <h2 id="playerTitle"></h2>
+      <button type="button" class="player-btn" id="fullBtn">전체 화면</button>
+      <a class="player-btn" id="youtubeLink" target="_blank" rel="noopener">유튜브에서 열기</a>
+      <button type="button" class="player-btn" id="closeVideoBtn">공지 보기</button>
+      <p id="playerNote">영상이 안 나오면 '유튜브에서 열기'를 눌러 주세요.</p>
+    </div>
+    <div id="playerStage"></div>
+  </div>
+<script type="module" src="board.js?v=1"></script>
+</body>
+</html>

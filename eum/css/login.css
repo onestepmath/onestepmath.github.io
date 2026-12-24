@@ -1,0 +1,41 @@
+/* 이음 로그인 · 가입 — 수학 한 걸음 로그인(css/style.css 의 #view-login)과 같은 모양, 세로는 짧게 */
+html:root:has(.auth:not(.hidden)) { background: linear-gradient(180deg, #f1e9dc 0, rgba(241, 233, 220, 0) 90px) fixed, linear-gradient(160deg, #f1e9dc, #e2d3bd) fixed; min-height: 100%; }
+body:has(.auth:not(.hidden)) { background: none; }
+body:has(.auth:not(.hidden)) .topbar { display: none; }
+main.wrap:has(> .auth:not(.hidden)) { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding-top: 16px; padding-bottom: 9vh; }
+main.wrap > .card.auth { position: relative; width: 100%; max-width: 320px; margin: 34px auto 0; flex: none; padding: 36px 22px 14px; text-align: center; border-radius: 26px; box-shadow: 0 24px 50px -20px rgba(90, 60, 20, .4); }
+.auth .emblem { position: absolute; top: -32px; left: 50%; transform: translateX(-50%); width: 62px; height: 62px; border-radius: 50%; box-shadow: 0 0 0 6px #fff, 0 10px 22px -6px rgba(58, 47, 37, .45); }
+.auth h1 { font-size: 1.45rem; margin: 0; }
+.auth .login-sub { font-size: .82rem; color: var(--text-2); letter-spacing: .04em; margin: 0 0 10px; }
+.auth form { text-align: left; }
+.auth .fl-form .fl { display: block; position: relative; margin: 0 0 8px; }
+.auth .fl-form .fl input, .auth .fl-form .fl select {
+  display: block; width: 100%; height: 50px; min-height: 0; margin: 0; padding: 16px 46px 0;
+  border: 1.5px solid #e4d9c7; border-radius: 16px; background-color: #fffdf9; font: inherit; font-size: 1rem; color: #3a2f25; outline: none;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+.auth .fl-form .fl select { padding-left: 42px; padding-right: 10px; }
+.auth .fl-form .fl input.pin-input { letter-spacing: .3em; }
+.auth .fl-form .fl input:focus, .auth .fl-form .fl select:focus { border-color: #8a5a2b; background-color: #fff; box-shadow: 0 0 0 4px rgba(138, 90, 43, .12); }
+.auth .fl-form .fl-lb { position: absolute; left: 47px; top: 15px; line-height: 1.2; font-size: 1rem; color: #a99d8a; pointer-events: none; transition: top .15s, font-size .15s, color .15s; white-space: nowrap; }
+.auth .fl-form .fl input:focus + .fl-lb,
+.auth .fl-form .fl input:not(:placeholder-shown) + .fl-lb,
+.auth .fl-form .fl select + .fl-lb { top: 6px; font-size: .72rem; font-weight: 700; color: #9b8b76; }
+.auth .fl-form .fl input:-webkit-autofill + .fl-lb { top: 6px; font-size: .72rem; font-weight: 700; color: #9b8b76; }
+.auth .fl-form .fl input:focus + .fl-lb { color: #8a5a2b; }
+.auth .fl-form .fl-ic { position: absolute; left: 15px; top: 14px; width: 22px; height: 22px; fill: none; stroke: #b3a690; stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.auth .fl-form .fl:focus-within .fl-ic { stroke: #8a5a2b; }
+.auth .fl-form .fl-eye { position: absolute; right: 6px; top: 3px; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 10px; border: none; border-radius: 12px; background: none; }
+.auth .fl-form .fl-eye svg { display: block; width: 24px; height: 24px; fill: none; stroke: #a99d8a; stroke-width: 1.8; stroke-linecap: round; }
+.auth .fl-form .fl-eye .fl-slash { display: none; }
+.auth .fl-form .fl-eye.on svg { stroke: #8a5a2b; }
+.auth .fl-form .fl-eye.on .fl-slash { display: inline; }
+.auth .fl-form button.primary { display: block; width: 100%; height: 48px; padding: 0; margin: 4px 0 4px; border: none; border-radius: 16px; background: #3a2f25; color: #fff; font-size: 1rem; font-weight: 700; letter-spacing: .04em; box-shadow: 0 4px 0 #241c15; transition: background .15s, box-shadow .15s; }
+.auth .fl-form button.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #241c15; }
+.auth .fl-form:invalid button.primary { background: #cfc4b2; box-shadow: 0 4px 0 #b9ad99; }
+.auth .new-box { padding: 8px 8px 1px; border-radius: 16px; }
+.auth .new-box p { margin: 0 2px 6px; }
+.auth .check { margin-bottom: 2px; line-height: 1.35; }
+.auth > .link { margin-top: 6px; }
+.inapp { margin: 8px 0 0; font-size: .8rem; line-height: 1.55; color: var(--text-2); }
+.inapp a { font-weight: 700; }

@@ -1,0 +1,164 @@
+/* 이음 — 수학 한 걸음과 같은 화면 틀 (윗줄 띠 · 처음 화면 메뉴 카드 · [‹ 처음 화면] · 종료 안내). 색 · 버튼 · 카드는 eum.css */
+.topbar { align-items: center; gap: 8px; }
+.topbar .brand { display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+.topbar .logo { width: 26px; height: 26px; border-radius: 8px; }
+.topbar .sub { flex: 1; }
+.topbar .out { padding: 4px 2px; min-height: 40px; color: var(--text); font-size: .9rem; }
+.topbar .out:hover { background: none; }
+/* ── 베이지 · 흰 비율: 수학 앱(css/style.css)과 같게 ──
+   교사 = 윗줄만 베이지(폰 43px · 넓으면 57px), 아래는 아이보리. 학생 = 위 136px 띠(윗줄 56 · 60px), 양옆 20px */
+.eum-t .topbar { min-height: 43px; padding-top: 1px; padding-bottom: 1px; background: linear-gradient(180deg, #f1e9dc 0, rgba(241, 233, 220, 0) 70px), linear-gradient(135deg, #f1e9dc, #e2d3bd); }
+.eum-t:has(.topbar .out:not(.hidden)) main.wrap { padding: 16px 20px 32px; }
+.eum-s .topbar { min-height: 56px; background: transparent; }
+.eum-s:has(.topbar .out:not(.hidden)) { background: linear-gradient(180deg, #f1e9dc 0, rgba(241, 233, 220, 0) 70px), linear-gradient(135deg, #f1e9dc, #e2d3bd) top / 100% 136px no-repeat, var(--bg); min-height: 100vh; }
+.eum-s:has(.topbar .out:not(.hidden)) main.wrap { padding: 6px 20px 32px; }
+.eum-s:has(#view-home.hidden):has(.topbar .out:not(.hidden)) main.wrap { padding-top: 0; }
+@media (min-width: 700px) {
+  .eum-t .topbar { min-height: 57px; }
+  .eum-s .topbar { min-height: 60px; }
+  .eum-s:has(.topbar .out:not(.hidden)) main.wrap { max-width: 720px; }
+}
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 64px; margin-bottom: 10px; }
+.hero h1 { margin: 0; font-size: 1.25rem; }
+.hero p { margin: 2px 0 0; font-size: .9rem; color: var(--text-2); }
+.hero-art { flex: none; width: 80px; height: 61px; }
+.page-head { position: relative; box-sizing: border-box; height: 94px; padding-top: 8px; }
+.page-head .head-art { position: absolute; top: 8px; right: 0; width: 80px; height: 61px; pointer-events: none; }
+.page-head h1 { margin: 2px 0 0; padding-right: 90px; font-size: 1.25rem; }
+.page-head .back-pill { min-height: 40px; padding: 4px 14px; border: 1px solid rgba(74, 46, 27, .22); border-radius: 999px; background: rgba(255, 255, 255, .78); font-size: .82rem; font-weight: 600; }
+.page-head .reload { position: absolute; right: 88px; bottom: 12px; }
+/* 교사: [‹ 처음 화면] + 화면 이름 한 줄 */
+.nav-back { display: flex; align-items: center; gap: 10px; margin: -4px 0 12px; }
+.nav-back button { min-height: 40px; padding: 4px 14px; border: 1.5px solid #e2d3bd; border-radius: 999px; background: #fff; font-weight: 700; color: var(--accent); }
+.nav-back h1 { margin: 0; font-size: 1.05rem; }
+/* 처음 화면 할 일 카드 머리: 이름 · 역할 */
+.who-line { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.who-line h1 { margin: 0; font-size: 1.05rem; color: var(--accent); }
+.who-line span { font-size: .85rem; color: var(--text-2); }
+
+/* 메뉴 카드 — 교사: 한 줄씩 (모래색 동그라미 그림) */
+.home-menu { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
+.hm-card { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 20px; border: 0; border-radius: 16px; background: #fff; box-shadow: var(--shadow); text-align: left; }
+.hm-card .hm-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #b9895a; }
+.hm-card .hm-ic svg { display: block; width: 30px; height: 30px; }
+.hm-card .hm-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hm-card b { font-size: 1.02rem; }
+.hm-card .hm-tx span { font-size: .8rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-card .hm-go { flex: none; color: #b9a68f; font-size: 1.3rem; line-height: 1; }
+.hm-dot { flex: none; padding: 1px 7px; border-radius: 9px; background: #c0533a; color: #fff; font-size: .72rem; font-weight: 700; }
+@media (min-width: 700px) { .home-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 메뉴 — 학생: 폰은 그림 + 이름 한 줄, 넓으면 카드 */
+.stu-menu { display: flex; gap: 0; margin-bottom: 10px; padding: 8px 6px 7px; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); }
+.hm { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0; border: 0; border-radius: 12px; background: none; color: var(--text); text-align: center; text-decoration: none; }
+.hm .hm-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #f3ebdf; color: #8a5a2b; }
+.hm .hm-ic svg { width: 26px; height: 26px; }
+.hm b { font-size: clamp(.68rem, 3.3vw, .85rem); letter-spacing: -.03em; white-space: nowrap; }
+.hm .hm-desc { display: none; }
+.hm:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 700px) {
+  .stu-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0; background: none; box-shadow: none; }
+  .stu-menu .hm { align-items: flex-start; gap: 6px; padding: 14px 16px; background: var(--surface); box-shadow: var(--shadow); border-radius: 18px; text-align: left; }
+  .stu-menu .hm b { font-size: 1.02rem; }
+  .stu-menu .hm-desc { display: block; font-size: .8rem; color: var(--text-2); }
+}
+
+/* 교사 (1000px 미만): 화면 이름이 겹치는 카드 제목은 숨기고 새로고침은 이름 줄에 */
+.side-nav, .pc-preview { display: none; }
+@media (max-width: 999px) {
+  #board-card > h2, #event-card > .card-head h2, #adm-card > .card-head h2, #su-card > .card-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #event-card, #adm-card, #su-card { position: relative; }
+  #event-card > .card-head, #adm-card > .card-head, #su-card > .card-head { position: absolute; top: -48px; right: 0; margin: 0; }
+}
+#board-card > .seg { margin-top: 2px; }
+@media (min-width: 700px) { main.wrap:has(> #view-main:not(.hidden)) { max-width: 760px; } }
+
+/* ── 교사 PC: 왼쪽 메뉴 + 넓은 본문 (수학 앱 교무실과 같은 배치) ── */
+@media (min-width: 1000px) {
+  main.wrap:has(> #view-main:not(.hidden)) { max-width: 1400px; }
+  .side-nav { display: flex; flex-direction: column; gap: 3px; float: left; width: 190px; position: sticky; top: 16px; }
+  .side-nav button { text-align: left; border: 0; border-radius: 10px; padding: 10px 14px; background: none; color: var(--text-2); font-size: .98rem; }
+  .side-nav button[aria-current="true"] { background: var(--text); color: #fff; font-weight: 700; }
+  .side-nav button[data-page="settings"] { margin-top: 12px; }
+  #view-main > :not(.side-nav) { margin-left: 214px; }
+  #nav-head { display: none; }
+}
+@media (min-width: 1100px) {
+  /* 전자칠판: 왼쪽 입력, 오른쪽 미리보기 · 목록 */
+  #board-card > [data-panel="notice"]:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 24px; align-items: start; }
+  [data-panel="notice"] > .readonly { grid-column: 1 / -1; grid-row: 1; }
+  #nt-form { grid-column: 1; grid-row: 2 / span 2; }
+  .pc-preview { display: block; grid-column: 2; grid-row: 2; }
+  .pc-preview h3 { font-size: 1rem; margin: 0 0 4px; }
+  .pc-preview .board-preview { margin: 0; }
+  .pc-preview iframe { pointer-events: none; }
+  [data-panel="notice"] > .block { grid-column: 2; grid-row: 3; }
+  [data-panel="notice"]:has(> .readonly:not(.hidden)) #nt-form:has(.hidden) { display: none; }
+  #board-card > [data-panel="video"]:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  [data-panel="video"] > .readonly { grid-column: 1 / -1; }
+  [data-panel="video"] > .block { margin: 0; padding: 0; border: 0; }
+  #board-card > [data-panel="design"]:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr auto; column-gap: 24px; align-items: start; }
+  [data-panel="design"] > * { grid-column: 1; }
+  [data-panel="design"] > #tt-box { grid-column: 2; grid-row: 1 / span 4; margin: 0; padding: 0; border: 0; }
+  [data-panel="design"] > #tt-box ~ .block { grid-column: 1 / -1; grid-row: 5; }
+  [data-panel="design"] #link-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+
+  /* 일정: 달력 | 넣기(여러 개). 입시: 목록 | 올리기(엑셀) */
+  #event-card:has(#ev-seg:not(.hidden)):not(.hidden), #adm-card:has(#adm-seg:not(.hidden)):not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  #event-card:not(.hidden), #adm-card:not(.hidden) { grid-template-rows: auto auto 1fr; }
+  #event-card > .card-head, #event-card > .seg, #adm-card > .card-head, #adm-card > .seg, #adm-card > .readonly { grid-column: 1 / -1; }
+  #event-card:has(#ev-seg:not(.hidden)) > [data-panel="cal"].hidden { display: block !important; }
+  #event-card > [data-panel="cal"] { grid-column: 1; grid-row: 2 / span 2; }
+  #event-card:has(#ev-seg:not(.hidden)) > [data-panel="one"], #event-card > [data-panel="bulk"] { grid-column: 2; grid-row: 3; }
+  #event-card:has(#ev-seg:not(.hidden)):has(> [data-panel="bulk"].hidden) > [data-panel="one"].hidden { display: block !important; }
+  #event-card:has(#ev-seg:not(.hidden)):has(> [data-panel="bulk"].hidden) #ev-seg [data-sub="one"] { background: var(--text); border-color: var(--text); color: #fbf6ee; }
+  #ev-seg:not(.hidden), #adm-seg:not(.hidden) { grid-column: 2 !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #ev-seg [data-sub="cal"], #adm-seg [data-sub="list"] { display: none; }
+  #adm-card:has(#adm-seg:not(.hidden)) > [data-panel="list"] { grid-column: 1; grid-row: 2 / span 2; }
+  #adm-card:has(#adm-seg:not(.hidden)) > [data-panel="list"].hidden { display: block !important; }
+  #adm-card > [data-panel="form"], #adm-card > [data-panel="xlsx"] { grid-column: 2; grid-row: 3 / span 2; }
+  #adm-card:has(#adm-seg:not(.hidden)):has(> [data-panel="xlsx"].hidden) > [data-panel="form"].hidden { display: block !important; }
+  #adm-card:has(#adm-seg:not(.hidden)):has(> [data-panel="xlsx"].hidden) #adm-seg [data-sub="form"] { background: var(--text); border-color: var(--text); color: #fbf6ee; }
+  #adm-card > .block { grid-column: 1; }
+  #adm-list { max-height: calc(100vh - 330px); min-height: 300px; }
+
+  /* 신청 · 제출: 목록 | 만들기 */
+  #su-card > .seg { max-width: 420px; }
+  #su-card > [data-panel]:not(.hidden):has(> .paste:not(.hidden)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  #su-card [data-panel] > .scroll-list { grid-column: 1; grid-row: 1 / span 3; max-height: calc(100vh - 230px); }
+  #su-card [data-panel] > .paste { grid-column: 2; }
+  .rc-people[open] { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: 16px; }
+  .rc-people > summary, .rc-people > .rc-group, .rc-people > .rc-copy, .rc-people > .su-actions { grid-column: 1 / -1; }
+
+  /* 설정: 내 계정 한 줄, 학생 명단 | 승인 대기 · 교사 목록 (표처럼) */
+  #view-main > section[data-page="settings"]:not(.hidden) { display: flex; align-items: center; gap: 16px; }
+  #view-main > section[data-page="settings"] > * { margin: 0; }
+  #view-main > section[data-page="settings"] h2 { flex: none; }
+  #view-main > section[data-page="settings"] .row { flex: none; }
+  #view-main > section[data-page="settings"] .row button { flex: none; white-space: nowrap; }
+  #view-main > div[data-page="settings"]:not(.hidden):has(> #roster-card:not(.hidden)):has(> #head-area:not(.hidden)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-items: start; }
+  #roster-list .who .muted { min-width: 4.5em; }
+  #roster-list .who b { min-width: 7em; }
+  #staff-list summary { justify-content: flex-start; }
+  #staff-list summary::after { margin-left: auto; }
+  #staff-list .who b { min-width: 7em; }
+  #staff-list details[open] { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; }
+  #staff-list details[open] > summary { flex: 0 0 100%; }
+  #staff-list details[open] > .row { margin: 0; flex: 1 1 200px; }
+  #staff-list details[open] > button.wide { width: auto; margin: 0; }
+  #staff-list details[open] > .row.three { flex: 1 1 100%; }
+  #signup-list > li[data-email] { display: grid; grid-template-columns: minmax(0, 1fr) 240px 150px; gap: 8px; align-items: end; }
+  #signup-list > li[data-email] > * { margin: 0; }
+  #ro-text, #bk-text { min-height: 260px; }
+  .pre-list { max-height: 360px; }
+}
+
+/* 뒤로 버튼 종료 안내 (js/back.js) */
+.exit-box { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; background: rgba(40, 30, 20, .35); }
+.exit-box[hidden] { display: none; }
+.exit-card { width: min(320px, 86vw); padding: 18px 20px 14px; border-radius: 20px; background: var(--surface); box-shadow: 0 24px 50px -20px rgba(60, 40, 20, .5); }
+.exit-q { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; text-align: center; }
+.exit-hint { margin: 0 0 12px; font-size: .9rem; text-align: center; color: var(--text-2); }
+.exit-btns { display: flex; }
+.exit-btns button { flex: 1; }
+.page-head + .seg, .page-head + .dd-row { margin-top: 0; }

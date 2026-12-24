@@ -1,8 +1,10 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리
-import { api, isDemo } from './api.js?v=5';
-import { initBoard, clearBoard } from './board-admin.js?v=4';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=2';
-import { initSignup, clearSignup } from './signup-admin.js?v=1';
+import { api, isDemo } from './api.js?v=6';
+import { initBoard, clearBoard } from './board-admin.js?v=5';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=3';
+import { initSignup, clearSignup } from './signup-admin.js?v=2';
+import { startTodo, clearTodo } from './todo.js?v=1';
+import { go, setSettingsCard, setPending, setMyBan, clearPreview } from './nav.js?v=2';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,6 +16,9 @@ let signups = [];
 function show(view) {
   const moved = $('view-' + view).classList.contains('hidden');   // 같은 화면을 다시 그릴 때는 위치 그대로
   $('loading').classList.add('hidden');
+  $('btn-top-logout').classList.toggle('hidden', view !== 'main');
+  if (view !== 'main' || moved) go('home');
+  if (view !== 'main') clearPreview();
   VIEWS.forEach((v) => $('view-' + v).classList.toggle('hidden', v !== view));
   document.querySelectorAll('.error').forEach((p) => { p.textContent = ''; });
   if (moved) window.scrollTo(0, 0);
@@ -35,15 +40,18 @@ const roleOptions = (sel) => (me.role === '관리자' ? ['관리자', '부장', 
 async function start() {
   const s = await api.me();
   me = s?.staff || null;
-  if (!s) return show('login');
-  if (!me) return show('nostaff');
+  if (!s) { clearTodo(); return show('login'); }
+  if (!me) { clearTodo(); return show('nostaff'); }
   $('me-name').textContent = `${me.name} 선생님`;
   $('me-role').textContent = roleLabel(me);
   const head = me.role === '관리자' || me.role === '부장';
   $('head-area').classList.toggle('hidden', !head);
   const roster = head || (me.role === '담임' && !!me.ban);
   $('roster-card').classList.toggle('hidden', !roster);
+  setSettingsCard(me);
+  setMyBan(me.ban);
   show('main');
+  startTodo(s.email, toast, () => { start().catch((e) => toast(e.message)); });
   initBoard(me, toast);
   initSchedule(me, toast);
   initSignup(me, toast);
@@ -59,6 +67,7 @@ async function loadHead() {
 
 function drawSignups() {
   $('signup-count').textContent = `${signups.length}명`;
+  setPending(signups.length);
   $('signup-list').innerHTML = signups.length ? signups.map((s) => {
     const role = s.ban ? '담임' : '교사';
     return `<li data-email="${esc(s.email)}" data-name="${esc(s.name)}">
@@ -238,6 +247,11 @@ function openPw(target) {
 $('btn-pw').addEventListener('click', () => openPw(null));
 $('pw-cancel').addEventListener('click', () => $('dlg-pw').close());
 
+// 작은 창: 같은 주소 아래라 로그인을 그대로 씁니다
+$('todo-pop').addEventListener('click', () => {
+  window.open('todo/' + (isDemo ? '?demo' : ''), 'eumTodo', 'popup,width=340,height=520');
+});
+
 // 폼 제출: 두 번 누르기 막고, 실패 문구는 폼 안에
 function onSubmit(id, work) {
   $(id).addEventListener('submit', async (e) => {
@@ -280,7 +294,7 @@ document.addEventListener('click', async (e) => {
   const go = e.target.closest('[data-go]');
   if (go) return show(go.dataset.go);
   if (e.target.closest('[data-logout]')) {
-    try { await api.signOut(); clearBoard(); clearSchedule(); clearSignup(); me = null; openRows.clear(); rosterBan = null; pasted = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; $('ro-code').textContent = ''; show('login'); } catch (x) { toast(x.message); }
+    try { await api.signOut(); clearBoard(); clearSchedule(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; $('ro-code').textContent = ''; show('login'); } catch (x) { toast(x.message); }
   }
 });
 

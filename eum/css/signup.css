@@ -1,5 +1,5 @@
 /* 이음 신청 · 제출 (교사 · 학생 화면이 함께 씀. 바탕 색 · 모양은 eum.css · schedule.css) */
-.two-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+.two-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
 .two-seg button.on { background: var(--text); border-color: var(--text); color: #fbf6ee; font-weight: 600; }
 .rc-opt { display: grid; grid-template-columns: minmax(0, 1fr) 68px 44px; gap: 6px; margin-top: 6px; }
 .rc-opt button { padding: 0; font-size: 1.2rem; }
@@ -21,7 +21,7 @@
 .su-past { opacity: .6; }
 
 /* 학생 */
-.rc-pick { display: flex; align-items: center; gap: 10px; min-height: 46px; margin-top: 6px; padding: 6px 12px; border: 1px solid var(--field); border-radius: 10px; }
+.rc-pick { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 6px; padding: 4px 12px; border: 1px solid var(--field); border-radius: 10px; }
 .rc-pick input { width: 20px; height: 20px; min-height: 0; flex: none; accent-color: var(--accent); }
 .rc-pick span { flex: 1; min-width: 0; }
 .rc-pick small { flex: none; color: var(--text-2); }

@@ -137,6 +137,10 @@ const supabaseApi = {
   // 신청 · 취소: 정원 · 마감 같은 거절은 {ok:false, message, full, closed} 그대로 돌려줌
   async studentApply(no, name, pin, id, choice, answer) { return stu('eum_student_apply', { p_no: no, p_name: name, p_pin: pin, p_id: id, p_choice: choice, p_answer: answer }); },
   async studentCancel(no, name, pin, id) { return stu('eum_student_cancel', { p_no: no, p_name: name, p_pin: pin, p_id: id }); },
+  // ── 오늘의 할 일 (084, 본인 것만) ──
+  async listTodos() { return await rpc('eum_list_todos'); },
+  async addTodo(text, id) { await rpc('eum_add_todo', { p_text: text, p_id: id }); },
+  async setTodoDone(id, done) { await rpc('eum_set_todo_done', { p_id: id, p_done: done }); },
 };
 
 // 2028 대입 기본 일정 (데모용. 실제 목록은 082 의 eum_add_admission_defaults 와 같게)
@@ -348,6 +352,18 @@ function staffMe(db) {
   const me = db.staff.find((s) => s.email === db.me && s.active);
   if (!me) throw new Error('이음 교사만 할 수 있어요.');
   return me;
+}
+
+// 할 일 데모 (SQL 084 와 같은 규칙). 계정마다 예시 하나
+async function loadTodos() {
+  const db = await load();
+  if (!db.me || !db.staff.some((s) => s.email === db.me && s.active)) throw new Error('이음 교사만 할 수 있어요.');
+  if (!db.todos) {
+    // 다른 데모 자료를 만드는 저장과 겹쳐 다시 만들어져도 같은 번호가 되게 정해 둠
+    db.todos = db.staff.map((s, i) => ({ owner: s.email, id: `demo-todo-${i}`, text: '(예시) 상담 일지 정리', done: false }));
+    save(db);
+  }
+  return db;
 }
 
 const demoApi = {
@@ -809,6 +825,21 @@ const demoApi = {
     if (r.closed || (r.date && r.date < kstDay())) return { ok: false, closed: true, message: '마감된 모집입니다.' };
     db.applies = db.applies.filter((a) => !(a.rid === id && isOwnApply(a, no, name))); save(db);
     return { ok: true };
+  },
+  async listTodos() { const db = await loadTodos(); return db.todos.filter((t) => t.owner === db.me && !t.done).map(({ id, text }) => ({ id, text })); },
+  async addTodo(text, id) {
+    const db = await loadTodos(), value = cleanLine(text);
+    if (!value) throw new Error('할 일을 써 주세요.');
+    if (value.length > 100) throw new Error('할 일은 100자까지 쓸 수 있습니다.');
+    const mine = db.todos.filter((t) => t.owner === db.me);
+    if (mine.some((t) => t.id === id)) return;
+    if (mine.filter((t) => !t.done).length >= 100) throw new Error('남은 할 일은 100개까지입니다. 끝낸 것을 체크해 주세요.');
+    db.todos.push({ owner: db.me, id, text: value, done: false }); save(db);
+  },
+  async setTodoDone(id, done) {
+    const db = await loadTodos(), t = db.todos.find((x) => x.owner === db.me && x.id === id);
+    if (!t) throw new Error('없어진 할 일입니다.');
+    t.done = done !== false; save(db);
   },
   async resetDemo() { localStorage.removeItem(KEY); },
 };

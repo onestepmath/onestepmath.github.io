@@ -1,5 +1,5 @@
 // 이음 교사 화면 '일정' · '입시 안내'. 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(082)에서 다시 합니다.
-import { api } from './api.js?v=5';
+import { api } from './api.js?v=6';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=3';
 import { drawCalendar, parseEventLines, parseAdmissionRows, sortAdmissions, admissionHtml, schoolYear, weekday, parseLink, SITES } from './schedule.js?v=2';

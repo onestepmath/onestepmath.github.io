@@ -1,0 +1,20 @@
+/* 오늘의 할 일 (교사 화면 카드 · 작은 창) */
+#todo-count { font-style: normal; }
+.todo-form { display: flex; gap: 6px; margin-top: 4px; }
+.todo-form input { flex: 1; min-width: 0; width: auto; }
+.todo-form button { flex: none; }
+.todo-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 244px; overflow-y: auto; }
+.todo-list label { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 1px 2px; border-bottom: 1px solid var(--border); font-size: .95rem; cursor: pointer; }
+.todo-list input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--text); }
+.todo-list span { min-width: 0; overflow-wrap: anywhere; }
+#todo-empty { margin: 4px 0 0; }
+.todo-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 4px 4px 4px 12px; border-radius: 12px; background: var(--text); color: #fff; font-size: .85rem; }
+.todo-undo span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.todo-undo button { flex: none; min-height: 36px; }
+#todo-pop { display: none; flex: none; font-size: .85rem; white-space: nowrap; }
+@media (min-width: 700px) { #todo-pop { display: inline-block; } }
+/* 작은 창 (todo/) */
+body.todo-only .wrap { max-width: none; padding: 6px; }
+body.todo-only .card { margin-bottom: 0; padding: 7px 10px; }
+body.todo-only .todo-list { max-height: none; }
+body.todo-only .todo-undo { position: sticky; bottom: 6px; }

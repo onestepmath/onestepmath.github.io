@@ -1,5 +1,5 @@
 // 이음 학생 화면 '신청 · 제출'. 원본 학년부앱 Student.html 과 같은 흐름. 학번 · 이름 · 반은 서버가 명단에서 찾습니다.
-import { api } from '../../js/api.js?v=5';
+import { api } from '../../js/api.js?v=6';
 import { esc } from '../../../js/grade.js';
 import { sortAdmissions, parseFormLink } from '../../js/schedule.js?v=2';
 

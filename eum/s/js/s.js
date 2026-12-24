@@ -1,7 +1,8 @@
 // 이음 학생 화면: 로그인 · 처음 가입(반 코드) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
-import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=5';
+import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=6';
 import { easyPinReason, esc } from '../../../js/grade.js';
-import { initSignupView, loadSignups, clearSignups } from './signup.js?v=1';
+import { setupBack } from '../../../js/back.js?v=5';
+import { initSignupView, loadSignups, clearSignups } from './signup.js?v=2';
 import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, SITES } from '../../js/schedule.js?v=2';
 
 const $ = (id) => document.getElementById(id);
@@ -28,6 +29,7 @@ function remember(no, name, pin, keep) {
 }
 function show(view) {
   $('loading').classList.add('hidden');
+  $('btn-logout').classList.toggle('hidden', view === 'login');
   for (const v of ['login', 'home', 'schedule', 'admission', 'signup']) $('view-' + v).classList.toggle('hidden', v !== view);
   window.scrollTo(0, 0);
 }
@@ -36,11 +38,15 @@ function resetNew() {
   $('new-box').classList.add('hidden');
   $('btn-login').textContent = '로그인';
   $('in-pin2').value = ''; $('in-code').value = '';
+  needNew(false);
 }
+// 처음 가입 칸은 보일 때만 필수 (다 차야 버튼이 진해짐)
+function needNew(on) { for (const id of ['in-pin2', 'in-code']) $(id).required = on; }
 function toLogin(msg = '') {
   clearData();
   resetNew();
   $('in-pin').value = '';
+  $('form-login').dispatchEvent(new Event('eum-hide-pw'));
   $('login-error').textContent = msg;
   show('login');
 }
@@ -165,6 +171,7 @@ $('form-login').addEventListener('submit', async (e) => {
         if (why) { err.textContent = `처음이라 비밀번호를 정해야 해요. ${why}`; $('in-pin').value = ''; $('in-pin').focus(); return; }
         pendingNew = true;
         $('new-box').classList.remove('hidden');
+        needNew(true);
         $('btn-login').textContent = '비밀번호 정하고 시작하기';
         $('in-pin2').focus();
         return;
@@ -194,6 +201,14 @@ $('btn-logout').addEventListener('click', () => {
   localStorage.removeItem(STUDENT_KEY);
   $('in-no').value = ''; $('in-name').value = ''; $('in-remember').checked = false;
   toLogin();
+});
+
+// 왼쪽 위 이름 = 처음 화면. 휴대폰 뒤로 버튼: 다른 화면 → 처음 화면, 처음 화면 · 로그인에서는 '종료할까요?'
+$('brand-home').addEventListener('click', () => { if (who) show('home'); });
+setupBack(() => {
+  if (!who || !$('view-home').classList.contains('hidden') || !$('view-login').classList.contains('hidden')) return false;
+  show('home');
+  return true;
 });
 
 if (isDemo) {

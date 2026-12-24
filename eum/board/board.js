@@ -1,5 +1,5 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo } from '../js/api.js?v=5';
+import { api, isDemo } from '../js/api.js?v=6';
 
 const THEME_ID = /^(v[1-6]|y[1-4]|y5-[a-z]+)$/, THEME_VER = 1;
 // 교사 화면의 미리보기: 받은 자료를 한 번 그리고 끝냅니다.

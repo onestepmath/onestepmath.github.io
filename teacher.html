@@ -164,6 +164,15 @@
         <div id="signup-box" class="signup-row"></div>
         <p class="muted small signup-note">열면 24시간 뒤 자동으로 닫혀요.</p>
       </div>
+      <!-- 세특 참고용 활동 요약 내려받기 (담당 교사만) -->
+      <div class="card owner-only">
+        <div class="card-head"><h2>세특 참고 자료</h2></div>
+        <p class="muted small">학생 한 명당 한 줄, 엑셀에서 열리는 파일이에요. 이름은 빼고 학번만 담아요.</p>
+        <div class="row">
+          <label class="sel-box"><span>범위</span><select id="act-class"><option value="all">전체 학생</option></select></label>
+          <button type="button" id="btn-activity" class="primary auto">활동 요약 받기</button>
+        </div>
+      </div>
       <div class="card">
         <div class="card-head"><h2 id="stu-title">가입한 학생</h2>
           <label class="field auto inline-check"><input type="checkbox" id="stu-new-only"> <span>최근 2일 가입만</span></label></div>
@@ -577,7 +586,7 @@
   </dialog>
 
   <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
-  <script type="module" src="js/teacher.js?v=171"></script>
+  <script type="module" src="js/teacher.js?v=172"></script>
 <!-- 2026-12 사용자: 리모컨이 새 창으로 열려 불편 → 앱 안에 겹쳐 엶, [나가기] · 뒤로 버튼으로 닫음 -->
 <div id="rm-layer" class="rm-layer hidden"></div>
 </body>

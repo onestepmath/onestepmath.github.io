@@ -1,4 +1,5 @@
-import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=79';
+import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=80';
+import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=1';
 import { esc, imgHtml, CHOICE_MARKS } from './grade.js';
 import { resizeImage } from './image.js';
 import { drawWorkThumb } from './pad.js?v=3';
@@ -800,6 +801,7 @@ async function renderStudents() {
     const now = Date.now();
     const isNew = (st) => st.created_at && now - new Date(st.created_at) < NEW_MS;
     const shown = $('stu-new-only').checked ? list.filter(isNew) : list;
+    fillActivityClasses(list);
     $('stu-title').textContent = `가입한 학생 ${list.length}명`;
     $('stu-list').innerHTML = shown.map((st) => `
       <li class="stu-li">
@@ -824,6 +826,34 @@ $('signup-box').addEventListener('click', async (e) => {
   } catch (err) { fail(err); b.disabled = false; }
 });
 $('stu-new-only').addEventListener('change', renderStudents);
+
+// 세특 참고 활동 요약 CSV (담당 교사만). 학생 이름은 파일에 넣지 않음
+function fillActivityClasses(list) {
+  const sel = $('act-class').value || 'all';
+  const hakbun = new Set(list.map((st) => classOf(st.student_no)));
+  $('act-class').innerHTML = `<option value="all">전체 학생</option>${clsOptions(hakbun, sel)}`;
+}
+$('btn-activity').addEventListener('click', async (e) => {
+  if (isViewer()) return;
+  const b = e.currentTarget, cls = $('act-class').value;
+  const label = cls === 'all' ? '전체' : $('act-class').selectedOptions[0].textContent;
+  b.disabled = true; b.textContent = '만드는 중…';
+  $('global-error').textContent = '';
+  try {
+    const [list, data, problems, sets, groups] = await Promise.all([api.listStudents(), api.activityData(), api.listProblems(), api.listSets(), api.listClassGroups()]);
+    setGroups(groups);
+    const students = list.filter((st) => inCls(st.student_no, cls)).sort((x, y) => x.student_no.localeCompare(y.student_no, 'ko', { numeric: true }));
+    if (!students.length) { toast('이 범위에 학생이 없어요'); return; }
+    const rows = activityRows({ students, data, problems, sets, clsOf: classOf, groupsOf: (no) => groups.filter((g) => g.members.includes(no)).map(gLabel).join(', ') });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([toCsv([ACTIVITY_HEAD, ...rows])], { type: 'text/csv;charset=utf-8' }));
+    a.download = `활동요약_${label.replace(/[\\/:*?"<>|\s]+/g, '_')}_${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    toast(`학생 ${students.length}명 파일을 받았어요`);
+  } catch (err) { fail(err); }
+  finally { b.disabled = false; b.textContent = '활동 요약 받기'; }
+});
 
 // 동료 교사 (담당 교사만 봄)
 async function renderColleagues() {

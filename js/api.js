@@ -395,6 +395,24 @@ const supabaseApi = {
     return all;
   },
 
+  // 세특 참고 활동 요약(담당 교사): 학생 기록 전체를 1000줄씩 나눠 받음. 이름 · 그림 · 파일 내용은 안 받음
+  async activityData() {
+    const c = await client();
+    const all = (table, cols, ...keys) => pageAll(() => keys.reduce((q, k) => q.order(k), c.from(table).select(cols)));
+    const [responses, attempts, practice, twins, classLog, notes, feedback, tasks, subs] = await Promise.all([
+      all('response_view', 'id, set_id, student_no, created_at, problem_id, category, is_correct, seconds, difficulty, carried', 'id'),
+      all('attempts', 'id, set_id, student_no, created_at', 'created_at', 'id'),
+      all('practice_tries', 'student_no, problem_id, is_correct, seconds, created_at, src_set', 'created_at', 'id'),
+      this.listTwinTries(),
+      all('live_seen', 'set_id, live_at, student_no, first_at, answered, wrote, away_n, pen, solved', 'live_at', 'set_id', 'student_no'),
+      all('teacher_notes', 'id, student_no, tag, body, ctx, created_at', 'id'),
+      all('feedback', 'student_no, problem_id, understood', 'student_no', 'problem_id'),
+      this.listTasks(),
+      all('task_subs', 'id, task_id, student_no, complete, submitted_at', 'id'),
+    ]);
+    return { responses, attempts, practice, twins, classLog, notes, feedback, tasks, subs };
+  },
+
   // ---------- 수행평가 ----------
   // 학생: 지금 제출 받는 과제 + 내 제출 상태
   async listOpenTasks(no, name, pin) {
@@ -1604,6 +1622,13 @@ const demoApi = {
       if (r.time_ok) { x[6] += r.seconds; x[7]++; }
     }
     return delay({ rows: [...g.values()], items: [...it.values()] });
+  },
+  // SQL 없이 데모 기록으로 (실서버 activityData 와 같은 모양)
+  async activityData() {
+    const db = load();
+    return delay({ responses: demoRows(db), attempts: db.attempts, practice: db.practiceTries || [], twins: db.twinTries || [], classLog: db.liveSeen || [], notes: db.notes || [],
+      feedback: Object.entries(db.feedback || {}).map(([k, v]) => ({ student_no: k.split('|')[0], problem_id: k.split('|').slice(1).join('|'), understood: v.understood })),
+      tasks: db.tasks || [], subs: db.taskSubs || [] });
   },
   // ---------- 수행평가 (데모: 큰 파일은 브라우저 저장 공간이 모자라 내용은 버리고 이름만 남김) ----------
   async listOpenTasks(no, name, pin) {

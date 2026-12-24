@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f1e9dc">
+  <title>이음</title>
+  <link rel="stylesheet" href="../fonts/fonts.css?v=2">
+  <link rel="stylesheet" href="css/eum.css?v=1">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner hidden"></div>
+  <header class="topbar">
+    <span class="brand">이음</span>
+    <span class="sub">학년부 교사용</span>
+  </header>
+  <main class="wrap">
+    <p id="loading" class="muted center">불러오는 중…</p>
+
+    <section id="view-login" class="card hidden">
+      <h1>로그인</h1>
+      <form id="form-login">
+        <label class="field"><span>이름 또는 이메일</span><input type="text" id="li-id" autocomplete="username" required></label>
+        <label class="field"><span>비밀번호</span><input type="password" id="li-pw" autocomplete="current-password" required></label>
+        <p class="error" role="alert"></p>
+        <button type="submit" class="primary wide">로그인</button>
+      </form>
+      <button type="button" class="link wide" data-go="signup">처음이에요 · 가입 신청</button>
+    </section>
+
+    <section id="view-signup" class="card hidden">
+      <h1>가입 신청</h1>
+      <p class="muted small">부장 선생님이 승인하면 쓸 수 있어요. 수학 한 걸음에서 이미 이름으로 로그인하신다면 같은 이름과 비밀번호를 넣어 주세요.</p>
+      <form id="form-signup">
+        <label class="field"><span>이름 (1~10글자)</span><input type="text" id="su-name" autocomplete="username" maxlength="20" required></label>
+        <label class="field"><span>담당 반</span><select id="su-ban"></select></label>
+        <label class="field"><span>비밀번호 (처음이면 8자 이상)</span><input type="password" id="su-pw" autocomplete="new-password" maxlength="100" required></label>
+        <label class="field"><span>비밀번호 한 번 더</span><input type="password" id="su-pw2" autocomplete="new-password" maxlength="100" required></label>
+        <p class="error" role="alert"></p>
+        <button type="submit" class="primary wide">신청하기</button>
+      </form>
+      <button type="button" class="link wide" data-go="login">로그인으로 돌아가기</button>
+    </section>
+
+    <section id="view-wait" class="card hidden center">
+      <h1>승인을 기다려 주세요</h1>
+      <p><b id="wait-name"></b> 선생님의 신청을 받았어요.</p>
+      <p class="muted">부장 선생님이 승인한 뒤에 신청한 이름과 비밀번호로 로그인하면 돼요.</p>
+      <button type="button" class="primary wide" data-go="login">로그인 화면으로</button>
+    </section>
+
+    <section id="view-nostaff" class="card hidden center">
+      <h1>아직 이음 교사가 아니에요</h1>
+      <p class="muted">처음이면 가입 신청을 해 주세요. 이미 신청했다면 승인을 기다려 주세요. 사용이 중지된 경우에는 부장 선생님께 말씀해 주세요.</p>
+      <button type="button" class="primary wide" data-go="signup">가입 신청</button>
+      <button type="button" class="wide" data-logout>로그아웃</button>
+      <p class="muted small">로그아웃하면 이 브라우저의 수학 한 걸음 교무실도 같이 로그아웃돼요.</p>
+    </section>
+
+    <div id="view-main" class="hidden">
+      <section class="card">
+        <div class="me">
+          <div><h1 id="me-name"></h1><p id="me-role" class="muted"></p></div>
+          <button type="button" data-logout>로그아웃</button>
+        </div>
+        <button type="button" class="wide" id="btn-pw">암호 바꾸기</button>
+        <p class="muted small">계정을 수학 한 걸음 교무실과 같이 써요. 여기서 로그아웃하거나 암호를 바꾸면 교무실에도 적용돼요.</p>
+      </section>
+      <div id="head-area" class="hidden">
+        <section class="card">
+          <div class="card-head"><h2>승인 대기 <span id="signup-count" class="pill"></span></h2><button type="button" class="link" id="btn-reload">새로고침</button></div>
+          <ul id="signup-list" class="list"></ul>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>교사 목록 <span id="staff-count" class="pill"></span></h2></div>
+          <ul id="staff-list" class="list"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="dlg-pw">
+    <form id="form-pw" method="dialog">
+      <h2 id="pw-title"></h2>
+      <p id="pw-note" class="muted small"></p>
+      <label class="field"><span>새 암호 (8자 이상)</span><input type="password" id="pw-1" autocomplete="new-password" minlength="8" maxlength="100" required></label>
+      <label class="field"><span>새 암호 한 번 더</span><input type="password" id="pw-2" autocomplete="new-password" minlength="8" maxlength="100" required></label>
+      <p class="error" role="alert"></p>
+      <div class="row"><button type="button" id="pw-cancel">취소</button><button type="submit" class="primary">바꾸기</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script type="module" src="js/eum.js?v=1"></script>
+</body>
+</html>

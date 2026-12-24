@@ -119,6 +119,9 @@ body.pv-nocursor { cursor: none; }
 .dl { display: inline-block; transform: scaleY(1.75); margin: 0 .04em; }   /* 분수를 감싼 괄호는 길게 */
 .dl-r + sup { vertical-align: .85em; }
 .dnw { white-space: nowrap; }   /* 긴 괄호 덩어리는 줄이 안 갈리게 */
+.sig { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .08em; line-height: 1; text-indent: 0; }   /* 합의 기호: 위에 끝, 아래에 시작 */
+.sig > .sig-s { font-size: 1.4em; line-height: .95; }
+.sig > .sig-hi, .sig > .sig-lo { font-size: .62em; line-height: 1.1; min-height: 1.1em; white-space: nowrap; }
 /* 근호 · 윗줄: style.css와 같게 (수업 화면 · 리모컨은 style.css를 안 읽음 — 빠지면 근호 선이 화면 가득 커짐) */
 .rad { display: inline-block; position: relative; padding-left: .52em; line-height: 1.2; margin: 0 .06em 0 .04em; }
 .rad > .rs { position: absolute; left: 0; top: 0; bottom: 0; width: .52em; }

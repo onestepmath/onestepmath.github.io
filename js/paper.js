@@ -117,10 +117,20 @@ function glueDelims(html) {
   return out;
 }
 // 로그의 밑처럼 아래 첨자 문자가 없는 것: log_{b} · log_{1/2} → 아래 첨자 (분수 처리 전에 한 글자로 빼 두었다가 되돌림)
+// Σ_{k=1}^{10} 는 교과서처럼 Σ 아래에 시작, 위에 끝
+const SIGMA = /Σ_\{([^{}]*)\}(?:\^\{([^{}]*)\})?/g;
 const withSub = (str, run) => {
   const bag = [];
-  const out = run(String(str ?? '').replace(/_\{([^{}]*)\}/g, (_, x) => String.fromCharCode(0xE000 + bag.push(x) - 1)));
-  return bag.length ? out.replace(/[\uE000-\uF8FF]/g, (c) => `<sub class="ix">${run(bag[c.charCodeAt(0) - 0xE000] ?? '')}</sub>`) : out;
+  const keep = (v) => String.fromCharCode(0xE000 + bag.push(v) - 1);
+  const out = run(String(str ?? '')
+    .replace(SIGMA, (_, lo, hi = '') => keep({ lo, hi }))
+    .replace(/_\{([^{}]*)\}/g, (_, x) => keep(x)));
+  if (!bag.length) return out;
+  return out.replace(/[\uE000-\uF8FF]/g, (c) => {
+    const v = bag[c.charCodeAt(0) - 0xE000] ?? '';
+    if (typeof v === 'string') return `<sub class="ix">${run(v)}</sub>`;
+    return `<span class="sig"><span class="sig-hi">${run(v.hi)}</span><span class="sig-s">Σ</span><span class="sig-lo">${run(v.lo)}</span></span>`;
+  });
 };
 // 시험지 글씨(문자 기울임 · 첨자) + 분수
 export const mathText = (str) => glueDelims(withSub(str, (s) => fracWith(s, plainMath)));
@@ -206,7 +216,7 @@ export function problemHtml(p, no, saved, extra = '') {
   if (p.kind === 'choice') {
     const cs = p.choices || [];
     // 보이는 폭: 한글 1칸, 숫자·영문·기호 반 칸. 수능처럼 되도록 한 줄에 5개 (한 칸 약 4글자까지)
-    const vis = (c) => [...String(c)].reduce((w, ch) => w + (/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/.test(ch) ? 1 : 0.55), 0);
+    const vis = (c) => [...String(c).replace(SIGMA, 'Σ')].reduce((w, ch) => w + (/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/.test(ch) ? 1 : 0.55), 0);
     const longest = Math.max(0, ...cs.map(vis));
     const cols = longest <= 4 ? 5 : longest <= 8 ? 3 : 1;   // 짧으면 한 줄에 5개, 길면 3개, 아주 길면 한 줄에 1개
     answer = `<div class="q-choices cols-${cols}">${cs.map((c, k) => `

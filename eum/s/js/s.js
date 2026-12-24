@@ -1,0 +1,135 @@
+// 이음 학생 화면: 로그인 · 처음 가입(반 코드) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
+import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=2';
+import { easyPinReason } from '../../../js/grade.js';
+
+const $ = (id) => document.getElementById(id);
+const STUDENT_KEY = isDemo ? 'math-quiz-student-demo' : 'math-quiz-student';
+const PIN_KEY = isDemo ? 'math-quiz-pin-demo' : 'math-quiz-pin';
+const PIN_KEEP_KEY = PIN_KEY + '-keep';
+const PIN_KEEP_DAYS = 30;
+const NO_CONSENT = '동의하지 않으면 이음을 쓸 수 없어요. 담임 선생님께 말씀해 주세요.';
+let pendingNew = false;
+
+function keptPin() {
+  try { const d = JSON.parse(localStorage.getItem(PIN_KEEP_KEY)); if (d?.pin && d.until > Date.now()) return d.pin; } catch { /* 무시 */ }
+  return null;
+}
+function forgetPin() { sessionStorage.removeItem(PIN_KEY); localStorage.removeItem(PIN_KEEP_KEY); }
+function remember(no, name, pin, keep) {
+  localStorage.setItem(STUDENT_KEY, JSON.stringify({ no, name }));
+  sessionStorage.setItem(PIN_KEY, pin);
+  if (keep) localStorage.setItem(PIN_KEEP_KEY, JSON.stringify({ pin, until: Date.now() + PIN_KEEP_DAYS * 864e5 }));
+  else localStorage.removeItem(PIN_KEEP_KEY);
+}
+function show(view) {
+  $('loading').classList.add('hidden');
+  for (const v of ['login', 'home']) $('view-' + v).classList.toggle('hidden', v !== view);
+  window.scrollTo(0, 0);
+}
+function resetNew() {
+  pendingNew = false;
+  $('new-box').classList.add('hidden');
+  $('btn-login').textContent = '로그인';
+  $('in-pin2').value = ''; $('in-code').value = '';
+}
+function toLogin(msg = '') {
+  resetNew();
+  $('in-pin').value = '';
+  $('login-error').textContent = msg;
+  show('login');
+}
+function askConsent() {
+  return new Promise((resolve) => {
+    const d = $('dlg-consent');
+    $('cs-chk').checked = false; $('cs-ok').disabled = true;
+    const fin = (v) => { d.oncancel = null; d.close(); resolve(v); };
+    d.oncancel = (e) => { e.preventDefault(); fin(false); };
+    $('cs-ok').onclick = () => fin(true);
+    $('cs-no').onclick = () => fin(false);
+    d.showModal();
+    d.querySelector('.consent-text').scrollTop = 0;
+  });
+}
+$('cs-chk').addEventListener('change', () => { $('cs-ok').disabled = !$('cs-chk').checked; });
+
+// 확인 → (이음 동의를 아직 안 했으면 물어봄) → 첫 화면
+async function enter(no, name, pin) {
+  const me = await api.studentHome(no, name, pin);
+  if (me.consent_ver < STU_CONSENT_VER) {
+    if (!(await askConsent())) { forgetPin(); toLogin(NO_CONSENT); return false; }
+    await api.studentConsent(no, name, pin, STU_CONSENT_VER);
+  }
+  $('me-name').textContent = `${me.name} 학생`;
+  $('me-ban').textContent = `${me.ban}반`;
+  show('home');
+  return true;
+}
+
+$('form-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('login-error');
+  err.textContent = '';
+  const no = $('in-no').value.trim(), name = $('in-name').value.trim(), pin = $('in-pin').value.trim();
+  if (!/^\d{3,10}$/.test(no) || !name) { err.textContent = '학번과 이름을 넣어 주세요.'; return; }
+  if (!/^\d{4}$/.test(pin)) { err.textContent = '비밀번호는 숫자 4자리예요.'; return; }
+  const keep = $('in-remember').checked;
+  $('btn-login').disabled = true;
+  try {
+    if (!pendingNew) {
+      const res = await api.studentLogin(no, name, pin);
+      if (res.status === 'new') {
+        const why = easyPinReason(pin, no);
+        if (why) { err.textContent = `처음이라 비밀번호를 정해야 해요. ${why}`; $('in-pin').value = ''; $('in-pin').focus(); return; }
+        pendingNew = true;
+        $('new-box').classList.remove('hidden');
+        $('btn-login').textContent = '비밀번호 정하고 시작하기';
+        $('in-pin2').focus();
+        return;
+      }
+    } else {
+      const code = $('in-code').value.replace(/\s/g, '').toUpperCase();
+      if ($('in-pin2').value.trim() !== pin) { err.textContent = '두 비밀번호가 달라요. 다시 넣어 주세요.'; return; }
+      if (!code) { err.textContent = '반 코드를 넣어 주세요.'; return; }
+      const why = easyPinReason(pin, no);
+      if (why) { err.textContent = why; return; }
+      if (!(await askConsent())) { err.textContent = NO_CONSENT; return; }
+      await api.studentSignup(no, name, code, pin, STU_CONSENT_VER);
+    }
+    remember(no, name, pin, keep);
+    if (await enter(no, name, pin)) { $('in-pin').value = ''; resetNew(); }
+  } catch (x) {
+    err.textContent = x.message;
+  } finally {
+    $('btn-login').disabled = false;
+  }
+});
+// 학번 · 이름을 바꾸면 '처음' 단계를 취소
+for (const id of ['in-no', 'in-name']) $(id).addEventListener('input', () => { if (pendingNew) resetNew(); });
+
+$('btn-logout').addEventListener('click', () => {
+  forgetPin();
+  localStorage.removeItem(STUDENT_KEY);
+  $('in-no').value = ''; $('in-name').value = ''; $('in-remember').checked = false;
+  toLogin();
+});
+
+if (isDemo) {
+  $('demo-banner').classList.remove('hidden');
+  $('demo-banner').textContent = '데모: 가짜 학생이에요. 10101 김민준 3847 (가입한 학생) · 10113 정하늘 (처음, 반 코드 HAN234)';
+  $('go-math').href = '../../index.html?demo';
+}
+
+(async () => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STUDENT_KEY)); } catch { /* 무시 */ }
+  const pin = sessionStorage.getItem(PIN_KEY) || keptPin();
+  $('in-no').value = saved?.no || ''; $('in-name').value = saved?.name || '';
+  $('in-remember').checked = !!keptPin();
+  if (!saved?.no || !saved?.name || !pin) return toLogin();
+  try { await enter(saved.no, saved.name, pin); }
+  catch (x) {
+    // 서버가 거절했으면 저장한 비밀번호를 지움 (틀린 비밀번호로 계속 시도해 잠기지 않게). 인터넷 문제면 그대로
+    if (x.server) forgetPin();
+    toLogin(x.server ? '다시 로그인해 주세요.' : '연결하지 못했어요. 인터넷을 확인하고 다시 해 주세요.');
+  }
+})();

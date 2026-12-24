@@ -69,3 +69,27 @@ details[open] > summary::after { content: "닫기"; }
 dialog { width: min(360px, calc(100vw - 28px)); border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px; color: var(--text); box-shadow: 0 24px 50px -20px rgba(60, 40, 20, .45); }
 dialog::backdrop { background: rgba(58, 47, 37, .4); }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 28px); background: #3a2f25; color: #fbf6ee; padding: 10px 16px; border-radius: 10px; font-size: .9rem; z-index: 50; }
+
+/* 학생 명단 */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ban-pick { width: 96px; flex: none; }
+.code-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 8px; padding: 10px 12px; background: var(--accent-soft); border-radius: 10px; }
+.code-row b { display: block; font: 700 1.5rem/1.3 ui-monospace, Consolas, monospace; letter-spacing: .12em; }
+.code-row b.none { color: var(--text-2); font: 400 1rem/1.6 inherit; letter-spacing: 0; }
+a { color: var(--accent); }
+textarea { width: 100%; font: inherit; font-size: 1rem; color: var(--text); padding: 8px 11px; border: 1px solid var(--field); border-radius: 10px; background: #fff; resize: vertical; }
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.paste { border-top: 1px solid var(--border); padding-top: 8px; }
+.paste > summary::after { content: "열기"; }
+.paste[open] > summary::after { content: "닫기"; }
+.paste[open] > summary { margin-bottom: 8px; }
+.pre-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; font-size: .9rem; }
+.pre-list li { padding: 3px 0; border-top: 1px solid var(--border); }
+.pre-list li.bad { color: var(--critical); }
+.stu { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.stu .row { margin: 0; margin-left: auto; }
+.stu button { font-size: .85rem; padding: 6px 10px; }
+.pill.good { background: #e8efdc; color: #55702f; }
+.stu .row > * { flex: none; }
+.stu button, .code-row button { white-space: nowrap; }
+.code-row button { flex: none; }

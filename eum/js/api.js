@@ -4,6 +4,8 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../js/config.js?v=32';
 const demoByUrl = (() => { const q = new URLSearchParams(location.search).get('demo'); return q !== null && q !== '0'; })();
 export const isDemo = !SUPABASE_URL || !SUPABASE_ANON_KEY || demoByUrl;
 
+import { easyPinReason } from '../../js/grade.js';
+
 // 이름 → 로그인 이메일 (js/api.js loginEmail, SQL colleague_email 과 같게)
 export function loginEmail(id) {
   const v = String(id || '').trim();
@@ -13,6 +15,9 @@ export function loginEmail(id) {
 }
 
 const BAD_LOGIN = '이름이나 비밀번호가 맞지 않아요. 가입 신청을 했다면 승인 뒤에 로그인할 수 있어요.';
+
+export const STU_CONSENT_VER = 1;   // 이음 학생 동의 안내문 판
+const OTHER_BAN = '다른 반에 이미 올라 있는 학번이 있어요. 부장 선생님께 알려 주세요.';
 
 // ===================== Supabase =====================
 let sb;
@@ -29,6 +34,12 @@ function ok({ data, error }) {
   return data;
 }
 const rpc = async (name, args) => ok(await (await client()).rpc(name, args));
+// 학생용 함수는 실패를 {"error": "..."} 로 돌려줌
+async function stu(name, args) {
+  const res = await rpc(name, args);
+  if (res?.error) throw Object.assign(new Error(res.error), { server: true });
+  return res;
+}
 const email = async () => (await (await client()).auth.getSession()).data.session?.user?.email?.toLowerCase() || null;
 
 const supabaseApi = {
@@ -60,23 +71,45 @@ const supabaseApi = {
   async setActive(e, on) { await rpc('eum_set_active', { p_email: e, p_on: on }); },
   async resetPw(e, pw) { await rpc('eum_reset_pw', { p_email: e, p_pw: pw }); },
   async remove(e) { await rpc('eum_remove', { p_email: e }); },
+  // 학생 (로그인 없이)
+  async studentLogin(no, name, pin) { return stu('eum_student_login', { p_no: no, p_name: name, p_pin: pin }); },
+  async studentSignup(no, name, code, pin, ver) { return stu('eum_student_signup', { p_no: no, p_name: name, p_code: code, p_pin: pin, p_consent_ver: ver }); },
+  async studentHome(no, name, pin) { return stu('eum_student_home', { p_no: no, p_name: name, p_pin: pin }); },
+  async studentConsent(no, name, pin, ver) { return stu('eum_student_consent', { p_no: no, p_name: name, p_pin: pin, p_ver: ver }); },
+  // 학생 명단 · 반 코드 (표 권한은 078 RLS: 부장 · 관리자는 모든 반, 담임은 자기 반)
+  async listRoster(ban) {
+    return ok(await (await client()).from('eum_roster').select('student_no,student_name,ban,joined_at').eq('ban', ban).order('student_no'));
+  },
+  async saveRoster(rows) {
+    const { error } = await (await client()).from('eum_roster').upsert(rows, { onConflict: 'student_no' });
+    if (error) throw new Error(/row-level security/i.test(error.message) ? OTHER_BAN : error.message);
+  },
+  async removeRoster(no) { ok(await (await client()).from('eum_roster').delete().eq('student_no', no)); },
+  async getCode(ban) { return ok(await (await client()).from('eum_codes').select('code').eq('ban', ban).maybeSingle())?.code || null; },
+  async setCode(ban, code) { ok(await (await client()).from('eum_codes').upsert({ ban, code }, { onConflict: 'ban' })); },
+  async studentResetPin(no) { await rpc('eum_student_reset_pin', { p_no: no }); },
 };
 
 // ===================== 데모 (이 브라우저에만 저장) =====================
-const KEY = 'eum-demo-v1';
+const KEY = 'eum-demo-v2';
 const SEED_PW = 'demo1234';   // 데모 계정 암호 (가짜 데이터)
 async function hash(pw) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('eum-demo:' + pw));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 async function load() {
-  try { const db = JSON.parse(localStorage.getItem(KEY)); if (db?.staff) return db; } catch { /* 새로 만듦 */ }
+  try { const db = JSON.parse(localStorage.getItem(KEY)); if (db?.staff && db.roster) return db; } catch { /* 새로 만듦 */ }
   const h = await hash(SEED_PW);
   const staff = [['관리자', '관리자', null], ['김부장', '부장', null], ['이담임', '담임', 3], ['박선생', '교사', null]]
     .map(([name, role, ban]) => ({ email: loginEmail(name), name, role, ban, active: true, math: name === '관리자' }));
   const db = {
     staff, me: null,
     users: Object.fromEntries(staff.map((s) => [s.email, h])),
+    // 가짜 학생. 10101 · 10301 은 수학앱 데모에도 있는 학생(비밀번호 3847, 수학 기록 있음)
+    roster: [['10101', '김민준'], ['10113', '정하늘'], ['10301', '배지훈'], ['10313', '한다온']]
+      .map(([student_no, student_name]) => ({ student_no, student_name, ban: +student_no.slice(1, 3), joined_at: null })),
+    students: { 10101: { name: '김민준', pin: '3847', math: true }, 10301: { name: '배지훈', pin: '3847', math: true } },
+    codes: { 1: 'HAN234', 3: 'SAM567' }, tries: [],
     signups: [['최선생', 5], ['정선생', null]].map(([name, ban]) => ({ email: loginEmail(name), name, ban, hash: h, had_account: false, created_at: new Date().toISOString() })),
   };
   save(db);
@@ -100,6 +133,29 @@ function checkRole(me, role, ban) {
   if (role === '담임' && !ban) throw new Error('담임은 담당 반을 골라 주세요.');
 }
 const banOf = (role, ban) => (['담임', '관리자'].includes(role) ? ban : null);
+const noSpace = (s) => String(s || '').replace(/\s/g, '');
+function canEdit(db, ban) {
+  const me = db.staff.find((s) => s.email === db.me && s.active);
+  return !!me && (['관리자', '부장'].includes(me.role) || (me.role === '담임' && me.ban === ban));
+}
+const deny = (msg) => { throw Object.assign(new Error(msg), { server: true }); };
+const STU_FAIL = '학번 · 이름 · 비밀번호를 확인해 주세요. 여러 번 틀리면 잠깐 잠겨요.';
+const inRoster = (db, no, name) => db.roster.find((r) => r.student_no === no && noSpace(r.student_name) === noSpace(name));
+function verify(db, no, name, pin) {
+  const r = inRoster(db, no, name), s = db.students[no];
+  if (!r) deny(STU_FAIL);
+  if (!s) return { r, status: 'new' };
+  if (noSpace(s.name) !== noSpace(name)) deny(STU_FAIL);
+  if (s.pin == null) return { r, status: 'new' };
+  if (s.locked > Date.now()) deny('비밀번호를 여러 번 틀려서 잠겼습니다. 10분 뒤에 다시 해 주세요.');
+  if (s.pin !== pin) {
+    s.fail = (s.fail || 0) + 1;
+    if (s.fail % 5 === 0) s.locked = Date.now() + 6e5;
+    save(db); deny(STU_FAIL);
+  }
+  s.fail = 0; save(db);
+  return { r, status: 'ok' };
+}
 
 const demoApi = {
   async me() {
@@ -162,6 +218,66 @@ const demoApi = {
     if (t === me) throw new Error('본인 계정은 삭제할 수 없어요.');
     db.staff = db.staff.filter((x) => x !== t);
     if (!t.math) delete db.users[e];
+    save(db);
+  },
+  async studentLogin(no, name, pin) { const db = await load(); return { status: verify(db, no, name, pin).status }; },
+  async studentSignup(no, name, code, pin, ver) {
+    const db = await load();
+    db.tries = db.tries.filter((t) => t.at > Date.now() - 6e5);
+    if (db.tries.filter((t) => t.no === no).length >= 5 || db.tries.length >= 200) deny('여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요.');
+    const r = inRoster(db, no, name), s = db.students[no];
+    if (!r || db.codes[r.ban] !== noSpace(code).toUpperCase()) {
+      db.tries.push({ no, at: Date.now() }); save(db);
+      deny('가입하지 못했어요. 학번 · 이름 · 반 코드를 확인해 주세요.');
+    }
+    const why = easyPinReason(pin, no);
+    if (why) deny(why);
+    if (s?.pin != null) deny('이미 비밀번호가 있어요. 처음 화면에서 그 비밀번호로 로그인해 주세요.');
+    if (s?.math) deny('이 학번에는 수학 기록이 있어요. 수학 선생님께 말씀해 주세요.');
+    db.students[no] = { name, pin };
+    r.consent_ver = ver; r.consent_at = r.joined_at = new Date().toISOString();
+    save(db);
+    return { status: 'ok' };
+  },
+  async studentHome(no, name, pin) {
+    const db = await load(), v = verify(db, no, name, pin);
+    if (v.status !== 'ok') deny('처음 화면에서 비밀번호를 먼저 정해 주세요.');
+    return { name: v.r.student_name, ban: v.r.ban, consent_ver: v.r.consent_ver || 0 };
+  },
+  async studentConsent(no, name, pin, ver) {
+    const db = await load(), v = verify(db, no, name, pin);
+    if (v.status !== 'ok') deny('처음 화면에서 비밀번호를 먼저 정해 주세요.');
+    v.r.consent_ver = ver; v.r.consent_at = new Date().toISOString(); v.r.joined_at ||= v.r.consent_at;
+    save(db);
+    return { ok: true };
+  },
+  async listRoster(ban) {
+    const db = await load();
+    return canEdit(db, ban) ? db.roster.filter((r) => r.ban === ban).map((r) => ({ ...r })).sort((a, b) => a.student_no.localeCompare(b.student_no)) : [];
+  },
+  async saveRoster(rows) {
+    const db = await load();
+    for (const x of rows) {
+      const old = db.roster.find((r) => r.student_no === x.student_no);
+      if (!canEdit(db, x.ban) || (old && !canEdit(db, old.ban))) throw new Error(OTHER_BAN);
+      if (!old) db.roster.push({ ...x, joined_at: null });
+      else {
+        if (noSpace(old.student_name) !== noSpace(x.student_name)) { old.joined_at = null; old.consent_ver = null; old.consent_at = null; }
+        Object.assign(old, x);
+      }
+    }
+    save(db);
+  },
+  async removeRoster(no) { const db = await load(); db.roster = db.roster.filter((r) => r.student_no !== no || !canEdit(db, r.ban)); save(db); },
+  async getCode(ban) { const db = await load(); return (canEdit(db, ban) && db.codes[ban]) || null; },
+  async setCode(ban, code) { const db = await load(); if (!canEdit(db, ban)) throw new Error('이 반의 코드는 바꿀 수 없어요.'); db.codes[ban] = code; save(db); },
+  async studentResetPin(no) {
+    const db = await load(), r = db.roster.find((x) => x.student_no === no), s = db.students[no];
+    if (!r || !canEdit(db, r.ban)) throw new Error('이 학생의 암호를 초기화할 수 없어요.');
+    if (!s) throw new Error('아직 비밀번호를 만들지 않은 학생이에요.');
+    if (s.math) throw new Error('수학 기록이 있는 학생이라 여기서 초기화할 수 없어요. 수학 선생님께 말씀해 주세요.');
+    s.pin = null; s.fail = 0; s.locked = 0; r.joined_at = null;
+    db.tries = db.tries.filter((t) => t.no !== no);
     save(db);
   },
   async resetDemo() { localStorage.removeItem(KEY); },

@@ -1,4 +1,4 @@
-import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=78';
+import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=79';
 import { esc, imgHtml, CHOICE_MARKS } from './grade.js';
 import { resizeImage } from './image.js';
 import { drawWorkThumb } from './pad.js?v=3';
@@ -2417,7 +2417,7 @@ $('form-login').addEventListener('submit', async (e) => {
   try {
     await api.signIn($('in-email').value.trim(), $('in-pw').value);
     if (!(await api.isTeacher())) {
-      await api.signOut();
+      await api.signOut('local');   // 이 기기만 (같은 계정의 다른 기기 로그인은 그대로)
       throw new Error('교사로 등록되지 않은 계정입니다. Supabase의 teachers 테이블에 이메일을 추가하세요. (README 참고)');
     }
     await enter();

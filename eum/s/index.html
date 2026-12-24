@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f1e9dc">
+  <title>이음 · 학생</title>
+  <link rel="stylesheet" href="../../fonts/fonts.css?v=2">
+  <link rel="stylesheet" href="../css/eum.css?v=2">
+  <link rel="stylesheet" href="css/s.css?v=1">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner hidden"></div>
+  <header class="topbar">
+    <span class="brand">이음</span>
+    <span class="sub">학생용</span>
+  </header>
+  <main class="wrap">
+    <p id="loading" class="muted center">불러오는 중…</p>
+
+    <section id="view-login" class="card hidden">
+      <h1>로그인</h1>
+      <p class="muted small">수학 한 걸음과 같은 비밀번호를 써요.</p>
+      <form id="form-login" novalidate>
+        <label class="field"><span>학번</span><input type="text" id="in-no" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+        <label class="field"><span>이름</span><input type="text" id="in-name" maxlength="30" autocomplete="off"></label>
+        <label class="field"><span>비밀번호 (숫자 4자리)</span><input type="password" id="in-pin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+        <div id="new-box" class="new-box hidden">
+          <p><b>처음 오셨네요.</b><br><span class="small">담임 선생님께 받은 반 코드를 넣고, 비밀번호를 한 번 더 넣어 주세요.</span></p>
+          <label class="field"><span>비밀번호 한 번 더</span><input type="password" id="in-pin2" class="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+          <label class="field"><span>반 코드 (6자리)</span><input type="text" id="in-code" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="in-remember"> <span>이 기기에서 비밀번호 기억하기 (내 폰 · 태블릿만)</span></label>
+        <p id="login-error" class="error" role="alert"></p>
+        <button type="submit" id="btn-login" class="primary wide">로그인</button>
+      </form>
+    </section>
+
+    <div id="view-home" class="hidden">
+      <section class="card">
+        <h1 id="me-name"></h1>
+        <p id="me-ban" class="muted"></p>
+        <a id="go-math" class="btn primary" href="../../index.html">수학 한 걸음 가기</a>
+      </section>
+      <section class="card center">
+        <p class="muted">공지와 일정은 곧 옮겨 옵니다.</p>
+      </section>
+      <button type="button" class="wide" id="btn-logout">로그아웃</button>
+    </div>
+  </main>
+
+  <dialog id="dlg-consent">
+    <h2>개인정보 수집 · 이용 동의</h2>
+    <div class="consent-text">
+      <h3>모으는 것</h3>
+      <p>학번, 이름, 반, 비밀번호(알아볼 수 없게 바꿔 저장), 이음에서 신청한 내용</p>
+      <h3>쓰는 곳</h3>
+      <p>학년부의 공지 · 일정 · 신청 안내</p>
+      <h3>보는 사람</h3>
+      <p>학년부 담임 · 부장 선생님. 수학 풀이 기록은 수학 선생님만 봐요.</p>
+      <h3>보관</h3>
+      <p>이번 학년도가 끝날 때까지 보관하고 지워요.</p>
+      <h3>거부할 수 있어요</h3>
+      <p>동의하지 않을 수 있어요. 그러면 이음은 쓸 수 없고, 안내는 담임 선생님께 직접 받으면 돼요.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="cs-chk"> <span>읽었고, 동의해요</span></label>
+    <div class="row"><button type="button" id="cs-no">동의 안 함</button><button type="button" id="cs-ok" class="primary" disabled>동의하기</button></div>
+  </dialog>
+  <script type="module" src="js/s.js?v=1"></script>
+</body>
+</html>

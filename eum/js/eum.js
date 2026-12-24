@@ -1,5 +1,5 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리
-import { api, isDemo } from './api.js?v=1';
+import { api, isDemo } from './api.js?v=2';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +38,10 @@ async function start() {
   $('me-role').textContent = roleLabel(me);
   const head = me.role === '관리자' || me.role === '부장';
   $('head-area').classList.toggle('hidden', !head);
+  const roster = head || (me.role === '담임' && !!me.ban);
+  $('roster-card').classList.toggle('hidden', !roster);
   show('main');
+  if (roster) await loadRoster();
   if (head) await loadHead();
 }
 
@@ -127,6 +130,95 @@ $('signup-list').addEventListener('click', onAct);
 $('staff-list').addEventListener('click', onAct);
 $('btn-reload').addEventListener('click', () => start().catch((e) => toast(e.message)));
 
+// ── 학생 명단 (부장 · 관리자는 모든 반, 담임은 자기 반) ──
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 헷갈리는 I L O 0 1 뺌
+let rosterBan = null, roster = [], pasted = [], rosterCode = null;
+const allBans = () => me.role !== '담임';
+async function loadRoster() {
+  const bans = allBans() ? Array.from({ length: 10 }, (_, i) => i + 1) : [me.ban];
+  if (!bans.includes(rosterBan)) rosterBan = bans.includes(me.ban) ? me.ban : bans[0];
+  $('ro-ban').innerHTML = bans.map((b) => `<option value="${b}"${b === rosterBan ? ' selected' : ''}>${b}반</option>`).join('');
+  $('ro-ban').disabled = bans.length === 1;
+  const ban = rosterBan;
+  const [list, code] = await Promise.all([api.listRoster(ban), api.getCode(ban)]);
+  if (ban !== rosterBan) return;   // 받는 사이에 반을 바꿈
+  roster = list; rosterCode = code;
+  $('roster-count').textContent = `가입 ${roster.filter((r) => r.joined_at).length} / ${roster.length}명`;
+  $('ro-code').textContent = code || '없음';
+  $('ro-code').classList.toggle('none', !code);
+  $('ro-newcode').textContent = code ? '코드 바꾸기' : '코드 만들기';
+  $('roster-list').innerHTML = roster.length ? roster.map((r) => `<li data-no="${esc(r.student_no)}" data-name="${esc(r.student_name)}">
+    <div class="stu"><div class="who"><span class="muted small">${esc(r.student_no)}</span><b>${esc(r.student_name)}</b><span class="pill${r.joined_at ? ' good' : ''}">${r.joined_at ? '가입' : '가입 전'}</span></div>
+    <div class="row"><button type="button" data-ro="reset">암호 초기화</button><button type="button" class="danger" data-ro="remove">삭제</button></div></div>
+  </li>`).join('') : '<li class="muted">아직 명단이 없어요.</li>';
+}
+$('ro-ban').addEventListener('change', () => {
+  rosterBan = +$('ro-ban').value;
+  loadRoster().catch((e) => toast(e.message));
+});
+$('ro-newcode').addEventListener('click', async () => {
+  if (rosterCode && !confirm(`${rosterBan}반 코드를 바꿀까요? 지금 코드는 못 쓰게 돼요. 이미 가입한 학생은 그대로예요.`)) return;
+  const code = [...crypto.getRandomValues(new Uint32Array(6))].map((x) => CODE_CHARS[x % CODE_CHARS.length]).join('');
+  try { await api.setCode(rosterBan, code); await loadRoster(); toast('반 코드를 만들었어요.'); } catch (e) { toast(e.message); }
+});
+$('roster-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-ro]');
+  if (!b) return;
+  const { no, name } = b.closest('li').dataset, reset = b.dataset.ro === 'reset';
+  if (!confirm(reset
+    ? `${no} ${name} 학생의 비밀번호를 지울까요? 학생이 반 코드로 다시 가입해야 해요. 수학 한 걸음 비밀번호도 같이 지워져요.`
+    : `${no} ${name} 학생을 이음 명단에서 지울까요? (수학 한 걸음 계정과 기록은 그대로예요)`)) return;
+  b.disabled = true;
+  try {
+    if (reset) await api.studentResetPin(no); else await api.removeRoster(no);
+    await loadRoster();
+    toast(reset ? '암호를 초기화했어요.' : '삭제했어요.');
+  } catch (err) { toast(err.message); b.disabled = false; }
+});
+// 붙여넣은 글 → [{no, name, ban, error}]
+function parseRoster(text) {
+  const seen = new Set();
+  return text.split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
+    const hit = /^(\d+)[\s,]+(.+)$/.exec(line);
+    if (!hit) return { line, error: "'학번 이름' 모양이 아니에요" };
+    const no = hit[1], name = hit[2].replace(/[\s,]+/g, ' ').trim(), ban = Number(no.slice(1, 3));
+    let error = null;
+    if (no.length !== 5) error = '학번은 5자리';
+    else if (ban < 1 || ban > 10) error = '반(2~3번째 숫자)이 1~10이 아니에요';
+    else if (name.length > 30) error = '이름이 너무 길어요';
+    else if (!allBans() && ban !== me.ban) error = '우리 반이 아니에요';
+    else if (seen.has(no)) error = '학번이 두 번 나와요';
+    seen.add(no);
+    return { line, no, name, ban, error };
+  });
+}
+$('ro-preview').addEventListener('click', () => {
+  const rows = parseRoster($('ro-text').value);
+  pasted = rows.filter((r) => !r.error);
+  const bad = rows.length - pasted.length;
+  $('ro-pre').classList.remove('hidden');
+  $('ro-sum').textContent = rows.length
+    ? `저장할 학생 ${pasted.length}명${bad ? ` · 빠지는 줄 ${bad}개` : ''}. 같은 학번이 이미 있으면 이름 · 반을 새로 고쳐요.`
+    : '붙여넣은 줄이 없어요.';
+  $('ro-rows').innerHTML = [...rows.filter((r) => r.error), ...pasted].map((r) => (r.error
+    ? `<li class="bad">${esc(r.line)} <span>${esc(r.error)}</span></li>`
+    : `<li>${r.ban}반 · ${esc(r.no)} <b>${esc(r.name)}</b></li>`)).join('');
+  $('ro-save').disabled = !pasted.length;
+});
+$('ro-text').addEventListener('input', () => { pasted = []; $('ro-pre').classList.add('hidden'); });
+$('ro-save').addEventListener('click', async () => {
+  if (!pasted.length) return;
+  $('ro-save').disabled = true;
+  try {
+    await api.saveRoster(pasted.map((r) => ({ student_no: r.no, student_name: r.name, ban: r.ban })));
+    const n = pasted.length;
+    if (!pasted.some((r) => r.ban === rosterBan)) rosterBan = pasted[0].ban;
+    pasted = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden');
+    await loadRoster();
+    toast(`${n}명을 저장했어요.`);
+  } catch (e) { toast(e.message); $('ro-save').disabled = false; }
+});
+
 // 암호 바꾸기(나) · 초기화(다른 교사)
 let pwTarget = null;
 function openPw(target) {
@@ -182,12 +274,13 @@ document.addEventListener('click', async (e) => {
   const go = e.target.closest('[data-go]');
   if (go) return show(go.dataset.go);
   if (e.target.closest('[data-logout]')) {
-    try { await api.signOut(); me = null; openRows.clear(); show('login'); } catch (x) { toast(x.message); }
+    try { await api.signOut(); me = null; openRows.clear(); rosterBan = null; pasted = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; $('ro-code').textContent = ''; show('login'); } catch (x) { toast(x.message); }
   }
 });
 
 $('su-ban').innerHTML = banOptions(null);
 if (isDemo) {
+  $('ro-link').href = 's/?demo';
   const b = $('demo-banner');
   b.classList.remove('hidden');
   b.innerHTML = '데모: 이 브라우저에만 저장되는 가짜 교사예요. 이름 <b>관리자</b> · <b>김부장</b> · <b>이담임</b>, 암호 <b>demo1234</b> <button type="button" class="link" id="btn-reset">처음으로</button>';

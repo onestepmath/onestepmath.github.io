@@ -189,7 +189,7 @@ const supabaseApi = {
   // 교사 로그인
   async getSession() { return (await (await client()).auth.getSession()).data.session; },
   async signIn(id, password) { ok(await (await client()).auth.signInWithPassword({ email: loginEmail(id), password })); },
-  async signOut() { await (await client()).auth.signOut(); },
+  async signOut(scope) { await (await client()).auth.signOut(scope ? { scope } : undefined); },
   async isTeacher() { return ok(await (await client()).rpc('is_teacher')); },
   // 수업 자료(발표 화면, 030)
   async listDecks() { return ok(await (await client()).from('decks').select('*').order('created_at', { ascending: false })); },

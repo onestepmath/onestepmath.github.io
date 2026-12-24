@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>수능 시험장 모드</title>
+<link rel="stylesheet" href="suneung.css?v=5">
+</head>
+<body>
+<header class="top">
+  <a class="btn" href="../">칠판으로 돌아가기</a>
+  <div id="clock" class="clock" aria-label="현재 시각">--:--:--</div>
+  <div class="status">
+    <div id="now" class="now"></div>
+    <div class="next"><span id="nextName"></span> <b id="left"></b></div>
+  </div>
+  <div class="btns"><button type="button" class="btn" id="full">전체 화면</button></div>
+</header>
+
+<main class="wall">
+
+<div class="slot" tabindex="0" role="button" aria-label="답안지 작성 유의사항 크게 보기">
+<article class="paper p-answer">
+  <i class="pin l"></i><i class="pin r"></i>
+  <div class="banner"><span>2028학년도 대학수학능력시험</span><h2>답안지 작성 유의사항</h2></div>
+  <ul class="dots">
+    <li>답안지는 <em>이미지스캐너</em>로 판독하므로 배부받은 <u>검은색 컴퓨터용 사인펜</u>만 사용합니다. 샤프·연필로 답란을 표기하면 안 됩니다.</li>
+    <li>예비마킹 등 다른 필기구의 흔적은 중복 답안이 될 수 있으니 <u>흰색 수정테이프</u>로 깨끗이 지웁니다.</li>
+    <li>답란을 고칠 때는 <u>흰색 수정테이프</u>를 사용하거나 답안지를 교체합니다.</li>
+    <li>매 교시 문제지의 <u>필적확인문구</u>를 필적확인란에 정자체로 씁니다.</li>
+    <li>1·2·3교시와 한국사는 <u>문형(홀수형·짝수형)</u>을 확인하고 답안지에 표기합니다.</li>
+    <li>수험번호의 숫자 '0'은 맨 위에 있으니 주의합니다.</li>
+    <li><em>종료령이 울리면</em> 필기도구를 놓고 손을 책상 밑으로 내립니다. 이후 작성·수정은 부정행위입니다.</li>
+    <li>4교시는 한국사, 통합사회, 통합과학 순서이며 끝난 영역의 답안은 고칠 수 없습니다.</li>
+  </ul>
+  <div class="cap">시 험 시 간 표</div>
+  <table class="mini">
+    <thead><tr><th>교시</th><th>시험 영역</th><th>시험 시간</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><th>1</th><td>국어</td><td>08:40~10:00 (80분)</td><td rowspan="3">08:10까지 입실</td></tr>
+      <tr><th>2</th><td>수학</td><td>10:30~12:10 (100분)</td></tr>
+      <tr><th></th><td>점심시간</td><td>12:10~13:00 (50분)</td></tr>
+      <tr><th>3</th><td>영어</td><td>13:10~14:20 (70분)</td><td>13:07부터 듣기 안내방송</td></tr>
+      <tr><th rowspan="3">4</th><td>한국사</td><td>14:50~15:20 (30분)</td><td>필수 응시</td></tr>
+      <tr><td>통합사회</td><td>15:35~16:15* (40분)</td><td rowspan="2">답안지 따로</td></tr>
+      <tr><td>통합과학</td><td>16:30~17:10* (40분)</td></tr>
+      <tr><th>5</th><td>제2외국어/한문</td><td>17:35*~18:05 (30분)</td><td>* 예상</td></tr>
+    </tbody>
+  </table>
+</article>
+</div>
+
+<div class="slot" tabindex="0" role="button" aria-label="반입 금지 물품 안내 크게 보기">
+<article class="paper p-items">
+  <i class="pin l"></i><i class="pin r"></i>
+  <div class="year">2028학년도 대학수학능력시험</div>
+  <h2 class="title">반입 금지 및 휴대 가능 물품 안내</h2>
+
+  <div class="sec">
+    <div class="tab"><h3><i class="check"></i>시험장에 가지고 올 수 없는 물품</h3><p>시험 시간, 쉬는 시간 불문하고 적발 시 부정행위 처리</p></div>
+    <div class="box">
+      <p><b>시험 중 활용 여부 및 기능과 무관하게 모든 전자기기는 원칙적으로 시험장 반입이 금지됨</b></p>
+      <ul class="red">
+        <li>통신(블루투스 기능 포함)·결제 기능이 있는 모든 물품: 휴대폰, 스마트워치, 스마트안경, 태블릿, 이어폰 등</li>
+        <li>전자식 화면표시기(LCD, LED 등)가 있는 모든 물품: 전자사전, 전자식 화면표시기가 있는 텀블러, 시계 등</li>
+        <li>기타 충전식 물품 일체: 전자담배, 보조배터리 등</li>
+      </ul>
+    </div>
+    <p class="note">※ 시험장 반입 금지 물품을 불가피하게 시험장에 반입한 경우 <u>1교시 시작 전에 감독관에게 제출</u>해야 함.</p>
+    <p class="note">※ 1교시 시작 전에 제출하지 않은 경우 <b>모두 부정행위로 간주</b></p>
+  </div>
+
+  <div class="sec">
+    <div class="tab"><h3><i class="check"></i>시험 중 휴대 가능 물품</h3><p>쉬는 시간 및 시험 중 소지 가능</p></div>
+    <div class="box">
+      <p>신분증, 수험표, 검은색 컴퓨터용 사인펜, 흰색 수정테이프, 흑색 연필, 지우개, 샤프심(흑색, 0.5mm), <u>시침, 분침(초침)이 있는 아날로그 시계로 결제·통신(블루투스 등) 기능 및 전자식 화면 표시기(LCD, LED 등)가 모두 없는 시계, 마스크(감독관 사전 확인) 등</u></p>
+    </div>
+    <p class="note">※ 검은색 컴퓨터용 사인펜, 샤프 외의 필기구는 <u>개인 휴대 불가</u></p>
+    <p class="note">※ <u>판단이 모호한 물품</u>의 경우 매 교시 <u>감독관에게</u> 부정행위 가능성에 대한 <u>검사를 받아 휴대 가능</u></p>
+    <p class="note">※ 신체 <u>조건이나 의료상 휴대가 필요</u>한 물품은 <u>매 교시 감독관의 사전 점검을 거쳐 휴대 가능</u> (돋보기, 귀마개, 방석 등)</p>
+  </div>
+
+  <div class="sec">
+    <div class="tab"><h3><i class="check"></i>시험 중 휴대 가능 물품 외 물품</h3><p>쉬는 시간 휴대 가능하나 시험 중 휴대는 불가능</p></div>
+    <div class="box">
+      <ul>
+        <li>시험 중 적발 시 압수: 투명종이(일명 기름종이), 연습장, 개인샤프, 예비마킹용 플러스펜, 볼펜 등</li>
+        <li>시험 중 적발 시 <b class="r">부정행위 처리</b>: 교과서, 참고서, 기출문제지 등</li>
+      </ul>
+    </div>
+    <p class="note">매 교시 시작 전 가방에 넣어 시험실 밖 복도로 내놓습니다. (2026학년도 유의사항 기준)</p>
+  </div>
+</article>
+</div>
+
+<div class="slot" tabindex="0" role="button" aria-label="스마트기기 부정행위 안내 크게 보기">
+<article class="paper p-smart">
+  <i class="pin l"></i><i class="pin r"></i>
+  <div class="year">2028학년도 대학수학능력시험</div>
+  <h2 class="title">스마트기기 활용<br>부정행위 관련 제재 안내</h2>
+  <div class="must"><span>반드시 확인</span></div>
+  <div class="warn">
+    스마트안경 등 스마트기기를 활용한 부정행위는<br>
+    <em>수능 시험 제재</em> 및 <em>형사처벌</em> 대상이니<br>
+    혹시 반입한 경우 반드시 1교시 시작 전<br>
+    반입 금지 물품 수거 시 감독관에게 제출
+  </div>
+  <h3 class="pill"><i class="check"></i>시험 관련 제재</h3>
+  <ol class="rules">
+    <li><span class="num">(1)</span><div>시험 중 스마트안경 등 스마트기기 사용(착용도 포함)<em>→ 당해 시험 무효 + 다음 해 응시자격 박탈</em></div></li>
+    <li><span class="num">(2)</span><div>스마트안경 등 스마트기기 반입 및 단순 소지<em>→ 당해 시험 무효</em><small>시험장 반입금지물품 수거 시간 중 제출하는 경우 부정행위로 미처리</small></div></li>
+    <li><span class="num">(3)</span><div>감독관의 스마트안경 등 스마트기기 확인 요구 불응 시<em>→ 당해 시험 무효 + 다음해 시험 응시자격 박탈</em></div></li>
+  </ol>
+</article>
+</div>
+
+<div class="slot" tabindex="0" role="button" aria-label="부정행위 유형과 제재 크게 보기">
+<article class="paper p-cheat">
+  <i class="pin l"></i><i class="pin r"></i>
+  <div class="year">2028학년도 대학수학능력시험</div>
+  <h2 class="title">부정행위 유형과 제재</h2>
+  <h3 class="band red-band">당해 시험 무효 + 다음 연도 1년 응시자격 정지</h3>
+  <ol class="types">
+    <li>다른 수험생의 답안지를 보거나 본인의 답안지를 보여주는 행위</li>
+    <li>다른 수험생과 손동작, 소리 등으로 서로 신호를 하는 행위</li>
+    <li>부정한 휴대물을 보거나 무선기기 등을 이용하는 행위</li>
+    <li>대리시험을 의뢰하거나 대리로 시험에 응시한 행위</li>
+    <li>다른 수험생에게 답을 보여주기를 강요하거나 위협하는 행위</li>
+  </ol>
+  <h3 class="band">당해 시험 무효</h3>
+  <ol class="types" start="6">
+    <li>응시 과목의 시험 종료령이 울린 후에도 계속해서 종료된 과목의 답안을 작성하거나 수정하는 행위</li>
+    <li>4교시 탐구 영역의 경우 선택과목 시간별로 해당 선택과목이 아닌 본인의 다른 선택과목의 문제지를 보거나 동시에 본인이 선택한 2과목의 문제지를 보는 행위<small>2028 개편 전 문구입니다. 발표 뒤 바뀔 수 있습니다.</small></li>
+    <li>시험 감독관의 본인 확인 및 소지품 검색 요구에 따르지 않는 행위</li>
+    <li>시험장 반입 금지 물품을 반입하고 1교시 시작 전에 제출하지 않는 행위</li>
+    <li>시험시간 동안 휴대 가능 물품 외 물품에 대해 감독관의 조치에 응하지 않거나 안내와 달리 임의의 장소에 보관한 행위</li>
+  </ol>
+  <h3 class="band gray">부정행위심의위원회 판단</h3>
+  <ol class="types" start="11">
+    <li>그 밖에 시험감독관이 부정행위로 판단하는 행위<small>중대한 부정행위: 시험 무효와 응시자격 정지 / 경미한 부정행위: 당해 시험만 무효</small></li>
+  </ol>
+</article>
+</div>
+
+</main>
+
+<footer>2028학년도 연습용 · 공식 세부 발표 전이라 안내 문구는 2026·2027학년도 자료, * 시각은 예상입니다</footer>
+<script src="suneung.js?v=5"></script>
+</body>
+</html>

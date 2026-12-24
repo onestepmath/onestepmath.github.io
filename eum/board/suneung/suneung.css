@@ -1,0 +1,108 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:#1f4a39 radial-gradient(ellipse at 50% 30%,#2a5c47,#173a2c);color:#fff;font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;-webkit-tap-highlight-color:transparent;overflow:hidden}
+
+.top{flex:none;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:36px;padding:14px 28px;background:rgba(0,0,0,.25);border-bottom:8px solid #b9bfc2}
+.btn{font:700 20px/1 inherit;font-family:inherit;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:10px;padding:16px 20px;text-decoration:none;cursor:pointer;white-space:nowrap;text-align:center}
+.clock{font-size:96px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.now{font-size:38px;font-weight:800}
+.next{font-size:28px;color:#cfe3d8;margin-top:4px}
+.next b{color:#ffe27a;font-size:36px;font-variant-numeric:tabular-nums;margin-left:8px}
+
+.wall{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:28px 28px 6px}
+footer{flex:none;text-align:center;font-size:15px;color:#b7cfc3;padding:4px 10px 10px}
+
+.slot{position:relative;min-width:0;min-height:0;cursor:pointer;outline-offset:4px}
+.paper{position:absolute;left:50%;top:0;width:640px;height:1140px;transform-origin:top center;transform:translateX(-50%) scale(var(--s,.7));background:#fdfdfb;color:#17181c;padding:40px 24px 20px;box-shadow:0 8px 22px rgba(0,0,0,.45);font-size:20px;line-height:1.4;overflow:hidden;display:flex;flex-direction:column}
+.slot.big{position:fixed;inset:0;z-index:10;background:rgba(6,20,14,.92)}
+.slot.big .paper{top:12px}
+
+.pin{position:absolute;top:12px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#aab0b8 45%,#5d636c);box-shadow:2px 4px 5px rgba(0,0,0,.35)}
+.pin.l{left:18px}.pin.r{right:18px}
+
+em{font-style:normal;color:#d6322b}
+u{color:#c22a24;text-underline-offset:3px}
+.year{align-self:center;border:2px solid #7f93c4;border-radius:40px;padding:2px 22px;font-weight:800;color:#26407c;font-size:1.05em}
+.title{text-align:center;color:#1c2c5e;font-size:1.65em;line-height:1.25;margin:.3em 0 .4em;letter-spacing:-1px;font-weight:900}
+.check{display:inline-block;width:.95em;height:.95em;background:#fff;border-radius:4px;margin-right:.35em;position:relative;vertical-align:-.1em}
+.check::after{content:"";position:absolute;left:.28em;top:-.02em;width:.32em;height:.68em;border:solid #d6322b;border-width:0 .17em .17em 0;transform:rotate(42deg)}
+
+.btns{display:flex;gap:10px}
+
+/* 답안지 */
+.banner{background:#4b4a86;color:#fff;text-align:center;border-radius:12px;padding:.3em .2em .5em;margin-bottom:.5em}
+.banner span{font-size:.9em;font-weight:700}
+.banner h2{font-size:1.75em;line-height:1.25;letter-spacing:-1px}
+.dots{list-style:none}
+.dots li{position:relative;padding:.14em 0 .14em .9em}
+.dots li::before{content:"";position:absolute;left:.1em;top:.68em;width:.38em;height:.38em;border-radius:50%;background:#4b4a86}
+.cap{align-self:center;border:2px solid #4b4a86;color:#35346a;border-radius:30px;padding:0 1.6em;font-weight:800;margin:.6em 0 .35em}
+.mini{width:100%;border-collapse:collapse;text-align:center;font-size:.82em;font-variant-numeric:tabular-nums;line-height:1.3}
+.mini th,.mini td{border:1px solid #9b9ac0;padding:.22em .15em}
+.mini thead th{background:#d9d8ec}
+
+/* 스마트기기 */
+.p-smart .title{font-size:1.75em}
+.must{display:flex;align-items:center;gap:0;margin:.2em 0 .6em}
+.must::before,.must::after{content:"";flex:1;height:3px;background:#d6322b}
+.must span{background:#d6453c;color:#fff;font-weight:900;font-size:1.35em;border-radius:40px;padding:.05em 1.2em}
+.warn{background:#fbe9e6;text-align:center;font-weight:800;font-size:1.05em;padding:.8em .2em;line-height:1.6;letter-spacing:-.5px}
+.pill{align-self:center;background:#3c519d;color:#fff;border-radius:40px;font-size:1.35em;padding:.15em 1.4em;margin:.8em 0 -.55em;position:relative}
+.rules{list-style:none;border:2px solid #3c519d;border-radius:20px;padding:1.1em .6em .3em}
+.rules li{display:flex;gap:.6em;padding:.6em 0;font-weight:800;border-bottom:1px solid #9aa6cc}
+.rules li:last-child{border:0}
+.num{flex:none;align-self:flex-start;background:#3c519d;color:#fff;border-radius:30px;padding:0 .55em;font-size:1.15em}
+.rules em{display:block;font-size:1.02em;margin-top:.2em}
+.rules small{display:block;font-weight:400;font-size:.78em;color:#444}
+
+/* 물품 */
+.p-items{background:linear-gradient(#eef3f8,#fdfdfb 30%)}
+.p-items .title{font-size:1.55em}
+.sec{margin-top:.45em}
+.tab{background:#34487f;color:#fff;text-align:center;margin:0 7%;border-radius:10px 10px 0 0;padding:.15em .2em .2em}
+.tab h3{font-size:1.2em;line-height:1.35}
+.tab p{background:#fff;color:#26407c;font-size:.85em;font-weight:700;line-height:1.5}
+.box{border:2px solid #8b97bd;border-radius:8px;padding:.3em .55em;background:#fff}
+.box ul{padding-left:1em}
+.red li{color:#c22a24;text-decoration:underline;text-underline-offset:3px}
+.r{color:#c22a24}
+.note{font-size:.9em;padding-left:1.1em;text-indent:-1.1em;margin-top:.15em}
+
+/* 유형 */
+.band{background:#34487f;color:#fff;text-align:center;border-radius:8px;font-size:1.05em;padding:.2em;margin:.4em 0 .15em}
+.red-band{background:#c8352e}
+.gray{background:#6b7080}
+.types{padding-left:1.7em}
+.types li{padding:.18em 0;border-bottom:1px dashed #bbb}
+.types li::marker{font-weight:900;color:#26407c}
+.types small{display:block;font-size:.82em;color:#555}
+
+/* 세로 화면·폰: 위아래로 쌓기 */
+@media (max-width:900px),(orientation:portrait){
+  body{overflow:auto;display:block}
+  .top{grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+  .top .btn{font-size:15px;padding:12px 8px}
+  .top>.btn{grid-row:1}
+  .btns{grid-column:2;grid-row:1;justify-content:flex-end}
+  .clock{grid-column:1/-1;text-align:center;font-size:clamp(48px,17vw,96px)}
+  .status{grid-column:1/-1;text-align:center}
+  .now{font-size:24px}.next{font-size:18px}.next b{font-size:24px}
+  .wall{display:block;padding:14px 10px}
+  .slot{cursor:default;margin:0 auto 18px;max-width:640px}
+  .paper,.slot.big .paper{position:relative;left:0;top:0;width:100%;height:auto;transform:none;padding:38px 12px 16px;font-size:min(4vw,20px)!important}
+  .slot.big{position:relative;inset:auto;background:none}
+  footer{font-size:12px;line-height:1.5}
+}
+
+/* 화이트보드 바탕 · 자석 */
+body{background:#f4f6f7 linear-gradient(115deg,#fbfcfc,#eef1f3 45%,#f8f9fa 60%,#eceff1);color:#1d232b;border:10px solid #c3c9ce}
+.top{background:#fff;border-bottom:2px solid #d5dade}
+.btn{color:#2b3440;border-color:#aab2ba;background:#fff}
+.next{color:#52606d}
+.next b{color:#c22a24}
+footer{color:#6b7580}
+.paper{box-shadow:0 6px 18px rgba(30,40,50,.22),0 0 0 1px #d8dde1}
+.pin{width:28px;height:28px;top:9px;background:radial-gradient(circle at 36% 30%,#7d8794,#2f3742 55%,#1b2028);box-shadow:1px 3px 5px rgba(0,0,0,.35)}
+.slot.big{background:rgba(225,229,232,.95)}
+.slot.big .paper{box-shadow:0 10px 30px rgba(30,40,50,.3),0 0 0 1px #cfd5da}
+@media (max-width:900px),(orientation:portrait){body{border-width:6px}.slot.big{background:none}}

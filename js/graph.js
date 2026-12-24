@@ -1,6 +1,7 @@
 // 해설 · 힌트 속 작은 그래프. 글 한 줄로 적으면 앱이 그려 줌 (답이 공개 저장소에 그림으로 남지 않게)
 //   @g x -3 4 ; y -1 7 ; x^2 ; x+2 ; 점 -1,1 2,4
 // 식: 숫자 x + - * / ^ ( ) abs( ) sqrt( ). 곱하기는 * 를 꼭 씀. 앞에 ~ 를 붙이면 점선. '빈점'은 속이 빈 점
+//     축 이름은 범위 뒤에 (선택): 'x -1 3 t' = 가로축 t, 'y -1 9 xy' = 세로축 xy. 안 쓰면 x, y
 //     log( ) log2( ) log3( )도 됨. '세로 3 -1' = 세로 점선 x = 3, x = -1 (점근선 · 대칭축)
 // 점 뒤에 붙이는 선택 표시 (띄어쓰기 없이, 빈점도 같음)
 //   2,4=A  이름만 · 2,4=A+  이름과 좌표 A(2, 4) · 2,4=  이름표 없음
@@ -73,12 +74,13 @@ function mathLabel(t) {
 // 못 읽는 줄이면 '' (해설 글은 그대로 보임)
 export function graphSvg(spec) {
   try {
-    let xr = [-4, 4], yr = [-4, 4];
+    let xr = [-4, 4], yr = [-4, 4], xn = 'x', yn = 'y';
     const curves = [], pts = [], verts = [];
     for (const part of spec.split(';').map((s) => s.trim()).filter(Boolean)) {
       const [head, ...rest] = part.split(/\s+/);
-      if ((head === 'x' || head === 'y') && rest.length === 2 && rest.every((v) => Number.isFinite(Number(v)))) {
-        if (head === 'x') xr = rest.map(Number); else yr = rest.map(Number);
+      if ((head === 'x' || head === 'y') && (rest.length === 2 || rest.length === 3) && rest.slice(0, 2).every((v) => Number.isFinite(Number(v)))) {
+        const range = rest.slice(0, 2).map(Number);
+        if (head === 'x') { xr = range; xn = rest[2] || xn; } else { yr = range; yn = rest[2] || yn; }
       } else if (head === '점' || head === '빈점') {
         for (const p of rest) {
           const [, xy, name, xm] = p.match(/^([^=>]*)(?:=([^>]*))?(?:>(.*))?$/);
@@ -94,7 +96,7 @@ export function graphSvg(spec) {
     const ax = Math.min(Math.max(0, x0), x1), ay = Math.min(Math.max(0, y0), y1);
     const text = (x, y, s, a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="19" fill="#2f3440" stroke="#fff" stroke-width="4" paint-order="stroke">${s}</text>`;
     let s = `<path d="M${X(x0)} ${Y(ay)}H${X(x1)}M${X(ax)} ${Y(y0)}V${Y(y1)}" stroke="#888" stroke-width="1.2" fill="none"/>`
-      + text(X(x1), Y(ay) + 18, 'x', 'end') + text(X(ax) + 7, Y(y1) + 10, 'y') + text(X(ax) - 5, Y(ay) + 18, 'O', 'end');
+      + text(X(x1), Y(ay) + 18, esc(xn), 'end') + text(X(ax) + 7, Y(y1) + 10, esc(yn)) + text(X(ax) - 5, Y(ay) + 18, 'O', 'end');
     // 글자는 곡선 · 다른 글자와 덜 겹치는 자리에
     const flat = (c) => { const h = c.f(x0); return h >= y0 && h <= y1 && [.31, .57, 1].every((r) => c.f(x0 + (x1 - x0) * r) === h); };
     const boxes = [], dots = [];
@@ -126,7 +128,7 @@ export function graphSvg(spec) {
       });
       boxes.push(best.b); return m ? m.draw(best.x, best.y, text) : text(r1(best.x), r1(best.y), t);
     };
-    boxes.push([X(ax) + 6, Y(y1) - 6, X(ax) + 18, Y(y1) + 14], [X(ax) - 20, Y(ay) + 3, X(ax) - 4, Y(ay) + 21], [X(x1) - 11, Y(ay) + 3, X(x1), Y(ay) + 21]);
+    boxes.push([X(ax) + 6, Y(y1) - 6, X(ax) + 8 + cw(yn), Y(y1) + 14], [X(ax) - 20, Y(ay) + 3, X(ax) - 4, Y(ay) + 21], [X(x1) - 1 - cw(xn), Y(ay) + 3, X(x1), Y(ay) + 21]);
     let names = '';
     // 선생님이 붙인 이름: 글자 폭을 따로 재고 esc()를 거침
     const wide = (t) => [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 18 : /[A-Z]/.test(c) ? 13 : 10), 0);

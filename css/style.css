@@ -1658,6 +1658,7 @@ details.acc[hidden] { display: none; }
 .frac > .fd { padding: .06em .18em 0; }
 .dl { display: inline-block; transform: scaleY(1.75); margin: 0 .04em; }   /* 분수를 감싼 괄호는 길게 */
 .dl-r + sup { vertical-align: .85em; }
+.dnw { white-space: nowrap; }   /* 긴 괄호 덩어리는 줄이 안 갈리게 */
 .frac sup, .frac sub { line-height: 0; }
 
 /* 동료 교사(보기 권한, 029): 만들기 · 고치기 · 지우기 숨김 (서버에서도 막음) */

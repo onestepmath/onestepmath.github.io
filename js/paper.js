@@ -2,7 +2,7 @@
 // - 한글은 명조, 숫자·영문은 Times 계열, 문자(x, a, f …)는 기울임
 // - (가)(나) 조건은 네모 상자, ㄱ.ㄴ.ㄷ.은 <보기> 상자
 // - 맨 끝 출처 줄 "[… · 3점]"에서 배점을 뽑아 문장 끝에 [3점]
-import { graphSvg } from './graph.js?v=6';
+import { graphSvg } from './graph.js?v=7';
 import { esc, imgHtml } from './grade.js';
 
 // 문제 그림(표·그래프)은 글자 크기에 맞춰 같이 커지고 작아지게: 원래 폭 20px = 1em (표 칸 여백이 넓어 본문보다 조금 작게)
@@ -88,6 +88,34 @@ function stretchDelims(html) {
   }
   return ps.join('');
 }
+// 긴 괄호(.dl)는 inline-block이라 좁은 화면에서 '(' 와 수 사이에서 줄이 갈림 → 띄어쓰기 없이 붙은 덩어리를 한 줄에 묶음
+// 짧은 괄호 안의 띄어쓰기에서도 안 끊음. 긴 식은 띄어쓰기에서 그대로 줄바꿈 (한 덩어리가 GLUE_MAX 글자를 넘으면 묶지 않음)
+const GLUE_MAX = 16;
+const seen = (h) => h.replace(/<[^>]*>/g, '').length;
+function glueDelims(html) {
+  if (!html.includes('class="dl ')) return html;
+  const units = [];   // 맨 바깥의 글자 하나 또는 태그 덩어리 하나
+  let depth = 0;
+  for (const t of html.match(/<[^>]*>|&[#\w]+;|[^<]/gu) || []) {
+    if (depth) units[units.length - 1] += t; else units.push(t);
+    if (t.length > 1 && t[0] === '<') {
+      if (t[1] === '/') depth--; else if (!t.endsWith('/>') && !/^<(br|img)\b/.test(t)) depth++;
+    }
+  }
+  const keep = new Set(), open = [];   // 짧은 괄호 안의 띄어쓰기 자리
+  units.forEach((u, k) => {
+    if (u.startsWith('<span class="dl dl-l">')) open.push(k);
+    else if (u.startsWith('<span class="dl dl-r">') && open.length) {
+      const a = open.pop();
+      if (seen(units.slice(a, k + 1).join('')) <= GLUE_MAX) for (let i = a; i < k; i++) if (units[i] === ' ') keep.add(i);
+    }
+  });
+  let out = '', word = '';
+  const flush = () => { out += word.includes('class="dl ') && seen(word) <= GLUE_MAX ? `<span class="dnw">${word}</span>` : word; word = ''; };
+  units.forEach((u, k) => { if (u === ' ' && !keep.has(k)) { flush(); out += u; } else word += u; });
+  flush();
+  return out;
+}
 // 로그의 밑처럼 아래 첨자 문자가 없는 것: log_{b} · log_{1/2} → 아래 첨자 (분수 처리 전에 한 글자로 빼 두었다가 되돌림)
 const withSub = (str, run) => {
   const bag = [];
@@ -95,9 +123,9 @@ const withSub = (str, run) => {
   return bag.length ? out.replace(/[\uE000-\uF8FF]/g, (c) => `<sub class="ix">${run(bag[c.charCodeAt(0) - 0xE000] ?? '')}</sub>`) : out;
 };
 // 시험지 글씨(문자 기울임 · 첨자) + 분수
-export const mathText = (str) => withSub(str, (s) => fracWith(s, plainMath));
+export const mathText = (str) => glueDelims(withSub(str, (s) => fracWith(s, plainMath)));
 // 분수만 (교사 화면 · 답 표시처럼 보통 글씨인 곳)
-export const fracText = (str) => withSub(str, (s) => fracWith(s, esc));
+export const fracText = (str) => glueDelims(withSub(str, (s) => fracWith(s, esc)));
 // 해설 · 힌트: 한 줄씩. '@g …' 줄은 그래프 (js/graph.js)
 export const expHtml = (t) => String(t).split('\n').map((l) => (/^\s*@g\s/.test(l) ? graphSvg(l.replace(/^\s*@g\s+/, '')) : (l.trim() ? `<p>${mathText(l)}</p>` : ''))).join('');
 

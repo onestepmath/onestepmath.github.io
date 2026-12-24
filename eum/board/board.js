@@ -847,7 +847,7 @@ function startPlaying() {
   $('playerStage').appendChild(frame);
 }
 function openPlayer() {
-  if (!video) return;
+  if (!video || examFrame) return;
   openKey = video.key;
   seenKeys[video.key] = true;
   $('playerTitle').textContent = video.title || '영상';
@@ -1179,3 +1179,20 @@ var saved = first ? 0 : savedBan();
 if (first) startBoard(first);
 else if (saved) { startBoard(saved); showBanChange(saved); }
 else showPick('');
+
+// 수능 시험장 모드: 새 주소로 넘어가지 않고 칠판 위에 덮어 띄웁니다(전체 화면이 풀리지 않게).
+var examFrame = null;
+$('exam-btn').addEventListener('click', function () {
+  if (preview || examFrame) return;
+  examFrame = makeEl('iframe');
+  examFrame.id = 'examFrame';
+  examFrame.title = '수능 시험장 모드';
+  examFrame.allow = 'fullscreen; screen-wake-lock';
+  examFrame.src = 'suneung/';
+  document.body.appendChild(examFrame);
+});
+window.addEventListener('message', function (e) {
+  if (!examFrame || e.origin !== location.origin || e.source !== examFrame.contentWindow || e.data !== 'suneung-close') return;
+  examFrame.remove();
+  examFrame = null;
+});

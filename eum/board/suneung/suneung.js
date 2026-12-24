@@ -104,6 +104,14 @@
     if (e.key === 'Escape') slots.forEach(function (s) { if (s.classList.contains('big')) toggle(s); });
   });
 
+  // 칠판 안에 띄운 경우: 돌아가기는 창을 닫기만 합니다.
+  if (window.self !== window.top) {
+    document.querySelector('.top a.btn').addEventListener('click', function (e) {
+      e.preventDefault();
+      window.parent.postMessage('suneung-close', location.origin);
+    });
+  }
+
   var full = $('full'), root = document.documentElement;
   if (!root.requestFullscreen) full.hidden = true;
   full.addEventListener('click', function () {

@@ -334,3 +334,9 @@ body[data-focus=school] #tiles-school{grid-column:2;grid-row:1}body[data-focus=s
 .pt-row.blue b,.pt-row.blue span{color:var(--blue)}
 .pt-note{max-height:100px;overflow:hidden;padding:8px 4px 0;border-top:1px solid color-mix(in srgb,var(--brown) 24%,transparent);font-size:16px;font-weight:700;line-height:1.35;color:var(--brown);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 .pt-empty{padding:26px 8px;font-size:21px;font-weight:700;color:var(--brown);text-align:center;word-break:keep-all}
+
+/* 수능 시험장 모드 */
+#exam-btn{position:absolute;right:278px;bottom:12px;width:232px;height:44px;border:1.5px solid color-mix(in srgb,var(--brown) 50%,transparent);border-radius:999px;background:color-mix(in srgb,var(--ivory) 60%,transparent);color:var(--ink);font-family:inherit;font-size:21px;font-weight:800;white-space:nowrap;cursor:pointer}
+#exam-btn:active{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
+#exam-btn:focus-visible{outline:3px solid #f2b950;outline-offset:1px}
+#examFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:200;background:#f4f6f7}

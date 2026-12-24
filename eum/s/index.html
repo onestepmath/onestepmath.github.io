@@ -8,8 +8,9 @@
   <title>이음 · 학생</title>
   <link rel="stylesheet" href="../../fonts/fonts.css?v=2">
   <link rel="stylesheet" href="../css/eum.css?v=2">
-  <link rel="stylesheet" href="css/s.css?v=3">
+  <link rel="stylesheet" href="css/s.css?v=4">
   <link rel="stylesheet" href="../css/schedule.css?v=1">
+  <link rel="stylesheet" href="../css/signup.css?v=1">
 </head>
 <body>
   <div id="demo-banner" class="demo-banner hidden"></div>
@@ -47,6 +48,7 @@
       <div class="menu-row">
         <button type="button" data-view="schedule"><b>일정</b><span>달력 · D-day</span></button>
         <button type="button" data-view="admission"><b>입시 안내</b><span>설명회 · 자료</span></button>
+        <button type="button" data-view="signup"><b>신청 · 제출</b><span>신청 · 설문지</span></button>
       </div>
       <section class="card hidden" id="closing-card"><h2>종례사항</h2><div id="closing-list"></div></section>
       <section class="card"><h2 id="own-heading">우리 반 공지</h2><div id="own-list"></div></section>
@@ -69,6 +71,22 @@
       </section>
       <section class="card"><h2>공식 사이트</h2><div id="sites"></div></section>
     </div>
+    <div id="view-signup" class="hidden">
+      <div class="bar"><button type="button" data-view="home">‹ 처음</button><strong>신청 · 제출</strong><button type="button" id="su-reload">새로고침</button></div>
+      <div class="seg two-seg" id="su-seg">
+        <button type="button" data-sub="app">앱 신청</button>
+        <button type="button" data-sub="form">설문지</button>
+      </div>
+      <p id="su-msg" class="rc-msg" role="status"></p>
+      <div id="rc-area"><div id="rc-list"></div></div>
+      <div id="fm-area" class="hidden">
+        <p class="muted small">제출할 때 구글 로그인을 해 주세요. 설문지에 학번을 적어 주세요.</p>
+        <section class="card">
+          <div id="fm-list"></div>
+          <details id="fm-past-box" class="past-box hidden"><summary id="fm-past-summary">마감 지난 것</summary><div id="fm-past-list"></div></details>
+        </section>
+      </div>
+    </div>
   </main>
 
   <dialog id="dlg-consent">
@@ -88,6 +106,6 @@
     <label class="check"><input type="checkbox" id="cs-chk"> <span>읽었고, 동의해요</span></label>
     <div class="row"><button type="button" id="cs-no">동의 안 함</button><button type="button" id="cs-ok" class="primary" disabled>동의하기</button></div>
   </dialog>
-  <script type="module" src="js/s.js?v=3"></script>
+  <script type="module" src="js/s.js?v=4"></script>
 </body>
 </html>

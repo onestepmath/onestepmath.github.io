@@ -1,7 +1,8 @@
 // 이음 학생 화면: 로그인 · 처음 가입(반 코드) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
-import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=4';
+import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=5';
 import { easyPinReason, esc } from '../../../js/grade.js';
-import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, SITES } from '../../js/schedule.js?v=1';
+import { initSignupView, loadSignups, clearSignups } from './signup.js?v=1';
+import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, SITES } from '../../js/schedule.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const STUDENT_KEY = isDemo ? 'math-quiz-student-demo' : 'math-quiz-student';
@@ -27,7 +28,7 @@ function remember(no, name, pin, keep) {
 }
 function show(view) {
   $('loading').classList.add('hidden');
-  for (const v of ['login', 'home', 'schedule', 'admission']) $('view-' + v).classList.toggle('hidden', v !== view);
+  for (const v of ['login', 'home', 'schedule', 'admission', 'signup']) $('view-' + v).classList.toggle('hidden', v !== view);
   window.scrollTo(0, 0);
 }
 function resetNew() {
@@ -83,6 +84,7 @@ async function loadNotices(ban) {
 // ── 일정 · 입시 안내 ──
 function clearData() {
   seq++; who = null;
+  clearSignups();
   cal = { month: '', day: '', events: [], today: '' };
   for (const id of ['next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
   $('past-box').classList.add('hidden'); $('past-box').open = false;
@@ -123,10 +125,11 @@ async function loadSchedule() {
 }
 document.addEventListener('click', async (e) => {
   const v = e.target.closest('button[data-view]'), r = e.target.closest('button[data-reload]');
-  if (v) { show(v.dataset.view); if (v.dataset.view !== 'home') loadSchedule(); }
+  if (v) { show(v.dataset.view); if (v.dataset.view === 'signup') loadSignups(); else if (v.dataset.view !== 'home') loadSchedule(); }
   if (r) { r.disabled = true; r.textContent = '불러오는 중'; await loadSchedule(); r.disabled = false; r.textContent = '새로고침'; }
 });
 $('sites').innerHTML = SITES;
+initSignupView(() => who, () => { forgetPin(); toLogin('다시 로그인해 주세요.'); });
 
 // 확인 → (이음 동의를 아직 안 했으면 물어봄) → 첫 화면
 async function enter(no, name, pin) {

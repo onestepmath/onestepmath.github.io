@@ -527,4 +527,4 @@ function admissionTemplate() {
   return buildXlsx([{ name: '입시 일정', widths: [13, 13, 32, 7, 9, 34, 22], head: 4, rows: rows, colStyle: 9 }]);
 }
 
-export { admissionPick, admissionTemplate, xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX };
+export { buildXlsx, admissionPick, admissionTemplate, xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX };

@@ -27,6 +27,11 @@ export const cleanLine = (s) => String(s ?? '').replace(/[\u0000-\u001F\u007F\u2
 export const cleanText = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E]/g, ' ').trim();
 export const parseLink = (s) => (s && s.length <= 500 && /^https?:\/\/[^/?#@\s<>"'`\\]+([/?#][^\s<>"'`\\]*)?$/i.test(s) ? s : '');
 
+// 구글 설문지 https 주소만 (083 eum_save_form 과 같게). 고치는 주소(/edit)는 isFormEditLink 로 따로 거름
+export const parseFormLink = (s) => (parseLink(s) && /^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)[A-Za-z0-9_\-/]+([?#][^\s<>"'`\\\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E]*)?$/i.test(s) ? s : '');
+export const isFormEditLink = (s) => /\/edit\/?([?#]|$)/i.test(s);
+export const FORM_LINK_MSG = '링크는 구글 설문지 주소만 넣을 수 있습니다. (https://docs.google.com/forms/... 또는 https://forms.gle/...)';
+
 // ── 여러 줄 붙여넣기 ──  '3/2 개학식', '5/4~5/8 중간고사', '3월 2일 개학식', '2027-03-02 개학식'
 function parseEventLine(line, year) {
   const one = '(?:(\\d{4})\\s*[-./]\\s*)?(\\d{1,2})\\s*(?:[/.]|월)\\s*(\\d{1,2})(?!\\d)\\s*일?\\.?(?:\\s*\\([월화수목금토일]\\))?';

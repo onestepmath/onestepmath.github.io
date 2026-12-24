@@ -25,3 +25,6 @@
 .dd.soon { background: var(--text); border-color: var(--text); color: #fbf6ee; }
 .dd.soon b { color: #f2b950; }
 .dd span { font-size: .8rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* 메뉴 3칸 */
+.menu-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.menu-row button { padding: 10px 8px; text-align: center; }

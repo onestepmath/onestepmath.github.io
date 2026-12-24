@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/eum.css?v=2">
   <link rel="stylesheet" href="css/board-admin.css?v=2">
   <link rel="stylesheet" href="css/schedule.css?v=1">
+  <link rel="stylesheet" href="css/signup.css?v=1">
 </head>
 <body>
   <div id="demo-banner" class="demo-banner hidden"></div>
@@ -236,6 +237,59 @@
         </div>
         <div class="block"><h3>공식 사이트</h3><div id="adm-sites"></div></div>
       </section>
+      <section class="card" id="su-card">
+        <div class="card-head"><h2>신청 · 제출</h2><button type="button" class="link" id="su-reload">새로고침</button></div>
+        <div class="seg two-seg" id="su-seg">
+          <button type="button" data-sub="app">앱 신청</button>
+          <button type="button" data-sub="form">설문지</button>
+        </div>
+        <div data-panel="app">
+          <div id="rc-list" class="scroll-list"></div>
+          <p class="muted small readonly hidden" id="rc-readonly">읽기만 할 수 있습니다.</p>
+          <details class="paste hidden" id="rc-box"><summary><b id="rc-ftitle">모집 만들기</b></summary>
+            <form id="rc-form" novalidate>
+              <label class="field"><span>제목</span><input type="text" id="rc-title" autocomplete="off" maxlength="60" placeholder="예: 면접 프로그램"></label>
+              <label class="field"><span>설명 (안 써도 됩니다)</span><textarea id="rc-text" maxlength="300" placeholder="학생들에게 알릴 내용"></textarea></label>
+              <div class="field"><span class="muted small">선택 항목 (정원은 비우면 제한 없음)</span><div id="rc-options"></div>
+                <button type="button" class="wide" id="rc-add-opt">+ 항목 추가</button></div>
+              <label class="field"><span>학생에게 물을 것 (선택)</span><input type="text" id="rc-question" autocomplete="off" maxlength="40" placeholder="예: 희망 학과"></label>
+              <div class="two">
+                <label class="field"><span>마감일 (선택)</span><input type="date" id="rc-date"></label>
+                <label class="field"><span>대상</span><select id="rc-ban"></select></label>
+              </div>
+              <button type="submit" id="rc-save" class="primary wide">만들기</button>
+              <button type="button" id="rc-cancel" class="wide hidden">고치기 취소</button>
+            </form>
+          </details>
+        </div>
+        <div data-panel="form" class="hidden">
+          <div id="fm-list" class="scroll-list"></div>
+          <p class="muted small readonly hidden" id="fm-readonly">읽기만 할 수 있습니다.</p>
+          <details class="paste hidden" id="fm-box"><summary><b id="fm-ftitle">설문지 올리기</b></summary>
+            <form id="fm-form" novalidate>
+              <label class="field"><span>제목</span><input type="text" id="fm-title" autocomplete="off" maxlength="60" placeholder="예: 상담 신청"></label>
+              <label class="field"><span>구글 설문지 링크</span><input type="text" id="fm-link" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://forms.gle/..."></label>
+              <label class="field"><span>설명 (안 써도 됩니다)</span><textarea id="fm-text" maxlength="300" placeholder="학생들에게 알릴 내용"></textarea></label>
+              <div class="two">
+                <label class="field"><span>마감일 (선택)</span><input type="date" id="fm-date"></label>
+                <label class="field"><span>대상</span><select id="fm-ban"></select></label>
+              </div>
+              <button type="submit" id="fm-save" class="primary wide">올리기</button>
+              <button type="button" id="fm-cancel" class="wide hidden">고치기 취소</button>
+            </form>
+          </details>
+          <details class="paste"><summary><b>설문지 만드는 방법</b></summary>
+            <ol class="howto">
+              <li>구글 설문지(forms.google.com)에서 새 설문지를 만듭니다.</li>
+              <li>첫 질문으로 <b>학번</b>(단답형, 필수)을 넣습니다. 이 앱은 누가 냈는지 알 수 없습니다.</li>
+              <li>파일을 받으려면 <b>파일 업로드</b> 질문을 넣습니다. 학생은 구글 로그인이 필요하고, 파일은 내 구글 드라이브에 저장됩니다.</li>
+              <li>파일 크기 제한은 <b>10MB</b>로 고르면 저장 공간을 아낄 수 있습니다.</li>
+              <li><b>보내기</b>(또는 게시) → 링크 복사 → 위 링크 칸에 붙여 넣습니다. 편집 화면 주소는 넣지 않습니다.</li>
+              <li>학생 계정으로 열리는지 한 번 확인합니다. 학교 계정 설정에 따라 막힐 수 있습니다.</li>
+            </ol>
+          </details>
+        </div>
+      </section>
       <section class="card hidden" id="roster-card">
         <div class="card-head"><h2>학생 명단 <span id="roster-count" class="pill"></span></h2>
           <label class="ban-pick"><span class="sr">반</span><select id="ro-ban"></select></label></div>
@@ -279,6 +333,6 @@
     </form>
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
-  <script type="module" src="js/eum.js?v=5"></script>
+  <script type="module" src="js/eum.js?v=6"></script>
 </body>
 </html>

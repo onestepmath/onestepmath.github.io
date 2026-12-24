@@ -1,0 +1,36 @@
+/* 이음 신청 · 제출 (교사 · 학생 화면이 함께 씀. 바탕 색 · 모양은 eum.css · schedule.css) */
+.two-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+.two-seg button.on { background: var(--text); border-color: var(--text); color: #fbf6ee; font-weight: 600; }
+.rc-opt { display: grid; grid-template-columns: minmax(0, 1fr) 68px 44px; gap: 6px; margin-top: 6px; }
+.rc-opt button { padding: 0; font-size: 1.2rem; }
+.rc-counts { margin: 8px 0; }
+.rc-count { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-top: 1px solid var(--border); font-size: .9rem; }
+.rc-count b { flex: none; }
+.rc-full { color: var(--critical); }
+.rc-people > summary { min-height: 40px; font-weight: 700; }
+.rc-people > summary::after { content: "열기"; }
+.rc-people[open] > summary::after { content: "닫기"; }
+.rc-group { margin-top: 8px; font-size: .85rem; font-weight: 700; color: var(--accent); }
+.rc-person { padding: 3px 0; border-top: 1px solid var(--border); font-size: .9rem; }
+.rc-person span { display: block; font-size: .82rem; color: var(--text-2); }
+.rc-copy { min-height: 120px; margin-top: 8px; }
+.su-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.su-actions > * { flex: 1 1 80px; }
+.su-actions .abtn { min-width: 0; }
+.howto { margin: 0; padding-left: 20px; font-size: .85rem; line-height: 1.55; }
+.su-past { opacity: .6; }
+
+/* 학생 */
+.rc-pick { display: flex; align-items: center; gap: 10px; min-height: 46px; margin-top: 6px; padding: 6px 12px; border: 1px solid var(--field); border-radius: 10px; }
+.rc-pick input { width: 20px; height: 20px; min-height: 0; flex: none; accent-color: var(--accent); }
+.rc-pick span { flex: 1; min-width: 0; }
+.rc-pick small { flex: none; color: var(--text-2); }
+.rc-pick.full { opacity: .55; }
+.rc-mine { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); font-weight: 700; }
+.rc-mine span { display: block; font-weight: 400; font-size: .85rem; }
+.rc-msg { margin: 8px 0 0; font-size: .9rem; font-weight: 700; color: #55702f; }
+.rc-msg.err { color: var(--critical); }
+.rc-msg:empty { display: none; }
+.rc-card form > .field { margin-top: 10px; }
+.sub-go { margin-top: 8px; }
+#rc-add-opt { margin-bottom: 10px; }

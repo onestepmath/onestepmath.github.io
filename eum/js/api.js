@@ -5,7 +5,7 @@ const demoByUrl = (() => { const q = new URLSearchParams(location.search).get('d
 export const isDemo = !SUPABASE_URL || !SUPABASE_ANON_KEY || demoByUrl;
 
 import { easyPinReason } from '../../js/grade.js';
-import { EVENT_CATS, ADM_CATS, cleanLine, cleanText, parseLink, dayCount, schoolYear, eventKey } from './schedule.js?v=1';
+import { EVENT_CATS, ADM_CATS, cleanLine, cleanText, parseLink, parseFormLink, isFormEditLink, FORM_LINK_MSG, dayCount, schoolYear, eventKey } from './schedule.js?v=2';
 
 // 이름 → 로그인 이메일 (js/api.js loginEmail, SQL colleague_email 과 같게)
 export function loginEmail(id) {
@@ -125,6 +125,18 @@ const supabaseApi = {
   async addAdmissions(items) { return await rpc('eum_add_admissions', { p_items: items }); },
   async addAdmissionDefaults() { return await rpc('eum_add_admission_defaults'); },
   async studentSchedule(no, name, pin) { return stu('eum_student_schedule', { p_no: no, p_name: name, p_pin: pin }); },
+  // ── 신청 받기 · 설문지 (083) ──
+  async listRecruits() { return await rpc('eum_list_recruits'); },
+  async saveRecruit(r) { await rpc('eum_save_recruit', { p: r }); },
+  async closeRecruit(id, closed) { await rpc('eum_close_recruit', { p_id: id, p_closed: closed }); },
+  async deleteRecruit(id) { await rpc('eum_delete_recruit', { p_id: id }); },
+  async listForms() { return await rpc('eum_list_forms'); },
+  async saveForm(f) { await rpc('eum_save_form', { p: f }); },
+  async deleteForm(id) { await rpc('eum_delete_form', { p_id: id }); },
+  async studentForms(no, name, pin) { return stu('eum_student_forms', { p_no: no, p_name: name, p_pin: pin }); },
+  // 신청 · 취소: 정원 · 마감 같은 거절은 {ok:false, message, full, closed} 그대로 돌려줌
+  async studentApply(no, name, pin, id, choice, answer) { return stu('eum_student_apply', { p_no: no, p_name: name, p_pin: pin, p_id: id, p_choice: choice, p_answer: answer }); },
+  async studentCancel(no, name, pin, id) { return stu('eum_student_cancel', { p_no: no, p_name: name, p_pin: pin, p_id: id }); },
 };
 
 // 2028 대입 기본 일정 (데모용. 실제 목록은 082 의 eum_add_admission_defaults 와 같게)
@@ -179,6 +191,55 @@ const canAddAdm = (me) => ['관리자', '부장', '담임'].includes(me.role);
 const canEditAdm = (me, x) => ['관리자', '부장'].includes(me.role) || (me.role === '담임' && x.owner === me.email);
 const byStart = (a, b) => a.date.localeCompare(b.date) || a.at - b.at;
 const newest = (a, b) => b.at - a.at;
+
+// SQL 083 과 같은 도우미
+const GONE = '이미 삭제되었거나 찾을 수 없습니다. 새로고침해 주세요.';
+const kstStamp = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+const targetsOf = (db) => Array.from({ length: 11 }, (_, b) => b).filter((b) => canEdit(db, b));
+const canEditOwn = (db, me, x) => canEdit(db, x.ban) && (['관리자', '부장'].includes(me.role) || x.owner === me.email);
+const isOwnApply = (a, no, name) => a.sid === no && noSpace(a.name).toLowerCase() === noSpace(name).toLowerCase();
+function stuMe(db, no, name, pin) {
+  const v = verify(db, no, name, pin);
+  if (v.status !== 'ok') deny('처음 화면에서 비밀번호를 먼저 정해 주세요.');
+  return v.r;
+}
+function recruitOptions(list) {
+  const out = [];
+  for (const o of list || []) {
+    const name = cleanLine(o.name), cap = String(o.cap ?? '').trim();
+    if (!name && !cap) continue;
+    if (!name) throw new Error('정원만 적은 줄이 있습니다. 항목 이름을 넣어 주세요.');
+    if (name.length > 40) throw new Error('항목 이름은 40자 이하로 입력해 주세요.');
+    if (out.some((v) => v.name === name)) throw new Error('같은 이름의 항목이 두 번 있습니다.');
+    if (cap && !/^\d{1,3}$/.test(cap)) throw new Error('정원은 1~999 숫자로 넣거나 비워 주세요.');
+    out.push({ name, cap: Number(cap || 0) });
+  }
+  if (!out.length) throw new Error('선택 항목을 하나 이상 넣어 주세요.');
+  if (out.length > 30) throw new Error('선택 항목은 30개까지입니다.');
+  return out;
+}
+// 모집 · 설문지 가짜 자료 (없으면 채움)
+async function loadSignups() {
+  const db = await loadBoard();
+  if (db.recruits) return db;
+  const after = (n) => new Date(Date.parse(kstDay()) + n * 86400000).toISOString().slice(0, 10);
+  const boss = db.staff[0], dam = db.staff.find((s) => s.role === '담임') || boss, at = Date.now();
+  const rc = (i, who, x) => ({ id: crypto.randomUUID(), text: '', question: '', closed: false, date: '', ban: 0, ...x, author: who.name, owner: who.email, at: at - i });
+  const a = rc(1, boss, { title: '(예시) 면접 프로그램', text: '(예시) 방과 후 2시간 합니다.', date: after(10), question: '희망 학과', options: [{ name: 'A조 (월)', cap: 5 }, { name: 'B조 (수)', cap: 2 }] });
+  const b = rc(2, dam, { title: '(예시) 3반 상담 신청', ban: 3, date: after(6), options: [{ name: '점심시간', cap: 0 }, { name: '방과 후', cap: 8 }] });
+  const ap = (rid, sid, name, choice, answer) => ({ rid, sid, name, ban: +sid.slice(1, 3), choice, answer, at: kstStamp() });
+  db.recruits = [a, b];
+  db.applies = [
+    ap(a.id, '10113', '정하늘', 'B조 (수)', '(예시) 교육학과'), ap(a.id, '10301', '배지훈', 'B조 (수)', '=컴퓨터학과'), ap(a.id, '10313', '한다온', 'A조 (월)', '(예시) 간호학과'),
+    ap(b.id, '10313', '한다온', '방과 후', ''),
+  ];
+  db.forms = [
+    { id: crypto.randomUUID(), title: '(예시) 상담 희망 조사', link: 'https://forms.gle/example', text: '(예시) 1분이면 됩니다.', date: after(5), ban: 0, author: boss.name, owner: boss.email, at },
+    { id: crypto.randomUUID(), title: '(예시) 3반 체험 활동 동의', link: 'https://docs.google.com/forms/d/e/example/viewform', text: '', date: after(-3), ban: 3, author: dam.name, owner: dam.email, at: at - 1 },
+  ];
+  save(db);
+  return db;
+}
 
 // ===================== 데모 (이 브라우저에만 저장) =====================
 const KEY = 'eum-demo-v2';
@@ -624,6 +685,130 @@ const demoApi = {
         .map(({ date, end, ban, category, text }) => ({ date, end, ban, category, text })),
       admissions: [...db.admissions].sort(newest).map(({ id, owner, author, at, ...x }) => x),
     };
+  },
+  // ── 신청 받기 · 설문지 (083 과 같은 규칙) ──
+  async listRecruits() {
+    const db = await loadSignups(), me = staffMe(db), head = ['관리자', '부장'].includes(me.role);
+    const scope = head ? 0 : me.role === '담임' && me.ban ? me.ban : -1;
+    const items = db.recruits.filter((r) => scope <= 0 || r.ban === 0 || r.ban === scope).sort(newest).map((r) => {
+      const all = db.applies.filter((a) => a.rid === r.id), seen = all.filter((a) => scope === 0 || a.ban === scope);
+      const order = (c) => r.options.findIndex((o) => o.name === c);
+      return {
+        id: r.id, title: r.title, text: r.text, date: r.date, ban: r.ban, question: r.question, closed: r.closed, author: r.author,
+        canEdit: canEditOwn(db, me, r), total: all.length,
+        options: r.options.map((o) => ({ ...o, count: all.filter((a) => a.choice === o.name).length, seen: seen.filter((a) => a.choice === o.name).length })),
+        people: seen.sort((a, b) => order(a.choice) - order(b.choice) || a.ban - b.ban || a.sid.localeCompare(b.sid))
+          .map(({ sid, name, ban, choice, answer, at }) => ({ sid, name, ban, choice, answer, at })),
+      };
+    });
+    return { today: kstDay(), scope, targets: targetsOf(db), items };
+  },
+  async saveRecruit(p) {
+    const db = await loadSignups(), me = staffMe(db);
+    if (!canEdit(db, p.ban)) throw new Error('부장은 모두, 담임은 자기 반만 만들 수 있습니다.');
+    const x = { title: cleanLine(p.title), text: cleanText(p.text), question: cleanLine(p.question), date: p.date || '', ban: p.ban, options: recruitOptions(p.options) };
+    if (x.title.length < 1 || x.title.length > 60) throw new Error('제목은 1자 이상 60자 이하로 입력해 주세요.');
+    if (x.text.length > 300) throw new Error('설명은 300자 이하로 입력해 주세요.');
+    if (x.question.length > 40) throw new Error('질문은 40자 이하로 입력해 주세요.');
+    if (!p.id) db.recruits.push({ id: crypto.randomUUID(), ...x, closed: false, author: me.name, owner: me.email, at: Date.now() });
+    else {
+      const old = db.recruits.find((v) => v.id === p.id);
+      if (!old) throw new Error(GONE);
+      if (!canEditOwn(db, me, old)) throw new Error('내가 만든 우리 반 모집만 고칠 수 있습니다.');
+      const mine = db.applies.filter((a) => a.rid === old.id);
+      if (x.ban && mine.some((a) => a.ban !== x.ban)) throw new Error('다른 반 학생이 이미 신청해 대상을 바꿀 수 없습니다.');
+      for (const o of old.options) {
+        const n = mine.filter((a) => a.choice === o.name).length, next = x.options.find((v) => v.name === o.name);
+        if (!n) continue;
+        if (!next) throw new Error(`신청자가 있는 항목(${o.name})은 지우거나 이름을 바꿀 수 없습니다.`);
+        if (next.cap && next.cap < n) throw new Error(`${o.name}: 이미 ${n}명이 신청해 정원을 그보다 줄일 수 없습니다.`);
+      }
+      Object.assign(old, x);
+    }
+    save(db);
+  },
+  async closeRecruit(id, closed) {
+    const db = await loadSignups(), me = staffMe(db), x = db.recruits.find((v) => v.id === id);
+    if (!x) throw new Error(GONE);
+    if (!canEditOwn(db, me, x)) throw new Error('내가 만든 우리 반 모집만 마감할 수 있습니다.');
+    x.closed = !!closed; save(db);
+  },
+  async deleteRecruit(id) {
+    const db = await loadSignups(), me = staffMe(db), x = db.recruits.find((v) => v.id === id);
+    if (!x) throw new Error(GONE);
+    if (!canEditOwn(db, me, x)) throw new Error('내가 만든 우리 반 모집만 삭제할 수 있습니다.');
+    db.recruits = db.recruits.filter((v) => v !== x); db.applies = db.applies.filter((a) => a.rid !== id); save(db);
+  },
+  async listForms() {
+    const db = await loadSignups(), me = staffMe(db);
+    return { today: kstDay(), targets: targetsOf(db), items: [...db.forms].sort(newest).map(({ owner, at, ...x }) => ({ ...x, canEdit: canEditOwn(db, me, { ban: x.ban, owner }) })) };
+  },
+  async saveForm(p) {
+    const db = await loadSignups(), me = staffMe(db);
+    if (!canEdit(db, p.ban)) throw new Error('부장은 모두, 담임은 자기 반만 올릴 수 있습니다.');
+    const x = { title: cleanLine(p.title), link: String(p.link || '').trim(), text: cleanText(p.text), date: p.date || '', ban: p.ban };
+    if (x.title.length < 1 || x.title.length > 60) throw new Error('제목은 1자 이상 60자 이하로 입력해 주세요.');
+    if (!parseFormLink(x.link)) throw new Error(FORM_LINK_MSG);
+    if (isFormEditLink(x.link)) throw new Error('설문지를 고치는 주소입니다. 설문지의 보내기에서 링크를 복사해 넣어 주세요.');
+    if (x.text.length > 300) throw new Error('설명은 300자 이하로 입력해 주세요.');
+    if (!p.id) db.forms.push({ id: crypto.randomUUID(), ...x, author: me.name, owner: me.email, at: Date.now() });
+    else {
+      const old = db.forms.find((v) => v.id === p.id);
+      if (!old) throw new Error(GONE);
+      if (!canEditOwn(db, me, old)) throw new Error('내가 올린 우리 반 항목만 고칠 수 있습니다.');
+      Object.assign(old, x);
+    }
+    save(db);
+  },
+  async deleteForm(id) {
+    const db = await loadSignups(), me = staffMe(db), x = db.forms.find((v) => v.id === id);
+    if (!x) throw new Error(GONE);
+    if (!canEditOwn(db, me, x)) throw new Error('내가 올린 우리 반 항목만 삭제할 수 있습니다.');
+    db.forms = db.forms.filter((v) => v !== x); save(db);
+  },
+  async studentForms(no, name, pin) {
+    const db = await loadSignups(), me = stuMe(db, no, name, pin), today = kstDay();
+    const recruits = db.recruits.filter((r) => r.ban === 0 || r.ban === me.ban).sort(newest).map((r) => {
+      const all = db.applies.filter((a) => a.rid === r.id), own = all.find((a) => isOwnApply(a, no, name));
+      const open = !r.closed && !(r.date && r.date < today);
+      if (!open && !own) return null;
+      return {
+        id: r.id, title: r.title, text: r.text, date: r.date, ban: r.ban, question: r.question, open,
+        mine: own ? { choice: own.choice, answer: own.answer } : null,
+        options: r.options.map((o) => ({ ...o, left: o.cap ? Math.max(0, o.cap - all.filter((a) => a.choice === o.name).length) : null })),
+      };
+    }).filter(Boolean);
+    const forms = db.forms.filter((f) => f.ban === 0 || f.ban === me.ban).sort(newest).map(({ title, link, text, date, ban }) => ({ title, link, text, date, ban }));
+    return { today, recruits, forms };
+  },
+  async studentApply(no, name, pin, id, choice, answer) {
+    const db = await loadSignups(), me = stuMe(db, no, name, pin);
+    if (!me.consent_ver) deny('동의해야 쓸 수 있어요.');
+    const no_ = (message, extra) => ({ ok: false, message, ...extra });
+    let reply = cleanLine(answer);
+    if (reply.length > 100) return no_('답은 100자 이하로 입력해 주세요.');
+    const r = db.recruits.find((v) => v.id === id);
+    if (!r || (r.ban !== 0 && r.ban !== me.ban)) return no_('없어진 모집입니다. 새로고침해 주세요.', { closed: true });
+    if (r.closed || (r.date && r.date < kstDay())) return no_('마감된 모집입니다.', { closed: true });
+    const o = r.options.find((v) => v.name === choice);
+    if (!o) return no_('항목을 골라 주세요.');
+    if (r.question && !reply) return no_('질문에 답해 주세요.');
+    if (!r.question) reply = '';
+    const own = db.applies.find((a) => a.rid === id && isOwnApply(a, no, name));
+    if (o.cap && own?.choice !== o.name && db.applies.filter((a) => a.rid === id && a.choice === o.name).length >= o.cap) {
+      return no_('정원이 찼습니다. 다른 항목을 골라 주세요.', { full: true });
+    }
+    const row = { rid: id, sid: no, name: me.student_name, ban: me.ban, choice: o.name, answer: reply, at: kstStamp() };
+    if (own) Object.assign(own, row); else db.applies.push(row);
+    save(db);
+    return { ok: true, changed: !!own };
+  },
+  async studentCancel(no, name, pin, id) {
+    const db = await loadSignups(), me = stuMe(db, no, name, pin), r = db.recruits.find((v) => v.id === id);
+    if (!r || (r.ban !== 0 && r.ban !== me.ban)) return { ok: false, closed: true, message: '없어진 모집입니다. 새로고침해 주세요.' };
+    if (r.closed || (r.date && r.date < kstDay())) return { ok: false, closed: true, message: '마감된 모집입니다.' };
+    db.applies = db.applies.filter((a) => !(a.rid === id && isOwnApply(a, no, name))); save(db);
+    return { ok: true };
   },
   async resetDemo() { localStorage.removeItem(KEY); },
 };

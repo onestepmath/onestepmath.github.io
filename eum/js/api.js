@@ -5,6 +5,7 @@ const demoByUrl = (() => { const q = new URLSearchParams(location.search).get('d
 export const isDemo = !SUPABASE_URL || !SUPABASE_ANON_KEY || demoByUrl;
 
 import { easyPinReason } from '../../js/grade.js';
+import { EVENT_CATS, ADM_CATS, cleanLine, cleanText, parseLink, dayCount, schoolYear, eventKey } from './schedule.js?v=1';
 
 // 이름 → 로그인 이메일 (js/api.js loginEmail, SQL colleague_email 과 같게)
 export function loginEmail(id) {
@@ -113,7 +114,71 @@ const supabaseApi = {
   async setGrade(grade) { await rpc('eum_set_grade', { p_grade: grade }); },
   async listTimetables() { return await rpc('eum_list_timetables'); },
   async saveTimetables(students) { return await rpc('eum_save_timetables', { p_students: students }); },
+  // ── 일정 · 입시 안내 (082) ──
+  async listEvents() { return await rpc('eum_list_events'); },
+  async saveEvent(e) { await rpc('eum_save_event', { p_id: e.id || null, p_date: e.date || null, p_end: e.end || null, p_ban: e.ban, p_cat: e.category, p_text: e.text }); },
+  async deleteEvent(id) { await rpc('eum_delete_event', { p_id: id }); },
+  async addEvents(items) { return await rpc('eum_add_events', { p_items: items }); },
+  async listAdmissions() { return await rpc('eum_list_admissions'); },
+  async saveAdmission(a) { await rpc('eum_save_admission', { p: a }); },
+  async deleteAdmission(id) { await rpc('eum_delete_admission', { p_id: id }); },
+  async addAdmissions(items) { return await rpc('eum_add_admissions', { p_items: items }); },
+  async addAdmissionDefaults() { return await rpc('eum_add_admission_defaults'); },
+  async studentSchedule(no, name, pin) { return stu('eum_student_schedule', { p_no: no, p_name: name, p_pin: pin }); },
 };
+
+// 2028 대입 기본 일정 (데모용. 실제 목록은 082 의 eum_add_admission_defaults 와 같게)
+// [날짜, 끝나는 날, 제목, 내용, 예정]
+const ADM_DEFAULTS = [
+  ['2027-03-24', '', '3월 학력평가', '고3 첫 전국연합학력평가', true],
+  ['2027-05-11', '', '5월 학력평가', '전국연합학력평가', true],
+  ['2027-05-31', '', '수시 모집요강 발표', '대학별 누리집에서 확인\n전형 · 최저 기준 · 제출 서류 살펴보기', true],
+  ['2027-06-03', '', '6월 모의평가', '평가원 시행', true],
+  ['2027-07-08', '', '7월 학력평가', '전국연합학력평가', true],
+  ['2027-08-25', '', '9월 모의평가', '평가원 시행 · 올해는 8월 예정', true],
+  ['2027-08-31', '', '학생부 작성 기준일', '수시에 반영되는 학생부 마감', true],
+  ['2027-09-20', '2027-09-23', '수시 원서접수', '대학마다 이 가운데 3일 이상\n대학별 마감 시각 꼭 확인', false],
+  ['2027-09-24', '2027-12-20', '수시 전형 기간', '면접 · 논술 · 실기\n대학별 날짜가 겹치는지 확인', false],
+  ['2027-10-19', '', '10월 학력평가', '전국연합학력평가', true],
+  ['2027-11-18', '', '수능', '08:10까지 입실\n통합사회 · 통합과학 모두 응시', false],
+  ['2027-12-10', '', '수능 성적 통지', '수시 최저 기준 충족 확인', false],
+  ['2027-12-21', '', '수시 합격자 발표', '대학별 발표일이 다름', false],
+  ['2027-12-22', '2027-12-24', '수시 합격자 등록', '등록 기간 3일', false],
+  ['2027-12-26', '2027-12-30', '수시 충원 발표', '마지막 날 18시까지\n등록 12월 31일까지', false],
+  ['2028-01-03', '2028-01-06', '정시 원서접수', '대학마다 이 가운데 3일 이상', false],
+  ['2028-02-10', '', '정시 합격자 발표', '등록 2월 11일 ~ 14일', false],
+];
+const admFrom = ([date, end, title, text, tentative], me) => ({
+  id: crypto.randomUUID(), category: '일정', title, text, date, end, tentative, link: '', author: me.name, owner: me.email, at: Date.now(),
+});
+const noTitleSpace = (x) => x.title.replace(/\s+/g, '') + '|' + x.date;
+
+// SQL eum_check_event 와 같은 검사
+function checkEvent(db, x) {
+  if (!(x.ban >= 0 && x.ban <= 10)) throw new Error('대상 반을 다시 선택해 주세요.');
+  if (!canEdit(db, x.ban)) throw new Error('이 대상의 일정을 넣을 권한이 없습니다.');
+  if (!EVENT_CATS.includes(x.category)) throw new Error('분류를 다시 선택해 주세요.');
+  if (!x.date) throw new Error('날짜를 올바르게 입력해 주세요.');
+  if (x.end < x.date) throw new Error('끝나는 날은 시작일보다 빠를 수 없습니다.');
+  if (dayCount(x.date, x.end) > 100) throw new Error('기간은 100일 이하로 넣어 주세요.');
+  if (x.text.length < 1 || x.text.length > 100) throw new Error('내용은 1자 이상 100자 이하로 입력해 주세요.');
+}
+// SQL eum_admission_row 와 같은 검사
+function admissionRow(a) {
+  const x = { category: a.category, title: cleanLine(a.title), text: cleanText(a.text), date: a.date || '', end: a.end || '', tentative: !!a.tentative, link: String(a.link || '').trim() };
+  if (!ADM_CATS.includes(x.category)) throw new Error('분류를 다시 선택해 주세요.');
+  if (x.title.length < 1 || x.title.length > 60) throw new Error('제목은 1자 이상 60자 이하로 입력해 주세요.');
+  if (x.text.length > 1000) throw new Error('내용은 1000자 이하로 입력해 주세요.');
+  if (x.end && (!x.date || x.end < x.date)) throw new Error('끝나는 날은 날짜와 같거나 뒤여야 합니다.');
+  if (x.end && dayCount(x.date, x.end) > 200) throw new Error('기간은 200일 이하로 넣어 주세요.');
+  if (x.end === x.date) x.end = '';
+  if (x.link && !parseLink(x.link)) throw new Error('링크는 http:// 또는 https:// 로 시작하는 주소만 넣을 수 있습니다.');
+  return x;
+}
+const canAddAdm = (me) => ['관리자', '부장', '담임'].includes(me.role);
+const canEditAdm = (me, x) => ['관리자', '부장'].includes(me.role) || (me.role === '담임' && x.owner === me.email);
+const byStart = (a, b) => a.date.localeCompare(b.date) || a.at - b.at;
+const newest = (a, b) => b.at - a.at;
 
 // ===================== 데모 (이 브라우저에만 저장) =====================
 const KEY = 'eum-demo-v2';
@@ -185,8 +250,25 @@ function verify(db, no, name, pin) {
 // 칠판 데모 자료: 없으면 가짜 공지 · 시간표를 채움
 const kstDay = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 const themeOf = (db, ban) => (ban && db.settings['theme:' + ban]) || db.settings.theme || 'v5';
+// 일정 · 입시 가짜 자료 (오늘을 기준으로)
+function seedSchedule(db) {
+  const today = kstDay();
+  const after = (n) => new Date(Date.parse(today) + n * 86400000).toISOString().slice(0, 10);
+  const boss = db.staff[0];
+  let at = Date.now() - 1000;
+  const ev = (date, end, ban, category, text) => ({ id: crypto.randomUUID(), date, end: end || date, ban, category, text, author: boss.name, at: at++ });
+  db.events = [
+    ev(after(4), '', 0, '행사', '(예시) 진로 특강'), ev(after(7), '', 0, '학사', '(예시) 겨울 방학식'), ev(after(12), '', 3, '기타', '(예시) 3반 상담 주간 시작'),
+    ev(after(40), '', 0, '학사', '(예시) 개학식'), ev(after(68), '', 0, '학사', '(예시) 입학식'),
+    ev(after(124), after(128), 0, '시험', '(예시) 1학기 중간고사'), ev(after(190), after(194), 0, '시험', '(예시) 1학기 기말고사'),
+  ];
+  // 모의 · 학력평가는 남겨 두어 '기본 일정 넣기'를 눌러 볼 수 있게
+  db.admissions = ADM_DEFAULTS.filter((d) => !/평가$/.test(d[2]) || d[2] === '6월 모의평가').map((d) => admFrom(d, boss));
+  db.admissions.push({ id: crypto.randomUUID(), category: '설명회', title: '(예시) 학부모 대입 설명회', text: '(예시) 시청각실에서 합니다.', date: after(15), end: '', tentative: false, link: 'https://www.adiga.kr', author: boss.name, owner: boss.email, at: Date.now() });
+}
 async function loadBoard() {
   const db = await load();
+  if (!db.events) { seedSchedule(db); save(db); }
   if (db.notices) return db;
   const today = kstDay();
   const note = (ban, kind, text) => ({ id: crypto.randomUUID(), ban, kind, text, start: today, end: today, author: '관리자' });
@@ -340,7 +422,11 @@ const demoApi = {
     const v = db.videos.filter((x) => x.day === today && (x.ban === 0 || x.ban === ban)).sort((a, b) => b.ban - a.ban)[0];
     const tt = db.timetables.filter((t) => t.b === ban).sort((a, b) => a.n - b.n);
     const out = {
-      ok: true, today, notice: pick('공지'), closing: pick('종례'), school: [], adm: [],
+      ok: true, today, notice: pick('공지'), closing: pick('종례'),
+      school: db.events.filter((x) => (x.ban === 0 || x.ban === ban) && x.end >= today).sort(byStart).slice(0, 150)
+        .map((x) => ({ d: x.date, e: x.end > x.date ? x.end : '', t: x.text, cat: x.category })),
+      adm: db.admissions.filter((x) => x.date && (x.end || x.date) >= new Date(Date.parse(today) - 400 * 86400000).toISOString().slice(0, 10))
+        .sort(byStart).slice(0, 150).map((x) => ({ d: x.date, e: x.end, t: x.title, cat: x.category, q: x.tentative ? 1 : 0 })),
       video: v ? { id: v.id, title: v.title, mode: v.mode, key: v.key, start: v.start } : null,
       theme: themeOf(db, ban), grade: db.settings.grade || 3, nums: tt.map((t) => t.n), ttv: await hash(JSON.stringify(tt)),
     };
@@ -434,6 +520,110 @@ const demoApi = {
     db.timetables = db.timetables.filter((t) => !bans.includes(t.b)).concat(list.map(({ b, n, t, d }) => ({ b, n, t, d })));
     save(db);
     return res;
+  },
+  // ── 일정 · 입시 안내 (082 와 같은 규칙) ──
+  async listEvents() {
+    const db = await loadBoard(); staffMe(db);
+    const today = kstDay(), from = (schoolYear(today) - 1) + '-03-01';
+    return { today, events: db.events.filter((x) => x.end >= from).sort(byStart).map(({ at, ...x }) => ({ ...x, canEdit: canEdit(db, x.ban) })) };
+  },
+  async saveEvent(e) {
+    const db = await loadBoard(), me = staffMe(db);
+    const x = { date: e.date, end: e.end || e.date, ban: e.ban, category: e.category, text: cleanLine(e.text) };
+    checkEvent(db, x);
+    if (!e.id) db.events.push({ id: crypto.randomUUID(), ...x, author: me.name, at: Date.now() });
+    else {
+      const old = db.events.find((v) => v.id === e.id);
+      if (!old) throw new Error('이미 삭제되었거나 찾을 수 없습니다. 새로고침해 주세요.');
+      if (!canEdit(db, old.ban)) throw new Error('이 일정을 고칠 권한이 없습니다.');
+      Object.assign(old, x);
+    }
+    save(db);
+  },
+  async deleteEvent(id) {
+    const db = await loadBoard(); staffMe(db);
+    const x = db.events.find((v) => v.id === id);
+    if (!x) throw new Error('이미 삭제되었거나 찾을 수 없습니다. 새로고침해 주세요.');
+    if (!canEdit(db, x.ban)) throw new Error('이 일정을 삭제할 권한이 없습니다.');
+    db.events = db.events.filter((v) => v !== x); save(db);
+  },
+  async addEvents(items) {
+    const db = await loadBoard(), me = staffMe(db);
+    if (!items.length) throw new Error('일정을 한 줄에 하나씩 적어 주세요.');
+    if (items.length > 100) throw new Error('한 번에 100줄까지 넣을 수 있습니다. 나눠서 넣어 주세요.');
+    let added = 0;
+    for (const x of items) {
+      checkEvent(db, x);
+      if (db.events.some((v) => eventKey(v) === eventKey(x))) continue;
+      db.events.push({ id: crypto.randomUUID(), ...x, author: me.name, at: Date.now() + added });
+      added++;
+    }
+    save(db);
+    return { added, skipped: items.length - added };
+  },
+  async listAdmissions() {
+    const db = await loadBoard(), me = staffMe(db);
+    return {
+      today: kstDay(), canAdd: canAddAdm(me), canDefaults: ['관리자', '부장'].includes(me.role),
+      items: [...db.admissions].sort(newest).map(({ owner, at, ...x }) => ({ ...x, canEdit: canEditAdm(me, { owner }) })),
+    };
+  },
+  async saveAdmission(a) {
+    const db = await loadBoard(), me = staffMe(db);
+    if (!canAddAdm(me)) throw new Error('부장과 담임만 할 수 있습니다.');
+    const x = admissionRow(a);
+    if (!a.id) db.admissions.push({ id: crypto.randomUUID(), ...x, author: me.name, owner: me.email, at: Date.now() });
+    else {
+      const old = db.admissions.find((v) => v.id === a.id);
+      if (!old) throw new Error('이미 삭제되었거나 찾을 수 없습니다. 새로고침해 주세요.');
+      if (!canEditAdm(me, old)) throw new Error('내가 올린 안내만 고칠 수 있습니다.');
+      Object.assign(old, x);
+    }
+    save(db);
+  },
+  async deleteAdmission(id) {
+    const db = await loadBoard(), me = staffMe(db);
+    const x = db.admissions.find((v) => v.id === id);
+    if (!x) throw new Error('이미 삭제되었거나 찾을 수 없습니다. 새로고침해 주세요.');
+    if (!canEditAdm(me, x)) throw new Error('내가 올린 안내만 삭제할 수 있습니다.');
+    db.admissions = db.admissions.filter((v) => v !== x); save(db);
+  },
+  async addAdmissions(items) {
+    const db = await loadBoard(), me = staffMe(db);
+    if (!canAddAdm(me)) throw new Error('부장과 담임만 할 수 있습니다.');
+    if (!items.length) throw new Error('넣을 일정이 없습니다.');
+    if (items.length > 300) throw new Error('한 번에 300줄까지 넣을 수 있습니다. 파일을 나눠 주세요.');
+    const rows = items.map(admissionRow), seen = new Set(db.admissions.map(noTitleSpace));
+    let added = 0;
+    for (const x of rows) {
+      if (!x.date) throw new Error('시작일 칸이 비어 있습니다.');
+      if (seen.has(noTitleSpace(x))) continue;
+      seen.add(noTitleSpace(x));
+      db.admissions.push({ id: crypto.randomUUID(), ...x, author: me.name, owner: me.email, at: Date.now() + added });
+      added++;
+    }
+    save(db);
+    return { added, skipped: rows.length - added };
+  },
+  async addAdmissionDefaults() {
+    const db = await loadBoard(), me = staffMe(db);
+    if (!['관리자', '부장'].includes(me.role)) throw new Error('부장이나 관리자만 할 수 있습니다.');
+    const flat = (s) => s.replace(/\s+/g, '');
+    const add = ADM_DEFAULTS.filter((d) => !db.admissions.some((x) => flat(x.title) === flat(d[2]) && x.date && Math.abs(dayCount(x.date, d[0])) <= 60));
+    db.admissions.push(...add.map((d) => admFrom(d, me)));
+    save(db);
+    return { added: add.length, skipped: ADM_DEFAULTS.length - add.length };
+  },
+  async studentSchedule(no, name, pin) {
+    const db = await loadBoard(), v = verify(db, no, name, pin);
+    if (v.status !== 'ok') deny('처음 화면에서 비밀번호를 먼저 정해 주세요.');
+    const today = kstDay(), from = schoolYear(today) + '-03-01';
+    return {
+      today,
+      events: db.events.filter((x) => (x.ban === 0 || x.ban === v.r.ban) && x.end >= from).sort(byStart)
+        .map(({ date, end, ban, category, text }) => ({ date, end, ban, category, text })),
+      admissions: [...db.admissions].sort(newest).map(({ id, owner, author, at, ...x }) => x),
+    };
   },
   async resetDemo() { localStorage.removeItem(KEY); },
 };

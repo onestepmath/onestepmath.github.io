@@ -12,3 +12,16 @@
 .consent-text p { margin: 0 0 10px; }
 .item { padding: 10px 0; border-top: 1px solid var(--border); white-space: pre-line; }
 .item:first-child { border-top: 0; padding-top: 0; }
+.menu-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.menu-row button { text-align: left; padding: 10px 12px; border-radius: 14px; box-shadow: inset 0 4px 0 #f2b950; }
+.menu-row b { display: block; }
+.menu-row span { display: block; font-size: .8rem; color: var(--text-2); }
+.bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.bar strong { flex: 1; font-size: 1.1rem; }
+.dd-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.dd-row:empty { display: none; }
+.dd { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 8px 6px; text-align: center; min-width: 0; }
+.dd b { display: block; font-size: 1.15rem; color: var(--accent); }
+.dd.soon { background: var(--text); border-color: var(--text); color: #fbf6ee; }
+.dd.soon b { color: #f2b950; }
+.dd span { font-size: .8rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

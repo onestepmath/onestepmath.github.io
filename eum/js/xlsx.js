@@ -467,4 +467,64 @@ function buildXlsx(sheets) {
   ].concat(files));
 }
 
-export { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX };
+// ── 입시(수능) 일정 ──
+// '시작일'과 '이름'이 있는 줄을 제목 줄로 보고, 그 아래를 읽습니다. 제목 줄이 없으면 null
+function admissionPick(rows, styles, from1904) {
+  var names = { date: ['시작', '날짜'], end: ['끝', '종료'], title: ['이름', '제목', '일정명'], tent: ['예정'], cat: ['분류'], text: ['내용'], link: ['링크'] };
+  var limits = { date: 101, end: 101, title: 301, tent: 101, cat: 101, text: 1201, link: 601 };
+  var keys = Object.keys(names);
+  var cols = null;
+  var out = [];
+  var examples = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var cells = rows[i].cells;
+    if (!cols) {
+      var found = {};
+      keys.forEach(function (key) {
+        for (var c = 0; c < cells.length; c++) {
+          var label = cells[c] ? String(cells[c].value).replace(/\s+/g, '') : '';
+          if (label.length <= 12 && names[key].some(function (name) { return label.indexOf(name) === 0; })) { found[key] = c; break; }
+        }
+      });
+      if (found.date !== undefined && found.title !== undefined) cols = found;
+      continue;
+    }
+    var item = { n: rows[i].n };
+    var any = false;
+    keys.forEach(function (key) {
+      var cell = cols[key] === undefined ? null : cells[cols[key]];
+      var value = cell ? cell.value : '';
+      if (typeof value === 'number' && (key === 'date' || key === 'end')) {
+        var kind = styles[cell.style] || '';
+        if (kind || (value >= 40000 && value < 80000)) value = serialDate(value, kind || 'ymd', from1904);
+        else if (key === 'end' && value >= 1 && value <= 31 && value === Math.floor(value)) value = String(value);
+        else value = value + ' (숫자)';
+      }
+      item[key] = String(value).trim().slice(0, limits[key]);
+      if (item[key]) any = true;
+    });
+    if (!any) continue;
+    // 예시 줄은 몇 개만 남깁니다. 저장하지 않고 건너뜁니다.
+    if (/^[(（]\s*예시/.test(item.title)) {
+      if (examples >= 5) continue;
+      examples++;
+    }
+    out.push(item);
+    if (out.length - examples > 300) throw xlsxError('한 번에 300줄까지 넣을 수 있습니다. 파일을 나눠 주세요.');
+  }
+  return cols ? out : null;
+}
+
+function admissionTemplate() {
+  var rows = [
+    [['수능 · 대입 일정 올리기 양식', 1]],
+    [['한 줄에 일정 하나. 시작일은 2027-09-20 또는 9/20처럼 적습니다. 하루짜리는 끝 날짜를 비웁니다.', 2]],
+    [['시작일과 이름은 꼭 적습니다. 예정: 확정 전이면 "예정". 분류: 일정(비워도 됨), 설명회, 자료, 기타. (예시) 줄은 저장되지 않습니다.', 2]],
+    ['시작일', '끝 날짜', '이름', '예정', '분류', '내용', '링크'].map(function (h) { return [h, 3]; }),
+    [['2027-06-03', 5], ['', 5], ['(예시) 6월 모의평가', 4], ['예정', 5], ['일정', 5], ['평가원 시행', 4], ['', 4]],
+    [['9/20', 5], ['9/23', 5], ['(예시) 수시 원서접수', 4], ['', 5], ['', 5], ['', 4], ['', 4]]
+  ];
+  return buildXlsx([{ name: '입시 일정', widths: [13, 13, 32, 7, 9, 34, 22], head: 4, rows: rows, colStyle: 9 }]);
+}
+
+export { admissionPick, admissionTemplate, xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX };

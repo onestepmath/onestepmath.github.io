@@ -8,7 +8,8 @@
   <title>이음</title>
   <link rel="stylesheet" href="../fonts/fonts.css?v=2">
   <link rel="stylesheet" href="css/eum.css?v=2">
-  <link rel="stylesheet" href="css/board-admin.css?v=1">
+  <link rel="stylesheet" href="css/board-admin.css?v=2">
+  <link rel="stylesheet" href="css/schedule.css?v=1">
 </head>
 <body>
   <div id="demo-banner" class="demo-banner hidden"></div>
@@ -153,6 +154,88 @@
           </div>
         </div>
       </section>
+      <section class="card" id="event-card">
+        <div class="card-head"><h2>일정</h2><button type="button" class="link" id="ev-reload">새로고침</button></div>
+        <div class="seg hidden" id="ev-seg">
+          <button type="button" data-sub="cal">달력</button>
+          <button type="button" data-sub="one">하나 넣기</button>
+          <button type="button" data-sub="bulk">여러 개</button>
+        </div>
+        <div data-panel="cal"><div id="ev-cal"></div></div>
+        <div data-panel="one" class="hidden">
+          <h3 id="ev-title"></h3>
+          <form id="ev-form" novalidate>
+            <div class="two">
+              <label class="field"><span>날짜</span><input type="date" id="ev-date"></label>
+              <label class="field"><span>끝나는 날 (선택)</span><input type="date" id="ev-end"></label>
+            </div>
+            <label class="field"><span>내용</span><input type="text" id="ev-text" autocomplete="off" maxlength="100" placeholder="예: 개학식"></label>
+            <div class="two">
+              <label class="field"><span>대상</span><select id="ev-ban"></select></label>
+              <label class="field"><span>분류</span><select id="ev-cat"><option value="">분류 없음</option><option>학사</option><option>시험</option><option>행사</option><option>기타</option></select></label>
+            </div>
+            <button type="submit" id="ev-add" class="primary wide">넣기</button>
+            <button type="button" id="ev-cancel" class="wide hidden">고치기 취소</button>
+          </form>
+        </div>
+        <div data-panel="bulk" class="hidden">
+          <form id="bk-form" novalidate>
+            <div class="two">
+              <label class="field"><span>대상</span><select id="bk-ban"></select></label>
+              <label class="field"><span>분류</span><select id="bk-cat"><option value="">분류 없음</option><option>학사</option><option>시험</option><option>행사</option><option>기타</option></select></label>
+            </div>
+            <label class="field"><span>학년도 (3월~다음 해 2월)</span><select id="bk-year"></select></label>
+            <label class="field"><span>한 줄에 하나 (100줄까지)</span><textarea id="bk-text" rows="6" maxlength="20000" placeholder="3/2 개학식&#10;5/4~5/8 중간고사"></textarea></label>
+            <p class="muted small">학생 이름은 적지 않습니다.</p>
+            <button type="submit" class="primary wide">미리 보기</button>
+          </form>
+          <p class="small" id="bk-summary" role="status"></p>
+          <div id="bk-list"></div>
+          <button type="button" class="primary wide hidden" id="bk-save"></button>
+        </div>
+      </section>
+      <section class="card" id="adm-card">
+        <div class="card-head"><h2>입시 안내</h2><button type="button" class="link" id="adm-reload">새로고침</button></div>
+        <p class="muted small hidden" id="adm-readonly">읽기만 할 수 있습니다.</p>
+        <div class="seg hidden" id="adm-seg">
+          <button type="button" data-sub="list">목록</button>
+          <button type="button" data-sub="form">올리기</button>
+          <button type="button" data-sub="xlsx">엑셀</button>
+        </div>
+        <div data-panel="list"><div id="adm-list" class="scroll-list"></div></div>
+        <div data-panel="form" class="hidden">
+          <button type="button" class="wide hidden" id="adm-defaults">2028 대입 기본 일정 넣기</button>
+          <h3 id="adm-ftitle"></h3>
+          <form id="adm-form" novalidate>
+            <label class="field"><span>분류</span><select id="adm-cat"><option>일정</option><option>설명회</option><option>자료</option><option>기타</option></select></label>
+            <label class="field"><span>제목</span><input type="text" id="adm-title-in" autocomplete="off" maxlength="60" placeholder="제목을 입력하세요"></label>
+            <label class="field"><span>내용 (안 써도 됩니다)</span><textarea id="adm-text" maxlength="1000" placeholder="학생들에게 알릴 내용"></textarea></label>
+            <p class="muted small">모든 학생에게 보입니다. 학생 이름, 성적, 연락처는 적지 않습니다.</p>
+            <div class="two">
+              <label class="field"><span>날짜 (선택)</span><input type="date" id="adm-date"></label>
+              <label class="field"><span>끝나는 날 (기간)</span><input type="date" id="adm-end"></label>
+            </div>
+            <label class="check-row"><input type="checkbox" id="adm-tent"> 아직 확정 전 (칠판에 '예정' 표시)</label>
+            <label class="field"><span>링크 (안 써도 됩니다)</span><input type="text" id="adm-url" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://"></label>
+            <button type="submit" id="adm-add" class="primary wide">올리기</button>
+            <button type="button" id="adm-cancel" class="wide hidden">고치기 취소</button>
+          </form>
+        </div>
+        <div data-panel="xlsx" class="hidden">
+          <h3>수능 일정 엑셀로 넣기</h3>
+          <p class="muted small">1. 양식을 받아 일정을 옮겨 적고 저장합니다.<br>2. 그 파일을 올려 미리 본 뒤 저장합니다. (300줄까지)</p>
+          <button type="button" class="wide" id="ax-template">엑셀 양식 받기</button>
+          <div id="ax-link"></div>
+          <label class="field" style="margin-top:12px"><span>연도를 안 적은 날짜는</span><select id="ax-year"></select></label>
+          <input type="file" id="ax-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          <button type="button" class="primary wide" id="ax-upload">엑셀 올리기</button>
+          <p class="muted small">모든 학생에게 보입니다. 학생 이름은 적지 않습니다.</p>
+          <p class="small" id="ax-summary" role="status"></p>
+          <div id="ax-list"></div>
+          <button type="button" class="primary wide hidden" id="ax-save"></button>
+        </div>
+        <div class="block"><h3>공식 사이트</h3><div id="adm-sites"></div></div>
+      </section>
       <section class="card hidden" id="roster-card">
         <div class="card-head"><h2>학생 명단 <span id="roster-count" class="pill"></span></h2>
           <label class="ban-pick"><span class="sr">반</span><select id="ro-ban"></select></label></div>
@@ -196,6 +279,6 @@
     </form>
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
-  <script type="module" src="js/eum.js?v=4"></script>
+  <script type="module" src="js/eum.js?v=5"></script>
 </body>
 </html>

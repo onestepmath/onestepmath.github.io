@@ -1,0 +1,43 @@
+/* 이음 일정 · 입시 안내 (교사 · 학생 화면이 함께 씀. 바탕 색 · 모양은 eum.css) */
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.cal-head strong { font-size: 1rem; }
+.cal-head button { width: 44px; min-height: 40px; padding: 0; border: 0; background: none; font-size: 1.4rem; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.cal-grid span { font-size: .7rem; color: var(--text-2); line-height: 18px; }
+.cal-grid button { position: relative; min-width: 0; min-height: 38px; padding: 0 0 7px; border: 0; border-radius: 10px; background: none; font-size: .9rem; }
+.cal-grid .sun { color: #c0563f; }
+.cal-grid button.today { box-shadow: inset 0 0 0 1px #b9895a; font-weight: 700; }
+.cal-grid button.on { background: var(--text); color: #fbf6ee; }
+.cal-grid i { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; gap: 3px; }
+.cal-grid em { width: 4px; height: 4px; border-radius: 50%; background: #b9895a; }
+.cal-grid em.own { background: #d9784f; }
+.cal-grid button.on em { background: #f2b950; }
+.ev-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; margin: 8px 0 2px; font-size: .9rem; font-weight: 700; }
+.ev-title button { min-height: 36px; padding: 2px 12px; border-radius: 999px; font-size: .82rem; }
+.ev-row { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
+.ev-row.past { opacity: .55; }
+.ev-day { flex: none; width: 44px; padding: 3px 0; border-radius: 10px; background: #f3ebdf; color: #6b4a2a; text-align: center; font-weight: 700; font-size: .82rem; line-height: 1.2; }
+.ev-day small { display: block; font-size: .7rem; font-weight: 400; }
+.ev-row.soon .ev-day { background: var(--text); color: #fbf6ee; }
+.ev-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ev-body b { display: block; font-size: .95rem; line-height: 1.35; }
+.ev-body > span { display: block; font-size: .75rem; color: var(--text-2); }
+.ev-body details > summary { justify-content: flex-end; min-height: 36px; font-size: .85rem; }
+.ev-body details > summary::after { content: "관리"; }
+.ev-body details[open] > summary::after { content: "닫기"; }
+.ev-body .row { margin-top: 2px; }
+
+.adm { border-top: 1px solid var(--border); padding: 10px 0; overflow-wrap: anywhere; }
+.adm:first-child { border-top: 0; padding-top: 0; }
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; font-size: .82rem; color: var(--text-2); }
+.tag { padding: 1px 9px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #f1e9dc; color: var(--accent); }
+.tag.dday { background: #d9784f; color: #fff; }
+.adm-title { font-size: 1rem; margin: 0; }
+.adm-text { white-space: pre-wrap; margin: 4px 0 0; font-size: .92rem; }
+.adm-link { display: inline-block; min-height: 40px; padding: 8px 0; font-weight: 700; }
+.past-box > summary { min-height: 44px; font-weight: 700; color: var(--text-2); }
+.past-box > summary::after { content: "열기"; }
+.past-box[open] > summary::after { content: "닫기"; }
+.sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sites a { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fffdf8; color: var(--text); text-decoration: none; }
+.sites a span { font-size: .82rem; color: var(--accent); }

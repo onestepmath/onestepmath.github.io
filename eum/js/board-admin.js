@@ -1,8 +1,8 @@
 // 이음 교사 화면 '전자칠판 공지': 공지·종례 · 영상 · 칠판(디자인 · 시간표 · 미리보기)
 // 원본 학년부앱 Teacher.html 의 같은 화면을 옮긴 것. 권한 확인은 서버(081)에서 다시 합니다.
-import { api, isDemo } from './api.js?v=3';
+import { api, isDemo } from './api.js?v=4';
 import { esc } from '../../js/grade.js';
-import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=1';
+import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const CLASSES = 10;

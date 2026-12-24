@@ -8,7 +8,8 @@
   <title>이음 · 학생</title>
   <link rel="stylesheet" href="../../fonts/fonts.css?v=2">
   <link rel="stylesheet" href="../css/eum.css?v=2">
-  <link rel="stylesheet" href="css/s.css?v=2">
+  <link rel="stylesheet" href="css/s.css?v=3">
+  <link rel="stylesheet" href="../css/schedule.css?v=1">
 </head>
 <body>
   <div id="demo-banner" class="demo-banner hidden"></div>
@@ -43,11 +44,30 @@
         <p id="me-ban" class="muted"></p>
         <a id="go-math" class="btn primary" href="../../index.html">수학 한 걸음 가기</a>
       </section>
+      <div class="menu-row">
+        <button type="button" data-view="schedule"><b>일정</b><span>달력 · D-day</span></button>
+        <button type="button" data-view="admission"><b>입시 안내</b><span>설명회 · 자료</span></button>
+      </div>
       <section class="card hidden" id="closing-card"><h2>종례사항</h2><div id="closing-list"></div></section>
       <section class="card"><h2 id="own-heading">우리 반 공지</h2><div id="own-list"></div></section>
       <section class="card"><h2>전체 공지</h2><div id="common-list"></div></section>
-      <p class="muted small center">일정은 곧 옮겨 옵니다.</p>
+      <section class="card"><h2>다가오는 일정</h2><div id="next-list"></div></section>
       <button type="button" class="wide" id="btn-logout">로그아웃</button>
+    </div>
+
+    <div id="view-schedule" class="hidden">
+      <div class="bar"><button type="button" data-view="home">‹ 처음</button><strong>일정</strong><button type="button" data-reload>새로고침</button></div>
+      <div id="dd-row" class="dd-row"></div>
+      <section class="card"><div id="ev-cal"></div></section>
+    </div>
+
+    <div id="view-admission" class="hidden">
+      <div class="bar"><button type="button" data-view="home">‹ 처음</button><strong>입시 안내</strong><button type="button" data-reload>새로고침</button></div>
+      <section class="card">
+        <div id="adm-list"></div>
+        <details id="past-box" class="past-box hidden"><summary id="past-summary">지난 일정</summary><div id="past-list"></div></details>
+      </section>
+      <section class="card"><h2>공식 사이트</h2><div id="sites"></div></section>
     </div>
   </main>
 
@@ -68,6 +88,6 @@
     <label class="check"><input type="checkbox" id="cs-chk"> <span>읽었고, 동의해요</span></label>
     <div class="row"><button type="button" id="cs-no">동의 안 함</button><button type="button" id="cs-ok" class="primary" disabled>동의하기</button></div>
   </dialog>
-  <script type="module" src="js/s.js?v=2"></script>
+  <script type="module" src="js/s.js?v=3"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // 이음 학생 화면: 로그인 · 처음 가입(반 코드) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
-import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=3';
+import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=4';
 import { easyPinReason, esc } from '../../../js/grade.js';
+import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, SITES } from '../../js/schedule.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const STUDENT_KEY = isDemo ? 'math-quiz-student-demo' : 'math-quiz-student';
@@ -9,6 +10,9 @@ const PIN_KEEP_KEY = PIN_KEY + '-keep';
 const PIN_KEEP_DAYS = 30;
 const NO_CONSENT = '동의하지 않으면 이음을 쓸 수 없어요. 담임 선생님께 말씀해 주세요.';
 let pendingNew = false;
+let who = null;   // 로그인한 학생 { no, name, pin } (일정 · 입시를 다시 읽을 때)
+let cal = { month: '', day: '', events: [], today: '' };
+let seq = 0;      // 로그아웃 뒤 늦게 온 답은 버림
 
 function keptPin() {
   try { const d = JSON.parse(localStorage.getItem(PIN_KEEP_KEY)); if (d?.pin && d.until > Date.now()) return d.pin; } catch { /* 무시 */ }
@@ -23,7 +27,7 @@ function remember(no, name, pin, keep) {
 }
 function show(view) {
   $('loading').classList.add('hidden');
-  for (const v of ['login', 'home']) $('view-' + v).classList.toggle('hidden', v !== view);
+  for (const v of ['login', 'home', 'schedule', 'admission']) $('view-' + v).classList.toggle('hidden', v !== view);
   window.scrollTo(0, 0);
 }
 function resetNew() {
@@ -33,6 +37,7 @@ function resetNew() {
   $('in-pin2').value = ''; $('in-code').value = '';
 }
 function toLogin(msg = '') {
+  clearData();
   resetNew();
   $('in-pin').value = '';
   $('login-error').textContent = msg;
@@ -75,6 +80,54 @@ async function loadNotices(ban) {
   }
 }
 
+// ── 일정 · 입시 안내 ──
+function clearData() {
+  seq++; who = null;
+  cal = { month: '', day: '', events: [], today: '' };
+  for (const id of ['next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
+  $('past-box').classList.add('hidden'); $('past-box').open = false;
+}
+async function loadSchedule() {
+  if (!who) return false;
+  const s = ++seq;
+  const empty = (id, text) => { $(id).innerHTML = `<p class="muted">${esc(text)}</p>`; };
+  try {
+    const res = await api.studentSchedule(who.no, who.name, who.pin);
+    if (s !== seq) return false;
+    cal.events = res.events; cal.today = res.today; cal.month ||= res.today.slice(0, 7);
+    const next = res.events.filter((x) => x.end >= res.today);
+    $('next-list').innerHTML = next.length ? next.slice(0, 3).map((x) => {
+      const [, m, d] = x.date.split('-').map(Number);
+      return `<div class="item"><b>${m}월 ${d}일</b> ${esc(x.text)}${x.end > x.date ? ` (${shortDay(x.end)}까지)` : ''}</div>`;
+    }).join('') : '<p class="muted">다가오는 일정이 없습니다.</p>';
+    $('dd-row').innerHTML = next.slice(0, 3).map((x) => {
+      const n = dayCount(res.today, x.date);
+      return `<div class="dd${n <= 7 ? ' soon' : ''}"><b>${n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : '진행 중'}</b><span>${esc(x.text)}</span></div>`;
+    }).join('');
+    drawCalendar($('ev-cal'), cal);
+    const all = sortAdmissions(res.admissions, res.today);
+    const item = (x) => `<article class="adm">${admissionHtml(x)}</article>`;
+    const now = all.filter((x) => !x.past), past = all.filter((x) => x.past);
+    $('adm-list').innerHTML = now.length ? now.map(item).join('') : '<p class="muted">새 입시 안내가 없습니다.</p>';
+    $('past-list').innerHTML = past.map(item).join('');
+    $('past-summary').textContent = `지난 일정 ${past.length}건`;
+    $('past-box').classList.toggle('hidden', !past.length);
+    return true;
+  } catch (x) {
+    if (s !== seq) return false;
+    if (x.server) { forgetPin(); toLogin('다시 로그인해 주세요.'); return false; }
+    empty('next-list', '일정을 불러오지 못했어요.');
+    if (!cal.today) { empty('ev-cal', '일정을 불러오지 못했어요.'); empty('adm-list', '입시 안내를 불러오지 못했어요.'); }
+    return false;
+  }
+}
+document.addEventListener('click', async (e) => {
+  const v = e.target.closest('button[data-view]'), r = e.target.closest('button[data-reload]');
+  if (v) { show(v.dataset.view); if (v.dataset.view !== 'home') loadSchedule(); }
+  if (r) { r.disabled = true; r.textContent = '불러오는 중'; await loadSchedule(); r.disabled = false; r.textContent = '새로고침'; }
+});
+$('sites').innerHTML = SITES;
+
 // 확인 → (이음 동의를 아직 안 했으면 물어봄) → 첫 화면
 async function enter(no, name, pin) {
   const me = await api.studentHome(no, name, pin);
@@ -84,8 +137,11 @@ async function enter(no, name, pin) {
   }
   $('me-name').textContent = `${me.name} 학생`;
   $('me-ban').textContent = `${me.ban}반`;
+  clearData();
+  who = { no, name, pin };
   show('home');
   loadNotices(me.ban);
+  loadSchedule();
   return true;
 }
 

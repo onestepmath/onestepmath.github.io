@@ -26,6 +26,12 @@ textarea { min-height: 96px; }
 .prev-row span.pre { white-space: pre-line; }
 .prev-row.bad { border-color: #e4a3a3; background: var(--critical-soft); }
 .prev-row.bad span { color: #8f1d1d; }
+.prev-row.dup { opacity: .6; }
+#ax-template, #ax-upload { margin-bottom: 6px; }
+.scroll-list { max-height: 60vh; overflow: auto; }
+.nt-foot .row { margin: 0; flex: none; }
+.check-row { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; font-size: .9rem; }
+.check-row input { width: 20px; height: 20px; min-height: 0; flex: none; accent-color: var(--accent); }
 .tt-line { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .tt-line select, .tt-line input { width: 96px; }
 

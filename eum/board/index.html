@@ -5,19 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>학년 공지</title>
-<link rel="stylesheet" href="board.css?v=1">
+<link rel="stylesheet" href="board.css?v=2">
 </head>
 <body>
 <div id="themeRoot" data-theme=""></div>
   <section id="pick" hidden>
     <h1>학년 공지 안내판</h1>
-    <p>반 번호를 입력하면 전자칠판 안내를 보여 줍니다.</p>
-    <form id="pickForm" novalidate>
-      <input id="banInput" type="number" min="1" step="1" inputmode="numeric" placeholder="반 번호" aria-label="반 번호">
-      <button id="banSubmit" type="submit">열기</button>
-    </form>
+    <p>반을 눌러 주세요. 이 기기가 기억합니다.</p>
+    <div id="pickBans"></div>
     <div id="pickMsg" role="status" aria-live="polite"></div>
   </section>
+<button type="button" id="banChange" hidden></button>
 <div id="stage" hidden>
 <main class="board" id="board" hidden>
   <section class="clock-col" id="clock-col" role="button" tabindex="0" aria-label="수능 시간표 보기">
@@ -88,6 +86,6 @@
     </div>
     <div id="playerStage"></div>
   </div>
-<script type="module" src="board.js?v=1"></script>
+<script type="module" src="board.js?v=2"></script>
 </body>
 </html>

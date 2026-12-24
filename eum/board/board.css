@@ -132,17 +132,11 @@ body[data-focus=on] #tiles-school{grid-column:2;grid-row:1}body[data-focus=on] #
   }
   #pick h1 { font-size: clamp(28px, 4vw, 64px); color: #3a2f25; }
   #pick p { font-size: clamp(16px, 1.8vw, 28px); color: #7a6a58; }
-  #pickForm { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
-  #banInput {
-    width: 180px; height: 56px; padding: 0 16px; font-size: 26px; text-align: center;
-    border: 2px solid #c9b394; border-radius: 10px; background: #ffffff; color: #3a2f25; outline: none;
-  }
-  #banInput:focus { border-color: #8a5a2b; }
-  #banSubmit {
-    height: 56px; padding: 0 28px; font-size: 24px; font-weight: bold;
-    border: 2px solid #c9b394; border-radius: 10px; background: #f1e9dc; color: #3a2f25; cursor: pointer;
-  }
-  #banSubmit:hover { background: #e2d3bd; }
+  #pickBans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; width: min(92vw, 900px); margin: 12px auto; }
+  #pickBans button { font: inherit; font-size: clamp(20px, 2.4vw, 36px); font-weight: 700; color: #3a2f25; background: #f1e9dc; border: 2px solid #e2d3bd; border-radius: 16px; padding: 0.8em 0; cursor: pointer; }
+  #pickBans button:hover, #pickBans button:focus-visible { background: #e2d3bd; }
+  #banChange { position: fixed; left: 8px; bottom: 6px; z-index: 2; font: inherit; font-size: 13px; color: #3a2f25; background: rgba(255,255,255,.7); border: 1px solid rgba(58,47,37,.25); border-radius: 999px; padding: 4px 12px; cursor: pointer; opacity: .6; }
+  #banChange[hidden] { display: none; }
   #pickMsg { min-height: 1.5em; font-size: clamp(16px, 1.6vw, 24px); color: #a8432a; }
 
   /* 영상 */

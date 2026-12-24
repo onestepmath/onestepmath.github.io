@@ -1136,16 +1136,26 @@ document.addEventListener('keydown', function (e) {
   stepBack();
 });
 
-$('pickForm').addEventListener('submit', function (e) {
-  e.preventDefault();
-  var n = parseBanParam($('banInput').value);
-  if (!n) {
-    $('pickMsg').textContent = '1 이상의 반 번호를 숫자로 입력해 주세요.';
-    $('banInput').focus();
-    return;
-  }
-  $('pickMsg').textContent = '';
-  startBoard(n);
+// 반 고르기: 주소는 하나, 고른 반은 이 기기가 기억합니다. 주소에 ?ban= 이 있으면 그 반이 먼저입니다.
+var BAN_KEY = 'eum-board-ban';
+function savedBan() { try { return parseBanParam(localStorage.getItem(BAN_KEY)); } catch (e) { return 0; } }
+function showBanChange(n) {
+  $('banChange').textContent = n + '반 · 반 바꾸기';
+  $('banChange').hidden = false;
+}
+Array.from({ length: 10 }, function (_, i) { return i + 1; }).forEach(function (n) {
+  var b = makeEl('button', '', n + '반');
+  b.type = 'button';
+  b.addEventListener('click', function () {
+    try { localStorage.setItem(BAN_KEY, String(n)); } catch (e) { /* 저장 못 해도 화면은 엽니다 */ }
+    startBoard(n);
+    showBanChange(n);
+  });
+  $('pickBans').appendChild(b);
+});
+$('banChange').addEventListener('click', function () {
+  try { localStorage.removeItem(BAN_KEY); } catch (e) { /* 없어도 됩니다 */ }
+  location.reload();
 });
 window.addEventListener('resize', function () {
   clearTimeout(resizeTimer);
@@ -1165,4 +1175,7 @@ tick();
 setInterval(tick, 200);
 
 var first = parseBanParam(new URLSearchParams(location.search).get('ban'));
-if (first) startBoard(first); else showPick('');
+var saved = first ? 0 : savedBan();
+if (first) startBoard(first);
+else if (saved) { startBoard(saved); showBanChange(saved); }
+else showPick('');

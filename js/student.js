@@ -1802,6 +1802,14 @@ async function showSeries() {
 }
 // 첫 화면 = 단원 목록(줄마다 STEP 1 · 2 · 3 진행 칸) → 단원을 누르면 그 단원의 STEP 3칸 + 회 목록 (2026-12 사용자: 회가 쌓여도 보기 쉽게 좁혀 가기)
 let serUnit = null;   // 보고 있는 단원 (null = 단원 목록)
+// 난이도 계단: 수업 걸음과 STEP이 번갈아 올라감 (★ 평균 순서, 2026-12 사용자)
+const STAIRS = [['한 걸음', 0], ['STEP 1', 1], ['두 걸음', 0], ['STEP 2', 1], ['세 걸음', 0], ['STEP 3', 1]];
+const serStairsHtml = () => `<details class="card diff-stairs"${localStorage.getItem('math-quiz-stairs') === 'off' ? '' : ' open'}>
+  <summary>난이도 계단</summary>
+  <div class="st-bars">${STAIRS.map(([n, self], i) => `<span class="st-bar${self ? ' self' : ''}" style="height:${44 + i * 16}px"><b>${n}</b></span>`).join('')}</div>
+  <p class="st-key small"><span><i></i>수업에서</span><span><i class="self"></i>혼자 풀기</span></p>
+  <p class="small muted">왼쪽부터 차례로 어려워져요. 수업에서 한 걸음을 마치면 STEP 1에 도전해 보세요.</p>
+</details>`;
 function renderSeries() {
   const all = serSets();
   // 과목은 늘 모두(SUBJECTS) 보여 줌, 문제집이 없는 과목은 '준비 중' (2026-12 사용자: 확통부터 만들고 대수 · 미적분Ⅰ도 만들 것)
@@ -1831,7 +1839,7 @@ function renderSeries() {
   const note = `<p class="muted small ser-note">처음 낸 점수로 추천해요(다시 푼 점수는 안 셈). 최근 3회 평균 ${SERIES_PASS}% 이상 + 맞힌 문제를 목표 등급(내 기록에서 고름) 시간 안에 풀면 다음 STEP을 추천해요. 추천만 하고 막지는 않아요.</p>`;
   if (!u) {   // 단원 목록
     $('ser-main').innerHTML = `
-      <div class="card su-list">${units.map((x) => {
+      ${serStairsHtml()}<div class="card su-list">${units.map((x) => {
         const sts = [1, 2, 3].map((k) => x.st[k]).filter(Boolean);
         const allDone = sts.every((st) => !st.left), top = x.st[3]?.pass;
         const tried = sts.reduce((a, st) => a + st.tried.length, 0), n = sts.reduce((a, st) => a + st.list.length, 0);
@@ -1866,6 +1874,7 @@ function renderSeries() {
       <p class="ser-foot muted small">${u.st[3]?.pass ? 'STEP 3까지 통과했어요! 이 단원은 탄탄해요.' : u.rec ? `추천 STEP은 <b>${SERIES[u.rec].name}</b> · 다른 STEP도 언제든 풀 수 있어요` : '모든 회를 풀어 봤어요'}</p>
     </div>${note}`;
 }
+$('ser-main').addEventListener('toggle', (ev) => { if (ev.target.classList.contains('diff-stairs')) localStorage.setItem('math-quiz-stairs', ev.target.open ? 'on' : 'off'); }, true);
 $('ser-main').addEventListener('click', (ev) => {
   const sj = ev.target.closest('[data-ser-pick]');
   if (sj) { serSubj = sj.dataset.serPick; renderSeries(); window.scrollTo(0, 0); return; }

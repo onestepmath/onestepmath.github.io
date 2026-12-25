@@ -2861,3 +2861,14 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
   .topbar #who .who-ani.ring-2 { border-color: #c3cbd4; box-shadow: 0 0 0 1px #7f8a96; }
   .topbar #who .who-ani.ring-3 { border-color: #d0874f; box-shadow: 0 0 0 1px #8c4f24; }
 }
+
+/* 단원 문제집: 난이도 계단 */
+.diff-stairs summary { font-weight: 700; cursor: pointer; }
+.st-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; align-items: end; margin-top: 10px; }
+.st-bar { display: flex; justify-content: center; align-items: flex-start; padding-top: 7px; border-radius: 8px 8px 0 0; background: #eadcc4; color: #3a2f25; }
+.st-bar.self { background: #8a5a2b; color: #fff; }
+.st-bar b { font-size: .74rem; white-space: nowrap; }
+.st-key { display: flex; gap: 14px; margin: 8px 0 2px; }
+.st-key i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 3px; background: #eadcc4; }
+.st-key i.self { background: #8a5a2b; }
+.diff-stairs > p.muted { margin: 2px 0 0; }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="330" viewBox="0 0 360 330">
+<rect x="0" y="0" width="360" height="330" fill="#fff"/>
+<path d="M35.5 382L35.5 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M35.5 382L289.9 382" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M67.3 382L67.3 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M35.5 342L289.9 342" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M99.1 382L99.1 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M35.5 302L289.9 302" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M130.9 382L130.9 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M35.5 262L289.9 262" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M162.7 382L162.7 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M35.5 222L289.9 222" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M194.5 382L194.5 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M35.5 182L289.9 182" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M226.3 382L226.3 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M35.5 142L289.9 142" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M258.1 382L258.1 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M35.5 102L289.9 102" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M289.9 382L289.9 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M35.5 62L289.9 62" fill="none" stroke="#ddd" stroke-width="1.6" stroke-dasharray="6 5"/>
+<path d="M8 222H346M162.7 324V14" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M352 222l-10 -4v8zM162.7 6l-4 10h8z" fill="#222"/>
+<text x="348" y="247" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="174.7" y="22" font-size="27" font-family="serif" font-style="italic">y</text>
+<path d="M35.5 222L99.1 62L162.7 182L226.3 102L289.9 262" fill="none" stroke="#222" stroke-width="2.2"/>
+<circle cx="35.5" cy="222" r="4.5" fill="#222"/>
+<circle cx="289.9" cy="262" r="4.5" fill="#222"/>
+<text x="35.5" y="250" font-size="27" font-family="serif" text-anchor="middle">−4</text>
+<text x="300.9" y="250" font-size="27" font-family="serif" text-anchor="middle">4</text>
+<text x="154.7" y="191" font-size="27" font-family="serif" text-anchor="end">1</text>
+<text x="154.7" y="111" font-size="27" font-family="serif" text-anchor="end">3</text>
+<text x="279.9" y="286" font-size="27" font-family="serif" text-anchor="end">(4, −1)</text>
+<text x="147.7" y="247" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="191.3" y="58" font-size="27" font-family="serif" text-anchor="start" font-style="italic">y = f(x)</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="380" viewBox="0 0 360 380">
+<rect x="0" y="0" width="360" height="380" fill="#fff"/>
+<path d="M8 213.4H346M176 374V12" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M352 213.4l-10 -4v8zM176 6l-4 10h8z" fill="#222"/>
+<text x="348" y="240.4" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="190" y="21" font-size="27" font-family="serif" font-style="italic">y</text>
+<path d="M124.7 213.4L124.7 72.9" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M176 72.9L124.7 72.9" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M253 213.4L253 119.7" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M176 119.7L253 119.7" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M201.7 213.4L201.7 260.3" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M47.7 213.4L47.7 307.1" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M176 260.3L201.7 260.3" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M176 307.1L47.7 307.1" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M47.666666666666664 307.14285714285717L124.66666666666666 72.85714285714289" stroke="#222" stroke-width="2.6" fill="none"/>
+<path d="M124.66666666666666 72.85714285714289L201.66666666666669 260.2857142857143" stroke="#222" stroke-width="2.6" fill="none"/>
+<path d="M201.66666666666669 260.2857142857143L253 119.71428571428572" stroke="#222" stroke-width="2.6" fill="none"/>
+<path d="M253 119.71428571428572L304.3333333333333 213.42857142857144" stroke="#222" stroke-width="2.6" fill="none"/>
+<circle cx="47.7" cy="307.1" r="4.5" fill="#222"/>
+<circle cx="124.7" cy="72.9" r="4.5" fill="#222"/>
+<circle cx="201.7" cy="260.3" r="4.5" fill="#222"/>
+<circle cx="253" cy="119.7" r="4.5" fill="#222"/>
+<circle cx="304.3" cy="213.4" r="4.5" fill="#222"/>
+<text x="47.7" y="203.4" font-size="27" font-family="serif" text-anchor="middle" >−5</text>
+<text x="124.7" y="240.4" font-size="27" font-family="serif" text-anchor="middle" >−2</text>
+<text x="201.7" y="203.4" font-size="27" font-family="serif" text-anchor="middle" >1</text>
+<text x="253" y="240.4" font-size="27" font-family="serif" text-anchor="middle" >3</text>
+<text x="304.3" y="240.4" font-size="27" font-family="serif" text-anchor="middle" >5</text>
+<text x="189" y="80.9" font-size="27" font-family="serif" text-anchor="start" >3</text>
+<text x="166" y="128.7" font-size="27" font-family="serif" text-anchor="end" >2</text>
+<text x="167" y="269.3" font-size="27" font-family="serif" text-anchor="end" >−1</text>
+<text x="185" y="316.1" font-size="27" font-family="serif" text-anchor="start" >−2</text>
+<text x="162" y="238.4" font-size="27" font-family="serif" text-anchor="middle" >O</text>
+</svg>

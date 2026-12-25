@@ -2892,3 +2892,6 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
 .ser-res { margin-top: 8px; }
 .chal-card .ser-res .ser-time.slow { color: #efc593; }
 .chal-card .ser-res .ser-time.fast { color: #b5dcbf; }
+
+/* 없는 STEP 칸은 자리만 남기고 숨김 ('준비 중' 안 보이게) */
+.su-list .su-cell.off { visibility: hidden; }

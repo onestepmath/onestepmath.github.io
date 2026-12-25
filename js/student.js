@@ -1870,7 +1870,7 @@ const serStairsHtml = () => `<details class="card diff-stairs"${localStorage.get
 </details>`;
 function renderSeries() {
   const all = serSets();
-  // 과목은 늘 모두(SUBJECTS) 보여 줌, 문제집이 없는 과목은 '준비 중' (2026-12 사용자: 확통부터 만들고 대수 · 미적분Ⅰ도 만들 것)
+  // 문제집이 없는 과목 · STEP · 유형은 숨김 (2026-12 사용자: '준비 중'이 보이면 미완성 같음)
   const subjects = [...SUBJECTS, ...new Set(all.map(subjOf).filter((x) => !SUBJECTS.includes(x)))];
   if (serSubj && !all.some((x) => subjOf(x) === serSubj)) serSubj = null;
   const units = serSubj ? serUnits() : [];
@@ -1883,9 +1883,7 @@ function renderSeries() {
   if (!all.length) { $('ser-main').innerHTML = '<div class="card"><p class="muted">아직 단원 문제집이 없어요. 선생님이 열면 여기에 보여요.</p></div>'; return; }
   if (!serSubj) {   // 과목 고르기
     const keep = serSubj;
-    const rows = subjects.map((sj) => {
-      const has = all.some((x) => subjOf(x) === sj);
-      if (!has) return `<div class="su-row sj off"><span class="su-name"><b>${esc(sj)}</b><span class="small muted">준비 중</span></span></div>`;
+    const rows = subjects.filter((sj) => all.some((x) => subjOf(x) === sj)).map((sj) => {
       serSubj = sj; const us = serUnits(); serSubj = keep;
       const done = us.filter((x) => [1, 2, 3].every((k) => !x.st[k] || !x.st[k].left)).length, rec = us.find((x) => x.next);
       return `<button type="button" class="su-row sj${done === us.length ? ' done' : ''}" data-ser-pick="${esc(sj)}">
@@ -1919,7 +1917,7 @@ function renderSeries() {
   $('ser-main').innerHTML = `${cont}<div class="card ser-unit">
       ${[1, 2, 3].map((k) => {
         const st = u.st[k], key = `${u.unit}|${k}`, open = serOpen.has(key) && st;
-        if (!st) return `<div class="ser-step off"><div class="ser-head"><span class="ser-name"><b>${SERIES[k].name}</b><span class="muted small">${SERIES[k].stars}</span></span><span class="muted small">준비 중</span></div></div>`;
+        if (!st) return '';
         const line = !st.tried.length ? `${st.list.length}회 · 아직 안 풀었어요`
           : `${st.tried.length} / ${st.list.length}회 · 최근 ${Math.min(3, st.tried.length)}회 ${lastRedo ? '' : '처음 '}점수 <b>${st.avg}%</b>${serTimeText(st)}`;
         const tag = st.pass ? '<span class="ser-tag pass">통과 ✓</span>' : u.rec === k ? '<span class="ser-tag rec">추천</span>' : '';
@@ -2629,8 +2627,7 @@ function renderPracList(focus = null) {
   $('pr-sub').classList.toggle('hidden', !!pracSubj);
   $('pr-foot').classList.toggle('hidden', !!pracSubj);
   if (!pracSubj) {   // 과목 고르기 (단원 문제집과 같게 모든 과목 늘 보임)
-    $('pr-main').innerHTML = `<div class="card su-list">${subjects.map((sj) => {
-      if (!has.has(sj)) return `<div class="su-row sj off"><span class="su-name"><b>${esc(sj)}</b><span class="small muted">준비 중</span></span></div>`;
+    $('pr-main').innerHTML = `<div class="card su-list">${subjects.filter((sj) => has.has(sj)).map((sj) => {
       const tr = pracTree(sj), t = sum(tr.flatMap((x) => x.cats)), nu = tr.filter((x) => x.unit).length;
       return `<button type="button" class="su-row sj" data-pr-subj="${esc(sj)}">
         <span class="su-name"><b>${esc(sj)}</b><span class="small muted">${nu ? `단원 ${nu}개 · ` : ''}${t.n}문제 · 푼 문제 ${t.tried}${t.rec ? ` · <span class="su-rec">추천 유형 ${t.rec}개</span>` : ''}</span></span><span class="ser-ar">›</span></button>`;
@@ -2642,7 +2639,7 @@ function renderPracList(focus = null) {
     const names = [...order, ...tree.map((x) => x.unit).filter((x) => !order.includes(x))];
     $('pr-main').innerHTML = `<div class="card su-list">${names.map((name) => {
       const x = tree.find((y) => y.unit === name);
-      if (!x) return `<div class="su-row off"><span class="su-name"><b>${esc(name)}</b><span class="small muted">준비 중</span></span></div>`;
+      if (!x) return '';
       const t = sum(x.cats);
       return `<button type="button" class="su-row pr-unit${t.rec ? ' has-rec' : ''}" data-pr-unit="${esc(x.unit || '')}">
         <span class="su-name"><b>${esc(x.unit)}</b><span class="small muted">유형 ${x.cats.length}개 · ${t.n}문제${t.rec ? ` · <span class="su-rec">추천 유형 ${t.rec}개</span>` : ''}</span>

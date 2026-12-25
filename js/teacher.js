@@ -1,11 +1,11 @@
-import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=81';
-import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=3';
+import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=83';
+import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=5';
 import { esc, imgHtml, CHOICE_MARKS } from './grade.js';
 import { resizeImage } from './image.js';
 import { drawWorkThumb } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { fracText } from './paper.js?v=29';
-import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=34';
+import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=36';
 
 const $ = (id) => document.getElementById(id);
 const state = { problems: [], sets: [], summary: [], tab: 'home', last: null, groups: [], groupSet: new Map() };
@@ -1129,7 +1129,7 @@ $('form-bulk').addEventListener('submit', async (e) => {
 
 // ---------------- 문제지 ----------------
 
-const SUBJ_SHORT = { '확률과 통계': '확통', '미적분Ⅰ': '미적Ⅰ', '미적분Ⅱ': '미적Ⅱ' };   // 문제지 목록 한 줄에 들어가게
+const SUBJ_SHORT = { '공통수학1': '공수1', '공통수학2': '공수2', '확률과 통계': '확통', '실용 통계': '실통', '미적분Ⅰ': '미적Ⅰ', '미적분Ⅱ': '미적Ⅱ' };   // 문제지 목록 한 줄에 들어가게
 function renderSets() {
   const takers = new Map();
   for (const r of state.summary) { if (!takers.has(r.set_id)) takers.set(r.set_id, new Set()); takers.get(r.set_id).add(r.student_no); }
@@ -2094,6 +2094,8 @@ const DOW = '일월화수목금토';
 const hm = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 const pTime = (p) => `${hm(PERIODS[p - 1][0])}–${hm(PERIODS[p - 1][1])}`;
 const ttShort = (s) => SUBJ_SHORT[s] || s;
+// 시간표 칸 색 번호는 과목 이름마다 고정 (과목이 늘어도 기존 색이 안 바뀌게, css .ttc.s0~s7)
+const TT_COLOR = { '대수': 0, '미적분Ⅰ': 1, '미적분Ⅱ': 2, '확률과 통계': 3, '기하': 4, '실용 통계': 5, '공통수학1': 6, '공통수학2': 7 };
 let tt = null;
 async function loadTT() {
   try { tt = await api.getTimetable(); } catch { tt = tt || []; }
@@ -2152,7 +2154,7 @@ function drawTTGrid() {
     h += `<div class="ttp"><b>${p}</b><small>${hm(PERIODS[p - 1][0])}</small></div>`;
     for (let d = 1; d <= 5; d++) {
       const t = tt.find((x) => x.dow === d && x.period === p);
-      h += t ? `<button type="button" class="ttc s${Math.max(0, SUBJECTS.indexOf(t.subject))}" data-ttc="${d},${p}"><b>${esc(ttShort(t.subject))}</b><span>${esc(t.cls)}</span>${t.room ? `<small>${esc(t.room)}</small>` : ''}</button>`
+      h += t ? `<button type="button" class="ttc s${TT_COLOR[t.subject] ?? 0}" data-ttc="${d},${p}"><b>${esc(ttShort(t.subject))}</b><span>${esc(t.cls)}</span>${t.room ? `<small>${esc(t.room)}</small>` : ''}</button>`
         : `<button type="button" class="ttc e" data-ttc="${d},${p}" aria-label="${DOW[d]}요일 ${p}교시 비어 있음"></button>`;
     }
   }
@@ -2377,10 +2379,13 @@ function mySubj() {   // 관리자이거나 고른 적 없으면 null
 const inMine = (s) => { const m = mySubj(); return !m || !!s.live_on || m.includes(s.subject || '확률과 통계'); };   // 수업 중은 늘 보임
 // 과목 타일 그림: student.js MY_IC와 같은 것 (viewBox 48 × 32)
 const MY_IC = {
+  '공통수학1': '<path d="M5 21H43M10 4V29" stroke-width="1" stroke-opacity=".28"/><path d="M13 6Q26 42 39 6"/><circle cx="18.2" cy="21" r="2.2" fill="currentColor" stroke="none"/><circle cx="33.8" cy="21" r="2.2" fill="currentColor" stroke="none"/>',
+  '공통수학2': '<circle cx="18.5" cy="16" r="11.5"/><circle cx="29.5" cy="16" r="11.5"/><path d="M24 5.9C27.5 8.2 30 11.8 30 16S27.5 23.8 24 26.1C20.5 23.8 18 20.2 18 16S20.5 8.2 24 5.9Z" fill="currentColor" fill-opacity=".16" stroke="none"/>',
   '대수': '<path d="M6 26H42M12 4V28" stroke-width="1" stroke-opacity=".28"/><path d="M12 26L34 4" stroke-width="1" stroke-opacity=".32" stroke-dasharray="2 2.5"/><path d="M6 24.6C14 24 19.5 18.5 24 5"/><path d="M14 29C15.2 21.5 21.5 16.5 40 12.5"/>',
   '미적분Ⅰ': '<path d="M6 27H42M8 5V29" stroke-width="1" stroke-opacity=".28"/><path d="M7 26Q21 0 41 20"/><path d="M8 19.2L31 5.1" stroke-width="1.35" stroke-opacity=".8"/><circle cx="17.5" cy="13.4" r="2.2" fill="currentColor" stroke="none"/>',
   '미적분Ⅱ': '<path d="M5 27H43" stroke-width="1" stroke-opacity=".35"/><path d="M13 27V18C17 11 29 7 35 15V27Z" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M13 18V27M35 15V27" stroke-width="1.1" stroke-opacity=".45"/><path d="M6 23C9 22.5 11 21.5 13 18C17 11 29 7 35 15C37 17.7 39.5 18 42 15.5"/>',
   '확률과 통계': '<path d="M5 27H43" stroke-width="1" stroke-opacity=".35"/><g stroke-width="1.5" fill="currentColor" fill-opacity=".14"><rect x="7.5" y="20" width="5" height="7" rx="1.2"/><rect x="14.5" y="13" width="5" height="14" rx="1.2"/><rect x="21.5" y="6" width="5" height="21" rx="1.2"/><rect x="28.5" y="11" width="5" height="16" rx="1.2"/><rect x="35.5" y="18" width="5" height="9" rx="1.2"/></g>',
+  '실용 통계': '<circle cx="24" cy="16" r="12.5"/><path d="M24 16V3.5A12.5 12.5 0 0 1 36.5 16Z" fill="currentColor" fill-opacity=".16"/><path d="M24 16L15.2 24.8"/>',
   '기하': '<path d="M4 16H44M24 3V29" stroke-width="1" stroke-opacity=".28"/><ellipse cx="24" cy="16" rx="15" ry="10"/><circle cx="12.8" cy="16" r="1.6" fill="currentColor" stroke="none"/><circle cx="35.2" cy="16" r="1.6" fill="currentColor" stroke="none"/><path d="M24 16L39 5M34.7 5.3L39 5L37.5 9"/>',
 };
 function myPickHtml(sel, cancel) {

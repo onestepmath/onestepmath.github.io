@@ -1,6 +1,6 @@
 // 065 폰 리모컨 (2026-12 사용자와 고른 A안): 교실 컴퓨터 교실 화면(present.html)이 올린 지금 장을 1초마다 받아 보여 주고,
 // ◀ ▶를 누르면 칠판이 넘어감(서버 명령 번호). 판서 메모(수업 흐름의 % 줄) · 예제 정답 · 해설은 이 폰에만.
-import { api } from './api.js?v=81';
+import { api } from './api.js?v=83';
 import { esc, CHOICE_MARKS } from './grade.js';
 import { mathText, fracText, problemHtml, expHtml } from './paper.js?v=29';
 import { conceptHtml, lessonSlideHtml } from './concept.js?v=24';
@@ -190,7 +190,7 @@ let obsStu = null, obsGroups = [], obsCls = '', obsSel = new Set(), obsToday = [
 const obsTags = () => { try { const a = JSON.parse(localStorage.getItem(OBS_KEY)); if (Array.isArray(a) && a.length) return a; } catch { /* 기본 */ } return OBS_DEF; };
 const clsOf = (no) => (/^\d{5}$/.test(no) ? `${no[0]}-${Number(no.slice(1, 3))}` : '기타');
 // 068 수업반: 반 칩은 지금 칠판 과목의 수업반 먼저(그 과목 수업반이 없으면 다른 과목 수업반) → 학번 반. 값 'g:id' 또는 '1-2'
-const SHORT = { '확률과 통계': '확통', '미적분Ⅰ': '미적Ⅰ', '미적분Ⅱ': '미적Ⅱ' };
+const SHORT = { '공통수학1': '공수1', '공통수학2': '공수2', '확률과 통계': '확통', '실용 통계': '실통', '미적분Ⅰ': '미적Ⅰ', '미적분Ⅱ': '미적Ⅱ' };
 const inObs = (no, c) => (c.startsWith('g:') ? !!obsGroups.find((g) => 'g:' + g.id === c)?.members.includes(no) : clsOf(no) === c);
 const obsLabel = (no) => { const subj = lastPos?.subj; const g = obsGroups.find((x) => x.members.includes(no) && (!subj || x.subject === subj)) || obsGroups.find((x) => x.members.includes(no)); return g ? g.name : clsOf(no); };
 const nameOf = (no) => obsStu?.find((x) => x.student_no === no)?.student_name || no;

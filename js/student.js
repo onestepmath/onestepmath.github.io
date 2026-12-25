@@ -1,4 +1,4 @@
-import { api, isDemo, demoByUrl } from './api.js?v=81';
+import { api, isDemo, demoByUrl } from './api.js?v=83';
 import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=29';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
@@ -6,7 +6,7 @@ import { earnedBadges, renderBadges } from './badges.js?v=2';
 import { conceptHtml } from './concept.js?v=24';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
-import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=34';
+import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=36';
 
 const $ = (id) => document.getElementById(id);
 // 데모(?demo)는 다른 이름으로 저장 → 실제 로그인 정보와 섞이지 않음
@@ -274,6 +274,26 @@ function heroArt(subject) {
     return h.map((v, i) => `<rect x="${12 + i * 17}" y="${118 - v * 3.6}" width="13" height="${v * 3.6}" rx="3" fill="${i === 4 ? INK : W(.45)}"/>`).join('')
       + `<line x1="4" y1="118" x2="166" y2="118" stroke="${W(.7)}" stroke-width="1.5"/>` + T(6, 22, 'B(n, p)', 13, .85);
   }
+  if (subject === '공통수학1') {
+    // 이차함수의 그래프와 x절편 (이차방정식의 근)
+    const f = (x) => 104 - 0.028 * (x - 88) ** 2;
+    return axis(78, 14) + `<path d="${pathOf(f, 28, 148)}" fill="none" stroke="${INK}" stroke-width="2.5"/>`
+      + [57.5, 118.5].map((x) => `<circle cx="${x}" cy="78" r="4" fill="${INK}"/>`).join('')
+      + T(52, 68, 'α', 14) + T(116, 68, 'β', 14) + T(58, 22, 'ax² + bx + c = 0', 12, .8);
+  }
+  if (subject === '공통수학2') {
+    // 집합의 벤 다이어그램
+    return `<circle cx="66" cy="72" r="44" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="110" cy="72" r="44" fill="none" stroke="${W(.75)}" stroke-width="2"/>`
+      + `<path d="M88 33.9A44 44 0 0 1 88 110.1A44 44 0 0 1 88 33.9Z" fill="${W(.3)}"/>` + T(32, 30, 'A', 15) + T(136, 30, 'B', 15) + T(68, 132, 'A ∩ B', 12, .8);
+  }
+  if (subject === '실용 통계') {
+    // 꺾은선그래프와 원그래프
+    const pts = [[14, 100], [40, 82], [66, 92], [92, 62], [118, 74], [152, 40]];
+    return `<line x1="4" y1="118" x2="166" y2="118" stroke="${W(.6)}" stroke-width="1.5"/>`
+      + `<path d="M${pts.join('L')}" fill="none" stroke="${INK}" stroke-width="2.5"/>`
+      + pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${INK}"/>`).join('')
+      + `<circle cx="46" cy="40" r="28" fill="none" stroke="${W(.75)}" stroke-width="1.6"/><path d="M46 40V12A28 28 0 0 1 74 40Z" fill="${W(.3)}"/><path d="M46 40L26 60" stroke="${W(.75)}" stroke-width="1.6"/>`;
+  }
   if (subject === '기하') {
     // 타원과 두 초점, 벡터
     return `<line x1="4" y1="72" x2="168" y2="72" stroke="${W(.5)}" stroke-width="1.5"/><line x1="86" y1="10" x2="86" y2="128" stroke="${W(.5)}" stroke-width="1.5"/>`
@@ -354,10 +374,13 @@ let homeEdit = false; // 처음 화면 '오늘 할 일' 옆 [내 과목]으로 �
 const pickNow = () => (myPick?.key === myKey() ? myPick.set : new Set([...mySubjects()].filter((x) => SUBJECTS.includes(x))));
 // 과목 타일 그림 (2026-12 제미나이 디자인, viewBox 48 × 32)
 const MY_IC = {
+  '공통수학1': '<path d="M5 21H43M10 4V29" stroke-width="1" stroke-opacity=".28"/><path d="M13 6Q26 42 39 6"/><circle cx="18.2" cy="21" r="2.2" fill="currentColor" stroke="none"/><circle cx="33.8" cy="21" r="2.2" fill="currentColor" stroke="none"/>',
+  '공통수학2': '<circle cx="18.5" cy="16" r="11.5"/><circle cx="29.5" cy="16" r="11.5"/><path d="M24 5.9C27.5 8.2 30 11.8 30 16S27.5 23.8 24 26.1C20.5 23.8 18 20.2 18 16S20.5 8.2 24 5.9Z" fill="currentColor" fill-opacity=".16" stroke="none"/>',
   '대수': '<path d="M6 26H42M12 4V28" stroke-width="1" stroke-opacity=".28"/><path d="M12 26L34 4" stroke-width="1" stroke-opacity=".32" stroke-dasharray="2 2.5"/><path d="M6 24.6C14 24 19.5 18.5 24 5"/><path d="M14 29C15.2 21.5 21.5 16.5 40 12.5"/>',
   '미적분Ⅰ': '<path d="M6 27H42M8 5V29" stroke-width="1" stroke-opacity=".28"/><path d="M7 26Q21 0 41 20"/><path d="M8 19.2L31 5.1" stroke-width="1.35" stroke-opacity=".8"/><circle cx="17.5" cy="13.4" r="2.2" fill="currentColor" stroke="none"/>',
   '미적분Ⅱ': '<path d="M5 27H43" stroke-width="1" stroke-opacity=".35"/><path d="M13 27V18C17 11 29 7 35 15V27Z" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M13 18V27M35 15V27" stroke-width="1.1" stroke-opacity=".45"/><path d="M6 23C9 22.5 11 21.5 13 18C17 11 29 7 35 15C37 17.7 39.5 18 42 15.5"/>',
   '확률과 통계': '<path d="M5 27H43" stroke-width="1" stroke-opacity=".35"/><g stroke-width="1.5" fill="currentColor" fill-opacity=".14"><rect x="7.5" y="20" width="5" height="7" rx="1.2"/><rect x="14.5" y="13" width="5" height="14" rx="1.2"/><rect x="21.5" y="6" width="5" height="21" rx="1.2"/><rect x="28.5" y="11" width="5" height="16" rx="1.2"/><rect x="35.5" y="18" width="5" height="9" rx="1.2"/></g>',
+  '실용 통계': '<circle cx="24" cy="16" r="12.5"/><path d="M24 16V3.5A12.5 12.5 0 0 1 36.5 16Z" fill="currentColor" fill-opacity=".16"/><path d="M24 16L15.2 24.8"/>',
   '기하': '<path d="M4 16H44M24 3V29" stroke-width="1" stroke-opacity=".28"/><ellipse cx="24" cy="16" rx="15" ry="10"/><circle cx="12.8" cy="16" r="1.6" fill="currentColor" stroke="none"/><circle cx="35.2" cy="16" r="1.6" fill="currentColor" stroke="none"/><path d="M24 16L39 5M34.7 5.3L39 5L37.5 9"/>',
 };
 function pickHtml(cancel) {
@@ -2605,7 +2628,7 @@ function renderPracList(focus = null) {
   $('pr-sub').dataset.list = '1';   // 폰: 목록의 설명은 아래(pr-foot)에
   $('pr-sub').classList.toggle('hidden', !!pracSubj);
   $('pr-foot').classList.toggle('hidden', !!pracSubj);
-  if (!pracSubj) {   // 과목 고르기 (단원 문제집과 같게 4과목 늘 보임)
+  if (!pracSubj) {   // 과목 고르기 (단원 문제집과 같게 모든 과목 늘 보임)
     $('pr-main').innerHTML = `<div class="card su-list">${subjects.map((sj) => {
       if (!has.has(sj)) return `<div class="su-row sj off"><span class="su-name"><b>${esc(sj)}</b><span class="small muted">준비 중</span></span></div>`;
       const tr = pracTree(sj), t = sum(tr.flatMap((x) => x.cats)), nu = tr.filter((x) => x.unit).length;

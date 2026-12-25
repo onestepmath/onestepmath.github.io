@@ -2872,3 +2872,9 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
 .st-key i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 3px; background: #eadcc4; }
 .st-key i.self { background: #8a5a2b; }
 .diff-stairs > p.muted { margin: 2px 0 0; }
+
+/* 단원 문제집 · 유형별 연습: 글은 그대로, 줄 위아래 여백만 같게 줄임 (2026-12-25 사용자) */
+.su-list .su-row, .pr-list .pr-row { padding-top: 5px; padding-bottom: 5px; row-gap: 3px; line-height: 1.35; }
+.su-list .su-name { gap: 0; }
+.su-list .su-cell { padding-top: 3px; padding-bottom: 3px; gap: 0; }
+.su-list .su-name .pr-bar { margin: 3px 0 1px; }

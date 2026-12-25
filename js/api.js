@@ -132,6 +132,10 @@ const supabaseApi = {
   async getMySteps(no, name, pin) {
     return unwrap(ok(await (await client()).rpc('get_my_steps', { p_student_no: no, p_student_name: name, p_pin: pin })));
   },
+  // 085 단원 문제집 '다시 도전': 내 STEP 회차 제출마다 점수 · 날짜 · 맞힌 문항 시간
+  async getSeriesRedo(no, name, pin) {
+    return unwrap(ok(await (await client()).rpc('get_series_redo', { p_student_no: no, p_student_name: name, p_pin: pin })));
+  },
   async getTimeStats(no, name, pin) {
     return unwrap(ok(await (await client()).rpc('get_time_stats', { p_student_no: no, p_student_name: name, p_pin: pin })));
   },
@@ -999,6 +1003,16 @@ const demoApi = {
     }
     return delay(out.sort((x, y) => y.at.localeCompare(x.at) || (x.position ?? 0) - (y.position ?? 0)));
   },
+  async getSeriesRedo(no, name, pin) {
+    if ((await this.checkStudent(no, name, pin)).status !== 'ok') throw new Error('아직 등록되지 않은 학생입니다.');
+    const db = load(); no = String(no).trim();
+    const series = new Set(db.sets.filter((s) => s.series_step).map((s) => s.id)), prob = new Map(db.problems.map((p) => [p.id, p]));
+    const fast = demoFastAttempts(db), fastOk = demoFastOk(db), { blended } = demoTimePool(db);
+    return delay({ attempts: db.attempts.filter((a) => a.student_no === no && !a.only_wrong && series.has(a.set_id)).map((a) => ({
+      set_id: a.set_id, at: a.created_at, score: a.score, total: a.total,
+      rows: db.responses.filter((r) => r.attempt_id === a.id && !r.carried && r.is_correct && r.seconds != null && prob.has(r.problem_id)).map((r) => ({
+        my_sec: r.seconds, my_ok: true, fast: fast.has(a.id), guess: r.seconds <= 5 && !fastOk(a.id, r.problem_id), targets: blended(r.problem_id) })) })) });
+  },
   async getSpeedRank(no, name, pin) {
     if ((await this.checkStudent(no, name, pin)).status !== 'ok') throw new Error('아직 등록되지 않은 학생입니다.');
     const { week, list } = demoSpeedRanks(load()), mine = list.filter((x) => x.no === String(no).trim());
@@ -1121,13 +1135,16 @@ const demoApi = {
     const db = load();
     const s = db.sets.find((x) => x.id === setId && x.is_open);
     if (!s) throw new Error('지금은 풀 수 없는 문제지입니다.');
-    if (db.attempts.filter((a) => a.set_id === setId && a.student_no === String(no).trim()).length >= MAX_TRIES) throw new Error('이 문제지는 3번까지만 풀 수 있어요. (처음 1번 + 다시 풀기 2번)');
-    const lastAt = db.attempts.filter((a) => a.set_id === setId && a.student_no === String(no).trim()).map((a) => a.created_at).sort().pop();
+    // 085: 단원 문제집 전체 다시 풀기는 3번 제한 없이, 인정 기록(처음 → RETRY_DAYS일 지난 전체 풀기)에서 RETRY_DAYS일 뒤부터
+    const redo = !!s.series_step && !onlyWrong;
+    if (!redo && db.attempts.filter((a) => a.set_id === setId && a.student_no === String(no).trim()).length >= MAX_TRIES) throw new Error('이 문제지는 3번까지만 풀 수 있어요. (처음 1번 + 다시 풀기 2번)');
+    const mineAt = db.attempts.filter((a) => a.set_id === setId && a.student_no === String(no).trim() && !(redo && a.only_wrong)).map((a) => a.created_at).sort();
+    const lastAt = redo ? mineAt.reduce((rec, t) => (!rec || kstDay(t) >= kstDay(rec) + RETRY_DAYS ? t : rec), null) : mineAt.pop();
     // 수업 중(또는 끝난 지 3시간 안)이면 '3일 기다림' 없음 — SQL submit_attempt 와 같음
     const inClass = !onlyWrong && (s.live_on || (s.live_ended_at && Date.now() - Date.parse(s.live_ended_at) < 3 * 3600e3));
     if (lastAt && !inClass && kstDay(Date.now()) < kstDay(lastAt) + RETRY_DAYS) {
       const d = new Date((kstDay(lastAt) + RETRY_DAYS) * 864e5);
-      throw new Error(`다시 풀기는 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일부터 할 수 있어요. (마지막으로 푼 날부터 ${RETRY_DAYS}일 뒤)`);
+      throw new Error(`다시 풀기는 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일부터 할 수 있어요. (${redo ? '인정된 기록' : '마지막으로 푼 날'}부터 ${RETRY_DAYS}일 뒤)`);
     }
     // 틀린 문제만: 가장 최근 응시에서 맞힌 문제는 답을 옮겨 오고(carried) 나머지만 채점 (SQL submit_attempt 와 같음)
     let prevOk = null;

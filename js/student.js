@@ -1,4 +1,4 @@
-import { api, isDemo, demoByUrl } from './api.js?v=80';
+import { api, isDemo, demoByUrl } from './api.js?v=81';
 import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=29';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
@@ -140,7 +140,7 @@ function logout() {
   localStorage.removeItem(PIN_KEEP_KEY);
   student = null;
   // 다른 학생이 들어올 수 있으니 앞 학생 자료를 비움
-  homeLoaded = false; lastRec = null; lastTime = null; lastSteps = null; lastPrac = null; lastNote = null; lastPicks = 0; setCache = { sets: [], done: new Map(), tasks: [] };
+  homeLoaded = false; lastRec = null; lastTime = null; lastRedo = null; lastSteps = null; lastPrac = null; lastNote = null; lastPicks = 0; setCache = { sets: [], done: new Map(), tasks: [] };
   setWho();
   $('in-pin').value = ''; $('in-pin2').value = '';
   resetNewBox();
@@ -211,7 +211,7 @@ async function loadAll() {
   const notes = await submitLeftovers(sets);
   const [done, tasks, times, steps, prac] = await Promise.all([doneSets(), api.listOpenTasks(student.no, student.name, student.pin).catch(() => []),
     api.getTimeStats(student.no, student.name, student.pin).catch(() => null), api.getMySteps(student.no, student.name, student.pin).catch(() => null),
-    api.getPracticeList(student.no, student.name, student.pin).catch(() => null), loadNote(),
+    api.getPracticeList(student.no, student.name, student.pin).catch(() => null), loadNote(), loadRedo(),
     api.getSpeedRank(student.no, student.name, student.pin).then((r) => { lastRank = r; }).catch(() => { lastRank = null; }),
     api.getMyClassLog(student.no, student.name, student.pin).then((r) => { lastClass = r; }).catch(() => {}),
     api.getMyEvents(student.no, student.name, student.pin).then((r) => { lastEvents = r; }).catch(() => { lastEvents = null; }),
@@ -465,7 +465,7 @@ function renderSetList() {
   }).join('');
 }
 // 문제지 한 줄 (문제지 목록 · 단원 문제집이 같이 씀). title · meta를 주면 그것으로
-function setRowHtml(s, sel, title = null, meta = null) {
+function setRowHtml(s, sel, title = null, meta = null, redo = null) {   // redo: 단원 문제집 '다시 도전' 첫 날
   const { done } = setCache, stateOf = setState;
     const tries = done.get(s.id) || [];
     const left = MAX_TRIES - tries.length;
@@ -474,16 +474,17 @@ function setRowHtml(s, sel, title = null, meta = null) {
     const wait = from > kstDay(Date.now());
     const fromLabel = () => { const d = new Date(from * 864e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}부터`; };
     // 처음엔 [풀기] 하나, 제출한 뒤엔 [풀기][해설]을 가로로 작게 (다시 풀 기회를 다 쓰면 [해설]만)
+    const due = redo != null && redo <= kstDay(Date.now());
     const btn = tries.length === 0
       ? `<button class="primary" data-set="${esc(s.id)}" data-title="${esc(s.title)}">풀기</button>`
-      : `<div class="set-btns">${left > 0
+      : `<div class="set-btns">${due ? `<button class="primary" data-set="${esc(s.id)}" data-title="${esc(s.title)}" data-redo="1">다시 도전</button>` : redo == null && left > 0
           && !wait ? `<button class="primary" data-set="${esc(s.id)}" data-title="${esc(s.title)}">풀기</button>` : ''}
           <button class="soft" data-review="${esc(s.id)}" data-title="${esc(s.title)}">해설</button>${s.challenge_count ? `<button class="soft chal-btn${hwLeft.has(s.id) ? ' left' : ''}" data-chal="${esc(s.id)}" data-title="${esc(s.title)}" title="심화 ${s.challenge_count}문제">${hwLeft.has(s.id) ? '과제 ›' : '다음 ›'}</button>` : ''}</div>`;
     const scores = tries.map((a, k) => `<span class="try-n">${k + 1}회</span> ${a.score}/${a.total}`);
     return `<li class="set-row${tries.length ? ' set-done' : ' set-todo'}${stateOf(s) === 'perfect' ? ' set-perfect' : ''}"><strong class="set-title">${esc(title ?? s.title)}</strong>
         <div class="muted small set-meta">${meta ?? `${sel === 'all' ? `<span class="subject-tag">${esc(subjOf(s))}</span> · ` : ''}${s.problem_count}문항`}</div>
         ${tries.length ? '' : btn}
-        ${tries.length ? `<div class="set-tries"><span class="done-mark">✓ 완료 <span class="done-score">${scores[0]}</span></span>${scores.slice(1).map((x) => `<span class="done-mark more">${x}</span>`).join('')}${stateOf(s) === 'perfect' ? '<span class="perfect-tag">다 맞음</span>' : left > 0 && wait ? `<span class="retry-wait" title="다시 풀기는 마지막으로 푼 날부터 ${RETRY_DAYS}일 뒤부터">다시 풀기 ${fromLabel()}</span>` : ''}${(() => { const l = tries[tries.length - 1]; const p = l.total ? Math.round(100 * l.score / l.total) : 0; return `<span class="try-bar" title="가장 최근 ${p}%"><i style="width:${p}%"></i></span>`; })()}</div>${btn}` : ''}</li>`;
+        ${tries.length ? `<div class="set-tries"><span class="done-mark">✓ 완료 <span class="done-score">${scores[0]}</span></span>${scores.slice(1).map((x) => `<span class="done-mark more">${x}</span>`).join('')}${stateOf(s) === 'perfect' ? '<span class="perfect-tag">다 맞음</span>' : ''}${redo != null ? (due ? '' : `<span class="retry-wait">${mdLabel(redo)}부터 다시 도전</span>`) : stateOf(s) !== 'perfect' && left > 0 && wait ? `<span class="retry-wait" title="다시 풀기는 마지막으로 푼 날부터 ${RETRY_DAYS}일 뒤부터">다시 풀기 ${fromLabel()}</span>` : ''}${(() => { const l = tries[tries.length - 1]; const p = l.total ? Math.round(100 * l.score / l.total) : 0; return `<span class="try-bar" title="가장 최근 ${p}%"><i style="width:${p}%"></i></span>`; })()}</div>${btn}` : ''}</li>`;
 }
 $('f-subject').addEventListener('change', (ev) => {
   if (ev.target.value !== 'mine') { listMine = false; localStorage.setItem(SUBJECT_KEY, ev.target.value); }
@@ -516,7 +517,8 @@ async function onSetClick(ev) {
     problems.forEach((p, i) => { p.label = labelOf(p, i); });   // 일부만 풀어도 원래 번호가 보이게
     let onlyWrong = false, resume = null;
     // 풀던 답이 저장돼 있으면 이어서 풀지 묻기
-    const draft = loadDraft(b.dataset.set);
+    let draft = loadDraft(b.dataset.set);
+    if (draft?.onlyWrong && b.dataset.redo) { clearDraft(b.dataset.set); draft = null; }
     const byId = new Map(problems.map((p) => [p.id, p]));
     if (draft && draft.pids.every((id) => byId.has(id))) {
       const n = Object.values(draft.answers || {}).filter((v) => String(v ?? '').trim() !== '').length;
@@ -525,7 +527,7 @@ async function onSetClick(ev) {
       } else clearDraft(b.dataset.set);
     } else if (draft) clearDraft(b.dataset.set);
     // 이미 푼 문제지: 틀린 문제만 / 전체 다시 고르기
-    if (!resume && b.closest('li.set-done')) {
+    if (!resume && !b.dataset.redo && b.closest('li.set-done')) {
       const rv = await api.getReview(b.dataset.set, student.no, student.name, student.pin);
       const wrong = new Set(rv.results.filter((r) => !r.is_correct).map((r) => r.problem_id));
       const pick = await askRetry(b.dataset.title, wrong.size, problems.length);
@@ -1514,7 +1516,7 @@ function renderResult(res, review = false) {
   if (cn) $('result-chal').innerHTML = `<div class="chal-in"><div><b>${stairsHtml(1)} 한 걸음 끝!</b><div class="muted small">${review ? '두 걸음 · 세 걸음(심화 ' + cn + '문제)은 언제든 풀 수 있어요'
       : low ? '먼저 아래에서 틀린 문제 해설을 읽고 두 걸음으로 가요' : '다 풀었어요! 두 걸음 · 세 걸음(심화 ' + cn + '문제)에 도전해 볼까요?'}</div></div>
     <button type="button" class="${low ? 'soft' : 'primary'}" data-chal-go="${esc(current.set.id)}">두 걸음 ›</button></div>`;
-  renderResultNext(current.set.id);
+  (review ? renderResultNext : freshResultNext)(current.set.id);
   const cats = new Map();
   for (const r of res.results) {
     const c = cats.get(r.category) || { ok: 0, n: 0 };
@@ -1763,20 +1765,53 @@ function renderHome() {
 // 잠그지 않고 추천만: 최근 3회(적으면 다) 처음 점수 평균 SERIES_PASS% 이상 + 맞힌 문제 시간이 목표 등급 안(×1.05 미만, 시간 자료 2개 미만이면 통과로 봄) → 다음 걸음
 let serSubj = null, serOpen = new Set();   // 펼친 '단원|걸음'
 const serSets = () => setCache.sets.filter((s) => s.series_step && !s.live_on);
+// '3일 뒤 다시 도전' (085, 2026-12 사용자): 회마다 인정 기록 = 처음 제출, 거기서 한국 날짜로 RETRY_DAYS일 지난 전체 다시 풀기가 있으면 그것으로 바뀜(낮아져도)
+// 서버 함수가 아직 없으면 null → 예전처럼 처음 기록만 씀 (다시 도전 단추도 없음)
+let lastRedo = null;   // 문제지 id → { at, score, total, rows }
+async function loadRedo() {
+  try {
+    const m = new Map();
+    for (const a of [...(await api.getSeriesRedo(student.no, student.name, student.pin)).attempts].sort((x, y) => Date.parse(x.at) - Date.parse(y.at))) {
+      const cur = m.get(a.set_id);
+      if (!cur || kstDay(a.at) >= kstDay(cur.at) + RETRY_DAYS) m.set(a.set_id, a);
+    }
+    lastRedo = m;
+  } catch { lastRedo = null; }
+}
+const mdLabel = (day) => { const d = new Date(day * 864e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
 // 한 단원 · 한 걸음의 상태
 function serStep(list) {
   const tried = list.filter((s) => (setCache.done.get(s.id) || []).length);
-  const first = (s) => { const a = setCache.done.get(s.id)[0]; return a.total ? (100 * a.score) / a.total : 0; };
+  const first = (s) => { const a = lastRedo?.get(s.id) || setCache.done.get(s.id)[0]; return a.total ? (100 * a.score) / a.total : 0; };
   const last3 = tried.slice(-3);
   const avg = last3.length ? Math.round(last3.reduce((a, s) => a + first(s), 0) / last3.length) : null;
-  const ids = new Set(last3.map((s) => s.id)), gi = targetGrade - 1;
-  const rs = (lastTime || []).filter((r) => ids.has(r.set_id) && !r.fast && !r.guess && r.my_ok && r.my_sec > 5)
+  const gi = targetGrade - 1;
+  const rs = last3.flatMap((s) => lastRedo?.get(s.id)?.rows || (lastTime || []).filter((r) => r.set_id === s.id))
+    .filter((r) => !r.fast && !r.guess && r.my_ok && r.my_sec > 5)
     .map((r) => timeRatio(r.my_sec, (r.targets || [])[gi] ?? null));
   const tix = rs.length >= 2 ? idxOf(rs) : null;
   const need = Math.min(3, list.length);
   const pass = tried.length >= need && avg >= SERIES_PASS && (tix == null || !isSlow(tix));
-  return { list, tried, avg, tix, need, pass, left: list.length - tried.length };
+  // 회를 다 풀고 통과 못 함 → 판정에 쓰는 최근 3회를 회마다 다시 도전 (값 = 도전할 수 있는 첫 날)
+  const redo = new Map(lastRedo && !pass && tried.length === list.length
+    ? last3.map((s) => [s.id, kstDay(lastRedo.get(s.id)?.at ?? setCache.done.get(s.id)[0].created_at) + RETRY_DAYS]) : []);
+  return { list, tried, avg, tix, tn: rs.length, need, pass, redo, left: list.length - tried.length };
 }
+// STEP의 시간 값은 맞힌 문제 SER_TIME_MIN개부터 보여 줌 (통과 판정은 위 2개 그대로)
+const SER_TIME_MIN = 5;
+const serTimed = (st) => st.tn >= SER_TIME_MIN;
+// 단원 목록 STEP 칸: [큰 값, 색, 작은 아랫줄]
+function serCell(st) {
+  if (!st) return ['–', 'muted', ''];
+  const cnt = `${st.tried.length}/${st.list.length}회`, ok = serTimed(st) && !isSlow(st.tix);
+  if (st.pass) return ['✓ 통과', 'pass', ok ? '시간 달성' : cnt];
+  if (st.tried.length && st.avg < SERIES_PASS) return [`정답 ${st.avg}%`, '', cnt];
+  if (st.tried.length && serTimed(st)) return ok ? ['시간 달성', 'pass', cnt] : [`시간 ${fmtX(st.tix)}`, 'slow', cnt];
+  return [cnt, '', ''];
+}
+// STEP 줄 · 결과 화면의 ' · 맞힌 문제 시간 ×1.4 느림'
+const serTimeText = (st) => (!serTimed(st) ? '' : isSlow(st.tix)
+  ? ` · <span class="ser-time slow">맞힌 문제 시간 ${fmtX(st.tix)} ${speedWord(st.tix)}</span>` : ' · <span class="ser-time fast">시간 달성</span>');
 function serUnits() {
   const units = new Map();
   for (const s of serSets().filter((x) => subjOf(x) === serSubj).sort(setSort)) {
@@ -1837,22 +1872,25 @@ function renderSeries() {
     return;
   }
   const note = `<p class="muted small ser-note">처음 낸 점수로 추천해요(다시 푼 점수는 안 셈). 최근 3회 평균 ${SERIES_PASS}% 이상 + 맞힌 문제를 목표 등급(내 기록에서 고름) 시간 안에 풀면 다음 STEP을 추천해요. 추천만 하고 막지는 않아요.</p>`;
+  const noteNow = !lastRedo ? note : `<p class="muted small ser-note">처음 낸 기록으로 보고, ${RETRY_DAYS}일 지나 전체를 다시 풀면 새 점수 · 시간으로 바뀌어요(틀린 문제만 풀기는 안 셈). 최근 3회 평균 ${SERIES_PASS}% 이상 + 맞힌 문제를 목표 등급(내 기록에서 고름) 시간 안에 풀면 다음 STEP을 추천해요. 추천만 하고 막지는 않아요.</p>`;
   if (!u) {   // 단원 목록
+    const timeSeen = units.some((x) => [1, 2, 3].some((k) => serCell(x.st[k]).some((t) => t.startsWith('시간'))));
     $('ser-main').innerHTML = `
       ${serStairsHtml()}<div class="card su-list">${units.map((x) => {
         const sts = [1, 2, 3].map((k) => x.st[k]).filter(Boolean);
         const allDone = sts.every((st) => !st.left), top = x.st[3]?.pass;
         const tried = sts.reduce((a, st) => a + st.tried.length, 0), n = sts.reduce((a, st) => a + st.list.length, 0);
         const cell = (k) => { const st = x.st[k];
-          const v = !st ? '<span class="su-v muted">–</span>' : st.pass ? '<span class="su-v pass">✓ 통과</span>' : x.rec === k ? `<span class="su-v rec">추천</span>` : `<span class="su-v">${st.tried.length}/${st.list.length}회</span>`;
-          return `<span class="su-cell${!st ? ' off' : ''}"><small>${SERIES[k].name}</small>${v}</span>`; };
+          const [v, cls, sub] = serCell(st), rec = st && !st.pass && x.rec === k;
+          return `<span class="su-cell${!st ? ' off' : ''}${rec ? ' rec' : ''}"><small>${SERIES[k].name}${rec ? ' 추천' : ''}</small><span class="su-v ${cls}">${v}</span><small class="su-sub${sub === '시간 달성' ? ' pass' : ''}">${sub || '&nbsp;'}</small></span>`; };
         return `<button type="button" class="su-row${allDone || top ? ' done' : ''}${x.rec && !allDone ? ' has-rec' : ''}" data-ser-unit="${esc(x.unit)}">
           <span class="su-name"><b>${esc(x.unit)}</b><span class="small muted">${allDone ? '<span class="good">다 풀었어요 ✓</span>' : top ? '<span class="good">STEP 3 통과 ✓</span>' : tried ? `${tried} / ${n}회 풀어 봄` : `${n}회 · 아직 안 풀었어요`}</span></span>
           <span class="su-cells">${[1, 2, 3].map(cell).join('')}</span><span class="ser-ar">›</span></button>`; }).join('')}</div>
-      ${note}`;
+      ${timeSeen ? `<p class="small ser-key">시간 ×1.4 = 내 목표 등급(${targetGrade}등급) 시간보다 1.4배 걸려요</p>` : ''}${noteNow}`;
     return;
   }
-  if (u.rec && ![1, 2, 3].some((k) => serOpen.has(`${u.unit}|${k}`))) serOpen.add(`${u.unit}|${u.rec}`);
+  const again = [1, 2, 3].find((k) => u.st[k]?.redo.size), openK = u.rec ?? again;
+  if (openK && ![1, 2, 3].some((k) => serOpen.has(`${u.unit}|${k}`))) serOpen.add(`${u.unit}|${openK}`);
   const cont = u.next ? `<div class="card chal-card ser-cont"><div class="chal-in"><div><span class="muted small">이어서 풀기${u.st[u.rec]?.tried.length ? '' : ' · 추천'}</span><div><b>${esc(serName(u.next))}</b> <span class="muted small">${u.next.problem_count}문항</span></div></div>
       <button type="button" class="primary" data-set="${esc(u.next.id)}" data-title="${esc(u.next.title)}">풀기 ›</button></div></div>` : '';
   $('ser-main').innerHTML = `${cont}<div class="card ser-unit">
@@ -1860,19 +1898,20 @@ function renderSeries() {
         const st = u.st[k], key = `${u.unit}|${k}`, open = serOpen.has(key) && st;
         if (!st) return `<div class="ser-step off"><div class="ser-head"><span class="ser-name"><b>${SERIES[k].name}</b><span class="muted small">${SERIES[k].stars}</span></span><span class="muted small">준비 중</span></div></div>`;
         const line = !st.tried.length ? `${st.list.length}회 · 아직 안 풀었어요`
-          : `${st.tried.length} / ${st.list.length}회 · 최근 ${Math.min(3, st.tried.length)}회 처음 점수 <b>${st.avg}%</b>${st.tix != null ? ` · 시간 ${fmtX(st.tix)}` : ''}`;
+          : `${st.tried.length} / ${st.list.length}회 · 최근 ${Math.min(3, st.tried.length)}회 ${lastRedo ? '' : '처음 '}점수 <b>${st.avg}%</b>${serTimeText(st)}`;
         const tag = st.pass ? '<span class="ser-tag pass">통과 ✓</span>' : u.rec === k ? '<span class="ser-tag rec">추천</span>' : '';
         const why = st.pass || !st.tried.length || st.tried.length < st.need ? ''
-          : st.avg < SERIES_PASS ? `처음 점수 평균 ${SERIES_PASS}%가 되면 다음 STEP을 추천해요` : `맞힌 문제를 ${targetGrade}등급 목표 시간 안에 풀면 다음 STEP을 추천해요`;
+          : (st.avg < SERIES_PASS ? `${lastRedo ? '' : '처음 '}점수 평균 ${SERIES_PASS}%가 되면 다음 STEP을 추천해요` : `맞힌 문제를 ${targetGrade}등급 목표 시간 안에 풀면 다음 STEP을 추천해요`)
+            + (st.redo.size ? ` · ${RETRY_DAYS}일 지난 회부터 다시 도전해요` : '');
         return `<div class="ser-step${open ? ' open' : ''}${u.rec === k ? ' is-rec' : ''}">
           <button type="button" class="ser-head" data-ser-key="${esc(key)}" aria-expanded="${!!open}">
             <span class="ser-name"><b>${SERIES[k].name}</b><span class="muted small">${SERIES[k].stars}${k === 1 ? ' · 유형 차례대로' : ' · 유형 섞음'}</span>${tag}</span><span class="ser-ar">›</span>
             <span class="ser-line small muted">${line}</span></button>
-          ${open ? `${why ? `<p class="ser-why small">${why}</p>` : ''}<ul class="list ser-sets">${st.list.map((s) => setRowHtml(s, null, s.series_no ? `${s.series_no}회` : s.title, `${s.problem_count}문항`)).join('')}</ul>` : ''}
+          ${open ? `${why ? `<p class="ser-why small">${why}</p>` : ''}<ul class="list ser-sets">${st.list.map((s) => setRowHtml(s, null, s.series_no ? `${s.series_no}회` : s.title, `${s.problem_count}문항`, st.redo.get(s.id) ?? null)).join('')}</ul>` : ''}
         </div>`;
       }).join('')}
-      <p class="ser-foot muted small">${u.st[3]?.pass ? 'STEP 3까지 통과했어요! 이 단원은 탄탄해요.' : u.rec ? `추천 STEP은 <b>${SERIES[u.rec].name}</b> · 다른 STEP도 언제든 풀 수 있어요` : '모든 회를 풀어 봤어요'}</p>
-    </div>${note}`;
+      <p class="ser-foot muted small">${u.st[3]?.pass ? 'STEP 3까지 통과했어요! 이 단원은 탄탄해요.' : u.rec ? `추천 STEP은 <b>${SERIES[u.rec].name}</b> · 다른 STEP도 언제든 풀 수 있어요` : again ? `${RETRY_DAYS}일 지난 회부터 다시 도전할 수 있어요` : '모든 회를 풀어 봤어요'}</p>
+    </div>${noteNow}`;
 }
 $('ser-main').addEventListener('toggle', (ev) => { if (ev.target.classList.contains('diff-stairs')) localStorage.setItem('math-quiz-stairs', ev.target.open ? 'on' : 'off'); }, true);
 $('ser-main').addEventListener('click', (ev) => {
@@ -1896,20 +1935,34 @@ function serNextOf(setId) {
   const n = cur.find((x) => (x.series_no || 0) > (s.series_no || 0) && untried(x)) || cur.find(untried);
   if (n) return { s, next: n };
   const st = serStep(cur);   // 이 STEP을 다 풀었음 (방금 낸 것 포함, setCache.done에 들어 있음)
-  for (let k = s.series_step + 1; k <= 3; k++) { const x = same(k).find(untried); if (x) return { s, next: x, stepUp: true, pass: st.pass, avg: st.avg }; }
+  for (let k = s.series_step + 1; k <= 3; k++) { const x = same(k).find(untried); if (x) return { s, next: x, stepUp: true, pass: st.pass, avg: st.avg, redo: st.redo.size > 0 }; }
   return { s, next: null };
 }
 const serName = (x) => `${SERIES[x.series_step].name}${x.series_no ? ` · ${x.series_no}회` : ''}`;
-function renderResultNext(setId) {
+// 방금 낸 뒤: 시간 기록을 새로 받아(이번 회까지 넣어) 이 STEP의 값 한 줄과 함께 다시 그림
+async function freshResultNext(setId) {
+  renderResultNext(setId);
+  if (!serNextOf(setId)) return;
+  const times = await api.getTimeStats(student.no, student.name, student.pin).catch(() => null);
+  if (times) lastTime = times;
+  await loadRedo();
+  const r = current?.set.id === setId ? serNextOf(setId) : null;
+  if (!r) return;
+  const st = serStep(serSets().filter((x) => subjOf(x) === subjOf(r.s) && x.series_unit === r.s.series_unit && x.series_step === r.s.series_step).sort(setSort));
+  if (st.avg != null) renderResultNext(setId, `<div class="small ser-res">이 STEP ${lastRedo ? '' : '처음 '}점수 평균 <b>${st.avg}%</b>${times ? serTimeText(st) : ''}</div>`);
+}
+function renderResultNext(setId, stepLine = '') {
   const r = serNextOf(setId), box = $('result-next');
   box.classList.toggle('hidden', !r);
   if (!r) return;
   box.innerHTML = r.next
     ? `<div class="chal-in"><div><b>${esc(serName(r.s))} 끝!</b><div class="muted small">${!r.stepUp ? `이어서 <b>${esc(serName(r.next))}</b>를 풀어요` : r.pass ? `${SERIES[r.s.series_step].name} 통과! 다음은 <b>${esc(serName(r.next))}</b>`
+        : r.redo ? `아직 통과 전이에요 · 회마다 ${RETRY_DAYS}일 뒤 다시 도전할 수 있어요 · 다음은 <b>${esc(serName(r.next))}</b>`
         : `이 STEP의 회를 다 풀었어요 · 처음 점수 평균 ${r.avg}%라 틀린 문제를 다시 풀어 봐도 좋아요 · 다음은 <b>${esc(serName(r.next))}</b>`}</div></div>
       <button type="button" class="${r.stepUp && !r.pass ? 'soft' : 'primary'}" data-set="${esc(r.next.id)}" data-title="${esc(r.next.title)}">다음 회 이어서 풀기 ›</button></div>`
     : `<div class="chal-in"><div><b>${esc(serName(r.s))} 끝!</b><div class="muted small">${esc(r.s.series_unit)}의 회를 모두 풀어 봤어요</div></div>
       <button type="button" class="primary" data-ser-unit-go="${esc(r.s.series_unit)}" data-sj="${esc(subjOf(r.s))}">단원 화면 ›</button></div>`;
+  box.insertAdjacentHTML('beforeend', stepLine);   // 단추 줄 아래 한 줄 전체 폭
 }
 $('result-next').addEventListener('click', (ev) => {
   const g = ev.target.closest('[data-ser-unit-go]');

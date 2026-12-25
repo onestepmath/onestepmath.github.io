@@ -2878,3 +2878,17 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
 .su-list .su-name { gap: 0; }
 .su-list .su-cell { padding-top: 3px; padding-bottom: 3px; gap: 0; }
 .su-list .su-name .pr-bar { margin: 3px 0 1px; }
+/* 단원 문제집 STEP 칸: 이름 · 값 · 아랫줄 (추천 = 갈색 테두리, 느림 = 갈색, 달성 · 통과 = 초록) */
+.su-list .su-cell { border: 1.5px solid transparent; min-width: 0; line-height: 1.35; }
+.su-list .su-cell.rec { border-color: #8a5a2b; }
+.su-cell.rec small:first-child { color: #8a5a2b; font-weight: 600; }
+.su-cell small, .su-v { white-space: nowrap; }
+.su-v.slow { color: #8a5a2b; }
+.su-cell small.su-sub.pass { color: #2f6b42; }
+.ser-time { white-space: nowrap; }
+.ser-time.slow { color: #8a5a2b; }
+.ser-time.fast { color: #2f6b42; }
+.ser-key { margin: -6px 4px 8px; color: #8a5a2b; }
+.ser-res { margin-top: 8px; }
+.chal-card .ser-res .ser-time.slow { color: #efc593; }
+.chal-card .ser-res .ser-time.fast { color: #b5dcbf; }

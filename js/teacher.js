@@ -1,4 +1,4 @@
-import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=80';
+import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=81';
 import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=3';
 import { esc, imgHtml, CHOICE_MARKS } from './grade.js';
 import { resizeImage } from './image.js';

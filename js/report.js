@@ -1,5 +1,5 @@
 // 세특 참고용 학생별 활동 요약 (CSV). 화면 · DB 없이 계산만 함 — 학생 이름은 받지도 쓰지도 않고 학번만
-import { classPoints, kstDay, unitOf, timeEst, UNIT_TYPES } from './config.js?v=33';
+import { classPoints, kstDay, unitOf, timeEst, UNIT_TYPES } from './config.js?v=34';
 
 export const ACTIVITY_HEAD = [
   '학번', '반', '수업반', '열심히 한 점',

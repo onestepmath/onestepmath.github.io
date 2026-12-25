@@ -1,11 +1,11 @@
 import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=80';
-import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=1';
+import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=2';
 import { esc, imgHtml, CHOICE_MARKS } from './grade.js';
 import { resizeImage } from './image.js';
 import { drawWorkThumb } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { fracText } from './paper.js?v=29';
-import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=32';
+import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=33';
 
 const $ = (id) => document.getElementById(id);
 const state = { problems: [], sets: [], summary: [], tab: 'home', last: null, groups: [], groupSet: new Map() };

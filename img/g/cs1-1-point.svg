@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="230" viewBox="0 0 360 230">
+<path d="M16 180H338M272 220V18" stroke="#777" stroke-width="1.5" fill="none"/>
+<path d="M346 180l-11 -5v10zM272 10l-5 11h10z" fill="#777"/>
+<text x="346.0" y="208.0" font-size="27" font-family="serif" font-style="italic" text-anchor="middle">x</text><text x="260.0" y="30.0" font-size="27" font-family="serif" font-style="italic" text-anchor="end">y</text>
+<path d="M44 180V85H272" stroke="#666" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+<path d="M272.0 180.0L44.0 85.0" stroke="#222" stroke-width="2.4" fill="none" /><circle cx="44.0" cy="85.0" r="4.5" fill="#222"/>
+<path d="M306.0 180.0A34 34 0 0 0 240.6 166.9" stroke="#222" stroke-width="2" fill="none"/>
+<text x="302.0" y="146.0" font-size="27" font-family="serif" font-style="italic">θ</text>
+<text x="28.0" y="71.0" font-size="27" font-family="serif" >P(−12, 5)</text>
+<text x="44.0" y="210.0" font-size="27" font-family="serif" text-anchor="middle">−12</text><text x="284.0" y="94.0" font-size="27" font-family="serif" >5</text><text x="280.0" y="210.0" font-size="27" font-family="serif" >O</text>
+</svg>

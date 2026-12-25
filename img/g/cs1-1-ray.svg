@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260">
+<path d="M16 210H338M130 250V18" stroke="#777" stroke-width="1.5" fill="none"/>
+<path d="M346 210l-11 -5v10zM130 10l-5 11h10z" fill="#777"/>
+<text x="346.0" y="238.0" font-size="27" font-family="serif" font-style="italic" text-anchor="middle">x</text><text x="118.0" y="30.0" font-size="27" font-family="serif" font-style="italic" text-anchor="end">y</text>
+<path d="M130.0 210.0L252.1 64.5" stroke="#222" stroke-width="2.4" fill="none" /><circle cx="232.8" cy="87.4" r="4.5" fill="#222"/>
+<path d="M176.0 210.0A46 46 0 0 0 159.6 174.8" stroke="#222" stroke-width="2" fill="none"/>
+<text x="186.0" y="195.0" font-size="27" font-family="serif" >50°</text><text x="246.8" y="101.4" font-size="27" font-family="serif" >P</text>
+<text x="116.0" y="240.0" font-size="27" font-family="serif" text-anchor="end">O</text>
+</svg>

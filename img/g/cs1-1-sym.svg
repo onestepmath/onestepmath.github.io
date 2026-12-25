@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="270" viewBox="0 0 360 270">
+<path d="M16 200H338M180 222V18" stroke="#777" stroke-width="1.5" fill="none"/>
+<path d="M346 200l-11 -5v10zM180 10l-5 11h10z" fill="#777"/>
+<text x="346.0" y="228.0" font-size="27" font-family="serif" font-style="italic" text-anchor="middle">x</text><text x="168.0" y="30.0" font-size="27" font-family="serif" font-style="italic" text-anchor="end">y</text>
+<path d="M180.0 200.0L286.5 125.4" stroke="#222" stroke-width="2.4" fill="none" /><path d="M180.0 200.0L73.5 125.4" stroke="#222" stroke-width="2.4" fill="none" />
+<path d="M250.0 200.0A70 70 0 0 0 237.3 159.8" stroke="#222" stroke-width="2" fill="none"/><path d="M216.0 200.0A36 36 0 0 0 150.5 179.4" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<text x="258.0" y="184.0" font-size="27" font-family="serif" font-style="italic">θ</text><text x="174.0" y="148.0" font-size="27" font-family="serif" text-anchor="end" fill="#c0392b" font-style="italic">4θ</text>
+<text x="286.5" y="111.4" font-size="27" font-family="serif" text-anchor="middle">θ의 동경</text><text x="73.5" y="111.4" font-size="27" font-family="serif" text-anchor="middle">4θ의 동경</text>
+<text x="170.0" y="230.0" font-size="27" font-family="serif" text-anchor="end">O</text><text x="180.0" y="262.0" font-size="27" font-family="serif" text-anchor="middle" fill="#555">(대칭인 모양의 한 예)</text>
+</svg>

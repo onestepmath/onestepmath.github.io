@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="335" viewBox="0 0 360 335">
+<rect x="0" y="0" width="360" height="335" fill="#fff"/>
+<path d="M30 165L281.1 20A290 290 0 0 1 281.1 310Z" fill="#dbe4f3" stroke="#222" stroke-width="2.2"/>
+<circle cx="223.3" cy="165" r="96.7" fill="#fff" stroke="#222" stroke-width="2.2"/>
+<text x="16" y="174" font-size="27" font-family="serif" text-anchor="middle" >O</text><text x="289.1" y="18" font-size="27" font-family="serif" text-anchor="start" >A</text><text x="289.1" y="330" font-size="27" font-family="serif" text-anchor="start" >B</text>
+<text x="141.6" y="84.5" font-size="27" font-family="serif" text-anchor="middle" >6</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="340" viewBox="0 0 360 340">
+<path d="M16 180H338M180 330V18" stroke="#777" stroke-width="1.5" fill="none"/>
+<path d="M346 180l-11 -5v10zM180 10l-5 11h10z" fill="#777"/>
+<text x="346.0" y="208.0" font-size="27" font-family="serif" font-style="italic" text-anchor="middle">x</text><text x="168.0" y="30.0" font-size="27" font-family="serif" font-style="italic" text-anchor="end">y</text>
+<circle cx="180" cy="180" r="118" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M98.6 94.5L261.4 94.5" stroke="#666" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+<path d="M180.0 180.0L261.4 94.5" stroke="#222" stroke-width="2.4" fill="none" /><path d="M180.0 180.0L98.6 94.5" stroke="#222" stroke-width="2.4" fill="none" /><circle cx="261.4" cy="94.5" r="4.5" fill="#222"/><circle cx="98.6" cy="94.5" r="4.5" fill="#222"/>
+<path d="M214.0 180.0A34 34 0 0 0 203.4 155.4" stroke="#222" stroke-width="2" fill="none"/>
+<text x="222.0" y="170.0" font-size="27" font-family="serif" font-style="italic">θ</text>
+<text x="269.4" y="86.5" font-size="27" font-family="serif" >P</text><text x="90.6" y="86.5" font-size="27" font-family="serif" text-anchor="end">Q</text>
+<text x="170.0" y="208.0" font-size="27" font-family="serif" text-anchor="end">O</text><text x="306.0" y="208.0" font-size="27" font-family="serif" >1</text>
+</svg>

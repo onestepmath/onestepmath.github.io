@@ -2967,5 +2967,3 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
   body.pr-solve.swap-lr .pr-split { flex-direction: row-reverse; }
   body.pr-solve.swap-lr .pr-left { border-right: 0; border-left: 2px solid var(--border); }
 }
-
-.su-row.sj[data-pr-subj] .su-name .small { line-height: 1.75; }

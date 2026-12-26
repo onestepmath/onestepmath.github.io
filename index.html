@@ -6,7 +6,7 @@
   <title>수학 한 걸음</title>
   <link rel="stylesheet" href="fonts/fonts.css?v=2">
   <link rel="stylesheet" href="css/concept.css?v=1">
-  <link rel="stylesheet" href="css/style.css?v=240">
+  <link rel="stylesheet" href="css/style.css?v=241">
   <!-- 주소가 …/math-quiz/ 로 끝나면 …/index.html 로 (설치한 앱 범위가 index.html 이라서) -->
   <script>if (location.pathname.endsWith('/')) history.replaceState(null, '', location.pathname + 'index.html' + location.search + location.hash);</script>
   <link rel="manifest" href="manifest-student.webmanifest?v=4">
@@ -105,6 +105,7 @@
         <span id="cl-clock" class="cl-clock" aria-live="off" title="이 문제에 쓴 시간"></span>
         <span id="cl-save" class="cl-save" data-state="saved">저장됨 ✓</span>
         <span id="cl-who" class="muted small cl-who"></span>
+        <button type="button" class="link small swap-btn">좌우 바꾸기</button>
         <button id="cl-list" type="button" class="link small">목록</button>
       </div>
       <div class="cl-navrow"><div id="cl-nav" class="cl-nav"></div><span id="cl-count" class="muted small cl-count"></span></div>
@@ -336,6 +337,7 @@
       <div class="page-head"><svg class="head-art" viewBox="0 0 170 130" aria-hidden="true"></svg>
         <button id="pr-back" type="button" class="back-pill">‹ 뒤로</button><h1 id="pr-title">유형별 연습</h1>
         <div id="pr-sub" class="muted small"></div>
+        <button type="button" class="link small swap-btn">좌우 바꾸기</button>
       </div>
       <div id="pr-main"></div>
       <p id="pr-foot" class="foot-note hidden">유형을 고르면 한 문제씩 나와요 · 횟수 제한 없음 · 처음 낸 답이 성취도에 들어가요</p>
@@ -374,7 +376,7 @@
         <p>맞힌 풀이는 이름 없이 수업 시간에 반 친구들에게 보여 줄 수 있어요.</p>
         <p class="muted small">기록은 인터넷 저장 서비스(Supabase, 서울 서버)에, 수행평가 제출물은 선생님 구글 드라이브에 보관해요.</p>
         <h3>4. 언제까지 보관하나요</h3>
-        <p>이번 학년도가 끝날 때(2월 말)까지 보관하고, 그 뒤에 지워요. 선생님이 학생을 지우면 그때 바로 모두 지워져요.</p>
+        <p>이번 학년도가 끝날 때(2월 말)까지 보관하고, 그 뒤에 지워요. 펜으로 쓴 문제 풀이 그림은 2주가 지나면 지워요. 다만 틀린 문제 풀이는 해결할 때까지(늦어도 2월 말) 남아요. 선생님이 학생을 지우면 그때 바로 모두 지워져요. 지운 풀이도 자동 백업에는 최대 90일 더 남을 수 있어요.</p>
         <h3>5. 동의하지 않아도 되나요</h3>
         <p>동의하지 않을 수 있어요. 그러면 이 앱은 쓸 수 없고, 선생님께 말씀드리면 종이 학습지 등 다른 방법으로 수업에 참여할 수 있어요.</p>
       </div>
@@ -419,6 +421,6 @@
       <p id="st-note" class="muted small"></p>
     </div>
   </dialog>
-  <script type="module" src="js/student.js?v=189"></script>
+  <script type="module" src="js/student.js?v=190"></script>
 </body>
 </html>

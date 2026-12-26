@@ -1,5 +1,5 @@
 // 데이터 저장소: Supabase(실제 운영) 또는 데모(브라우저 localStorage)
-import { SUPABASE_URL, SUPABASE_ANON_KEY, MAX_TRIES, RETRY_DAYS, kstDay, kindOf, GRADE_CUTS, TIME_MIN_TAKERS, TIME_EST_WEIGHT, timeEst, blendTargets, timeRatio } from './config.js?v=36';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, MAX_TRIES, RETRY_DAYS, kstDay, kindOf, GRADE_CUTS, TIME_MIN_TAKERS, TIME_EST_WEIGHT, timeEst, blendTargets, timeRatio } from './config.js?v=37';
 import { answersMatch, easyPinReason } from './grade.js';
 import { makeDemoData, seedPractice, DEMO_HINTS, DEMO_CONCEPTS } from './demo-data.js?v=11';
 import { blobToDataUrl } from './image.js';
@@ -89,6 +89,10 @@ const supabaseApi = {
   // 오답노트: 한 번이라도 틀린 문제 (누적, 문제마다 한 줄) + 비슷한 문제 · 복습 상태
   async getWrongNote(no, name, pin) {
     return unwrap(ok(await (await client()).rpc('get_wrong_note', { p_student_no: no, p_student_name: name, p_pin: pin })));
+  },
+  // 093: 틀렸을 때 내 풀이 → { data, at } (없으면 {})
+  async getWrongWork(no, name, pin, problemId) {
+    return unwrap(ok(await (await client()).rpc('get_my_wrong_work', { p_student_no: no, p_student_name: name, p_pin: pin, p_problem_id: problemId })));
   },
   // 3일 뒤 복습: 비슷한 문제를 틀린 원래 문제를 1번 다시
   async submitReview(no, name, pin, problemId, given, seconds) {
@@ -847,6 +851,17 @@ const demoApi = {
     }
     items.sort((x, y) => y.wrong_at.localeCompare(x.wrong_at));
     return delay({ items });
+  },
+  async getWrongWork(no, name, pin, problemId) {
+    if ((await this.checkStudent(no, name, pin)).status !== 'ok') throw new Error('아직 등록되지 않은 학생입니다.');
+    const db = load(); no = String(no).trim();
+    const wrong = new Set(db.attempts.filter((a) => a.student_no === no).map((a) => a.id));
+    const k = new Date(Date.now() + 9 * 3600e3);
+    const march = Date.UTC(k.getUTCFullYear() - (k.getUTCMonth() < 2 ? 1 : 0), 2, 1) - 9 * 3600e3;
+    const w = (db.work || []).filter((x) => x.student_no === no && x.problem_id === problemId && x.data && wrong.has(x.attempt_id) && Date.parse(x.updated_at) >= march
+      && db.responses.some((r) => r.attempt_id === x.attempt_id && r.problem_id === problemId && !r.is_correct))
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+    return delay(w ? { data: w.data, at: w.updated_at } : {});
   },
   async submitReview(no, name, pin, problemId, given, seconds) {
     if ((await this.checkStudent(no, name, pin)).status !== 'ok') throw new Error('아직 등록되지 않은 학생입니다.');

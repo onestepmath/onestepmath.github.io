@@ -1,11 +1,11 @@
-import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=83';
-import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=5';
+import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=84';
+import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=6';
 import { esc, imgHtml, CHOICE_MARKS } from './grade.js';
 import { resizeImage } from './image.js';
 import { drawWorkThumb } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { fracText } from './paper.js?v=29';
-import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=36';
+import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=37';
 
 const $ = (id) => document.getElementById(id);
 const state = { problems: [], sets: [], summary: [], tab: 'home', last: null, groups: [], groupSet: new Map() };
@@ -1426,7 +1426,7 @@ function renderLive() {
     const pid = pick === 'cur' ? (x?.cur ? s.problem_ids[x.cur - 1] : s.problem_ids[0]) : pick;
     const k = workKey(no, pid), w = live.work.get(k);
     if (closed && workStale(k)) need.push(k);
-    return { no, name: names.get(no) || '', st, x, pid, has: !!w, data: closed ? live.data.get(k)?.data || '' : '', at: w?.updated_at || '' };
+    return { no, name: names.get(no) || '', st, x, pid, has: !!w, stale: closed && workStale(k), data: closed ? live.data.get(k)?.data || '' : '', at: w?.updated_at || '' };
   });
   if (s.live_at && need.length) loadThumbs(need);
   const cnt = (k) => live.list.filter((v) => v.st.k === k).length;
@@ -1437,7 +1437,7 @@ function renderLive() {
     <span><b>${cnt('stall') + cnt('lost')}</b> 멈춤 · 끊김</span>
     <span class="${cnt('away') ? 'bad' : ''}"><b>${live.list.filter((v) => v.x?.away_n || v.st.k === 'away').length}</b> 다른 화면 감</span>
     ${cls === 'joined' ? '' : `<span><b>${cnt('out')}</b> ${s.live_on ? '안 들어옴' : '참여 안 함'}</span>`}` : '';
-  const sig = JSON.stringify(live.list.map((v) => [v.no, v.st.t, v.pid, v.at, !!v.data, closed, v.x?.answered, v.x?.wrote, v.x?.away_n, v.x?.away_secs, v.x?.pen]));
+  const sig = JSON.stringify(live.list.map((v) => [v.no, v.st.t, v.pid, v.at, !!v.data, !!v.stale, closed, v.x?.answered, v.x?.wrote, v.x?.away_n, v.x?.away_secs, v.x?.pen]));
   if (sig === live.sig) return;
   live.sig = sig;
   $('lv-grid').innerHTML = !s.live_at ? '' : live.list.map((v, i) => `
@@ -1446,7 +1446,7 @@ function renderLive() {
       <div class="lv-st">${esc(v.st.t)}${v.x ? `<span class="lv-pts" title="수업 참여 점수 (10점)">참여 ${classPoints({ ...v.x, live_at: s.live_at }, s.problem_ids.length).total}</span>` : ''}</div>
       <div class="lv-c2 muted small">${v.x ? `답 ${v.x.answered}/${s.problem_ids.length} · 풀이 ${v.x.wrote}문항` : '&nbsp;'}${pick === 'cur' && v.x ? ` · <b>${esc(probLabel(s, v.pid))}번</b>` : ''}</div>
       ${v.x?.away_n ? `<div class="lv-away">다른 화면 ${v.x.away_n}번 · ${fmtDur(v.x.away_secs || 0)}</div>` : ''}
-      ${v.data ? '<canvas class="lv-thumb"></canvas>' : `<div class="lv-empty">${v.has ? (closed ? '풀이 불러오는 중' : '풀이 있음 · 눌러서 보기') : v.x ? '이 문항 풀이 없음' : ''}</div>`}
+      ${v.data ? '<canvas class="lv-thumb"></canvas>' : `<div class="lv-empty">${v.has ? (closed ? (v.stale ? '풀이 불러오는 중' : '풀이 그림 없음 (2주 보관)') : '풀이 있음 · 눌러서 보기') : v.x ? '이 문항 풀이 없음' : ''}</div>`}
     </button>`).join('') || `<p class="muted">${cls === 'joined' ? '아직 들어온 학생이 없어요.' : '이 반 학생이 없어요.'}</p>`;
   $('lv-grid').querySelectorAll('.lv-card').forEach((card) => {
     const c = card.querySelector('canvas');
@@ -1519,13 +1519,14 @@ async function showItemWorks(btn) {
     const names = new Map(rows.map((r) => [r.student_no, r.student_name]));
     const best = new Map();
     for (const w of await api.listWork(picks.set, pid)) {
+      if (!w.data) continue;   // 2주 지나 비운 풀이(093)
       const at = attAt.get(w.attempt_id) || '';
       const b = best.get(w.student_no);
       if (!b || at > b.at) best.set(w.student_no, { ...w, at });
     }
     const list = [...best.values()].sort((a, b) => a.student_no.localeCompare(b.student_no, 'ko', { numeric: true }))
       .map((w) => ({ no: w.student_no, name: names.get(w.student_no) || '', ok: okOf.get(w.attempt_id), data: w.data }));
-    if (!list.length) { box.innerHTML = '<p class="muted small">펜 풀이가 없어요. (수업 모드로 푼 학생만 풀이가 남아요)</p>'; return; }
+    if (!list.length) { box.innerHTML = '<p class="muted small">펜 풀이가 없어요. (펜 풀이는 2주 동안만 남고, 틀린 문제 풀이는 해결할 때까지 남아요)</p>'; return; }
     box.innerHTML = list.map((v, i) => `<button type="button" class="lv-card ${v.ok === false ? 'k-idle' : 'k-done'}" data-wi="${i}">
       <div class="lv-c1"><span class="who-no">${esc(v.no)}</span> <strong>${esc(v.name)}</strong> ${v.ok == null ? '' : v.ok ? '<span class="good">✓</span>' : '<span class="bad">✗</span>'}</div>
       <canvas class="lv-thumb"></canvas></button>`).join('');

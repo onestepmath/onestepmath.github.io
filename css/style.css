@@ -2896,7 +2896,7 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
 /* 없는 STEP 칸은 자리만 남기고 숨김 ('준비 중' 안 보이게) */
 .su-list .su-cell.off { visibility: hidden; }
 
-/* 유형별 연습 펜 칸 (태블릿) */
+/* 한 문제 풀이 펜 칸 (태블릿): 유형별 연습 · 심화 · 비슷한 문제 · 복습 */
 .pr-pad { display: flex; flex-direction: column; margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #fff; }
 .pr-pad .pad-wrap { flex: none; height: 50vh; min-height: 300px; }
 .pr-pad canvas { display: block; touch-action: none; }
@@ -2918,14 +2918,14 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
 @media not all and (orientation: landscape) and (min-width: 900px) {
   .pr-split.has-pad { display: flex; flex-direction: column; }
   .pr-split.has-pad > .pr-left { display: contents; }
-  .pr-split.has-pad .tw-res { order: 1; }
+  .pr-split.has-pad .tw-res, .pr-split.has-pad .ch-done { order: 1; }
   .pr-split.has-pad > .pr-right { order: 2; }
   .pr-split.has-pad .exp { order: 3; }
   .pr-split.has-pad .nt-act { order: 4; }
   .pr-split.has-pad > .pr-right.done.empty { display: none; }
 }
 @media (orientation: landscape) and (min-width: 900px) {
-  body:not(.no-pen) #view-class:not(.cc-on) .swap-btn, body:not(.no-pen) .wk-box .swap-btn, body.pr-solve #view-practice .swap-btn { display: inline-block; }
+  body:not(.no-pen) #view-class:not(.cc-on) .swap-btn, body:not(.no-pen) .wk-box .swap-btn, body.pr-solve :is(#view-practice, #view-note) .swap-btn { display: inline-block; }
   body:not(.no-pen) #view-class .cl-padbox { min-width: 0; }
   body.swap-lr:not(.no-pen) #view-class:not(.cc-on) .cl-body { flex-direction: row-reverse; }
   body.swap-lr:not(.no-pen) #view-class:not(.cc-on) .cl-problem { border-right: 0; border-left: 2px solid var(--border); }
@@ -2936,18 +2936,27 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
   body.swap-lr .gal-split.has { flex-direction: row-reverse; }
   .gal-split.has .exp-body { font-size: 15px; }
   body:has(#view-home) main.wrap:has(> #view-note:not(.hidden) .gal-split.has) { max-width: 1100px; }
-  /* 유형별 연습 풀이: 문제지 풀이 화면처럼 화면에 꼭 맞게 */
+  /* 한 문제 풀이: 문제지 풀이 화면처럼 화면에 꼭 맞게 */
   body.pr-solve .topbar, body.pr-solve .bg-deco, body.pr-solve #demo-banner { display: none !important; }
   body.pr-solve main.wrap { max-width: none !important; padding: 0 !important; margin: 0; }
   body.pr-solve #global-error:empty { display: none; }
-  body.pr-solve #view-practice { display: flex; flex-direction: column; height: 100vh; height: 100dvh; margin: 0; background: var(--surface); }
-  body.pr-solve #view-practice .page-head { display: flex; flex-direction: row; text-align: left; flex: none; align-items: center; gap: 12px; margin: 0; padding: 8px 14px; min-height: 0; border-bottom: 1px solid var(--border); background: none; }
-  body.pr-solve #view-practice .page-head::before, body.pr-solve #view-practice .page-head::after, body.pr-solve #view-practice .head-art { display: none; }
-  body.pr-solve #view-practice .page-head .back-pill { flex: none; width: auto; margin: 0; }
-  body.pr-solve #view-practice .page-head h1 { flex: 1; min-width: 0; margin: 0; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.pr-solve #view-practice #pr-sub { flex: none; margin: 0; }
-  body.pr-solve #pr-main { flex: 1; min-height: 0; }
-  body.pr-solve #pr-main > .card { display: flex; flex-direction: column; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  body.pr-solve :is(#view-practice, #view-note) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; margin: 0; background: var(--surface); }
+  body.pr-solve :is(#view-practice, #view-note) .page-head { display: flex; flex-direction: row; text-align: left; flex: none; align-items: center; gap: 12px; margin: 0; padding: 8px 14px; min-height: 0; border-bottom: 1px solid var(--border); background: none; }
+  body.pr-solve :is(#view-practice, #view-note) .page-head::before, body.pr-solve :is(#view-practice, #view-note) .page-head::after, body.pr-solve :is(#view-practice, #view-note) .head-art { display: none; }
+  body.pr-solve :is(#view-practice, #view-note) .page-head .back-pill { flex: none; width: auto; margin: 0; }
+  body.pr-solve :is(#view-practice, #view-note) .page-head h1 { flex: 1; min-width: 0; margin: 0; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.pr-solve :is(#view-practice, #view-note) #pr-sub { flex: none; margin: 0; }
+  /* 심화: 단계 버튼만 남겨 머리 줄을 낮게 */
+  body.pr-solve #view-practice #pr-sub > .muted { display: none; }
+  body.pr-solve #view-practice #pr-sub .ch-steps { margin: 0; flex-wrap: nowrap; }
+  /* 비슷한 문제 · 복습: 위 카드를 머리 줄 하나로 */
+  body.pr-solve #view-note .nt-top { display: flex; flex: none; align-items: center; gap: 12px; margin: 0; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; background: none; }
+  body.pr-solve #view-note .nt-top .card-head { flex: 1; min-width: 0; display: flex; justify-content: flex-start; align-items: center; gap: 12px; margin: 0; }
+  body.pr-solve #view-note .nt-top #nt-back { order: -1; flex: none; width: auto; margin: 0; }
+  body.pr-solve #view-note .nt-top h1 { flex: 1; min-width: 0; margin: 0; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.pr-solve #view-note .nt-top #nt-sub { flex: none; margin: 0; }
+  body.pr-solve :is(#pr-main, #nt-main) { flex: 1; min-height: 0; }
+  body.pr-solve :is(#pr-main, #nt-main) > .card { display: flex; flex-direction: column; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
   body.pr-solve .pr-split { display: flex; flex: 1; min-height: 0; }
   body.pr-solve .pr-left { width: 42%; flex: none; overflow-y: auto; padding: 12px 18px 0; border-right: 2px solid var(--border); }
   body.pr-solve .pr-left .exp { margin-top: 10px; }

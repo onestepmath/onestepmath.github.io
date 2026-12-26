@@ -27,7 +27,7 @@ let current = null; // { set, problems, answers, times, idx, done }
 
 function show(view) {
   for (const v of VIEWS) $(v).classList.toggle('hidden', v !== view);
-  document.body.classList.remove('pr-solve');   // 유형별 연습 풀이 전용 배치: 다른 화면으로 가면 늘 해제 (prShow가 다시 켬)
+  document.body.classList.remove('pr-solve');   // 한 문제 풀이 전용 배치(연습 · 심화 · 비슷한 문제): 다른 화면으로 가면 늘 해제 (addSolvePad가 다시 켬)
   window.scrollTo(0, 0);
   if (typeof placeNote === 'function') placeNote();
 }
@@ -2464,23 +2464,26 @@ async function ntShow() {
   $('nt-main').innerHTML = '<div class="card"><p class="muted">불러오는 중…</p></div>';
   window.scrollTo(0, 0);
   let q;
+  const mine = ns;
   if (review) q = { id: it.problem_id, kind: it.kind, body: it.body, choices: it.choices, image_url: it.image_url };
   else {
     try {
       const st = await api.getTwin(student.no, student.name, student.pin, it.problem_id);
+      if (ns !== mine) return;
       if (st.status === 'done') { it.twin_ok = st.is_correct; ns.i++; return ns.i < ns.list.length ? ntShow() : ntEnd(); }
       q = st.twin;
     } catch (e) { $('nt-main').innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`; return; }
   }
   ns.q = q; ns.review = review; ns.t0 = Date.now();
-  $('nt-main').innerHTML = `<div class="card paper nt-paper">
+  $('nt-main').innerHTML = `<div class="card paper nt-paper"><div class="pr-split"><div class="pr-left">
     <div class="nt-tag">${review ? '<span class="tw-chip due">복습 · 원래 문제</span>' : '<span class="tw-chip new">비슷한 문제</span>'} <span class="muted small">${esc(it.category)} · 원래 ${whereOf(it)}</span></div>
     <div class="nt-q">${problemHtml(q, '', null)}</div>
     ${review ? '<p class="muted small">3일 전 비슷한 문제를 틀렸던 원래 문제예요. 해설 없이 다시 풀어 보세요.</p>'
       : `<details class="nt-hint"><summary>막히면: 원래 문제와 해설 보기</summary>
         <div class="paper-text nt-orig">${paperBody(it.body)}</div>${imgHtml(it.image_url)}
         ${it.explanation ? `<div class="exp"><div class="exp-h">원래 문제 해설</div><div class="paper-text exp-body">${expHtml(it.explanation)}</div></div>` : ''}</details>`}
-    <div class="nt-act"><button type="button" class="primary nt-submit">답 내기</button></div></div>`;
+    <div class="nt-act"><button type="button" class="primary nt-submit">답 내기</button></div></div></div></div>`;
+  addSolvePad($('nt-main'));
 }
 async function ntSubmit(btn) {
   const it = ns.list[ns.i], q = ns.q, box = $('nt-main');
@@ -2499,14 +2502,17 @@ async function ntSubmit(btn) {
   ns.done.push({ it, ok: !!res.is_correct, review: ns.review });
   box.querySelectorAll('.nt-q button, .nt-q input').forEach((x) => { x.disabled = true; });
   box.querySelector('.nt-hint')?.removeAttribute('open');
+  const locked = lockSolvePad(box);
   const last = ns.i + 1 >= ns.list.length;
   box.querySelector('.nt-act').outerHTML = `<div class="tw-res ${res.is_correct ? 'ok' : 'no'}">${res.is_correct ? '맞혔어요! 해결 ✓'
       : ns.review ? '아쉬워요. 해설을 천천히 읽고 선생님께 물어봐요.' : `아쉬워요. ${md(it.review_from)}부터 원래 문제로 복습할 수 있어요.`}
       <div class="small">내 답 ${fmtAnswer(q, given)} / 정답 <b>${fmtAnswer(q, res.answer)}</b></div></div>
     ${res.explanation ? `<div class="exp"><div class="exp-h">해설</div><div class="paper-text exp-body">${expHtml(res.explanation)}</div></div>` : ''}
     <div class="nt-act"><button type="button" class="primary nt-next">${last ? '끝 ▶' : '다음 문제 ▶'}</button></div>`;
+  if (locked) box.querySelector('.tw-res').scrollIntoView({ block: 'nearest' });
 }
 function ntEnd() {
+  document.body.classList.remove('pr-solve');   // 끝 요약은 보통 화면
   const ok = ns.done.filter((d) => d.ok).length;
   $('nt-sub').textContent = '';
   $('nt-main').innerHTML = `<div class="card nt-end"><h2 style="margin-top:0">${ns.done.length}문제 중 <span class="good">${ok}개 해결 ✓</span></h2>
@@ -2724,19 +2730,20 @@ document.addEventListener('visibilitychange', () => {
   if (!ps || ps.res || fx) return;
   if (document.hidden) { ps.acc = prTime(); ps.t0 = null; } else if (ps.t0 == null) ps.t0 = Date.now();
 });
-// 유형별 연습 펜 칸 (태블릿만): 문제마다 새 칸, 서버에는 저장하지 않음
+// 한 문제 풀이 펜 칸 (태블릿만): 유형별 연습 · 심화 · 비슷한 문제 · 복습이 같이 씀. 문제마다 새 칸, 서버에는 저장하지 않음
 // 가로: 왼쪽 문제 · 답, 오른쪽 전체 풀이(body.pr-solve) / 세로: 문제 위 · 풀이 아래
+// main = 문제를 그린 곳(#pr-main · #nt-main), 그 안에 .pr-split > .pr-left 가 있어야 함
 let prPad = null;
-function addPracPad() {
+function addSolvePad(main) {
   prPad = null;
-  if (!PEN_DEVICE) return;
+  if (!PEN_DEVICE || main.closest('section').classList.contains('hidden')) return;   // 불러오는 사이 다른 화면으로 갔으면 배치를 바꾸지 않음
   const box = document.createElement('div');
   box.className = 'pr-pad';
   const bar = document.querySelector('#view-class .pad-tools').cloneNode(true);
   bar.querySelectorAll('[data-color], [data-tool]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.color === '0')));
   box.append(bar);
   box.insertAdjacentHTML('beforeend', '<div class="exp-h pr-pad-h">내 풀이</div><div class="pad-wrap"><canvas class="pad-canvas"></canvas></div>');
-  const split = $('pr-main').querySelector('.pr-split'), right = document.createElement('div');
+  const split = main.querySelector('.pr-split'), right = document.createElement('div');
   right.className = 'pr-right';
   right.append(box);
   split.append(right);
@@ -2746,6 +2753,15 @@ function addPracPad() {
   wirePadTools(bar, () => pd);
   pd.load('');
   prPad = pd;
+}
+// 답을 낸 뒤: 풀이는 그 자리에 두고 쓰기만 막음(손가락 · 펜은 칸 움직이기)
+function lockSolvePad(main) {
+  const right = main.querySelector('.pr-right');
+  if (!right || !prPad) return false;
+  prPad.setTool('hand');
+  right.classList.add('done');
+  right.classList.toggle('empty', prPad.isEmpty());
+  return true;
 }
 async function prShow() {
   const x = pracNext(ps.cat, ps.last);
@@ -2762,7 +2778,7 @@ async function prShow() {
     <div class="nt-tag"><span class="tw-chip ${!x[PR.n] ? 'new' : x[PR.lastOk] === false ? 'due' : 'ok'}">${!x[PR.n] ? '새 문제' : x[PR.lastOk] === false ? '다시 풀기' : `${x[PR.n] + 1}번째 풀기`}</span> <span class="muted small">${esc(ps.cat)} · ${stars(x[PR.diff])}</span></div>
     <div class="nt-q">${problemHtml(q, '', null)}</div>
     <div class="nt-act"><button type="button" class="soft pr-list-btn">유형 목록</button><button type="button" class="primary pr-submit">답 내기</button></div></div></div></div>`;
-  addPracPad();
+  addSolvePad($('pr-main'));
 }
 async function prSubmit(btn) {
   const q = ps.q, box = $('pr-main');
@@ -2780,16 +2796,12 @@ async function prSubmit(btn) {
   const xs = (lastPrac || []).filter((y) => y[PR.cat] === ps.cat);
   $('pr-sub').innerHTML = `푼 문제 <b>${xs.filter((y) => y[PR.n]).length}</b> / ${xs.length} · 이번에 ${ps.done}문제 중 <b>${ps.ok}개</b> 맞힘`;
   box.querySelectorAll('.nt-q button, .nt-q input').forEach((el) => { el.disabled = true; });
-  if (prPad) {   // 풀이는 그 자리에 두고 쓰기만 막음(손가락 · 펜은 칸 움직이기)
-    prPad.setTool('hand');
-    box.querySelector('.pr-right').classList.add('done');
-    box.querySelector('.pr-right').classList.toggle('empty', prPad.isEmpty());
-  }
+  const locked = lockSolvePad(box);
   box.querySelector('.nt-act').outerHTML = `<div class="tw-res ${res.is_correct ? 'ok' : 'no'}">${res.is_correct ? '맞혔어요!' : '아쉬워요. 해설을 읽고 다음에 다시 나오면 풀어 봐요.'}
       <div class="small">내 답 ${fmtAnswer(q, given)} / 정답 <b>${fmtAnswer(q, res.answer)}</b> · ${fmtSec(secs)}${tgt != null ? ` <span class="muted">(${targetGrade}등급 목표 ${fmtSec(tgt)}${res.is_correct && secs > 5 && secs <= tgt ? ' 안 ✓' : ''})</span>` : ''}</div></div>
     ${res.explanation ? `<div class="exp"><div class="exp-h">해설</div><div class="paper-text exp-body">${expHtml(res.explanation)}</div></div>` : ''}
     <div class="nt-act"><button type="button" class="soft pr-list-btn">유형 목록</button><button type="button" class="primary pr-next">다음 문제 ▶</button></div>`;
-  if (prPad) box.querySelector('.tw-res').scrollIntoView({ block: 'nearest' });
+  if (locked) box.querySelector('.tw-res').scrollIntoView({ block: 'nearest' });
 }
 $('pr-back').addEventListener('click', () => { if (cs) chalBack(); else if (ps) showPractice(ps.cat); else if (!pracUp()) showHome(); });
 $('pr-main').addEventListener('click', (ev) => {
@@ -2870,12 +2882,13 @@ function chShow() {
   Object.assign(cs, { q, res: null, acc: 0, hint: 0, t0: document.hidden ? null : Date.now() });
   chSub();
   window.scrollTo(0, 0);
-  $('pr-main').innerHTML = `<div class="card paper nt-paper">
+  $('pr-main').innerHTML = `<div class="card paper nt-paper"><div class="pr-split"><div class="pr-left">
     <div class="nt-tag"><span class="tw-chip ${!q.n ? 'new' : !q.ever_ok ? 'due' : 'ok'}">${!q.n ? '새 문제' : !q.ever_ok ? '다시 도전' : '맞힌 문제'}</span> <span class="muted small">${esc(q.category)} · ${stars(q.difficulty || 2)}</span></div>
     <div class="nt-q">${problemHtml(q, '', null)}</div>
     <div id="ch-hint" class="cl-hint"></div>
-    <div class="nt-act"><button type="button" class="soft ch-back">그만하기</button><button type="button" class="primary ch-submit">답 내기</button></div></div>`;
+    <div class="nt-act"><button type="button" class="soft ch-back">그만하기</button><button type="button" class="primary ch-submit">답 내기</button></div></div></div></div>`;
   chHint();
+  addSolvePad($('pr-main'));
 }
 function chHint() {
   const box = $('ch-hint'), q = cs.q; if (!box) return;
@@ -2897,6 +2910,7 @@ async function chSubmit(btn) {
   q.n++; q.last_ok = !!res.is_correct; if (res.is_correct) q.ever_ok = true;
   chSub(); chHint();
   box.querySelectorAll('.nt-q button, .nt-q input').forEach((el) => { el.disabled = true; });
+  const locked = lockSolvePad(box);
   const pool = chOf(cs.stage), more = pool.length > 1;
   // 이번 답으로 이 단계를 다 풀었으면: 다음 단계 열림 안내(처음 답이 절반도 안 맞으면 해설 다시 보기를 먼저 권함)
   if (q.n === 1) q.first_ok = !!res.is_correct;
@@ -2910,6 +2924,7 @@ async function chSubmit(btn) {
       <div class="small">내 답 ${fmtAnswer(q, given)} / 정답 <b>${fmtAnswer(q, res.answer)}</b> · ${secs < 60 ? `${secs}초` : `${Math.floor(secs / 60)}분 ${secs % 60}초`}</div></div>${stepMsg}
     ${res.explanation ? `<div class="exp"><div class="exp-h">해설</div><div class="paper-text exp-body">${expHtml(res.explanation)}</div></div>` : ''}
     <div class="nt-act"><button type="button" class="soft ch-back">그만하기</button>${more ? '<button type="button" class="primary ch-next">다음 문제 ▶</button>' : ''}</div>`;
+  if (locked) box.querySelector('.tw-res').scrollIntoView({ block: 'nearest' });
 }
 $('result-chal').addEventListener('click', (e) => { const b = e.target.closest('[data-chal-go]'); if (b) startChallenge(b.dataset.chalGo, current.set.title, 'result'); });
 // 풀이 시간: 목표 등급(9등급제) 기준 시간과 비교. 기준 시간 = 문제마다 고정된 예상 시간(★ 기본표 × time_factor, 038)

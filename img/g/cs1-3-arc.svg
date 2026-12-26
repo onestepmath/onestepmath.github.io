@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="350" viewBox="0 0 360 350">
+<path d="M10 312H344M46 340V18" stroke="#777" stroke-width="1.5" fill="none"/>
+<path d="M352 312l-11 -5v10zM46 10l-5 11h10z" fill="#777"/>
+<text x="346.0" y="340.0" font-size="27" font-family="serif" font-style="italic" text-anchor="middle">x</text><text x="34.0" y="30.0" font-size="27" font-family="serif" font-style="italic" text-anchor="end">y</text>
+<path d="M284.0 312.0A238 238 0 0 0 46.0 74.0" stroke="#222" stroke-width="2.4" fill="none"/>
+<circle cx="279.4" cy="265.6" r="4.5" fill="#222"/><circle cx="265.9" cy="220.9" r="4.5" fill="#222"/><circle cx="243.9" cy="179.8" r="4.5" fill="#222"/><circle cx="214.3" cy="143.7" r="4.5" fill="#222"/><circle cx="178.2" cy="114.1" r="4.5" fill="#222"/><circle cx="137.1" cy="92.1" r="4.5" fill="#222"/><circle cx="92.4" cy="78.6" r="4.5" fill="#222"/><circle cx="284.0" cy="312.0" r="4.5" fill="#222"/><circle cx="46.0" cy="74.0" r="4.5" fill="#222"/>
+<text x="288.4" y="269.6" font-size="27" font-family="serif" >P<tspan font-size="19" dy="6">1</tspan></text><text x="274.9" y="220.9" font-size="27" font-family="serif" >P<tspan font-size="19" dy="6">2</tspan></text><text x="251.9" y="175.8" font-size="27" font-family="serif" >P<tspan font-size="19" dy="6">3</tspan></text><text x="86.4" y="64.6" font-size="27" font-family="serif" >P<tspan font-size="19" dy="6">7</tspan></text>
+<text x="188.2" y="106.1" font-size="27" font-family="serif" >⋱</text>
+<text x="284.0" y="342.0" font-size="27" font-family="serif" text-anchor="middle">A</text><text x="36.0" y="82.0" font-size="27" font-family="serif" text-anchor="end">B</text><text x="38.0" y="342.0" font-size="27" font-family="serif" text-anchor="end">O</text>
+</svg>

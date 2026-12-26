@@ -2672,7 +2672,7 @@ function renderPracList(focus = null) {
     $('pr-main').innerHTML = `<div class="card su-list">${subjects.filter((sj) => has.has(sj)).map((sj) => {
       const tr = pracTree(sj), t = sum(tr.flatMap((x) => x.cats)), nu = tr.filter((x) => x.unit).length;
       return `<button type="button" class="su-row sj" data-pr-subj="${esc(sj)}">
-        <span class="su-name"><b>${esc(sj)}</b><span class="small muted">${nu ? `단원 ${nu}개 · ` : ''}${t.n}문제 · 푼 문제 ${t.tried}${t.rec ? ` · <span class="su-rec">추천 유형 ${t.rec}개</span>` : ''}</span></span><span class="ser-ar">›</span></button>`;
+        <span class="su-name"><b>${esc(sj)}</b><span class="small muted">${nu ? `단원 ${nu}개 · ` : ''}${t.n}문제 · 푼 문제 ${t.tried}${t.rec ? `<br><span class="su-rec">추천 유형 ${t.rec}개</span>` : ''}</span></span><span class="ser-ar">›</span></button>`;
     }).join('')}</div>`;
     return;
   }

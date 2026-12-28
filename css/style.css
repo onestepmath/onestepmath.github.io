@@ -2967,3 +2967,16 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
   body.pr-solve.swap-lr .pr-split { flex-direction: row-reverse; }
   body.pr-solve.swap-lr .pr-left { border-right: 0; border-left: 2px solid var(--border); }
 }
+/* 오답노트 위 카드: 홈의 '할 일 카드'처럼 (2026-12-29 오퍼스 추천, 위아래는 낮게) */
+#note-card.nt-todo { background: #3a2f25; color: #fbf6ee; border: none; padding: 11px 16px 11px 20px; }
+#note-card.nt-rest { padding: 11px 16px 11px 20px; box-shadow: inset 6px 0 0 #d9cbb5, var(--shadow); }
+.nd { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.nd-tag { font-size: .74rem; font-weight: 700; color: #f0c9a0; line-height: 1.3; }
+.nd-title { display: block; font-size: 1.12rem; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.nd-sub { font-size: .8rem; line-height: 1.35; color: var(--text-2); }
+.nt-todo .nd-sub { color: #d9cbb5; }
+.nd button.nd-go { width: auto; min-height: 40px; margin: 0; padding: 0 22px; border: none; border-radius: 999px; background: #fbf6ee; color: #3a2f25; font-weight: 700; white-space: nowrap; box-shadow: none; }
+#note-card .note-hint { margin: 7px 0 0; font-size: .8rem; line-height: 1.4; color: var(--text-2); }
+#note-card.nt-todo .note-hint { color: #d9cbb5; }
+#note-card.nt-todo .note-hint b { color: #f0c9a0; }
+#note-types-card button.nd-all { width: auto; min-height: 0; margin: 0; padding: 4px 0 4px 10px; border: none; background: none; box-shadow: none; color: #8a5a2b; font-size: .9rem; font-weight: 700; white-space: nowrap; }

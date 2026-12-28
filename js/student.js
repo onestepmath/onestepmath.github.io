@@ -2248,7 +2248,7 @@ $('hm-prac').addEventListener('click', () => { pracSubj = null; pracUnit = null;
 async function showNotes() {
   $('global-error').textContent = '';
   show('view-notes');
-  if (lastNote) { renderNote(); renderNoteTypes(); } else $('note-body').innerHTML = '<p class="muted">불러오는 중…</p>';
+  if (lastNote) { renderNote(); renderNoteTypes(); } else { $('note-card').classList.remove('nt-todo', 'nt-rest'); $('note-body').innerHTML = '<p class="muted">불러오는 중…</p>'; }
   await loadNote();
   renderNote(); renderNoteTypes();
 }
@@ -2358,7 +2358,7 @@ function accHowHtml(b, hardFrom) {
   </details>`;
 }
 // ---------------- 오답노트 (028, 사용자와 의논) ----------------
-// 한 번이라도 틀린 문제를 누적(문제마다 한 줄). 버튼 두 개: [비슷한 문제 풀기](한 문제씩, 기회 1번) · [틀린 문제 모아 보기](유형 탭 + 카드 넘기기)
+// 한 번이라도 틀린 문제를 누적(문제마다 한 줄). 위 카드 [풀기](비슷한 문제, 한 문제씩, 기회 1번) · 유형 목록 [전체 보기](틀린 문제 모아 보기: 유형 탭 + 카드 넘기기)
 // 비슷한 문제를 틀리면 3일 뒤 원래 문제 복습(1번). 해결 = 비슷한 문제 맞힘 · 복습 맞힘 · 문제지를 다시 풀어 맞힘. 정답률 · 시간에는 안 넣음
 let lastNote = null;
 const todayStr = () => new Date(kstDay(Date.now()) * 864e5).toISOString().slice(0, 10);
@@ -2423,25 +2423,30 @@ async function loadNote() {
   return lastNote;
 }
 function renderNote() {
-  const items = lastNote;
+  const items = lastNote, card = $('note-card');
+  card.classList.remove('nt-todo', 'nt-rest');
   if (!items) { $('note-body').innerHTML = '<p class="muted">오답노트를 불러오지 못했어요.</p>'; return; }
   if (!items.length) { $('note-body').innerHTML = '<p class="muted">아직 틀린 문제가 없어요.</p>'; return; }
   const solved = items.filter(noteSolved).length, q = noteQueue(), rv = q.filter(reviewDue).length;
   const wait = items.filter((it) => reviewWait(it) && !reviewDue(it)).map((it) => it.review_from).sort();
+  card.classList.add(q.length ? 'nt-todo' : 'nt-rest');
   $('note-body').innerHTML = `
-    <div class="note-stat"><span>${q.length ? `지금 풀 것 <b class="note-big">${q.length}</b>개` : '지금 풀 것 없음'}</span><span class="muted small">틀린 문제 ${items.length}개 중 ${solved}개 해결</span></div>
-    <div class="note-btns">
-      <button type="button" class="primary note-go" data-note="twin"${q.length ? '' : ' disabled'}>비슷한 문제 풀기${q.length ? ` <b class="note-n">${q.length}</b>` : ''}</button>
-      <button type="button" class="soft note-go" data-note="all">틀린 문제 모아 보기</button>
+    <div class="nd">
+      <div class="nd-text">
+        ${q.length ? '<div class="nd-tag">지금 풀 것</div>' : ''}
+        <strong class="nd-title">${q.length ? `비슷한 문제 ${q.length}개` : '지금 풀 문제가 없어요'}</strong>
+        <div class="nd-sub">틀린 문제 ${items.length}개 중 ${solved}개 해결</div>
+      </div>
+      ${q.length ? '<button type="button" class="nd-go" data-note="twin">풀기</button>' : ''}
     </div>
     ${rv ? `<p class="note-hint">복습 차례 <b>${rv}개</b> · 비슷한 문제를 틀린 지 3일이 지나 원래 문제를 다시 풀 수 있어요.</p>`
-      : wait.length ? `<p class="muted small note-hint">복습 ${wait.length}개는 ${md(wait[0])}부터 풀 수 있어요.</p>`
-      : q.length ? '' : '<p class="muted small note-hint">지금 풀 비슷한 문제가 없어요.</p>'}`;
+      : wait.length ? `<p class="note-hint">복습 ${wait.length}개는 ${md(wait[0])}부터 풀 수 있어요.</p>` : ''}`;
 }
 $('note-body').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-note]'); if (!b) return;
   if (b.dataset.note === 'twin') startTwins(); else openGallery();
 });
+$('note-all').addEventListener('click', () => openGallery());
 // 오답노트 화면 (view-note): 비슷한 문제 풀기(mode 'twin') · 모아 보기(mode 'all')
 let ns = null;
 $('nt-back').addEventListener('click', () => showNotes());

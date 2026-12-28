@@ -675,38 +675,9 @@ function mealList(rows) {
 function emptyBox(text) { return makeEl('div', 'ov-empty', text); }
 
 // 일반 시계를 누르면: 큰 시각 · 날짜와 다가오는 일정
-function renderPlainOv(body) {
-  var now = getNow(), today = dayStart(now);
-  var items = data ? upcoming(viewItems(), today).filter(function (x) { return !isCsatDay(x); }) : [];
-  var first = data ? nextItem(viewItems(), today) : null;
-  if (first) items = [first].concat(items.filter(function (x) { return x !== first && parseD(x.d) >= today; })).slice(0, 4);
-  var time = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
-  var date = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAYS[now.getDay()] + '요일';
-  $('ov-title').textContent = '다음 일정';
-  $('ov-badge').hidden = true;
-  var sig = 'plain' + time + date + JSON.stringify(items);
-  if (sig === ovSig) return;
-  ovSig = sig;
-  clearEl(body);
-  var head = makeEl('div', 'off-now');
-  head.appendChild(makeEl('div', 'off-clock', time));
-  head.appendChild(makeEl('div', 'off-date', date));
-  body.appendChild(head);
-  if (!items.length) { body.appendChild(emptyBox('예정된 일정이 없습니다.')); return; }
-  var ul = makeEl('ul', 'tt-list off-list');
-  items.forEach(function (x) {
-    var li = makeEl('li', 'tt-row');
-    li.appendChild(makeEl('span', 'tt-p', ddayOf(x, today)));
-    li.appendChild(makeEl('span', 'tt-s', x.t + (x.q ? ' (예정)' : '')));
-    li.appendChild(makeEl('span', 'tt-t', fmtShort(x)));
-    ul.appendChild(li);
-  });
-  body.appendChild(ul);
-}
-
 function renderTimeOv(body) {
   var today = dayStart(getNow()), cs = data ? targetCsat(today) : null;
-  if (!ringOn(today)) { renderPlainOv(body); return; }
+  if (!ringOn(today)) { closeOverlay(); return; }   // 수능 시간표가 없는 때
   $('ov-title').textContent = (cs ? (parseD(cs.d).getFullYear() + 1) + ' ' : '') + '수능 시간표 (예정)';
   var b = $('ov-badge');
   b.hidden = false;
@@ -1485,7 +1456,10 @@ function tick() {
   });
   var today = dayStart(now), off = !ringOn(today);
   document.body.setAttribute('data-off', off ? '1' : '0');
-  $('clock-col').setAttribute('aria-label', off ? '시계와 다음 일정 보기' : '수능 시간표 보기');
+  var clock = $('clock-col');   // 수능 시간표가 없는 때는 눌러도 아무 창도 안 뜸
+  clock.setAttribute('aria-label', off ? '시계' : '수능 시간표 보기');
+  if (off) { clock.removeAttribute('role'); clock.removeAttribute('tabindex'); }
+  else { clock.setAttribute('role', 'button'); clock.setAttribute('tabindex', '0'); }
   if (off) renderCheerPill(today); else renderCsatPill(now, st);
   // 날짜가 바뀌면 '새 글' 표시도 다시
   if (ymd !== lastDay) { lastDay = ymd; renderSchedule(); if (data) { renderCards(); renderOverlay(); } }
@@ -1658,7 +1632,7 @@ function clickable(el, fn) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
   });
 }
-clickable($('clock-col'), function () { openOverlay('time'); });
+clickable($('clock-col'), function () { if (document.body.getAttribute('data-off') !== '1') openOverlay('time'); });
 // 위 D-day 가 선생님이 올린 항목이면 세부 창
 $('csatBox').addEventListener('click', function (e) {
   if (!hasDetail(headItem)) return;

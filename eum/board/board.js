@@ -1386,7 +1386,7 @@ function placeButtons() {
     return cs['border' + side + 'Width'] + ' ' + cs['border' + side + 'Style'] + ' ' + cs['border' + side + 'Color'];
   };
   var left = (r.left - sr.left) / s, w = r.width / s, gap = 10;
-  [['tt-btn', left + gap], ['exam-btn', left - w], ['clean-btn', left - w * 2]].forEach(function (pair) {
+  [['tt-btn', left + gap], ['exam-btn', left - w], ['clean-btn', left - w * 2], ['screen-btn', left - w * 3]].forEach(function (pair) {
     var b = $(pair[0]);
     b.style.left = pair[1] + 'px';
     b.style.right = 'auto';
@@ -1694,6 +1694,17 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-ov]'), function (n
 });
 $('close-btn').addEventListener('click', closeOverlay);
 $('clean-btn').addEventListener('click', function () { openOverlay('clean'); });
+if (document.fullscreenEnabled) {
+  $('screen-btn').hidden = false;
+  $('screen-btn').addEventListener('click', function () {
+    var p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    if (p && p.catch) p.catch(function () {});
+  });
+  document.addEventListener('fullscreenchange', function () {
+    // 동영상만 크게 볼 때는 칠판 버튼 글씨를 바꾸지 않습니다.
+    $('screen-btn').textContent = document.fullscreenElement === document.documentElement ? '전체 화면 끄기' : '전체 화면';
+  });
+}
 $('ov-size').addEventListener('click', toggleBig);
 $('ov-list-back').addEventListener('click', backToList);
 $('day-prev').addEventListener('click', function () { moveClosing(-1); });

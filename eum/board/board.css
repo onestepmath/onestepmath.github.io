@@ -317,14 +317,16 @@ body[data-focus=school] #tiles-school{grid-column:2;grid-row:1}body[data-focus=s
 /* 개인 시간표: 칠판 바로 앞에서 보는 작은 카드. 오른쪽 아래 버튼 자리에서 열립니다 */
 .card.closing,.card.meal{margin-bottom:46px}
 /* 아래 버튼 두 개와 시간표 카드: 크게 보기 창과 같은 바탕 · 제목 · 닫기 */
-#tt-btn,#exam-btn,#clean-btn{position:absolute;bottom:10px;width:250px;height:54px;border:2px solid color-mix(in srgb,var(--coral) 34%,transparent);border-radius:999px;background:var(--win-bg);box-shadow:0 8px 22px rgba(40,30,60,.16);color:var(--coral);font-family:inherit;font-size:24px;font-weight:800;white-space:nowrap;cursor:pointer}
+#tt-btn,#exam-btn,#clean-btn,#screen-btn{position:absolute;bottom:10px;width:250px;height:54px;border:2px solid color-mix(in srgb,var(--coral) 34%,transparent);border-radius:999px;background:var(--win-bg);box-shadow:0 8px 22px rgba(40,30,60,.16);color:var(--coral);font-family:inherit;font-size:24px;font-weight:800;white-space:nowrap;cursor:pointer}
 #tt-btn{right:34px}
 #exam-btn{right:298px}
 /* 아래 두 버튼: 글씨만. 위 칸들처럼 위 · 왼쪽 선으로 영역을 나눔 (자리와 선 값은 board.js) */
-#tt-btn,#exam-btn,#clean-btn{box-sizing:border-box;border:0;border-radius:0;background:transparent;box-shadow:none}
-#tt-btn::before,#exam-btn::before,#clean-btn::before{content:"";position:absolute;box-sizing:border-box;left:-10px;right:0;top:var(--ln-y,-6px);bottom:14px;border-top:var(--ln-top,0);border-left:var(--ln-left,0);pointer-events:none}
+#tt-btn,#exam-btn,#clean-btn,#screen-btn{box-sizing:border-box;border:0;border-radius:0;background:transparent;box-shadow:none}
+#tt-btn::before,#exam-btn::before,#clean-btn::before,#screen-btn::before{content:"";position:absolute;box-sizing:border-box;left:-10px;right:0;top:var(--ln-y,-6px);bottom:14px;border-top:var(--ln-top,0);border-left:var(--ln-left,0);pointer-events:none}
 #exam-btn::before{right:10px}
 #clean-btn::before{right:20px}
+#screen-btn::before{right:20px}
+#screen-btn[hidden]{display:none}
 #tt-panel{position:absolute;right:34px;bottom:22px;z-index:3;width:496px;max-height:600px;display:flex;flex-direction:column;gap:10px;padding:16px 18px;overflow:hidden;border:2px solid var(--win-edge);border-radius:32px;background:var(--win-bg);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 30px 80px rgba(40,30,60,.28);color:var(--ink)}
 #tt-panel .tt-head{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 0 10px}
 #tt-panel #tt-title{font-size:26px;gap:10px;letter-spacing:-.02em;white-space:nowrap;margin-right:auto;padding-left:2px}
@@ -335,8 +337,8 @@ body[data-focus=school] #tiles-school{grid-column:2;grid-row:1}body[data-focus=s
 #tt-day.today{color:var(--coral)}
 .tt-b{height:52px;padding:0 13px;border:1.5px solid color-mix(in srgb,var(--brown) 40%,transparent);border-radius:999px;background:transparent;color:var(--ink);font-family:inherit;font-size:19px;font-weight:800;white-space:nowrap;cursor:pointer}
 #tt-nav .tt-b{width:52px;padding:0;font-size:22px;line-height:1}
-#tt-btn:active,#exam-btn:active,#clean-btn:active,.tt-b:active,.pn-btn:active{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
-#tt-btn:focus-visible,#exam-btn:focus-visible,#clean-btn:focus-visible,.tt-b:focus-visible,.pn-btn:focus-visible{outline:3px solid #f2b950;outline-offset:1px}
+#tt-btn:active,#exam-btn:active,#clean-btn:active,#screen-btn:active,.tt-b:active,.pn-btn:active{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
+#tt-btn:focus-visible,#exam-btn:focus-visible,#clean-btn:focus-visible,#screen-btn:focus-visible,.tt-b:focus-visible,.pn-btn:focus-visible{outline:3px solid #f2b950;outline-offset:1px}
 #tt-body{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
 #tt-panel{width:620px}
 #tt-panel.pick{width:720px;max-height:820px}

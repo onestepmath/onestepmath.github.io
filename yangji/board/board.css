@@ -521,3 +521,21 @@ body{--win-bg:linear-gradient(160deg,color-mix(in srgb,var(--ivory) 92%,transpar
 body .bottom-row .card{border-top-width:2px;border-top-color:color-mix(in srgb,var(--coral) 70%,transparent)}
 body[data-off="1"] .clock-col{cursor:default}
 body[data-off="1"] .clock-col:active .csat-pill:not(.notice){transform:none}
+/* 종례 달력: 창 머리 아래를 덮어 날짜를 고름 */
+#day-cal{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 40px 24px;background:var(--ivory)}
+#day-cal[hidden]{display:none}
+.cal-bar{display:flex;align-items:center;gap:28px;flex:none}
+.cal-title{min-width:260px;text-align:center;font-size:40px;font-weight:800;color:var(--coral)}
+.cal-grid{flex:1;min-height:0;width:100%;max-width:980px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:6px}
+.cal-w{text-align:center;font-size:26px;font-weight:700;color:var(--brown)}
+.cal-d{min-height:0;border:1px solid color-mix(in srgb,var(--brown) 18%,transparent);border-radius:6px;background:color-mix(in srgb,var(--white) 62%,transparent);color:var(--ink);font-family:inherit;font-size:30px;font-weight:700;cursor:pointer}
+.cal-d.today{border:3px solid var(--coral)}
+.cal-d.on{background:var(--coral);color:var(--onaccent)}
+.cal-d:disabled{opacity:.28;cursor:default}
+.cal-d:focus-visible{outline:4px solid #f2b950;outline-offset:2px}
+#overlay.small #day-cal{padding:4px 16px 14px;gap:8px}
+#overlay.small .cal-title{min-width:180px;font-size:28px}
+#overlay.small .cal-bar .day-b{min-width:44px;height:44px;font-size:22px}
+#overlay.small .cal-grid{gap:4px}
+#overlay.small .cal-w{font-size:19px}
+#overlay.small .cal-d{font-size:22px}

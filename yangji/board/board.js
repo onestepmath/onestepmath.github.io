@@ -1,5 +1,5 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo, classCount, loadClasses, noticeImage } from '../js/api.js?v=13';
+import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=13';
 import { qrSvg } from './qr.js?v=1';
 
 const THEME_ID = /^(v[1-6]|y[1-4]|y5-[a-z]+)$/, THEME_VER = 1;
@@ -1122,6 +1122,7 @@ function renderSmall(body, rows, empty) {
 }
 // 작은 창의 '< 목록'
 function backToList() {
+  closeCal();
   if (curOv !== 'jinhak') { openSmall(''); return; }
   selKey = '';
   renderOverlay();
@@ -1133,6 +1134,7 @@ function openSmall(key) {
   armClose();
 }
 function toggleBig() {
+  closeCal();
   if (curOv === 'jinhak' && ovBig) selKey = jhShown || selKey;   // 보던 것을 작은 창에서도
   ovBig = !ovBig;
   ovSel = ovBig ? smallKey : '';
@@ -1167,11 +1169,66 @@ function drawDayBar() {
   $('day-prev').disabled = daysFrom(today, ymdOf(d)) <= -365;
 }
 function moveClosing(step) {
+  closeCal();
   var today = dayStart(getNow()), d = clDay ? parseD(clDay) : today;
   d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + step);
   clDay = step && d < today ? ymdOf(d) : '';
   if (clDay && daysFrom(today, clDay) < -365) clDay = ymdOf(new Date(today.getTime() - 365 * 864e5));
   ovSel = ''; ovFull = false; ovSig = '';
+  clearEl($('ov-body'));
+  renderOverlay();
+  armClose();
+}
+
+// 달력: 날짜를 눌러 한 번에 이동 (오늘부터 1년 전까지)
+var calMonth = null;
+function closeCal() {
+  $('day-cal').hidden = true;
+  $('day-pick').setAttribute('aria-expanded', 'false');
+}
+function toggleCal() {
+  if (!$('day-cal').hidden) { closeCal(); armClose(); return; }
+  var d = clDay ? parseD(clDay) : dayStart(getNow());
+  calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+  var box = $('day-cal'), head = document.querySelector('#overlay .ov-head');
+  box.style.top = (head.offsetTop + head.offsetHeight + 8) + 'px';
+  box.hidden = false;
+  $('day-pick').setAttribute('aria-expanded', 'true');
+  drawCal();
+}
+function drawCal() {
+  var box = $('day-cal'), today = dayStart(getNow()), y = calMonth.getFullYear(), m = calMonth.getMonth();
+  var first = new Date(today.getTime() - 365 * 864e5), sel = clDay || ymdOf(today);
+  clearEl(box);
+  var bar = makeEl('div', 'cal-bar');
+  [['<', -1, '앞 달', new Date(y, m, 0) < first], ['>', 1, '다음 달', new Date(y, m + 1, 1) > today]].forEach(function (p, i) {
+    var b = makeEl('button', 'day-b', p[0]);
+    b.type = 'button';
+    b.setAttribute('aria-label', p[2]);
+    b.disabled = p[3];
+    b.addEventListener('click', function () { calMonth = new Date(y, m + p[1], 1); drawCal(); armClose(); });
+    bar.appendChild(b);
+    if (!i) bar.appendChild(makeEl('strong', 'cal-title', y + '년 ' + (m + 1) + '월'));
+  });
+  box.appendChild(bar);
+  var grid = makeEl('div', 'cal-grid');
+  DAYS.forEach(function (n) { grid.appendChild(makeEl('span', 'cal-w', n)); });
+  for (var i = 0; i < new Date(y, m, 1).getDay(); i++) grid.appendChild(makeEl('span'));
+  var last = new Date(y, m + 1, 0).getDate();
+  for (var n = 1; n <= last; n++) (function (d) {
+    var key = ymdOf(d);
+    var b = makeEl('button', 'cal-d' + (key === sel ? ' on' : '') + (key === ymdOf(today) ? ' today' : ''), String(d.getDate()));
+    b.type = 'button';
+    b.disabled = d > today || daysFrom(today, key) < -365;
+    b.addEventListener('click', function () { pickClosing(key); });
+    grid.appendChild(b);
+  })(new Date(y, m, n));
+  box.appendChild(grid);
+}
+function pickClosing(day) {
+  clDay = day === ymdOf(dayStart(getNow())) ? '' : day;
+  closeCal();
+  ovSel = ''; ovFull = false; ovSig = ''; smallKey = '';
   clearEl($('ov-body'));
   renderOverlay();
   armClose();
@@ -1225,6 +1282,7 @@ function renderCleanOv(body) {
 
 function openOverlay(kind, key) {
   closeTimetable();
+  closeCal();
   curOv = kind;
   ovSig = '';
   ovSel = ''; ovFull = false;
@@ -1241,6 +1299,7 @@ function openOverlay(kind, key) {
   $('close-btn').focus();
 }
 function closeOverlay() {
+  closeCal();
   clearTimeout(ovTimer);
   curOv = '';
   $('overlay').classList.remove('open');
@@ -1667,6 +1726,7 @@ $('ov-list-back').addEventListener('click', backToList);
 $('day-prev').addEventListener('click', function () { moveClosing(-1); });
 $('day-next').addEventListener('click', function () { moveClosing(1); });
 $('day-today').addEventListener('click', function () { moveClosing(0); });
+$('day-pick').addEventListener('click', toggleCal);
 // 창 바깥을 누르면 닫습니다. 창 안에서 밀기 시작해 밖에서 뗀 것은 닫지 않습니다.
 var downOutside = false;
 $('overlay').addEventListener('pointerdown', function (e) { downOutside = e.target === e.currentTarget; });

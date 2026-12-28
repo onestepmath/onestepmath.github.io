@@ -321,7 +321,7 @@ $('vd-form').addEventListener('submit', async (e) => {
 let settings = null, thumbs = null;
 async function loadSettings() {
   const g = gen;
-  if (!thumbs) thumbs = await fetch('board/themes/thumbs.json?v=1').then((r) => r.json()).catch(() => ({}));
+  if (!thumbs) thumbs = await fetch('../yangji/board/themes/thumbs.json?v=1').then((r) => r.json()).catch(() => ({}));
   const res = await api.boardSettings();
   if (g !== gen) return;
   settings = res;
@@ -362,9 +362,9 @@ $('theme-grid').addEventListener('click', (e) => {
 $('theme-colors').addEventListener('click', (e) => { const b = e.target.closest('button[data-color]'); if (b) chooseTheme('y5-' + b.dataset.color); });
 
 // ── 교실별 칠판 링크 · 미리보기 (1920x1080 화면을 그대로 줄여서) ──
-const boardUrl = (ban, extra = '') => new URL(`board/?ban=${ban}${isDemo ? '&demo' : ''}${extra}`, location.href).href;
+const boardUrl = (ban, extra = '') => new URL(`../yangji/board/?ban=${ban}${isDemo ? '&demo' : ''}${extra}`, location.href).href;
 function renderLinks() {
-  $('link-list').innerHTML = `<li><a href="${new URL(`board/${isDemo ? '?demo' : ''}`, location.href).href}" target="_blank" rel="noopener">공통 주소 (반을 눌러 고름)</a></li>` + Array.from({ length: classCount }, (_, i) => i + 1).map((ban) => `<li data-ban="${ban}">
+  $('link-list').innerHTML = `<li><a href="${new URL(`../yangji/board/${isDemo ? '?demo' : ''}`, location.href).href}" target="_blank" rel="noopener">공통 주소 (반을 눌러 고름)</a></li>` + Array.from({ length: classCount }, (_, i) => i + 1).map((ban) => `<li data-ban="${ban}">
     <div class="link-actions"><b>${ban}반</b><button type="button" class="primary" data-act="preview">미리보기</button><a class="abtn" target="_blank" rel="noopener" href="${esc(boardUrl(ban))}">열기</a><button type="button" data-act="copy">복사</button></div>
     <p class="muted small hidden link-url">${esc(boardUrl(ban))}</p>
   </li>`).join('');

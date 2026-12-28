@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>학년 공지</title>
-<link rel="stylesheet" href="board.css?v=35">
+<link rel="stylesheet" href="board.css?v=36">
 </head>
 <body>
 <div id="themeRoot" data-theme=""></div>
@@ -75,10 +75,11 @@
   <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title">
     <div class="ov-head">
       <div class="ov-title-wrap"><h2 id="ov-title" class="ov-title"></h2><span id="ov-badge" class="ov-badge" hidden></span></div>
-      <div id="ov-date" hidden><button type="button" class="day-b" id="day-prev" aria-label="앞 날짜">&lt;</button><span id="day-label" role="status"></span><button type="button" class="day-b" id="day-next" aria-label="다음 날짜">&gt;</button><button type="button" class="day-b" id="day-today">오늘</button></div>
+      <div id="ov-date" hidden><button type="button" class="day-b" id="day-prev" aria-label="앞 날짜">&lt;</button><span id="day-label" role="status"></span><button type="button" class="day-b" id="day-next" aria-label="다음 날짜">&gt;</button><button type="button" class="day-b" id="day-today">오늘</button><button type="button" class="day-b" id="day-pick" aria-expanded="false">달력</button></div>
       <div class="ov-btns"><button type="button" class="size-btn" id="ov-list-back" hidden>&lt; 목록</button><button type="button" class="size-btn" id="ov-size" hidden></button><button id="close-btn" class="close-btn" type="button">닫기</button></div>
     </div>
     <div id="ov-body" class="ov-body"></div>
+    <div id="day-cal" hidden></div>
   </div>
 </div>
 <div id="state" role="status" aria-live="polite"></div>
@@ -94,6 +95,6 @@
     <div id="playerStage"></div>
   </div>
 <script src="vendor/qrcode.js?v=1"></script>
-<script type="module" src="board.js?v=35"></script>
+<script type="module" src="board.js?v=36"></script>
 </body>
 </html>

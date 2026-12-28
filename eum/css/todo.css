@@ -17,4 +17,6 @@
 body.todo-only .wrap { max-width: none; padding: 6px; }
 body.todo-only .card { margin-bottom: 0; padding: 7px 10px; }
 body.todo-only .todo-list { max-height: none; }
+body.todo-only .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#todo-top { flex: none; min-height: 32px; padding: 3px 12px; font-size: .8rem; white-space: nowrap; }
 body.todo-only .todo-undo { position: sticky; bottom: 6px; }

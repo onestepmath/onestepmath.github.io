@@ -36,5 +36,26 @@ const again = () => { if (document.visibilityState !== 'hidden' && (view === 'lo
 window.addEventListener('focus', again);
 document.addEventListener('visibilitychange', again);
 if (isDemo) $('home').href = '../?demo';
+// '항상 위' 작은 창 (PC 크롬 · 엣지). 같은 화면을 그 창 안에 다시 띄우고, 이 창은 안내만 둡니다.
+let pip = null;
+if (window.documentPictureInPicture && window.top === window) $('todo-top').classList.remove('hidden');
+$('todo-top').addEventListener('click', async () => {
+  try { pip = await window.documentPictureInPicture.requestWindow({ width: 340, height: 520 }); }
+  catch { return toast('항상 위 창을 열지 못했어요. 다시 눌러 주세요.'); }
+  const frame = pip.document.createElement('iframe');
+  frame.src = new URL('index.html' + location.search, location.href).href;
+  frame.title = '이음 할 일';
+  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
+  pip.document.body.append(frame);
+  $('view-main').classList.add('hidden');
+  $('view-top').classList.remove('hidden');
+  pip.addEventListener('pagehide', () => {
+    pip = null;
+    $('view-top').classList.add('hidden');
+    $('view-main').classList.toggle('hidden', view !== 'main');
+    window.dispatchEvent(new Event('focus'));   // 작은 창에서 바꾼 것을 다시 읽습니다.
+  });
+});
+$('todo-top-off').addEventListener('click', () => pip?.close());
 setupBack(() => false);
 start().catch((e) => { show('login'); toast(e.message); });

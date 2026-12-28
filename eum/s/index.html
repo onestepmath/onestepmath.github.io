@@ -15,12 +15,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="이음 학생">
   <link rel="stylesheet" href="../../fonts/fonts.css?v=5">
-  <link rel="stylesheet" href="../css/eum.css?v=3">
-  <link rel="stylesheet" href="css/s.css?v=4">
+  <link rel="stylesheet" href="../css/eum.css?v=4">
+  <link rel="stylesheet" href="css/s.css?v=5">
   <link rel="stylesheet" href="../css/schedule.css?v=2">
   <link rel="stylesheet" href="../css/signup.css?v=2">
-  <link rel="stylesheet" href="../css/app.css?v=2">
-  <link rel="stylesheet" href="../css/login.css?v=1">
+  <link rel="stylesheet" href="../css/app.css?v=5">
+  <link rel="stylesheet" href="../css/login.css?v=2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-s">
@@ -42,14 +42,15 @@
         <label class="fl"><svg class="fl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><input type="text" id="in-name" placeholder=" " maxlength="30" required autocomplete="off"><span class="fl-lb">이름</span></label>
         <label class="fl"><svg class="fl-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input type="password" id="in-pin" class="pin-input" placeholder=" " inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"><span class="fl-lb">비밀번호 (숫자 4자리)</span><button type="button" class="fl-eye" aria-label="비밀번호 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="fl-slash" d="M4 4l16 16"/></svg></button></label>
         <div id="new-box" class="new-box hidden">
-          <p><b>처음 오셨네요.</b><br><span class="small">담임 선생님께 받은 반 코드를 넣고, 비밀번호를 한 번 더 넣어 주세요.</span></p>
+          <p id="new-note" class="hidden"><b>처음 오셨네요.</b><br><span class="small">비밀번호를 한 번 더 넣고 가입을 신청해 주세요.</span></p>
           <label class="fl"><svg class="fl-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input type="password" id="in-pin2" class="pin-input" placeholder=" " inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"><span class="fl-lb">비밀번호 한 번 더</span><button type="button" class="fl-eye" aria-label="비밀번호 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="fl-slash" d="M4 4l16 16"/></svg></button></label>
-          <label class="fl"><svg class="fl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3.5M15 12v2.5"/></svg><input type="text" id="in-code" placeholder=" " maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"><span class="fl-lb">반 코드 (6자리)</span></label>
         </div>
-        <label class="check"><input type="checkbox" id="in-remember"> <span>이 기기에서 비밀번호 기억하기 (내 폰 · 태블릿만)</span></label>
+        <label class="check" id="remember-row"><input type="checkbox" id="in-remember"> <span>이 기기에서 비밀번호 기억하기 (내 폰 · 태블릿만)</span></label>
+        <p id="login-note" class="note" role="status"></p>
         <p id="login-error" class="error" role="alert"></p>
         <button type="submit" id="btn-login" class="primary wide">로그인</button>
       </form>
+      <button type="button" class="link wide" id="btn-mode">처음이에요 · 가입하기</button>
       <p id="inapp-tip" class="inapp hidden"></p>
     </section>
 
@@ -57,7 +58,7 @@
       <div class="hero"><div><h1 id="me-name"></h1><p id="me-ban"></p></div><svg class="hero-art" data-art="home"></svg></div>
       <nav class="stu-menu" aria-label="메뉴">
         <button type="button" class="hm" data-view="schedule"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></span><b>일정</b><span class="hm-desc">달력 · D-day</span></button>
-        <button type="button" class="hm" data-view="admission"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c3 2.6 8 2.6 11 0v-4.5M21.500 9.5V15"/></svg></span><b>입시 안내</b><span class="hm-desc">설명회 · 자료</span></button>
+        <button type="button" class="hm" data-view="admission"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c3 2.6 8 2.6 11 0v-4.5M21.500 9.5V15"/></svg></span><b>입시 안내</b><span class="hm-desc">신청 · 설명회 · 자료</span></button>
         <button type="button" class="hm" data-view="signup"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.500" width="14" height="16" rx="3"/><path d="M9 3h6v3H9zM8.500 13l2.500 2.500 4.500-5"/></svg></span><b>신청 · 제출</b><span class="hm-desc">신청 · 설문지</span></button>
         <a id="go-math" class="hm" href="../../index.html"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c2 14 5 14 7 7 1.500-4 3-3 4.500-1s4 2 6.500-9"/><circle cx="21" cy="4" r="1"/></svg></span><b>수학 한 걸음</b><span class="hm-desc">문제 풀러 가기</span></a>
       </nav>
@@ -99,6 +100,10 @@
     </div>
   </main>
 
+  <dialog id="dlg-photo" aria-label="공지 사진">
+    <img id="photo-big" alt="공지 사진">
+    <button type="button" class="wide">닫기</button>
+  </dialog>
   <dialog id="dlg-consent">
     <h2>개인정보 수집 · 이용 동의</h2>
     <div class="consent-text">
@@ -118,6 +123,6 @@
   </dialog>
   <script type="module" src="../js/art.js?v=1"></script>
   <script type="module" src="../js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/s.js?v=6"></script>
+  <script type="module" src="js/s.js?v=13"></script>
 </body>
 </html>

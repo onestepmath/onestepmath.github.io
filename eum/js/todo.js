@@ -1,6 +1,6 @@
 // 이음 교사의 '오늘의 할 일'(본인 것만). 교사 화면과 작은 창(todo/)이 같이 씀. 원본 학년부앱 Teacher.html 의 같은 기능.
 // 화면을 먼저 바꾸고, 저장은 한 번에 하나씩 차례로 보냅니다. 권한 · 글자 수 · 개수는 서버(084)에서 다시 확인.
-import { api } from './api.js?v=6';
+import { api } from './api.js?v=13';
 
 const $ = (id) => document.getElementById(id);
 let owner = null;                  // 로그인한 계정. null 이면 멈춤

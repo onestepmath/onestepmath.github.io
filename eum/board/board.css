@@ -57,8 +57,6 @@ html,body{width:100vw;height:100vh;overflow:hidden;background:var(--ivory);color
 .closing .list li{font-size:31px;gap:12px}
 .num{width:34px;height:34px;border-radius:50%;background:var(--sun);color:var(--ink);font-size:22px;font-weight:800;flex:none;display:grid;place-items:center}
 .cls{flex:none;font-size:22px;font-weight:700;line-height:1;color:var(--brown);border:2px solid var(--brown);border-radius:999px;padding:4px 10px 5px;letter-spacing:0}
-.overlay{position:fixed;inset:0;z-index:100;background:var(--ivory);padding:34px 64px 38px;display:none;flex-direction:column}
-.overlay.open{display:flex}
 .ov-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:3px solid var(--beige);flex:none}
 .ov-title-wrap{display:flex;align-items:center;gap:24px}
 .ov-title{font-size:48px;font-weight:800;color:var(--coral);display:flex;align-items:center;gap:16px}
@@ -98,7 +96,6 @@ html,body{width:100vw;height:100vh;overflow:hidden;background:var(--ivory);color
 .ex-lines li{font-size:34px;font-weight:600;line-height:1.35;display:flex;gap:16px}
 .ex-lines li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--sun);flex:none;margin-top:18px}
 
-body:has(.overlay.open) .board{visibility:hidden}
 .bg{position:fixed;inset:0;z-index:0}.bg svg{width:100%;height:100%;display:block}
 .board{position:relative;z-index:1}
 .clock-col{border-right:0}.clock-svg{filter:none}
@@ -260,10 +257,8 @@ body[data-focus=on] #tiles-school{grid-column:2;grid-row:1}body[data-focus=on] #
 html,body{font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
 #stage{position:fixed;left:0;top:0;transform-origin:0 0;z-index:1}
 #stage .board{width:100%;height:100%;grid-template-rows:minmax(0,1fr)}
-#stage .overlay{position:absolute}
-#state{position:absolute;right:34px;bottom:2px;font-size:18px;font-weight:700;color:var(--coral);pointer-events:none;z-index:2}
+#state{position:absolute;right:760px;bottom:2px;font-size:18px;font-weight:700;color:var(--coral);pointer-events:none;z-index:2}
 body.live .exam-head{padding-right:118px}
-body.live .overlay .ov-head{padding-right:118px}
 .right-col,.bottom-row,.card{min-height:0}
 .right-col{grid-template-columns:minmax(0,1fr)}
 .card{overflow:hidden}
@@ -302,6 +297,16 @@ body[data-off="1"] .pill-row .pill-main{white-space:normal;word-break:keep-all;t
 body[data-focus=school] .ev-label.c-수시{display:none}body[data-focus=school] .ev-label.c-학교{grid-column:1;grid-row:1/3}
 body[data-focus=school] #tiles-school{grid-column:2;grid-row:1}body[data-focus=school] #tiles-exam{grid-column:2;grid-row:2}
 .dday-name{max-width:250px;overflow:hidden;text-overflow:ellipsis}
+/* 인사말은 자르지 않고, 자리가 좁으면 두 줄로. 대신 옆 D-day 이름이 줄어듭니다 */
+#cheer.exam-title{flex:1 0 auto;width:0;min-width:270px;overflow:visible;white-space:normal;word-break:keep-all;text-wrap:balance;font-size:34px;line-height:1.25}
+#exam-panel .dday-pair{flex:0 1 auto;min-width:0}
+#exam-panel .dday-box{min-width:0}
+#exam-panel .dday-name{min-width:0}
+#exam-panel #schoolBox{flex:none}
+#exam-panel #schoolBox .dday-name{max-width:170px}
+#exam-panel .dday-box{align-items:center}
+#exam-panel .dday-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:keep-all;font-size:23px;line-height:1.2}
+#exam-panel #csatBox .dday-name{flex:0 1 210px}
 .off-now{flex:none;text-align:center;padding:10px 0 24px}
 .off-clock{font-size:190px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
 .off-date{font-size:54px;font-weight:800;color:var(--brown)}
@@ -310,20 +315,52 @@ body[data-focus=school] #tiles-school{grid-column:2;grid-row:1}body[data-focus=s
 .off-list .tt-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .off-list .tt-t{font-size:36px!important}
 /* 개인 시간표: 칠판 바로 앞에서 보는 작은 카드. 오른쪽 아래 버튼 자리에서 열립니다 */
-.card.meal{margin-bottom:38px}
-#tt-btn{position:absolute;right:34px;bottom:12px;width:232px;height:44px;border:1.5px solid color-mix(in srgb,var(--brown) 50%,transparent);border-radius:999px;background:color-mix(in srgb,var(--ivory) 60%,transparent);color:var(--ink);font-family:inherit;font-size:21px;font-weight:800;white-space:nowrap;cursor:pointer}
-#tt-panel{position:absolute;right:34px;bottom:26px;z-index:3;width:480px;max-height:556px;display:flex;flex-direction:column;gap:10px;padding:14px 16px;overflow:hidden;border:1.5px solid color-mix(in srgb,var(--brown) 34%,transparent);border-radius:22px;background:color-mix(in srgb,var(--ivory) 62%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.14);color:var(--ink)}
-.tt-head{flex:none;display:flex;align-items:center;gap:6px;height:48px}
-#tt-title{font-size:24px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;margin-right:auto;padding-left:4px}
+.card.closing,.card.meal{margin-bottom:46px}
+/* 아래 버튼 두 개와 시간표 카드: 크게 보기 창과 같은 바탕 · 제목 · 닫기 */
+#tt-btn,#exam-btn,#clean-btn{position:absolute;bottom:10px;width:250px;height:54px;border:2px solid color-mix(in srgb,var(--coral) 34%,transparent);border-radius:999px;background:var(--win-bg);box-shadow:0 8px 22px rgba(40,30,60,.16);color:var(--coral);font-family:inherit;font-size:24px;font-weight:800;white-space:nowrap;cursor:pointer}
+#tt-btn{right:34px}
+#exam-btn{right:298px}
+/* 아래 두 버튼: 글씨만. 위 칸들처럼 위 · 왼쪽 선으로 영역을 나눔 (자리와 선 값은 board.js) */
+#tt-btn,#exam-btn,#clean-btn{box-sizing:border-box;border:0;border-radius:0;background:transparent;box-shadow:none}
+#tt-btn::before,#exam-btn::before,#clean-btn::before{content:"";position:absolute;box-sizing:border-box;left:-10px;right:0;top:var(--ln-y,-6px);bottom:14px;border-top:var(--ln-top,0);border-left:var(--ln-left,0);pointer-events:none}
+#exam-btn::before{right:10px}
+#clean-btn::before{right:20px}
+#tt-panel{position:absolute;right:34px;bottom:22px;z-index:3;width:496px;max-height:600px;display:flex;flex-direction:column;gap:10px;padding:16px 18px;overflow:hidden;border:2px solid var(--win-edge);border-radius:32px;background:var(--win-bg);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 30px 80px rgba(40,30,60,.28);color:var(--ink)}
+#tt-panel .tt-head{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 0 10px}
+#tt-panel #tt-title{font-size:26px;gap:10px;letter-spacing:-.02em;white-space:nowrap;margin-right:auto;padding-left:2px}
+#tt-panel #tt-title::before{width:7px;height:28px}
+#tt-panel #tt-close{flex:none;min-width:0;height:52px;padding:0 22px;font-size:22px;white-space:nowrap}
 #tt-nav{display:flex;align-items:center;gap:2px}
 #tt-day{min-width:112px;text-align:center;font-size:21px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 #tt-day.today{color:var(--coral)}
-.tt-b{height:48px;padding:0 13px;border:1.5px solid color-mix(in srgb,var(--brown) 40%,transparent);border-radius:999px;background:transparent;color:var(--ink);font-family:inherit;font-size:19px;font-weight:800;white-space:nowrap;cursor:pointer}
-#tt-nav .tt-b{width:48px;padding:0;font-size:22px;line-height:1}
-#tt-btn:active,.tt-b:active,.pn-btn:active{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
-#tt-btn:focus-visible,.tt-b:focus-visible,.pn-btn:focus-visible{outline:3px solid #f2b950;outline-offset:1px}
+.tt-b{height:52px;padding:0 13px;border:1.5px solid color-mix(in srgb,var(--brown) 40%,transparent);border-radius:999px;background:transparent;color:var(--ink);font-family:inherit;font-size:19px;font-weight:800;white-space:nowrap;cursor:pointer}
+#tt-nav .tt-b{width:52px;padding:0;font-size:22px;line-height:1}
+#tt-btn:active,#exam-btn:active,#clean-btn:active,.tt-b:active,.pn-btn:active{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
+#tt-btn:focus-visible,#exam-btn:focus-visible,#clean-btn:focus-visible,.tt-b:focus-visible,.pn-btn:focus-visible{outline:3px solid #f2b950;outline-offset:1px}
 #tt-body{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
-.pn-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:56px;gap:6px}
+#tt-panel{width:620px}
+#tt-panel.pick{width:720px;max-height:820px}
+/* 시간표를 볼 때는 좁게: 과목과 장소가 가깝게, 머리는 두 줄 */
+/* 카드 바탕 = 지금 테마의 배경 그림을 같은 자리에 맞춰 그대로 */
+#tt-panel{background:var(--ivory);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid color-mix(in srgb,var(--brown) 26%,transparent);box-shadow:0 8px 28px rgba(40,30,60,.10)}
+#tt-panel>.tt-bg,#overlay .overlay>.tt-bg{position:absolute!important;right:auto;bottom:auto;z-index:-1!important;pointer-events:none}
+#tt-panel>.tt-bg::after,#overlay .overlay>.tt-bg::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--white) 30%,transparent)}
+/* 종례사항 칸과 같은 네모 모양 (선은 board.js 가 지금 테마의 종례 칸에서 가져옵니다) */
+#tt-panel{box-shadow:none;border-radius:0;border:1px solid color-mix(in srgb,var(--brown) 18%,transparent);border-top:2px solid color-mix(in srgb,var(--coral) 70%,transparent)}
+#tt-panel #tt-title{color:var(--coral)}
+#tt-panel #tt-title::before{display:none}
+#tt-panel .tt-b,#tt-panel #tt-close,#tt-panel .pb-btn,#tt-panel .pn-btn{border-radius:6px}
+#tt-panel:not(.pick){width:390px;max-height:660px}
+#tt-panel:not(.pick) .tt-head{flex-wrap:wrap;row-gap:8px}
+#tt-panel:not(.pick) #tt-title{order:1;margin-right:auto}
+#tt-panel:not(.pick) #tt-back{order:2}
+#tt-panel:not(.pick) #tt-close{order:3}
+#tt-panel:not(.pick) #tt-nav{order:4;flex:1 0 100%;justify-content:center;gap:12px}
+.pb-grid{flex:none;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:60px;gap:6px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--brown) 30%,transparent)}
+.pb-btn{min-width:0;padding:0;border:1.5px solid color-mix(in srgb,var(--brown) 32%,transparent);border-radius:14px;background:transparent;color:var(--ink);font-family:inherit;font-size:21px;font-weight:800;white-space:nowrap;cursor:pointer}
+.pb-btn.on{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
+.pb-btn:focus-visible{outline:3px solid #f2b950;outline-offset:1px}
+.pn-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:60px;gap:6px;min-height:0;overflow-y:auto}
 .pn-btn{min-width:0;padding:0;border:1.5px solid color-mix(in srgb,var(--brown) 32%,transparent);border-radius:14px;background:transparent;color:var(--ink);font-family:inherit;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer}
 .pt-list{list-style:none;display:grid;grid-template-rows:repeat(7,45px)}
 .pt-row{display:grid;grid-template-columns:26px minmax(0,1fr) fit-content(190px);align-items:center;gap:10px;min-width:0;border-top:1px solid color-mix(in srgb,var(--brown) 24%,transparent)}
@@ -335,8 +372,142 @@ body[data-focus=school] #tiles-school{grid-column:2;grid-row:1}body[data-focus=s
 .pt-note{max-height:100px;overflow:hidden;padding:8px 4px 0;border-top:1px solid color-mix(in srgb,var(--brown) 24%,transparent);font-size:16px;font-weight:700;line-height:1.35;color:var(--brown);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 .pt-empty{padding:26px 8px;font-size:21px;font-weight:700;color:var(--brown);text-align:center;word-break:keep-all}
 
+/* 청소 구역 창: 시간표처럼 네모. 줄마다 '구역 | 담당' */
+.cln-list{list-style:none;flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:80px;overflow:auto;font-size:44px}
+.cln-list li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:28px;padding:4px 8px;border-bottom:2px solid color-mix(in srgb,var(--ink) 12%,transparent);line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.cln-list.one{width:100%;max-width:1300px;align-self:center}
+.cln-area{font-weight:800}
+.cln-who{font-weight:800;color:var(--coral);font-variant-numeric:tabular-nums}
+
 /* 수능 시험장 모드 */
-#exam-btn{position:absolute;right:278px;bottom:12px;width:232px;height:44px;border:1.5px solid color-mix(in srgb,var(--brown) 50%,transparent);border-radius:999px;background:color-mix(in srgb,var(--ivory) 60%,transparent);color:var(--ink);font-family:inherit;font-size:21px;font-weight:800;white-space:nowrap;cursor:pointer}
-#exam-btn:active{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
-#exam-btn:focus-visible{outline:3px solid #f2b950;outline-offset:1px}
 #examFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:200;background:#f4f6f7}
+
+/* ===== 크게 보기: 칠판 위의 둥근 창. 색은 지금 디자인을 따라갑니다 ===== */
+body{--win-bg:linear-gradient(160deg,color-mix(in srgb,var(--ivory) 92%,transparent),color-mix(in srgb,color-mix(in srgb,var(--ivory) 92%,var(--coral)) 92%,transparent));--win-edge:color-mix(in srgb,var(--white) 90%,transparent)}
+.ov-back{position:absolute;inset:0;z-index:100;display:none;background:rgba(40,32,54,.24)}
+.ov-back.open{display:block}
+#overlay .overlay{position:absolute;inset:56px 70px;display:flex;flex-direction:column;overflow:hidden;padding:30px 56px 36px;border:2px solid var(--win-edge);border-radius:40px;background:var(--win-bg)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 30px 80px rgba(40,30,60,.28);color:var(--ink)}
+.ov-body>.tt-list{min-height:0;overflow-y:auto}
+.ov-list.meal-ov{align-content:safe center}
+.close-btn{min-width:180px}
+#ov-date{display:flex;align-items:center;gap:10px}
+#day-label{min-width:300px;text-align:center;font-size:34px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.day-b{min-width:68px;height:68px;padding:0 24px;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:999px;background:color-mix(in srgb,var(--white) 62%,transparent);color:var(--ink);font-family:inherit;font-size:30px;font-weight:800;cursor:pointer}
+.day-b:active{background:var(--coral);color:var(--onaccent)}
+.day-b:disabled{opacity:.3;cursor:default}
+.day-b:focus-visible{outline:4px solid #f2b950;outline-offset:2px}
+#day-today{margin-left:8px}
+
+/* 공지 · 종례: 왼쪽 목록 · 오른쪽 내용 (사진 086) */
+.ov-split{flex:1;min-height:0;display:grid;grid-template-columns:36% minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:40px;padding-top:8px}
+.ov-split .ov-list{min-height:0}
+.ov-split .ov-item{--fs:42px;flex:none;margin:0;gap:18px;line-height:1.25;padding:22px 26px;border:2px solid transparent;border-bottom-color:color-mix(in srgb,var(--ink) 10%,transparent);cursor:pointer}
+.ov-split .ov-item .ov-text{flex:0 1 auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ov-split .ov-item.on{color:var(--coral);background:color-mix(in srgb,var(--white) 80%,transparent);border-color:color-mix(in srgb,var(--coral) 34%,transparent);border-radius:22px}
+.ov-split .ov-item:focus-visible{outline:4px solid #f2b950;outline-offset:-4px}
+.ov-split .ov-item .cls,.ov-det .cls{font-size:24px;font-weight:700;border-width:2px;padding:4px 12px 6px}
+.ov-split .ov-num{width:56px;height:56px;font-size:30px}
+.pic-tag{flex:none;font-size:24px;font-weight:700;line-height:1;border:2px solid currentColor;border-radius:999px;padding:5px 14px 7px;letter-spacing:0}
+.ov-det{min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:38px 48px 26px;border-radius:28px;background:color-mix(in srgb,var(--white) 62%,transparent);word-break:keep-all;overflow-wrap:anywhere}
+.ov-det-t{flex:none;font-weight:800;line-height:1.22;letter-spacing:-.02em}
+.ov-det-t .cls{display:inline-block;margin-left:16px;vertical-align:middle;letter-spacing:0}
+.ov-det-x{flex:none;margin-top:22px;font-weight:600;line-height:1.45;color:var(--brown);white-space:pre-wrap}
+.ov-photo{flex:1 0 380px;min-height:0;margin-top:26px;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;border:0;background:transparent;padding:0;cursor:pointer;font:inherit;color:inherit}
+.ov-photo img{width:100%;height:100%;object-fit:contain}
+.ov-hint{flex:none;margin-top:12px;text-align:right;font-size:24px;color:var(--brown)}
+.ov-split.full{grid-template-columns:minmax(0,1fr)}
+.ov-split.full .ov-list,.ov-split.full .ov-det-t,.ov-split.full .ov-det-x{display:none}
+.ov-split.full .ov-det{padding-top:16px;overflow:hidden}
+.ov-split.full .ov-photo{flex:1 1 0;margin-top:0}
+.ov-split.full .ov-list{display:none}
+
+/* 공지: 새 글 표시와 작은 창 (앞에 선 사람이 보는 크기). 크게 보기는 위의 큰 창 */
+.cls.new{color:var(--onaccent);background:var(--coral);border-color:var(--coral)}
+.list li.fresh span.txt{color:var(--coral)}
+.ov-btns{display:flex;align-items:center;gap:12px;flex:none}
+.size-btn{border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:999px;background:color-mix(in srgb,var(--white) 62%,transparent);color:var(--ink);font-family:inherit;font-size:32px;font-weight:800;padding:14px 34px;white-space:nowrap;cursor:pointer}
+.size-btn:active{background:var(--coral);color:var(--onaccent)}
+.size-btn:focus-visible{outline:4px solid #f2b950;outline-offset:2px}
+#overlay.small{background:transparent}
+#overlay.small .overlay{inset:auto 400px 76px auto;width:820px;height:520px;padding:22px 32px 18px;border-radius:32px}
+#overlay.small .ov-head{gap:12px;padding-bottom:14px}
+#overlay.small .ov-title-wrap{min-width:0}
+#overlay.small .ov-title{font-size:34px;gap:12px;white-space:nowrap}
+#overlay.small .ov-title::before{width:10px;height:34px}
+#overlay.small .size-btn,#overlay.small .close-btn{min-width:0;height:60px;padding:0 24px;font-size:25px}
+#overlay.small .ov-body{justify-content:flex-start;padding-top:4px}
+.nw-list,.nw-det{flex:1;min-height:0;overflow-y:auto}
+.nw-list{list-style:none}
+.nw-item{display:flex;align-items:center;gap:12px;min-height:84px;padding:14px 8px;border-bottom:2px solid color-mix(in srgb,var(--ink) 10%,transparent);font-size:33px;font-weight:800;cursor:pointer}
+.nw-item:focus-visible{outline:4px solid #f2b950;outline-offset:-4px}
+.nw-item.fresh .nw-t{color:var(--coral)}
+.nw-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-until{margin-left:auto;flex:none;font-size:24px;font-weight:600;color:var(--brown);font-variant-numeric:tabular-nums}
+.nw-det{display:flex;flex-direction:column;gap:10px;padding:16px 8px 0;word-break:keep-all;overflow-wrap:anywhere}
+.nw-title{flex:none;font-size:38px;font-weight:800;line-height:1.25}
+.nw-title .cls{display:inline-block;margin-left:12px;vertical-align:middle}
+.nw-date{flex:none;font-size:22px;font-weight:700;color:var(--brown)}
+.nw-text{flex:none;font-size:29px;font-weight:600;line-height:1.45;white-space:pre-wrap}
+.nw-img{flex:1 0 230px;min-height:0;width:100%;height:230px;object-fit:contain}
+.nw-foot{flex:none;padding-top:12px;text-align:center;font-size:25px;font-weight:600;color:var(--brown)}
+
+/* 청소 구역 · 종례 · 공지 창: 개인 시간표 카드와 같은 모양(네모 틀, 테마 배경 그대로) */
+#overlay.themed .overlay{z-index:0;background:var(--ivory)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-radius:0;border:1px solid color-mix(in srgb,var(--brown) 18%,transparent);border-top:2px solid color-mix(in srgb,var(--coral) 70%,transparent)}
+#overlay.themed .ov-title{color:var(--coral)}
+#overlay.themed .ov-title::before{display:none}
+#overlay.themed .close-btn,#overlay.themed .size-btn,#overlay.themed .day-b,#overlay.themed .ov-badge,#overlay.themed .ov-split .ov-item.on,#overlay.themed .ov-det{border-radius:6px}
+
+/* 진학 안내 칸: 종례 칸과 같은 줄, 번호 자리에 D-day */
+#list-jinhak{justify-content:flex-start;gap:26px}
+#list-jinhak .num{min-width:76px;text-align:left;justify-content:flex-start;justify-items:start;font-size:28px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#list-jinhak .num.wait{font-size:22px;color:var(--brown)}
+/* 진학 창: 종례 · 공지 창의 모양에 D-day · 기간 · QR */
+.jh-split .jh-dd{flex:none;min-width:118px;font-size:34px;color:var(--coral);white-space:nowrap;font-variant-numeric:tabular-nums}
+.jh-split.solo{grid-template-columns:minmax(0,1fr)}
+.jh-split.solo .ov-list{display:none}
+.jh-split .ov-det{overflow:hidden}
+.jh-when{flex:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 22px;margin-top:14px;padding-bottom:18px;border-bottom:2px solid color-mix(in srgb,var(--ink) 10%,transparent);font-size:30px;font-weight:700;color:var(--brown)}
+.jh-when b{font-size:44px;color:var(--coral);white-space:nowrap}
+.jh-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:36px}
+.jh-body.has-link{grid-template-columns:minmax(0,1fr) 300px}
+.jh-main{min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.jh-main .ov-photo{flex:1 0 300px}
+.jh-link{min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:22px;text-align:center}
+.jh-qr{flex:none;width:280px;height:280px;background:#fff}
+.jh-qr svg{display:block;width:100%;height:100%}
+.jh-link b{font-size:30px;font-weight:800}
+.jh-link span{font-size:20px;font-weight:600;color:var(--brown);word-break:break-all;line-height:1.35}
+.ov-split.full .jh-when,.ov-split.full .jh-link{display:none}
+.ov-split.full .jh-body{grid-template-columns:minmax(0,1fr);overflow:hidden}
+.ov-split.full .jh-main .ov-photo{flex:1 1 0}
+/* 시계 아래 공지 */
+.csat-pill.notice{cursor:pointer}
+.csat-pill.notice .prog{display:none}
+.csat-pill.notice .pill-kicker .cls{font-size:18px}
+body .csat-pill.notice .pill-row{display:block}
+body .csat-pill.notice .pill-row .pill-main{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;line-height:1.3;padding:6px 0 4px}
+.csat-pill.notice:focus-visible{outline:4px solid var(--coral);outline-offset:-4px}
+
+/* 작은 창(공지 창 크기)의 진학 · 종례 · 청소 */
+#overlay.small.jinhak .overlay{height:740px}
+#overlay.small .ov-head{flex-wrap:wrap}
+#overlay.small.closing #ov-date{order:3;flex:1 0 100%;justify-content:center}
+#overlay.small #day-label{min-width:240px;font-size:27px}
+#overlay.small .day-b{min-width:54px;height:54px;padding:0 18px;font-size:24px}
+#overlay.small .ov-badge{font-size:22px;padding:4px 14px}
+#overlay.small.closing .overlay{height:600px}
+.nw-item .ov-num{width:48px;height:48px;font-size:28px}
+.nw-item .jh-dd{flex:none;min-width:100px;font-size:28px;color:var(--coral);white-space:nowrap;font-variant-numeric:tabular-nums}
+.jh-det .jh-when{margin-top:0;padding-bottom:12px;font-size:23px;gap:4px 16px}
+.jh-det .jh-when b{font-size:32px}
+.jh-det .jh-body{flex:none;grid-template-rows:auto;gap:22px}
+.jh-det .jh-body.has-link{grid-template-columns:minmax(0,1fr) 250px}
+.jh-det .jh-main{overflow:visible;gap:8px}
+.jh-det .jh-main .ov-photo{flex:none;height:210px;margin-top:8px}
+.jh-det .jh-main .ov-hint{font-size:19px;margin-top:0}
+.jh-det .jh-link{overflow:visible;padding-top:0;gap:4px}
+.jh-det .jh-qr{width:210px;height:210px}
+.jh-det .jh-link b{font-size:24px}
+.jh-det .jh-link span{font-size:17px}
+#overlay.small .cln-list{column-gap:28px}
+#overlay.small .cln-list li{gap:10px;padding:2px 4px}

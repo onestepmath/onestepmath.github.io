@@ -1,5 +1,6 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo } from '../js/api.js?v=6';
+import { api, isDemo, classCount, loadClasses, noticeImage } from '../js/api.js?v=13';
+import { qrSvg } from './qr.js?v=1';
 
 const THEME_ID = /^(v[1-6]|y[1-4]|y5-[a-z]+)$/, THEME_VER = 1;
 // 교사 화면의 미리보기: 받은 자료를 한 번 그리고 끝냅니다.
@@ -30,6 +31,10 @@ var PRESETS = { cream: '#f3ecdd', sky: '#d6e8f7', mint: '#d5efe2', lavender: '#e
 var ban = null, lastSig = null, data = null, pollTimer = null, resizeTimer = null;
 var theme = '', ver = null, ttv = null, nums = [], themeSeq = 0;
 var lastDay = '', curState = null, selKey = '', curOv = '', ovSig = '', ovTimer = null;
+// 진학 칸에 나오는 분류. '일정'은 대입 줄
+var JH_CATS = ['신청', '설명회', '기타'];
+// 공지 창: ovBig = 크게 보기, smallKey = 작은 창에서 내용을 펼친 글
+var ovBig = false, smallKey = '';
 
 function $(id) { return document.getElementById(id); }
 function clearEl(el) { while (el.firstChild) el.removeChild(el.firstChild); }
@@ -100,15 +105,21 @@ function admItem(x) {
   var c = colorOf(t);
   var tips = [];
   for (var i = 0; i < TIPS.length; i++) if (TIPS[i][0].test(t)) { tips = TIPS[i][1]; break; }
-  return { d: x.d, e: e, t: t, c: c, lab: c !== '시험' ? c : (x.cat && x.cat !== '일정' ? String(x.cat) : '시험'),
+  var cat = String(x.cat || ''), link = String(x.l || '');
+  return { id: String(x.id || ''), cat: cat, j: JH_CATS.indexOf(cat) >= 0, b: String(x.b || ''),
+    link: /^https?:\/\/[^\s<>"'`\\]+$/i.test(link) ? link : '', img: noticeImage(x.img),
+    d: x.d, e: e, t: t, c: c, lab: c !== '시험' ? c : (x.cat && x.cat !== '일정' ? String(x.cat) : '시험'),
     s: 0, k: '', q: !!x.q, by: !e && /(모집\s*요강|합격자)\s*발표/.test(t), x: tips };
 }
+// 세부 창을 여는 것: 진학 항목 전부, 그 밖에는 링크 · 사진이 있는 것('자료'는 내용만 있어도). 기본 대입 일정은 지금처럼 전체 일정 창
+function hasDetail(x) { return !!(x && x.id) && (x.j || !!(x.link || x.img || (x.cat !== '일정' && x.b))); }
 function byDate(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }
 function isCsat(x) { return /^(수능|대학수학능력시험)(\s*\(.*\))?$/.test(x.t); }
 
 function normalize(raw) {
   function texts(list) {
-    return (Array.isArray(list) ? list : []).map(function (n) { return { t: String(n.t || ''), c: n.c ? 1 : 0 }; }).filter(function (n) { return n.t; });
+    return (Array.isArray(list) ? list : []).map(function (n) { return { t: String(n.t || ''), c: n.c ? 1 : 0, img: noticeImage(n.img),
+      s: YMD.test(n.s) ? n.s : '', e: YMD.test(n.e) ? n.e : '' }; }).filter(function (n) { return n.t; });
   }
   function items(list, fn) { return (Array.isArray(list) ? list : []).map(fn).filter(Boolean).sort(byDate); }
   return { ban: ban, grade: +raw.grade === 1 || +raw.grade === 2 ? +raw.grade : 3, notice: texts(raw.notice), closing: texts(raw.closing), school: items(raw.school, schoolItem), adm: items(raw.adm, admItem) };
@@ -168,7 +179,7 @@ function ddayOf(x, today) { return running(x, today) ? '진행 중' : ddayStr(x.
 function isWin(x) { return !x.s && !!x.e && /접수|등록/.test(x.t); }
 function focusOn(today) {
   var lim = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 45);
-  var a = data.adm.filter(function (x) { return !/평가$/.test(x.t); });
+  var a = data.adm.filter(function (x) { return !x.j && !/평가$/.test(x.t); });
   return a.some(function (x) { return isWin(x) && openOn(x, today); }) ||
     a.filter(function (x) { return parseD(endOf(x)) >= today && parseD(x.d) <= lim; }).length > 4;
 }
@@ -245,6 +256,7 @@ function cheer(now) {
   return L[Math.floor((h * 60 + now.getMinutes()) / 5) % L.length];
 }
 
+var headItem = null;   // 위 D-day 가 가리키는 대입 항목
 function renderHead(today) {
   var g = grade(), off = isOff(today), main = null, sub = null;
   var ex = nextExam(today);
@@ -261,6 +273,8 @@ function renderHead(today) {
     if (big) main = { n: isCsatDay(big) ? '수능' : big.t.replace('합격자 ', '').replace('수능 성적 통지', '수능 성적'), d: ddayOf(big, today) };
     sub = exBox;
   }
+  headItem = main && g !== 1 ? big : null;
+  $('csatBox').style.cursor = hasDetail(headItem) ? 'pointer' : '';
   [['csatBox', 'dn-csat', 'dd-csat', main], ['schoolBox', 'dn-school', 'dd-school', sub]].forEach(function (b) {
     $(b[0]).hidden = !b[3];
     if (b[3]) { $(b[1]).textContent = b[3].n; $(b[2]).textContent = b[3].d; }
@@ -282,12 +296,15 @@ function tile(x, today) {
   var t = makeEl('div', 'tile-t', x.t);
   if (x.q) t.appendChild(makeEl('span', 'tile-q', '(예정)'));
   el.appendChild(t);
-  el.addEventListener('click', function (ev) { ev.stopPropagation(); openOverlay('exam', keyOf(x)); });
+  el.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    if (hasDetail(x)) openOverlay('jinhak', x.id); else openOverlay('exam', keyOf(x));
+  });
   return el;
 }
 
 function renderTiles(today) {
-  var one = grade() === 1, school = shown(data.school, today), adm = one ? [] : shown(data.adm, today);
+  var one = grade() === 1, school = shown(data.school, today), adm = one ? [] : shown(data.adm, today).filter(function (x) { return !x.j; });
   var foc = adm.length > 0 && (focusOn(today) || !school.length);
   document.body.setAttribute('data-focus', one ? 'school' : foc ? 'on' : 'off');
   var rows = one ? [school.slice(0, 4), school.slice(4, 8)] : foc ? [adm.slice(0, 4), adm.slice(4, 8)] : [school.slice(0, 4), adm.slice(0, 4)];
@@ -391,6 +408,18 @@ function splitNotice(text) {
 }
 function clsMark() { return makeEl('b', 'cls', ban + '반'); }
 
+// 새 글 = 게시 시작일이 오늘이나 어제. 새 글을 앞에 둡니다
+function isNew(n) {
+  if (!n.s) return false;
+  var k = daysFrom(dayStart(getNow()), n.s);
+  return k === 0 || k === -1;
+}
+function noticeList() {
+  var list = data ? data.notice : [];
+  return list.filter(isNew).concat(list.filter(function (n) { return !isNew(n); }));
+}
+function newMark() { return makeEl('b', 'cls new', '새 글'); }
+
 // 칸에 들어가는 만큼만 보여 주고 나머지는 "+N건 더"
 function fitList(id, rows, max, build, unit, emptyText) {
   var ul = $(id);
@@ -415,12 +444,142 @@ function noticeRow(numbered) {
     var li = makeEl('li');
     if (numbered) li.appendChild(makeEl('span', 'num', String(i + 1)));
     li.appendChild(makeEl('span', 'txt', splitNotice(n.t).head.replace(/\s+/g, ' ')));
+    if (!numbered && isNew(n)) { li.className = 'fresh'; li.appendChild(newMark()); }
+    if (n.img) li.appendChild(makeEl('b', 'cls pic', '사진'));
     if (n.c) li.appendChild(clsMark());
     return li;
   };
 }
+// ---------- 진학 안내 ----------
+// 끝나지 않은 것만, 마감(끝나는 날)이 가까운 순
+function jinhakList(today) {
+  if (!data) return [];
+  return data.adm.filter(function (x) { return x.j && parseD(endOf(x)) >= today; })
+    .sort(function (a, b) { return endOf(a) < endOf(b) ? -1 : endOf(a) > endOf(b) ? 1 : byDate(a, b); });
+}
+// 기간이 아직 안 열렸으면 '시작 전', 아니면 마감(하루짜리는 그날)까지 D-day
+function notYet(x, today) { return !!x.e && parseD(x.d) > today; }
+function jhDay(x, today) { return notYet(x, today) ? '시작 전' : ddayStr(endOf(x), today); }
+function jinhakRow(x) {
+  var today = dayStart(getNow()), li = makeEl('li');
+  li.appendChild(makeEl('span', 'num' + (notYet(x, today) ? ' wait' : ''), jhDay(x, today)));
+  var t = makeEl('span', 'txt', x.t);
+  if (x.q) t.appendChild(makeEl('span', 'tile-q', '(예정)'));
+  li.appendChild(t);
+  li.setAttribute('role', 'button');
+  li.tabIndex = 0;
+  li.addEventListener('click', function (e) { e.stopPropagation(); openOverlay('jinhak', x.id); });
+  li.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openOverlay('jinhak', x.id); }
+  });
+  return li;
+}
+// 진학 창: 작게 = 목록 ↔ 한 건, 크게 = 왼쪽 목록 · 오른쪽 내용. 대입 줄 · 위 D-day 에서 연 다른 분류는 그 하나만
+var jhShown = '';
+function renderJinhakOv(body) {
+  var today = dayStart(getNow()), list = jinhakList(today);
+  var one = data && selKey && !list.some(function (x) { return x.id === selKey; }) ? data.adm.filter(function (x) { return x.id === selKey; })[0] : null;
+  var items = one ? [one] : list;
+  var picked = items.filter(function (x) { return x.id === selKey; })[0];
+  var sel = picked || (ovBig ? items[0] : null);
+  jhShown = sel ? sel.id : '';
+  $('ov-title').textContent = one && !one.j ? '대입 일정' : '진학 안내';
+  $('ov-list-back').hidden = ovBig || !!one || !picked;
+  var sig = 'jinhak' + ovBig + selKey + today.getTime() + JSON.stringify(items);
+  if (sig === ovSig) return;
+  ovSig = sig;
+  var old = body.querySelector('.ov-list, .nw-list'), top = old ? old.scrollTop : 0;
+  clearEl(body);
+  if (!items.length) { body.appendChild(emptyBox('진학 안내가 없습니다')); return; }
+  function day(x) { return x.j ? jhDay(x, today) : ddayOf(x, today); }
+  function pick(x) { selKey = x.id; ovFull = false; renderOverlay(); armClose(); }
+  function row(x, cls, textCls, on) {
+    var li = makeEl('li', cls + (on ? ' on' : ''));
+    li.appendChild(makeEl('span', 'jh-dd', day(x)));
+    li.appendChild(makeEl('span', textCls, x.t));
+    li.setAttribute('role', 'button');
+    li.setAttribute('aria-current', on ? 'true' : 'false');
+    li.tabIndex = 0;
+    clickable(li, function () { pick(x); });
+    return li;
+  }
+  var foot = function () { if (!one || one.j) body.appendChild(makeEl('p', 'nw-foot', '자세한 내용은 내 폰의 이음 앱에서')); };
+  if (!ovBig) {
+    if (!sel) {
+      var ul = makeEl('ul', 'nw-list');
+      items.forEach(function (x) { ul.appendChild(row(x, 'nw-item', 'nw-t', false)); });
+      body.appendChild(ul);
+      ul.scrollTop = top;
+    } else {
+      var small = makeEl('div', 'nw-det jh-det');
+      fillJinhak(small, sel, day(sel), null);
+      body.appendChild(small);
+    }
+    foot();
+    return;
+  }
+  var wrap = makeEl('div', 'ov-split jh-split' + (one ? ' solo' : '') + (ovFull && sel.img ? ' full' : ''));
+  var ol = makeEl('ol', 'ov-list');
+  items.forEach(function (x) { ol.appendChild(row(x, 'ov-item', 'ov-text', x === sel)); });
+  var det = makeEl('div', 'ov-det');
+  fillJinhak(det, sel, day(sel), wrap);
+  wrap.appendChild(ol);
+  wrap.appendChild(det);
+  body.appendChild(wrap);
+  ol.scrollTop = top;
+}
+// 한 건의 내용. wrap 이 없으면 작은 창 (사진을 누르면 큰 창에서 가득)
+function fillJinhak(det, sel, dayText, wrap) {
+  var big = !!wrap;
+  var title = makeEl('h3', big ? 'ov-det-t' : 'nw-title', sel.t);
+  if (big) title.style.fontSize = sizeBy(sel.t, [[20, 60], [40, 50], [0, 42]]);
+  det.appendChild(title);
+  var when = makeEl('p', 'jh-when');
+  when.appendChild(makeEl('b', '', dayText));
+  when.appendChild(makeEl('span', '', (sel.cat && sel.cat !== '일정' ? sel.cat + ' · ' : '') + fmtFull(sel) + (sel.q ? ' · 예정' : '')));
+  det.appendChild(when);
+  var cols = makeEl('div', 'jh-body' + (sel.link ? ' has-link' : '')), main = makeEl('div', 'jh-main');
+  if (sel.b) {
+    var text = makeEl('p', big ? 'ov-det-x' : 'nw-text', sel.b);
+    if (big) text.style.fontSize = sizeBy(sel.b, sel.img ? [[80, 38], [0, 32]] : [[80, 48], [200, 40], [0, 34]]);
+    main.appendChild(text);
+  }
+  if (sel.img) {
+    var fig = makeEl('button', 'ov-photo');
+    fig.type = 'button';
+    var img = makeEl('img');
+    img.alt = '안내 사진';
+    img.src = sel.img;
+    img.onerror = function () { clearEl(fig); fig.appendChild(makeEl('span', 'ov-empty', '사진을 불러오지 못했습니다')); };
+    fig.appendChild(img);
+    var hint = makeEl('p', 'ov-hint');
+    var say = function () { hint.textContent = big && ovFull ? '사진을 누르면 돌아가기' : '사진을 누르면 더 크게'; };
+    say();
+    fig.addEventListener('click', function () {
+      if (big) { ovFull = !ovFull; wrap.classList.toggle('full', ovFull); say(); armClose(); return; }
+      selKey = sel.id; toggleBig(); ovFull = true; ovSig = ''; renderOverlay();
+    });
+    main.appendChild(fig);
+    main.appendChild(hint);
+  }
+  cols.appendChild(main);
+  if (sel.link) {
+    var side = makeEl('div', 'jh-link'), svg = qrSvg(sel.link);
+    if (svg) {
+      var box = makeEl('div', 'jh-qr');
+      box.innerHTML = svg;
+      box.setAttribute('role', 'img');
+      box.setAttribute('aria-label', '링크 QR 코드');
+      side.appendChild(box);
+    }
+    side.appendChild(makeEl('b', '', svg ? '폰으로 찍기' : '링크 주소'));
+    side.appendChild(makeEl('span', '', sel.link));
+    cols.appendChild(side);
+  }
+  det.appendChild(cols);
+}
 function renderCards() {
-  fitList('list-notice', data ? data.notice : [], 5, noticeRow(false), '건 더', '공지가 없습니다');
+  fitList('list-jinhak', jinhakList(dayStart(getNow())), 6, jinhakRow, '건 더', '진학 안내가 없습니다');
   fitList('list-closing', data ? data.closing : [], 5, noticeRow(true), '건 더', '종례사항이 없습니다');
   renderLunch();
 }
@@ -496,18 +655,14 @@ function lunchChanged() {
 }
 
 // ---------- 크게 보기 ----------
-function bigList(rows, kind) {
-  var long = rows.some(function (r) { return r.t.length > 16 || r.detail; });
-  var size = rows.length <= 5 && !long ? (kind === 'closing' ? 98 : kind === 'meal' ? 88 : 84) : rows.length <= 7 ? 62 : 50;
-  var ol = makeEl('ol', 'ov-list' + (kind === 'meal' ? ' meal-ov' : ''));
+function mealList(rows) {
+  var long = rows.some(function (r) { return r.t.length > 16; });
+  var size = rows.length <= 5 && !long ? 84 : rows.length <= 7 ? 62 : 50;
+  var ol = makeEl('ol', 'ov-list meal-ov');
   ol.style.setProperty('--fs', size + 'px');
-  rows.forEach(function (r, i) {
+  rows.forEach(function (r) {
     var li = makeEl('li', 'ov-item');
-    if (kind === 'closing') li.appendChild(makeEl('span', 'ov-num', String(i + 1)));
-    var body = makeEl('span', 'ov-text', r.t);
-    if (r.detail) body.appendChild(makeEl('span', 'detail', r.detail));
-    li.appendChild(body);
-    if (r.c) li.appendChild(clsMark());
+    li.appendChild(makeEl('span', 'ov-text', r.t));
     ol.appendChild(li);
   });
   return ol;
@@ -617,34 +772,63 @@ function renderExamOv(body) {
 }
 
 // ---------- 개인 시간표 ----------
-// 번호 목록만 받아 두고, 번호를 누르면 그 한 사람 것만 가져옵니다. 이름은 받지 않습니다.
+// 반 · 번호를 고르면 그 한 사람 것만 가져옵니다. 이름은 받지 않습니다. 이동수업이라 다른 반도 고를 수 있습니다.
 var TT_DAYS = ['월', '화', '수', '목', '금'], TT_CLOSE_MS = 30000;
 var tt = { key: '', mine: {}, ver: 0 };
-var ttOpen = false, ttNum = 0, ttDay = 0, ttSig = '', ttTimer = null;
+var ttOpen = false, ttBan = 0, ttOther = {}, ttNum = 0, ttDay = 0, ttSig = '', ttTimer = null;
 // 시간표가 바뀌면(ttv) 받아 둔 것을 버립니다.
 function takeTimetables() {
   var key = ban + '|' + ttv;
   if (tt.key !== key) tt = { key: key, mine: {}, ver: tt.ver + 1 };
   renderTt();
 }
-function loadOne(n) {
-  var box = tt;
-  if (box.mine[n] && !box.mine[n].failed) return;
-  box.mine[n] = { wait: true };
+function loadOne(b, n) {
+  var box = tt, key = b + '-' + n;
+  if (box.mine[key] && !box.mine[key].failed) return;
+  box.mine[key] = { wait: true };
   function done(x) {
     if (box !== tt) return;
-    box.mine[n] = x;
+    box.mine[key] = x;
     box.ver++;
     renderTt();
   }
-  api.boardTt(ban, n).then(function (res) { done(res && res.ok ? res : { failed: true }); }, function () { done({ failed: true }); });
+  api.boardTt(b, n).then(function (res) { done(res && res.ok ? res : { failed: true }); }, function () { done({ failed: true }); });
+}
+// 고른 반의 번호 목록. 이 칠판 반은 받아 둔 것, 다른 반은 고를 때 받습니다
+function numsOf(b) {
+  if (b === ban) return { nums: nums, wait: ttv === null };
+  return ttOther[b] || { nums: [], wait: true };
+}
+function loadBan(b) {
+  var box = ttOther;
+  if (b === ban || (box[b] && !box[b].failed)) return;
+  box[b] = { nums: [], wait: true };
+  function done(x) {
+    if (box !== ttOther) return;
+    box[b] = x;
+    tt.ver++;
+    renderTt();
+  }
+  api.board(b, null).then(function (res) { done(res && res.ok ? { nums: Array.isArray(res.nums) ? res.nums : [] } : { nums: [], failed: true }); },
+    function () { done({ nums: [], failed: true }); });
+}
+function pickTtBan(b) {
+  ttBan = b;
+  loadBan(b);
+  tt.ver++;
+  renderTt();
 }
 // 오늘 요일 (월 0 ~ 금 4). 주말이면 -1
 function todayIndex() { var d = getNow().getDay() - 1; return d >= 0 && d < 5 ? d : -1; }
 function openTimetable() {
   ttOpen = true;
+  // 열 때마다 이 칠판 반부터, 받아 둔 다른 반 것은 버립니다
+  ttBan = ban;
+  ttOther = {};
+  tt = { key: tt.key, mine: {}, ver: tt.ver + 1 };
   ttNum = 0;
   ttSig = '';
+  loadClasses().then(function () { tt.ver++; renderTt(); });
   $('tt-panel').hidden = false;
   renderTt();
   armTt();
@@ -665,7 +849,7 @@ function armTt() {
 function showNumber(n) {
   ttNum = n;
   ttDay = Math.max(todayIndex(), 0);   // 주말에는 다음 수업일인 월요일부터
-  loadOne(n);
+  loadOne(ttBan, n);
   renderTt();
 }
 function moveDay(step) {
@@ -691,26 +875,33 @@ function ttRow(p, text) {
 // 오른쪽 아래 작은 카드에 그립니다. 카드가 덮는 만큼만 가립니다.
 function renderTt() {
   if (!ttOpen) return;
-  if (nums.indexOf(ttNum) < 0) ttNum = 0;
-  var me = ttNum ? tt.mine[ttNum] || null : null;
-  if (ttNum && !me) { loadOne(ttNum); me = tt.mine[ttNum]; }
-  var sig = [ttNum, ttDay, tt.ver, todayIndex()].join('|');
+  var list0 = numsOf(ttBan), key = ttBan + '-' + ttNum;
+  if (!list0.wait && list0.nums.indexOf(ttNum) < 0) ttNum = 0;
+  var me = ttNum ? tt.mine[key] || null : null;
+  if (ttNum && !me) { loadOne(ttBan, ttNum); me = tt.mine[key]; }
+  var sig = [ttBan, ttNum, ttDay, tt.ver, todayIndex(), list0.wait, classCount, grade()].join('|');
   if (sig === ttSig) return;
   ttSig = sig;
-  var body = $('tt-body'), n = nums.length;
+  var body = $('tt-body'), n = list0.nums.length;
   clearEl(body);
-  $('tt-title').textContent = me ? ttNum + '번' : n ? '번호를 누르세요' : '개인 시간표';
+  $('tt-panel').classList.toggle('pick', !me);
+  // 학번 = 학년 1자리 + 반 2자리 + 번호 2자리 (예: 30815 = 3학년 8반 15번)
+  $('tt-title').textContent = me ? '학번 ' + grade() + pad2(ttBan) + pad2(ttNum) : '반과 번호를 누르세요';
   $('tt-nav').hidden = $('tt-back').hidden = !me;
   $('tt-day').textContent = me ? dayLabel() : '';
   $('tt-day').className = me && ttDay === todayIndex() ? 'today' : '';
-  if (!n) {
-    body.appendChild(makeEl('p', 'pt-empty', ttv !== null ? '아직 등록된 시간표가 없습니다' : '시간표를 불러오는 중입니다'));
-    return;
-  }
   if (!me) {
+    var bans = makeEl('div', 'pb-grid');
+    bans.style.setProperty('--cols', Math.min(classCount, 10));
+    for (var b = 1; b <= classCount; b++) bans.appendChild(banButton(b));
+    body.appendChild(bans);
+    if (!n) {
+      body.appendChild(makeEl('p', 'pt-empty', list0.wait ? '시간표를 불러오는 중입니다' : list0.failed ? '시간표를 불러오지 못했습니다. 반을 다시 눌러 주세요' : ttBan + '반은 아직 등록된 시간표가 없습니다'));
+      return;
+    }
     var grid = makeEl('div', 'pn-grid');
-    grid.style.setProperty('--cols', n <= 49 ? 7 : 8);
-    nums.forEach(function (num) {
+    grid.style.setProperty('--cols', n <= 40 ? 8 : 10);
+    list0.nums.forEach(function (num) {
       var b = makeEl('button', 'pn-btn', String(num));
       b.type = 'button';
       b.setAttribute('aria-label', num + '번');
@@ -732,9 +923,18 @@ function renderTt() {
   body.appendChild(list);
   if (me.t) body.appendChild(makeEl('p', 'pt-note', me.t));
 }
+function banButton(b) {
+  var el = makeEl('button', 'pb-btn' + (b === ttBan ? ' on' : ''), b + '반');
+  el.type = 'button';
+  el.setAttribute('aria-pressed', b === ttBan ? 'true' : 'false');
+  el.addEventListener('click', function () { pickTtBan(b); });
+  return el;
+}
 // 뒤로: 시간표 → 번호 고르기 → 칠판. 뒤로 버튼이 있는 기기에서는 감시자(CloseWatcher)가 받습니다. (교사 · 학생 화면과 같은 방식)
 var ttWatcher = null;
 function stepBack() {
+  if ((curOv === 'notice' || curOv === 'closing') && !ovBig && smallKey) { openSmall(''); return; }
+  if (curOv === 'jinhak' && !ovBig && jinhakList(dayStart(getNow())).some(function (x) { return x.id === selKey; })) { backToList(); return; }
   if (curOv || !ttOpen) { closeOverlay(); return; }
   if (!ttNum) { closeTimetable(); return; }
   ttNum = 0;
@@ -758,6 +958,21 @@ function unwatchBack() { if (ttWatcher) { ttWatcher.destroy(); ttWatcher = null;
 function renderOverlay() {
   if (!curOv) return;
   var body = $('ov-body');
+  $('ov-date').hidden = curOv !== 'closing';
+  // 공지 · 진학 · 종례 · 청소는 두 가지 크기
+  var sized = curOv === 'notice' || curOv === 'jinhak' || curOv === 'closing' || curOv === 'clean';
+  var small = sized && !ovBig;
+  $('overlay').classList.toggle('small', small);
+  $('overlay').classList.toggle('jinhak', curOv === 'jinhak');
+  $('overlay').classList.toggle('closing', curOv === 'closing');
+  $('ov-size').hidden = !sized;
+  $('ov-size').textContent = ovBig ? '작게' : '크게 보기';
+  $('ov-list-back').hidden = true;
+  $('overlay').classList.toggle('clean', curOv === 'clean');
+  $('overlay').classList.toggle('themed', curOv === 'clean' || curOv === 'closing' || curOv === 'notice' || curOv === 'jinhak');
+  setTimeout(paintWin, 0);
+  if (curOv === 'clean') { renderCleanOv(body); return; }
+  if (curOv === 'jinhak') { $('ov-badge').hidden = true; renderJinhakOv(body); return; }
   if (curOv === 'time') { renderTimeOv(body); return; }
   if (curOv === 'exam') { renderExamOv(body); return; }
   $('ov-badge').hidden = true;
@@ -774,32 +989,269 @@ function renderOverlay() {
   } else {
     title = curOv === 'notice' ? '공지사항' : '종례사항';
     empty = curOv === 'notice' ? '공지가 없습니다' : '종례사항이 없습니다';
-    rows = (data ? data[curOv] : []).map(function (n) { var s = splitNotice(n.t); return { t: s.head, detail: s.detail, c: n.c }; });
+    var src = curOv === 'notice' ? noticeList() : data ? data.closing : [];
+    if (curOv === 'closing') {
+      drawDayBar();
+      if (clDay) {
+        var past = loadClosing(clDay);
+        src = past.rows || [];
+        empty = past.wait ? '불러오는 중입니다' : past.failed ? '지난 종례를 불러오지 못했습니다' : '그 날 종례가 없습니다';
+      }
+    }
+    rows = src.map(function (n) { var s = splitNotice(n.t); return { t: s.head, detail: s.detail, c: n.c, img: n.img, e: n.e, n: curOv === 'notice' && isNew(n) }; });
   }
-  $('ov-title').textContent = title;
-  var sig = curOv + JSON.stringify(rows) + empty;
+  var fresh = rows.filter(function (r) { return r.n; }).length;
+  $('ov-title').textContent = title + (fresh ? ' · 새 글 ' + fresh : '');
+  if (small) $('ov-list-back').hidden = !rows.some(function (r) { return rowKey(r) === smallKey; });
+  var sig = curOv + ovBig + smallKey + clDay + JSON.stringify(rows) + empty;
   if (sig === ovSig) return;
   ovSig = sig;
-  var old = body.querySelector('.ov-list');
-  var top = old ? old.scrollTop : 0;
+  if (small) { renderSmall(body, rows, empty); return; }
+  var old = body.querySelector('.ov-list'), oldDet = body.querySelector('.ov-det'), was = ovSel;
+  var top = old ? old.scrollTop : 0, detTop = oldDet ? oldDet.scrollTop : 0;
   clearEl(body);
   if (!rows.length) { body.appendChild(emptyBox(empty)); return; }
-  var list = bigList(rows, curOv);
-  body.appendChild(list);
-  list.scrollTop = top;
+  if (curOv === 'meal') {
+    var list = mealList(rows);
+    body.appendChild(list);
+    list.scrollTop = top;
+    return;
+  }
+  var view = noticeView(rows, curOv);
+  body.appendChild(view);
+  view.querySelector('.ov-list').scrollTop = top;
+  if (ovSel === was) view.querySelector('.ov-det').scrollTop = detTop;
+}
+
+// 공지 · 종례: 왼쪽 제목 목록, 오른쪽 고른 것의 내용 · 사진. 사진을 누르면 창 가득
+var ovSel = '', ovFull = false;
+function rowKey(r) { return r.t + '\n' + r.detail + '\n' + (r.img || ''); }
+function sizeBy(text, steps) {
+  for (var i = 0; i < steps.length; i++) if (text.length <= steps[i][0]) return steps[i][1] + 'px';
+  return steps[steps.length - 1][1] + 'px';
+}
+function noticeView(rows, kind) {
+  // 처음에는 사진 있는 첫 줄, 없으면 첫 줄
+  var sel = rows.filter(function (r) { return rowKey(r) === ovSel; })[0];
+  if (!sel) { sel = rows.filter(function (r) { return r.img; })[0] || rows[0]; ovFull = false; }
+  var wrap = makeEl('div', 'ov-split'), list = makeEl('ol', 'ov-list'), det = makeEl('div', 'ov-det'), items = [];
+  function show(r) {
+    ovSel = rowKey(r);
+    wrap.className = 'ov-split' + (ovFull && r.img ? ' full' : '');
+    items.forEach(function (li, i) {
+      li.classList.toggle('on', rows[i] === r);
+      li.setAttribute('aria-current', rows[i] === r ? 'true' : 'false');
+    });
+    clearEl(det);
+    det.scrollTop = 0;
+    var title = makeEl('h3', 'ov-det-t', r.t);
+    title.style.fontSize = sizeBy(r.t, r.img ? [[20, 60], [60, 48], [0, 40]] : [[18, 88], [40, 70], [100, 54], [0, 44]]);
+    if (r.c) title.appendChild(clsMark());
+    det.appendChild(title);
+    if (r.detail) {
+      var text = makeEl('p', 'ov-det-x', r.detail);
+      text.style.fontSize = sizeBy(r.detail, r.img ? [[60, 42], [0, 34]] : [[60, 60], [160, 50], [0, 42]]);
+      det.appendChild(text);
+    }
+    if (!r.img) return;
+    var fig = makeEl('button', 'ov-photo');
+    fig.type = 'button';
+    var img = makeEl('img');
+    img.alt = '공지 사진';
+    img.src = r.img;
+    img.onerror = function () { clearEl(fig); fig.appendChild(makeEl('span', 'ov-empty', '사진을 불러오지 못했습니다')); };
+    fig.appendChild(img);
+    var hint = makeEl('p', 'ov-hint');
+    function say() { hint.textContent = ovFull ? '사진을 누르면 돌아가기' : '사진을 누르면 더 크게'; }
+    say();
+    fig.addEventListener('click', function () { ovFull = !ovFull; wrap.classList.toggle('full', ovFull); say(); armClose(); });
+    det.appendChild(fig);
+    det.appendChild(hint);
+  }
+  rows.forEach(function (r, i) {
+    var li = makeEl('li', 'ov-item');
+    if (kind === 'closing') li.appendChild(makeEl('span', 'ov-num', String(i + 1)));
+    li.appendChild(makeEl('span', 'ov-text', r.t));
+    if (r.n) li.appendChild(newMark());
+    if (r.img) li.appendChild(makeEl('span', 'pic-tag', '사진'));
+    if (r.c) li.appendChild(clsMark());
+    li.setAttribute('role', 'button');
+    li.tabIndex = 0;
+    clickable(li, function () { ovFull = false; show(r); armClose(); });
+    items.push(li);
+    list.appendChild(li);
+  });
+  wrap.appendChild(list);
+  wrap.appendChild(det);
+  show(sel);
+  return wrap;
+}
+
+// 공지 작은 창: 제목 목록. 누르면 같은 창에서 내용 · 사진, '목록'으로 돌아감
+function until(r) { return r.e ? '~' + md(r.e) : ''; }
+function renderSmall(body, rows, empty) {
+  var closing = curOv === 'closing';
+  var old = body.querySelector('.nw-list'), top = old ? old.scrollTop : Number(body.getAttribute('data-top') || 0);
+  var oldDet = body.querySelector('.nw-det'), detKey = oldDet ? oldDet.getAttribute('data-key') : null, detTop = oldDet ? oldDet.scrollTop : 0;
+  if (old) body.setAttribute('data-top', top);
+  clearEl(body);
+  if (!rows.length) { smallKey = ''; body.appendChild(emptyBox(empty)); return; }
+  var sel = rows.filter(function (r) { return rowKey(r) === smallKey; })[0];
+  if (sel) {
+    var det = makeEl('div', 'nw-det');
+    det.setAttribute('data-key', smallKey);
+    var h = makeEl('h3', 'nw-title', sel.t);
+    if (sel.n) h.appendChild(newMark());
+    if (sel.c) h.appendChild(clsMark());
+    det.appendChild(h);
+    if (sel.e) det.appendChild(makeEl('p', 'nw-date', until(sel) + '까지'));
+    if (sel.detail) det.appendChild(makeEl('p', 'nw-text', sel.detail));
+    if (sel.img) {
+      var img = makeEl('img', 'nw-img');
+      img.alt = '공지 사진';
+      img.src = sel.img;
+      img.onerror = function () { img.replaceWith(makeEl('p', 'nw-text', '사진을 불러오지 못했습니다')); };
+      det.appendChild(img);
+    }
+    body.appendChild(det);
+    if (detKey === smallKey) det.scrollTop = detTop;
+  } else {
+    smallKey = '';
+    var ul = makeEl('ul', 'nw-list');
+    rows.forEach(function (r, i) {
+      var li = makeEl('li', 'nw-item' + (r.n ? ' fresh' : ''));
+      if (closing) li.appendChild(makeEl('span', 'ov-num', String(i + 1)));
+      li.appendChild(makeEl('span', 'nw-t', r.t));
+      if (r.n) li.appendChild(newMark());
+      if (r.img) li.appendChild(makeEl('b', 'cls pic', '사진'));
+      if (r.c) li.appendChild(clsMark());
+      li.appendChild(makeEl('small', 'nw-until', until(r)));
+      li.setAttribute('role', 'button');
+      li.tabIndex = 0;
+      clickable(li, function () { openSmall(rowKey(r)); });
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    ul.scrollTop = top;
+  }
+  if (!closing) body.appendChild(makeEl('p', 'nw-foot', '자세한 내용은 내 폰의 이음 앱에서'));
+}
+// 작은 창의 '< 목록'
+function backToList() {
+  if (curOv !== 'jinhak') { openSmall(''); return; }
+  selKey = '';
+  renderOverlay();
+  armClose();
+}
+function openSmall(key) {
+  smallKey = key;
+  renderOverlay();
+  armClose();
+}
+function toggleBig() {
+  if (curOv === 'jinhak' && ovBig) selKey = jhShown || selKey;   // 보던 것을 작은 창에서도
+  ovBig = !ovBig;
+  ovSel = ovBig ? smallKey : '';
+  ovFull = false; smallKey = ''; ovSig = '';
+  clearEl($('ov-body'));
+  $('ov-body').removeAttribute('data-top');
+  renderOverlay();
+  armClose();
+}
+
+// 지난 종례: 날짜를 바꿔 봅니다 (오늘부터 1년 전까지). clDay 가 비면 오늘 = 칠판이 받아 둔 것
+var clDay = '', clCache = {};
+function ymdOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function loadClosing(day) {
+  var box = clCache, key = ban + '|' + day;
+  if (box[key]) return box[key];
+  box[key] = { wait: true };
+  function done(x) {
+    if (box !== clCache) return;
+    box[key] = x;
+    renderOverlay();
+  }
+  api.boardClosing(ban, day).then(function (res) {
+    done(res && res.ok ? { rows: (res.closing || []).map(function (n) { return { t: String(n.t || ''), c: n.c ? 1 : 0, img: noticeImage(n.img) }; }).filter(function (n) { return n.t; }) } : { failed: true });
+  }, function () { done({ failed: true }); });
+  return box[key];
+}
+function drawDayBar() {
+  var today = dayStart(getNow()), d = clDay ? parseD(clDay) : today;
+  $('day-label').textContent = (d.getFullYear() === today.getFullYear() ? '' : d.getFullYear() + '년 ') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ')';
+  $('day-next').disabled = $('day-today').disabled = !clDay;
+  $('day-prev').disabled = daysFrom(today, ymdOf(d)) <= -365;
+}
+function moveClosing(step) {
+  var today = dayStart(getNow()), d = clDay ? parseD(clDay) : today;
+  d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + step);
+  clDay = step && d < today ? ymdOf(d) : '';
+  if (clDay && daysFrom(today, clDay) < -365) clDay = ymdOf(new Date(today.getTime() - 365 * 864e5));
+  ovSel = ''; ovFull = false; ovSig = '';
+  clearEl($('ov-body'));
+  renderOverlay();
+  armClose();
 }
 
 function armClose() {
   clearTimeout(ovTimer);
   ovTimer = setTimeout(closeOverlay, 180000);
 }
+// ---------- 청소 구역 ----------
+// 누를 때 받고, 창이 열려 있는 동안은 칠판이 새로 받을 때 함께 받습니다
+var clean = { ban: 0, rows: null, failed: false };
+function loadCleaning() {
+  var mine = ban;
+  if (clean.ban !== mine) clean = { ban: mine, rows: null, failed: false };
+  function done(res) {
+    if (mine !== ban) return;
+    var ok = res && res.ok;
+    clean = { ban: mine, rows: ok ? res.rows || [] : clean.rows, failed: !ok };
+    if (curOv === 'clean') renderOverlay();
+  }
+  api.boardCleaning(mine).then(done, function () { done(null); });
+}
+function renderCleanOv(body) {
+  var rows = clean.rows || [];
+  $('ov-title').textContent = '청소 구역';
+  $('ov-badge').hidden = false;
+  $('ov-badge').textContent = ban + '반';
+  var empty = clean.rows ? '아직 등록된 청소 구역이 없어요' : clean.failed ? '청소 구역을 불러오지 못했습니다' : '불러오는 중입니다';
+  var sig = 'clean' + ovBig + ban + JSON.stringify(rows) + empty;
+  if (sig === ovSig) return;
+  ovSig = sig;
+  clearEl(body);
+  if (!rows.length) { body.appendChild(emptyBox(empty)); return; }
+  // 7줄부터 두 칸(왼쪽 위에서 아래로)
+  var cols = rows.length > 6 ? 2 : 1, per = Math.ceil(rows.length / cols);
+  var list = makeEl('ul', 'cln-list' + (cols === 1 ? ' one' : ''));
+  list.style.gridTemplateRows = 'repeat(' + per + ',minmax(min-content,1fr))';
+  rows.forEach(function (r) {
+    var li = makeEl('li');
+    li.appendChild(makeEl('span', 'cln-area', r.area));
+    li.appendChild(makeEl('span', 'cln-who', r.who));
+    list.appendChild(li);
+  });
+  body.appendChild(list);
+  // 한 화면에 들어가는 가장 큰 글씨 (줄 수에 맞춰)
+  var size = Math.min(54, Math.max(30, Math.floor(list.clientHeight / per * 0.56)));
+  list.style.fontSize = size + 'px';
+  while (size > 26 && (list.scrollHeight > list.clientHeight + 1 || list.scrollWidth > list.clientWidth + 1)) list.style.fontSize = (size -= 2) + 'px';
+}
+
 function openOverlay(kind, key) {
   closeTimetable();
   curOv = kind;
   ovSig = '';
+  ovSel = ''; ovFull = false;
+  ovBig = kind === 'closing' || kind === 'clean';   // 처음 크기: 진학 · 공지는 작게, 종례 · 청소는 크게
+  smallKey = '';
+  $('ov-body').removeAttribute('data-top');
+  clDay = ''; clCache = {};
   selKey = key || '';
   clearEl($('ov-body'));
   $('overlay').classList.add('open');
+  if (kind === 'clean') loadCleaning();
   renderOverlay();
   armClose();
   $('close-btn').focus();
@@ -910,7 +1362,80 @@ function useTheme(id, html) {
   document.body.removeAttribute('style');
   var c = /^y5-(\w+)$/.exec(theme);
   if (c && PRESETS[c[1]]) setColour(PRESETS[c[1]]);
+  setTimeout(function () { paintTt(); paintWin(); placeButtons(); }, 0);
 }
+
+// 선과 모서리는 종례사항 칸을 그대로 따라갑니다.
+function frameLike(el) {
+  var box = document.querySelector('.card.closing');
+  if (!box) return;
+  var cs = getComputedStyle(box);
+  ['Top', 'Left', 'Right', 'Bottom'].forEach(function (side) {
+    var from = side === 'Top' ? 'Top' : 'Left', w = cs['border' + from + 'Width'];
+    el.style['border' + side] = parseFloat(w) ? w + ' ' + cs['border' + from + 'Style'] + ' ' + cs['border' + from + 'Color'] : '';
+  });
+  el.style.borderRadius = cs.borderTopLeftRadius;
+}
+// 아래 버튼: 폭 = 급식 칸 - 10, 버튼 사이 틈(20)의 한가운데 = 종례 | 급식 세로선. 청소 구역은 수능 버튼 왼쪽(종례 칸 아래).
+// 구분선은 버튼의 ::before 가 그립니다(버튼 자리와 따로). 색 · 굵기는 급식 칸의 위선 · 왼쪽 선 그대로.
+function placeButtons() {
+  var st = $('stage'), meal = document.querySelector('.card.meal');
+  if (!meal || !meal.offsetWidth) return;
+  var sr = st.getBoundingClientRect(), s = sr.width / st.offsetWidth, r = meal.getBoundingClientRect(), cs = getComputedStyle(meal);
+  var line = function (side) {
+    return cs['border' + side + 'Width'] + ' ' + cs['border' + side + 'Style'] + ' ' + cs['border' + side + 'Color'];
+  };
+  var left = (r.left - sr.left) / s, w = r.width / s, gap = 10;
+  [['tt-btn', left + gap], ['exam-btn', left - w], ['clean-btn', left - w * 2]].forEach(function (pair) {
+    var b = $(pair[0]);
+    b.style.left = pair[1] + 'px';
+    b.style.right = 'auto';
+    b.style.width = (w - gap) + 'px';
+    b.style.setProperty('--ln-y', ((r.bottom - sr.top) / s - b.offsetTop + 10) + 'px');
+    b.style.setProperty('--ln-top', line('Top'));
+    b.style.setProperty('--ln-left', line('Left'));
+  });
+}
+if (window.ResizeObserver) {
+  var btnWatch = new ResizeObserver(placeButtons);
+  ['.card.meal', '.card.closing'].forEach(function (q) { var el = document.querySelector(q); if (el) btnWatch.observe(el); });
+}
+window.addEventListener('resize', function () { setTimeout(placeButtons, 50); });
+
+// 시간표 카드 안에 테마 배경을 한 벌 더 그려, 화면의 배경과 이어져 보이게 합니다.
+function paintTt() {
+  var p = $('tt-panel'), src = document.querySelector('#themeRoot .bg'), old = p.querySelector('.tt-bg');
+  if (old) old.remove();
+  if (p.hidden || !src || !p.offsetWidth) return;
+  var d = src.cloneNode(true), a = src.getBoundingClientRect(), b = p.getBoundingClientRect(), s = b.width / p.offsetWidth;
+  d.classList.add('tt-bg');
+  d.style.left = ((a.left - b.left) / s - p.clientLeft) + 'px';
+  d.style.top = ((a.top - b.top) / s - p.clientTop) + 'px';
+  d.style.width = (a.width / s) + 'px';
+  d.style.height = (a.height / s) + 'px';
+  p.insertBefore(d, p.firstChild);
+  frameLike(p);
+}
+if (window.ResizeObserver) new ResizeObserver(paintTt).observe($('tt-panel'));
+window.addEventListener('resize', function () { setTimeout(paintTt, 50); });
+
+// 청소 구역 · 종례 · 공지 창에도 같은 배경을 깝니다. 자리나 테마가 바뀐 때만 다시 그립니다.
+function paintWin() {
+  var ov = $('overlay'), p = ov.querySelector('.overlay'), src = document.querySelector('#themeRoot .bg'), old = p.querySelector('.tt-bg');
+  if (!ov.classList.contains('themed') || !src || !p.offsetWidth) { if (old) old.remove(); return; }
+  var a = src.getBoundingClientRect(), b = p.getBoundingClientRect(), s = b.width / p.offsetWidth;
+  var box = [(a.left - b.left) / s - p.clientLeft, (a.top - b.top) / s - p.clientTop, a.width / s, a.height / s].map(Math.round);
+  var key = box.join() + $('themeRoot').getAttribute('data-theme');
+  if (old && old.getAttribute('data-key') === key) return;
+  if (old) old.remove();
+  var d = src.cloneNode(true);
+  d.classList.add('tt-bg');
+  d.setAttribute('data-key', key);
+  d.style.left = box[0] + 'px'; d.style.top = box[1] + 'px'; d.style.width = box[2] + 'px'; d.style.height = box[3] + 'px';
+  p.insertBefore(d, p.firstChild);
+}
+if (window.ResizeObserver) new ResizeObserver(paintWin).observe(document.querySelector('#overlay .overlay'));
+window.addEventListener('resize', function () { setTimeout(paintWin, 50); });
 
 // 1920x1080 기준으로 그린 화면을 창 크기에 맞춰 줄이거나 키웁니다.
 function fitStage() {
@@ -948,8 +1473,10 @@ function tick() {
   var today = dayStart(now), off = !ringOn(today);
   document.body.setAttribute('data-off', off ? '1' : '0');
   $('clock-col').setAttribute('aria-label', off ? '시계와 다음 일정 보기' : '수능 시간표 보기');
-  if (off) renderCheerPill(today); else renderCsatPill(now, st);
-  if (ymd !== lastDay) { lastDay = ymd; renderSchedule(); }
+  var notes = noticeList();
+  if (notes.length) renderNoticePill(notes); else { pillSig = ''; setPillButton(false); if (off) renderCheerPill(today); else renderCsatPill(now, st); }
+  // 날짜가 바뀌면 '새 글' 표시도 다시
+  if (ymd !== lastDay) { lastDay = ymd; renderSchedule(); if (data) { renderCards(); renderOverlay(); } }
   checkLunch(ymd);
   if (curOv === 'time' || curOv === 'exam') renderOverlay();
   renderTt();
@@ -963,6 +1490,29 @@ function cheerLine(today) {
   else if (k <= 14) lines = [ex.k + ' ' + k + '일 전, 하나씩 해내자', '오늘 한 만큼 분명히 남아'];
   else lines = ['너의 속도로 가도 충분해', '오늘도 한 걸음, 잘하고 있어', '웃는 하루가 되길 응원해', '작은 노력이 쌓여 큰 힘이 돼'];
   return lines[today.getDate() % lines.length];
+}
+// 공지가 있는 날은 응원 · 수능 안내 자리에 공지. 2건 이상이면 6초마다 번갈아
+var pillSig = '', NOTICE_MS = 6000;
+function setPillButton(on) {
+  var p = $('csat-pill');
+  if (on) { p.setAttribute('role', 'button'); p.setAttribute('aria-label', '공지사항 보기'); p.tabIndex = 0; }
+  else { p.removeAttribute('role'); p.removeAttribute('aria-label'); p.removeAttribute('tabindex'); }
+}
+function renderNoticePill(notes) {
+  var i = Math.floor(Date.now() / NOTICE_MS) % notes.length, n = notes[i];
+  var head = splitNotice(n.t).head.replace(/\s+/g, ' ');
+  var sig = [i, notes.length, head, isNew(n), n.c].join('|');
+  if (sig === pillSig) return;
+  pillSig = sig;
+  setPillButton(true);
+  $('csat-pill').className = 'csat-pill gap notice';
+  var kick = $('pill-kick');
+  kick.textContent = '공지사항' + (notes.length > 1 ? ' ' + (i + 1) + '/' + notes.length : '');
+  if (isNew(n)) kick.appendChild(newMark());
+  if (n.c) kick.appendChild(clsMark());
+  $('pill-left').textContent = '';
+  $('pill-sub').textContent = '';
+  $('pill-main').textContent = head;
 }
 function renderCheerPill(today) {
   $('csat-pill').className = 'csat-pill gap';
@@ -1004,6 +1554,7 @@ function showPick(message) {
   $('pick').hidden = false;
   $('pickMsg').textContent = message || '';
   $('banChange').hidden = true;
+  loadClasses().then(drawPickBans);
 }
 function showBoard() {
   $('pick').hidden = true;
@@ -1069,6 +1620,7 @@ function show(raw) {
 function load() {
   var mine = ban;
   if (!mine) return;
+  if (curOv === 'clean') loadCleaning();
   api.board(mine, ver).then(function (res) {
     if (mine !== ban) return;
     if (res && res.same) { setState(isDemo ? '데모: 가짜 자료입니다' : ''); return; }
@@ -1118,11 +1670,39 @@ function clickable(el, fn) {
   });
 }
 clickable($('clock-col'), function () { openOverlay('time'); });
+// 공지가 떠 있을 때 그 자리를 누르면 공지 창 (시계의 수능 시간표는 열지 않음)
+$('csat-pill').addEventListener('click', function (e) {
+  if (!this.classList.contains('notice')) return;
+  e.stopPropagation();
+  openOverlay('notice');
+});
+$('csat-pill').addEventListener('keydown', function (e) {
+  if (!this.classList.contains('notice') || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  openOverlay('notice');
+});
+// 위 D-day 가 선생님이 올린 항목이면 세부 창
+$('csatBox').addEventListener('click', function (e) {
+  if (!hasDetail(headItem)) return;
+  e.stopPropagation();
+  openOverlay('jinhak', headItem.id);
+});
 clickable($('exam-panel'), function () { openOverlay('exam'); });
 Array.prototype.forEach.call(document.querySelectorAll('[data-ov]'), function (n) {
   clickable(n, function () { openOverlay(n.getAttribute('data-ov')); });
 });
 $('close-btn').addEventListener('click', closeOverlay);
+$('clean-btn').addEventListener('click', function () { openOverlay('clean'); });
+$('ov-size').addEventListener('click', toggleBig);
+$('ov-list-back').addEventListener('click', backToList);
+$('day-prev').addEventListener('click', function () { moveClosing(-1); });
+$('day-next').addEventListener('click', function () { moveClosing(1); });
+$('day-today').addEventListener('click', function () { moveClosing(0); });
+// 창 바깥을 누르면 닫습니다. 창 안에서 밀기 시작해 밖에서 뗀 것은 닫지 않습니다.
+var downOutside = false;
+$('overlay').addEventListener('pointerdown', function (e) { downOutside = e.target === e.currentTarget; });
+$('overlay').addEventListener('click', function (e) { if (downOutside && e.target === e.currentTarget) closeOverlay(); });
 $('tt-btn').addEventListener('click', function () { if (ttOpen) closeTimetable(); else openTimetable(); });
 $('tt-close').addEventListener('click', closeTimetable);
 $('tt-back').addEventListener('click', stepBack);
@@ -1143,16 +1723,19 @@ function showBanChange(n) {
   $('banChange').textContent = n + '반 · 반 바꾸기';
   $('banChange').hidden = false;
 }
-Array.from({ length: 10 }, function (_, i) { return i + 1; }).forEach(function (n) {
-  var b = makeEl('button', '', n + '반');
-  b.type = 'button';
-  b.addEventListener('click', function () {
-    try { localStorage.setItem(BAN_KEY, String(n)); } catch (e) { /* 저장 못 해도 화면은 엽니다 */ }
-    startBoard(n);
-    showBanChange(n);
+function drawPickBans(count) {
+  $('pickBans').textContent = '';
+  Array.from({ length: count }, function (_, i) { return i + 1; }).forEach(function (n) {
+    var b = makeEl('button', '', n + '반');
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      try { localStorage.setItem(BAN_KEY, String(n)); } catch (e) { /* 저장 못 해도 화면은 엽니다 */ }
+      startBoard(n);
+      showBanChange(n);
+    });
+    $('pickBans').appendChild(b);
   });
-  $('pickBans').appendChild(b);
-});
+}
 $('banChange').addEventListener('click', function () {
   try { localStorage.removeItem(BAN_KEY); } catch (e) { /* 없어도 됩니다 */ }
   location.reload();

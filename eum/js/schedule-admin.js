@@ -1,11 +1,11 @@
 // 이음 교사 화면 '일정' · '입시 안내'. 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(082)에서 다시 합니다.
-import { api } from './api.js?v=6';
+import { api, classCount, noticeImage } from './api.js?v=13';
+import { createSheet, watchSheet } from './sheet.js?v=5';
 import { esc } from '../../js/grade.js';
-import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=3';
-import { drawCalendar, parseEventLines, parseAdmissionRows, sortAdmissions, admissionHtml, schoolYear, weekday, parseLink, SITES } from './schedule.js?v=2';
+import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=4';
+import { drawCalendar, parseEventLines, parseAdmissionRows, sortAdmissions, admissionHtml, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, dayCount } from './schedule.js?v=3';
 
 const $ = (id) => document.getElementById(id);
-const CLASSES = 10;
 let me = null, toast = () => {};
 let gen = 0;   // 로그아웃 · 다시 그리기 뒤 늦게 온 답은 버림
 const isHead = () => me.role === '관리자' || me.role === '부장';
@@ -23,8 +23,9 @@ const admTab = (name) => seg('adm-seg', 'adm-card', name);
 export function initSchedule(staff, showToast) {
   const changed = !me || me.email !== staff.email;
   me = staff; toast = showToast; gen++;
-  const bans = isHead() ? Array.from({ length: CLASSES + 1 }, (_, i) => i) : canAddEvent() ? [me.ban] : [];
-  for (const id of ['ev-ban', 'bk-ban']) {
+  const bans = isHead() ? Array.from({ length: classCount + 1 }, (_, i) => i) : canAddEvent() ? [me.ban] : [];
+  evBans = bans;
+  for (const id of ['bk-ban']) {
     const sel = $(id), prev = sel.value;
     sel.innerHTML = bans.map((b) => `<option value="${b}">${b ? b + '반' : '전체'}</option>`).join('');
     if (bans.map(String).includes(prev)) sel.value = prev;
@@ -40,90 +41,93 @@ export function initSchedule(staff, showToast) {
   $('ev-seg').classList.toggle('hidden', !bans.length);
   $('adm-sites').innerHTML = SITES;
   if (changed) { evTab('cal'); admTab('list'); }
+  api.expireImages().catch(() => {}).then(() => { loadAdmissions().catch(fail); });   // 기간 지난 사진 정리
   loadEvents().catch(fail);
-  loadAdmissions().catch(fail);
 }
 export function clearSchedule() {
   gen++; me = null;
   ev = { month: '', day: '', events: [], today: '' };
   adm = [];
-  for (const id of ['ev-cal', 'adm-list', 'ev-ban', 'bk-ban']) $(id).innerHTML = '';
-  resetEventForm(); clearBulk(); $('bk-text').value = ''; $('bk-cat').value = '';
-  resetAdmForm(); clearXlsx();
+  for (const id of ['ev-cal', 'adm-list', 'bk-ban']) $(id).innerHTML = '';
+  evSheet.clear(); admSheet.clear(); pinned = '';
+  clearBulk(); $('bk-text').value = ''; $('bk-cat').value = '';
+  clearXlsx();
 }
 
 // ── 일정 달력 ──
 let ev = { month: '', day: '', events: [], today: '' };
-let editId = null;
 const rowActions = (x) => (x.canEdit ? `<details><summary></summary><div class="row">
   <button type="button" data-ev="edit">고치기</button><button type="button" class="danger" data-ev="del">삭제</button></div></details>` : '');
 const drawEvents = () => drawCalendar($('ev-cal'), ev, rowActions);
-async function loadEvents() {
+async function loadEvents(carry) {
   const g = gen, res = await api.listEvents();
   if (g !== gen) return;
   ev.events = res.events; ev.today = res.today;
   ev.month ||= res.today.slice(0, 7);
   drawEvents();
+  if (carry || !evSheet.dirty()) fillEvents(carry);
 }
-function resetEventForm() {
-  editId = null;
-  $('ev-form').reset();
-  $('ev-title').textContent = '';
-  $('ev-add').textContent = '넣기';
-  $('ev-add').disabled = false;
-  $('ev-cancel').classList.add('hidden');
+
+// 표: 고칠 수 있는 앞으로의 일정 (달력에서 '고치기'를 누른 지난 일정도)
+let evBans = [], pinned = '';
+const banList = () => evBans.map((b) => [String(b), b ? b + '반' : '전체']);
+function fillEvents(carry) {
+  evSheet.load(ev.events.filter((x) => x.canEdit && (x.end >= ev.today || x.id === pinned))
+    .map((x) => ({ id: x.id, ver: x.ver, data: { date: x.date, end: x.end > x.date ? x.end : '', ban: String(x.ban), category: x.category, text: x.text } })), carry);
 }
+const evSheet = watchSheet(createSheet({
+  root: $('ev-sheet'), saveBtn: $('ev-save'), variant: 'event', toast: (m) => toast(m),
+  cols: [
+    { key: 'date', label: '날짜', type: 'date' },
+    { key: 'end', label: '끝나는 날', head: '끝나는 날 (선택)', type: 'date', skip: true },
+    { key: 'ban', label: '대상', type: 'select', options: banList, skip: true },
+    { key: 'category', label: '분류', type: 'select', options: EVENT_CATS.map((c) => [c, c || '-']), skip: true },
+    { key: 'text', label: '내용', type: 'line', max: 100, main: true },
+  ],
+  blank: () => ({ date: '', end: '', ban: String(evBans[0] ?? 0), category: '', text: '' }),
+  isEmpty: (d) => !d.text.trim() && !d.date,
+  validate(d) {
+    if (!d.date) return '날짜를 골라 주세요.';
+    if (d.end && d.end < d.date) return '끝나는 날은 시작일보다 빠를 수 없어요.';
+    if (d.end && dayCount(d.date, d.end) > 100) return '기간은 100일 이하로 넣어 주세요.';
+    return d.text.trim() ? '' : '내용을 적어 주세요.';
+  },
+  payload: (r) => ({ ...r.data, end: r.data.end || r.data.date, ban: +r.data.ban, text: r.data.text.trim() }),
+  describe: (d) => d.text,
+  layout: (rows) => [{ key: '', canAdd: !!evBans.length, rows }],
+  save: (rows) => api.saveEventSheet(rows),
+  reload: (carry) => loadEvents(carry),
+}));
 $('ev-seg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-sub]');
   if (!b) return;
-  // 달력에서 고른 날짜를 미리 넣어 줍니다.
-  if (b.dataset.sub === 'one' && !editId && ev.day) $('ev-date').value = ev.day;
   evTab(b.dataset.sub);
+  if (b.dataset.sub === 'one') evSheet.render();
 });
-$('ev-reload').addEventListener('click', () => loadEvents().catch(fail));
-$('ev-cancel').addEventListener('click', () => { resetEventForm(); evTab('cal'); });
+$('ev-reload').addEventListener('click', () => {
+  if (evSheet.dirty() && !confirm(`저장 안 한 줄이 ${evSheet.dirty()}개 있어요. 버릴까요?`)) return;
+  evSheet.clear();
+  loadEvents().catch(fail);
+});
 $('ev-cal').addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-ev]');
   if (!b) return;
   const x = ev.events.find((v) => v.id === b.closest('[data-id]').dataset.id);
   if (!x) return;
   if (b.dataset.ev === 'edit') {
-    resetEventForm();
-    editId = x.id;
-    $('ev-date').value = x.date;
-    $('ev-end').value = x.end > x.date ? x.end : '';
-    $('ev-text').value = x.text;
-    $('ev-cat').value = x.category;
-    $('ev-ban').value = String(x.ban);
-    $('ev-title').textContent = '일정 고치기';
-    $('ev-add').textContent = '고친 내용 저장';
-    $('ev-cancel').classList.remove('hidden');
+    pinned = x.id;
     evTab('one');
-    $('event-card').scrollIntoView();
+    if (!evSheet.focusId(x.id)) {
+      if (evSheet.dirty()) return toast('저장 안 한 줄을 먼저 저장해 주세요.');
+      fillEvents();
+      evSheet.focusId(x.id);
+    }
     return;
   }
   if (!confirm(`'${x.text}' 일정을 삭제할까요?`)) return;
   b.disabled = true;
-  try { await api.deleteEvent(x.id); if (editId === x.id) resetEventForm(); toast('삭제했어요.'); } catch (err) { toast(err.message); }
+  try { await api.deleteEvent(x.id); toast('삭제했어요.'); } catch (err) { toast(err.message); }
   loadEvents().catch(fail);
-});
-$('ev-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const x = { id: editId, date: $('ev-date').value, end: $('ev-end').value, text: $('ev-text').value.trim(), ban: +$('ev-ban').value, category: $('ev-cat').value };
-  if (!x.date) return toast('날짜를 골라 주세요.');
-  if (x.end && x.end < x.date) return toast('끝나는 날은 시작일보다 빠를 수 없습니다.');
-  if (!x.text) return toast('내용을 입력해 주세요.');
-  const g = gen;
-  $('ev-add').disabled = true;
-  try {
-    await api.saveEvent(x);
-    toast(x.id ? '고쳤습니다.' : '일정을 넣었습니다.');
-    if (g !== gen) return;
-    resetEventForm();
-    ev.month = x.date.slice(0, 7); ev.day = '';
-    evTab('cal');
-    await loadEvents();
-  } catch (err) { toast(err.message); $('ev-add').disabled = false; }
 });
 
 // ── 여러 줄 붙여넣기 ──
@@ -164,31 +168,65 @@ $('bk-save').addEventListener('click', async () => {
 
 // ── 입시 안내 ──
 let adm = [];
-let admEdit = null;
-async function loadAdmissions() {
+const photoBtn = (image) => (noticeImage(image) ? `<img class="nt-thumb" src="${esc(noticeImage(image))}" alt="안내 사진" loading="lazy" onerror="this.remove()">` : '');
+async function loadAdmissions(carry) {
   const g = gen, res = await api.listAdmissions();
   if (g !== gen) return;
   adm = sortAdmissions(res.items, res.today);
   $('adm-seg').classList.toggle('hidden', !res.canAdd);
   $('adm-readonly').classList.toggle('hidden', res.canAdd);
   $('adm-defaults').classList.toggle('hidden', !res.canDefaults);
+  admCanAdd = res.canAdd;
   if (!res.canAdd) admTab('list');
-  $('adm-list').innerHTML = adm.length ? adm.map((x) => `<article class="adm" data-id="${esc(x.id)}">${admissionHtml(x)}
+  $('adm-list').innerHTML = adm.length ? adm.map((x) => `<article class="adm" data-id="${esc(x.id)}">${admissionHtml(x)}${photoBtn(x.image)}
     <div class="nt-foot"><span class="muted small">올린 사람: ${esc(x.author || '')}</span>${x.canEdit
     ? '<span class="row"><button type="button" class="small-btn" data-adm="edit">고치기</button><button type="button" class="small-btn danger" data-adm="del">삭제</button></span>' : ''}</div>
   </article>`).join('') : '<p class="muted">올린 안내가 없습니다.</p>';
+  // 표는 올린 순서(새 줄은 맨 아래)
+  if (carry || !admSheet.dirty()) {
+    admSheet.load(res.items.filter((x) => x.canEdit).reverse().map((x) => ({ id: x.id, ver: x.ver, image: x.image,
+      data: { category: x.category, title: x.title, text: x.text, date: x.date, end: x.end, tentative: !!x.tentative, link: x.link, keep: x.keep || '1w' } })), carry);
+  }
+  window.dispatchEvent(new Event('eum-adm-loaded'));   // '전자칠판 공지 > 진학' 표도 다시
 }
-function resetAdmForm() {
-  admEdit = null;
-  $('adm-form').reset();
-  $('adm-ftitle').textContent = '';
-  $('adm-add').textContent = '올리기';
-  $('adm-add').disabled = false;
-  $('adm-cancel').classList.add('hidden');
-}
-$('adm-seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) admTab(b.dataset.sub); });
-$('adm-reload').addEventListener('click', () => loadAdmissions().catch(fail));
-$('adm-cancel').addEventListener('click', () => { resetAdmForm(); admTab('list'); });
+let admCanAdd = false;
+window.addEventListener('eum-adm-saved', () => { if (me && !admSheet.dirty()) loadAdmissions().catch(fail); });
+const admSheet = watchSheet(createSheet({
+  root: $('adm-sheet'), saveBtn: $('adm-save'), variant: 'adm', photo: 'keep', toast: (m) => toast(m),
+  cols: [
+    { key: 'category', label: '분류', type: 'select', options: ADM_CATS.map((c) => [c, c]), skip: true },
+    { key: 'title', label: '제목', type: 'line', max: 60, main: true },
+    { key: 'text', label: '내용', head: '내용 (선택)', type: 'area', multi: true, max: 1000, ph: '내용 (선택)' },
+    { key: 'date', label: '날짜', type: 'date' },
+    { key: 'end', label: '끝나는 날', type: 'date' },
+    { key: 'tentative', label: '예정', type: 'check' },
+    { key: 'link', label: '링크', type: 'url', max: 500, ph: 'https://' },
+  ],
+  blank: () => ({ category: '일정', title: '', text: '', date: '', end: '', tentative: false, link: '', keep: '1w' }),
+  isEmpty: (d) => !d.title.trim() && !d.text.trim() && !d.date && !d.link.trim(),
+  validate(d) {
+    if (!d.title.trim()) return '제목을 적어 주세요.';
+    if (d.end && (!d.date || d.end < d.date)) return '끝나는 날은 날짜와 같거나 뒤여야 해요.';
+    if (d.end && dayCount(d.date, d.end) > 200) return '기간은 200일 이하로 넣어 주세요.';
+    return d.link.trim() && !parseLink(d.link.trim()) ? '링크는 http:// 또는 https:// 로 시작해야 해요.' : '';
+  },
+  payload: (r) => ({ ...r.data, title: r.data.title.trim(), text: r.data.text.trim(), link: r.data.link.trim() }),
+  describe: (d) => d.title,
+  layout: (rows) => [{ key: '', canAdd: admCanAdd, rows }],
+  save: (rows) => api.saveAdmissionSheet(rows),
+  reload: (carry) => loadAdmissions(carry),
+}));
+$('adm-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-sub]');
+  if (!b) return;
+  admTab(b.dataset.sub);
+  if (b.dataset.sub === 'form') admSheet.render();
+});
+$('adm-reload').addEventListener('click', () => {
+  if (admSheet.dirty() && !confirm(`저장 안 한 줄이 ${admSheet.dirty()}개 있어요. 버릴까요?`)) return;
+  admSheet.clear();
+  loadAdmissions().catch(fail);
+});
 $('adm-defaults').addEventListener('click', async () => {
   const b = $('adm-defaults');
   b.disabled = true;
@@ -205,43 +243,14 @@ $('adm-list').addEventListener('click', async (e) => {
   const x = adm.find((v) => v.id === b.closest('[data-id]').dataset.id);
   if (!x) return;
   if (b.dataset.adm === 'edit') {
-    resetAdmForm();
-    admEdit = x.id;
-    $('adm-cat').value = x.category;
-    $('adm-title-in').value = x.title;
-    $('adm-text').value = x.text;
-    $('adm-date').value = x.date;
-    $('adm-end').value = x.end;
-    $('adm-tent').checked = !!x.tentative;
-    $('adm-url').value = x.link;
-    $('adm-ftitle').textContent = '입시 안내 고치기';
-    $('adm-add').textContent = '고친 내용 저장';
-    $('adm-cancel').classList.remove('hidden');
     admTab('form');
-    $('adm-card').scrollIntoView();
+    admSheet.focusId(x.id);
     return;
   }
   if (!confirm(`'${x.title}' 안내를 삭제할까요?`)) return;
   b.disabled = true;
-  try { await api.deleteAdmission(x.id); if (admEdit === x.id) resetAdmForm(); toast('삭제했어요.'); } catch (err) { toast(err.message); }
+  try { await api.deleteAdmission(x.id, x.image); toast('삭제했어요.'); } catch (err) { toast(err.message); }
   loadAdmissions().catch(fail);
-});
-$('adm-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const x = { id: admEdit, category: $('adm-cat').value, title: $('adm-title-in').value.trim(), text: $('adm-text').value.trim(),
-    date: $('adm-date').value, end: $('adm-end').value, tentative: $('adm-tent').checked, link: $('adm-url').value.trim() };
-  if (!x.title) return toast('제목을 입력해 주세요.');
-  if (x.end && (!x.date || x.end < x.date)) return toast('끝나는 날은 날짜와 같거나 뒤여야 합니다.');
-  if (x.link && !parseLink(x.link)) return toast('링크는 http:// 또는 https:// 로 시작해야 합니다.');
-  const g = gen;
-  $('adm-add').disabled = true;
-  try {
-    await api.saveAdmission(x);
-    toast(x.id ? '고쳤습니다.' : '올렸습니다.');
-    if (g !== gen) return;
-    resetAdmForm(); admTab('list');
-    await loadAdmissions();
-  } catch (err) { toast(err.message); $('adm-add').disabled = false; }
 });
 
 // ── 수능 일정 엑셀 ──

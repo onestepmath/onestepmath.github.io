@@ -1,8 +1,9 @@
 // 이음 교사 화면 '신청 · 제출'(모집 · 구글 설문지). 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(083)에서 다시 합니다.
-import { api } from './api.js?v=6';
+import { api, noticeImage } from './api.js?v=13';
+import { photoField } from './sheet.js?v=5';
 import { esc } from '../../js/grade.js';
-import { buildXlsx } from './xlsx.js?v=3';
-import { sortAdmissions, parseFormLink, isFormEditLink, FORM_LINK_MSG } from './schedule.js?v=2';
+import { buildXlsx } from './xlsx.js?v=4';
+import { sortAdmissions, parseFormLink, isFormEditLink, FORM_LINK_MSG } from './schedule.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 let me = null, toast = () => {};
@@ -10,6 +11,14 @@ let gen = 0;   // 로그아웃 · 다시 그리기 뒤 늦게 온 답은 버림
 let rcs = [], rcToday = '', rcScope = -1, rcEdit = '';
 let fms = [], fmEdit = '';
 let fileUrl = '';
+let pics = { recruits: {}, forms: {} };
+const rcPhoto = photoField($('rc-photo'), (m) => toast(m)), fmPhoto = photoField($('fm-photo'), (m) => toast(m));
+const thumb = (p) => (p && noticeImage(p.image) ? `<img class="nt-thumb" src="${esc(noticeImage(p.image))}" alt="넣은 사진" loading="lazy" onerror="this.remove()">` : '');
+// 글을 저장한 뒤 사진(바뀐 때만)
+async function savePhoto(type, id, ban, change) {
+  if (!change) return;
+  try { await api.setItemImage(type, id, ban, change.photo, change.keep); } catch (x) { toast(`글은 저장했지만 사진은 못 올렸어요. ${x.message}`); }
+}
 const fail = (e) => toast(e.message);
 const banName = (b) => (b ? b + '반' : '전체');
 
@@ -23,7 +32,8 @@ export function initSignup(staff, showToast) {
   const changed = !me || me.email !== staff.email;
   me = staff; toast = showToast; gen++;
   if (changed) tab('app');
-  load();
+  const g = gen;
+  api.expireImages().catch(() => {}).then(() => { if (g === gen) load(); });   // 기간 지난 사진 정리
 }
 export function clearSignup() {
   gen++; me = null; rcs = []; fms = [];
@@ -48,8 +58,9 @@ const editBtn = '<button type="button" data-act="edit">수정</button>', delBtn 
 
 // ── 모집 ──
 async function loadRecruits() {
-  const g = gen, res = await api.listRecruits();
+  const g = gen, [res, images] = await Promise.all([api.listRecruits(), api.itemImages()]);
   if (g !== gen) return;
+  pics = images;
   rcs = sortAdmissions(res.items, res.today); rcToday = res.today; rcScope = res.scope;
   fillTargets('rc-ban', 'rc-box', 'rc-readonly', res.targets);
   drawRecruits();
@@ -68,7 +79,7 @@ function drawRecruits() {
     // 날짜가 지난 것은 다시 열 수 없으니 고치기에서 마감일을 바꿉니다.
     const closeBtn = x.past ? '' : `<button type="button" data-act="close">${x.closed ? '다시 열기' : '마감하기'}</button>`;
     const buttons = x.canEdit ? `<div class="su-actions">${editBtn}${closeBtn}${delBtn}</div>` : '';
-    return `<article class="adm" data-id="${esc(x.id)}">${tags(x, rcToday)}<span class="muted small">만든 사람: ${esc(x.author)}</span>
+    return `<article class="adm" data-id="${esc(x.id)}">${tags(x, rcToday)}${thumb(pics.recruits[x.id])}<span class="muted small">만든 사람: ${esc(x.author)}</span>
       <div class="rc-counts">${counts}</div>${people}${buttons}</article>`;
   }).join('') : '<p class="muted">만든 모집이 없습니다.</p>';
 }
@@ -88,6 +99,7 @@ function addOption(name = '', cap = 0) {
 function resetRc() {
   rcEdit = '';
   $('rc-form').reset();
+  rcPhoto.set();
   $('rc-options').innerHTML = ''; addOption(); addOption();
   $('rc-ftitle').textContent = '모집 만들기';
   $('rc-save').textContent = '만들기';
@@ -110,6 +122,7 @@ $('rc-list').addEventListener('click', async (e) => {
     $('rc-date').value = x.date; $('rc-ban').value = String(x.ban);
     $('rc-options').innerHTML = '';
     x.options.forEach((o) => addOption(o.name, o.cap));
+    rcPhoto.set(pics.recruits[x.id]?.image, pics.recruits[x.id]?.keep);
     $('rc-ftitle').textContent = '모집 고치기';
     $('rc-save').textContent = '고친 내용 저장';
     $('rc-cancel').classList.remove('hidden');
@@ -120,7 +133,7 @@ $('rc-list').addEventListener('click', async (e) => {
   if (act === 'del' && !confirm(`정말 삭제할까요? 신청 ${x.total}건도 함께 지워지고 되돌릴 수 없습니다.`)) return;
   b.disabled = true;
   try {
-    if (act === 'del') { await api.deleteRecruit(x.id); if (rcEdit === x.id) resetRc(); toast('삭제했습니다.'); }
+    if (act === 'del') { await api.deleteRecruit(x.id, pics.recruits[x.id]?.image); if (rcEdit === x.id) resetRc(); toast('삭제했습니다.'); }
     else { await api.closeRecruit(x.id, !x.closed); toast(x.closed ? '다시 열었습니다.' : '마감했습니다.'); }
   } catch (err) { toast(err.message); }
   loadRecruits().catch(fail);
@@ -135,11 +148,13 @@ $('rc-form').addEventListener('submit', async (e) => {
   if (!options.length) return toast('선택 항목을 하나 이상 넣어 주세요.');
   if (options.some((o) => !o.name)) return toast('정원만 적은 줄이 있습니다. 항목 이름을 넣어 주세요.');
   if (options.some((o) => o.cap && !/^[1-9]\d{0,2}$/.test(o.cap))) return toast('정원은 1~999 숫자로 넣거나 비워 주세요.');
-  const g = gen;
+  if (rcPhoto.busy()) return toast('사진을 준비하는 중이에요. 잠깐 뒤에 눌러 주세요.');
+  const g = gen, change = rcPhoto.change();
   $('rc-save').disabled = true;
   try {
-    await api.saveRecruit(x);
-    toast(x.id ? '고쳤습니다.' : '만들었습니다.');
+    const id = await api.saveRecruit(x);
+    await savePhoto('recruit', id, x.ban, change);
+    if (!change) toast(x.id ? '고쳤습니다.' : '만들었습니다.');
     if (g !== gen) return;
     resetRc();
     await loadRecruits();
@@ -210,11 +225,12 @@ function download(x, box) {
 
 // ── 설문지 ──
 async function loadForms() {
-  const g = gen, res = await api.listForms();
+  const g = gen, [res, images] = await Promise.all([api.listForms(), api.itemImages()]);
   if (g !== gen) return;
+  pics = images;
   fms = sortAdmissions(res.items, res.today);
   fillTargets('fm-ban', 'fm-box', 'fm-readonly', res.targets);
-  $('fm-list').innerHTML = fms.length ? fms.map((x) => `<article class="adm${x.past ? ' su-past' : ''}" data-id="${esc(x.id)}">${tags(x, res.today)}
+  $('fm-list').innerHTML = fms.length ? fms.map((x) => `<article class="adm${x.past ? ' su-past' : ''}" data-id="${esc(x.id)}">${tags(x, res.today)}${thumb(pics.forms[x.id])}
     <span class="muted small">올린 사람: ${esc(x.author)}</span>
     <div class="su-actions">${parseFormLink(x.link) ? `<a class="abtn" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">열기</a>` : ''}${x.canEdit ? editBtn + delBtn : ''}</div>
   </article>`).join('') : '<p class="muted">올린 설문지가 없습니다.</p>';
@@ -222,6 +238,7 @@ async function loadForms() {
 function resetFm() {
   fmEdit = '';
   $('fm-form').reset();
+  fmPhoto.set();
   $('fm-ftitle').textContent = '설문지 올리기';
   $('fm-save').textContent = '올리기';
   $('fm-save').disabled = false;
@@ -239,6 +256,7 @@ $('fm-list').addEventListener('click', async (e) => {
     fmEdit = x.id;
     $('fm-title').value = x.title; $('fm-link').value = x.link; $('fm-text').value = x.text;
     $('fm-date').value = x.date; $('fm-ban').value = String(x.ban);
+    fmPhoto.set(pics.forms[x.id]?.image, pics.forms[x.id]?.keep);
     $('fm-ftitle').textContent = '설문지 고치기';
     $('fm-save').textContent = '고친 내용 저장';
     $('fm-cancel').classList.remove('hidden');
@@ -248,7 +266,7 @@ $('fm-list').addEventListener('click', async (e) => {
   }
   if (!confirm(`정말 삭제할까요? 설문지와 응답은 지워지지 않습니다.`)) return;
   b.disabled = true;
-  try { await api.deleteForm(x.id); if (fmEdit === x.id) resetFm(); toast('삭제했습니다.'); } catch (err) { toast(err.message); }
+  try { await api.deleteForm(x.id, pics.forms[x.id]?.image); if (fmEdit === x.id) resetFm(); toast('삭제했습니다.'); } catch (err) { toast(err.message); }
   loadForms().catch(fail);
 });
 $('fm-form').addEventListener('submit', async (e) => {
@@ -257,11 +275,13 @@ $('fm-form').addEventListener('submit', async (e) => {
   if (!x.title) return toast('제목을 입력해 주세요.');
   if (!parseFormLink(x.link)) return toast(FORM_LINK_MSG);
   if (isFormEditLink(x.link)) return toast('설문지를 고치는 주소입니다. 설문지의 보내기에서 링크를 복사해 넣어 주세요.');
-  const g = gen;
+  if (fmPhoto.busy()) return toast('사진을 준비하는 중이에요. 잠깐 뒤에 눌러 주세요.');
+  const g = gen, change = fmPhoto.change();
   $('fm-save').disabled = true;
   try {
-    await api.saveForm(x);
-    toast(x.id ? '고쳤습니다.' : '올렸습니다.');
+    const id = await api.saveForm(x);
+    await savePhoto('form', id, x.ban, change);
+    if (!change) toast(x.id ? '고쳤습니다.' : '올렸습니다.');
     if (g !== gen) return;
     resetFm();
     await loadForms();

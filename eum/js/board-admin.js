@@ -1,11 +1,12 @@
 // 이음 교사 화면 '전자칠판 공지': 공지·종례 · 영상 · 칠판(디자인 · 시간표 · 미리보기)
 // 원본 학년부앱 Teacher.html 의 같은 화면을 옮긴 것. 권한 확인은 서버(081)에서 다시 합니다.
-import { api, isDemo } from './api.js?v=6';
+import { api, isDemo, classCount, noticeImage } from './api.js?v=13';
 import { esc } from '../../js/grade.js';
-import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=3';
+import { createSheet, watchSheet, addDays, dayLabel } from './sheet.js?v=5';
+import { parseLink, dayCount } from './schedule.js?v=3';
+import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=4';
 
 const $ = (id) => document.getElementById(id);
-const CLASSES = 10;
 const THEMES = [['v5', '벚꽃 캠퍼스'], ['v1', '수채화 캠퍼스'], ['v2', '새벽 하늘'], ['v3', '밤 칠판 별자리'], ['v4', '종이와 연필'], ['v6', '바다 수평선'],
   ['y1', '그라데이션'], ['y2', '네온 밤 도시'], ['y3', '파스텔 캐릭터'], ['y4', '볼드 포스터'], ['y5', '단색']];
 const COLORS = [['sky', '하늘', '#d6e8f7'], ['cream', '크림', '#f3ecdd'], ['mint', '민트', '#d5efe2'], ['lavender', '라벤더', '#e4ddf6'],
@@ -15,86 +16,253 @@ let me = null, toast = () => {};
 let gen = 0;   // 로그아웃 · 다시 그리기 뒤 늦게 온 답은 버림
 const isHead = () => me.role === '관리자' || me.role === '부장';
 const canEdit = (ban) => isHead() || (me.role === '담임' && !!me.ban && ban === me.ban);
-const myBans = (withAll) => (isHead() ? Array.from({ length: CLASSES + (withAll ? 1 : 0) }, (_, i) => i + (withAll ? 0 : 1))
+const myBans = (withAll) => (isHead() ? Array.from({ length: classCount + (withAll ? 1 : 0) }, (_, i) => i + (withAll ? 0 : 1))
   : me.role === '담임' && me.ban ? [me.ban] : []);
 const options = (sel, bans, all) => {
   const prev = sel.value;
   sel.innerHTML = bans.map((b) => `<option value="${b}">${b ? b + '반' : all}</option>`).join('');
   if (bans.map(String).includes(prev)) sel.value = prev;
 };
-const ymd = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 const fail = (e) => toast(e.message);
 
 export function initBoard(staff, showToast) {
   me = staff; toast = showToast; gen++;
   const bans = myBans(true);
-  options($('nt-ban'), bans, '공통');
   options($('vd-ban'), bans, '모든 반');
-  $('nt-form').classList.toggle('hidden', !bans.length);
   $('vd-form').classList.toggle('hidden', !bans.length);
-  document.querySelectorAll('#board-card .readonly').forEach((p) => p.classList.toggle('hidden', !!bans.length));
-  if (!$('nt-start').value) { $('nt-start').value = ymd(); $('nt-end').value = ymd(); }
-  loadNotices().catch(fail);
+  document.querySelectorAll('#board-card [data-panel="video"] .readonly').forEach((p) => p.classList.toggle('hidden', !!bans.length));
+  // 종례 · 공지의 대상: 부장은 공통 + 모든 반, 그 밖은 공통 + 내 반 (고치기는 서버가 정함)
+  const view = isHead() ? bans : me.ban ? [0, me.ban] : [0];
+  options($('nt-ban'), view, '공통');
+  if (!sheet.dirty()) {
+    if (!isHead() && me.ban) $('nt-ban').value = String(me.ban);
+    ntBan = +$('nt-ban').value;
+    const g = gen;
+    api.expireImages().catch(() => {}).then(() => { if (g === gen) loadNotices().catch(fail); });   // 기간 지난 사진 정리
+  }
+  options($('cl-ban'), Array.from({ length: classCount }, (_, i) => i + 1), '');
+  if (!cleanSheet.dirty() && me.ban && me.ban <= classCount) $('cl-ban').value = String(me.ban);
+  if (!cleanSheet.dirty()) { clBan = +$('cl-ban').value; cleanSheet.clear(); }
   showTab(tab);
   renderLinks();
 }
 export function clearBoard() {
   gen++; me = null;
-  for (const id of ['nt-list', 'vd-list', 'link-list', 'theme-grid', 'theme-colors', 'nt-ban', 'vd-ban', 'theme-ban']) $(id).innerHTML = '';
-  settings = null; tab = 'notice';
-  $('nt-text').value = ''; $('vd-url').value = ''; $('vd-title').value = ''; $('nt-start').value = '';
+  for (const id of ['vd-list', 'link-list', 'theme-grid', 'theme-colors', 'nt-ban', 'cl-ban', 'vd-ban', 'theme-ban']) $(id).innerHTML = '';
+  settings = null; tab = 'closing'; ntKind = '종례';
+  sheet.clear(); cleanSheet.clear(); jhSheet.clear();
+  $('nt-day').value = ''; $('vd-url').value = ''; $('vd-title').value = '';
   closeBig(); clearTt();
 }
 
 // ── 작은 탭 ──
-let tab = 'notice';
+let tab = 'closing';
+const KIND = { closing: '종례', notice: '공지' };
 function showTab(name) {
+  if (me && KIND[name] && KIND[name] !== ntKind) {
+    if (!discard()) return;
+    ntKind = KIND[name];
+    sheet.clear();
+    loadNotices().catch(fail);
+  }
   tab = name;
-  document.querySelectorAll('#board-card [data-panel]').forEach((el) => el.classList.toggle('hidden', el.dataset.panel !== name));
+  const panel = KIND[name] ? 'notice' : name;
+  document.querySelectorAll('#board-card [data-panel]').forEach((el) => el.classList.toggle('hidden', el.dataset.panel !== panel));
   document.querySelectorAll('#bd-seg button').forEach((b) => { const on = b.dataset.sub === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   if (!me) return;
   if (name === 'video') loadVideos().catch(fail);
   if (name === 'design') { loadSettings().catch(fail); loadTt().catch(fail); fitPreviews(); }
+  if (KIND[name]) sheet.render();
+  if (name === 'jinhak') { if (jhSheet.dirty()) jhSheet.render(); else loadJinhak().catch(fail); }
+  if (name === 'clean') { if (cleanSheet.dirty()) cleanSheet.render(); else loadCleaning().catch(fail); }
 }
 $('bd-seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) showTab(b.dataset.sub); });
 
-// ── 공지 · 종례 ──
-async function loadNotices() {
-  const g = gen, res = await api.listNotices();
-  if (g !== gen) return;
-  $('nt-list').innerHTML = res.notices.length ? res.notices.map((n) => {
-    const cut = String(n.text).search(/[|｜]/);
-    const body = cut < 0 ? n.text : [n.text.slice(0, cut).trim(), n.text.slice(cut + 1).trim()].filter(Boolean).join('\n');
-    return `<li data-id="${esc(n.id)}">
-      <div class="who">${n.kind === '종례' ? '<span class="pill bad">종례</span>' : ''}<span class="pill">${n.ban ? +n.ban + '반' : '공통'}</span>${n.start > res.today ? '<span class="pill good">예정</span>' : ''}<span class="muted small">${esc(n.start === n.end ? n.start : n.start + ' ~ ' + n.end)}</span></div>
-      <p class="nt-body">${esc(body)}</p>
-      <div class="nt-foot"><span class="muted small">작성자: ${esc(n.author || '')}</span>${n.canDelete ? '<button type="button" class="danger small-btn" data-del>삭제</button>' : ''}</div>
-    </li>`;
-  }).join('') : '<li class="muted">현재 표시 중인 안내가 없습니다.</li>';
+// ── 종례 · 공지: 표 입력 (저장 모양은 '한 줄 | 자세한 내용') ──
+let ntKind = '종례', ntBan = 0, ntSeq = 0, ntToday = '', ntCanEdit = false;
+const join = (d) => (d.detail.trim() ? `${d.line.trim()} | ${d.detail.trim()}` : d.line.trim());
+const split = (text) => {
+  const cut = String(text).search(/[|｜]/);
+  return cut < 0 ? { line: String(text), detail: '' } : { line: text.slice(0, cut).trim(), detail: text.slice(cut + 1).trim() };
+};
+const LINE = { key: 'line', type: 'line', max: 500, main: true };
+const DETAIL = { key: 'detail', label: '자세한 내용', head: '자세한 내용 (선택)', type: 'area', multi: true, max: 500, ph: '자세한 내용 (선택)' };
+const COLS = {
+  종례: [{ ...LINE, label: '종례사항', head: '종례사항 (칠판에 보이는 한 줄)' }, DETAIL],
+  공지: [{ ...LINE, label: '공지', head: '공지 (칠판에 보이는 한 줄)' }, DETAIL, { key: 'end', label: '끝나는 날', type: 'date' }],
+};
+const written = (r) => r.id || r.data.line.trim() || r.data.detail.trim() || r.photo;
+const target = () => $('nt-day').value || ntToday;
+const dayName = (d) => (d === ntToday ? '오늘' : d === addDays(ntToday, -1) ? '어제' : d === addDays(ntToday, 1) ? '내일' : '');
+
+function layout(rows) {
+  const to = target();
+  if (!to) return [];
+  const dates = [...new Set(rows.filter(written).map((r) => r.group))].filter((d) => d !== to).sort().reverse();
+  return [to, ...dates].map((d) => {
+    const mine = rows.filter((r) => r.group === d), n = mine.filter(written).length;
+    const copy = d !== to && ntCanEdit && n ? `<button type="button" class="sh-copy" data-act="copy">${to === ntToday ? '오늘' : dayLabel(to).split(' ')[0]}로 복사</button>` : '';
+    return { key: d, canAdd: d === to && ntCanEdit, rows: mine,
+      head: `<b>${esc(dayLabel(d))}${ntKind === '공지' ? '부터' : ''}</b><span>${[dayName(d), n + '건'].filter(Boolean).join(' · ')}</span>${copy}` };
+  });
 }
-$('nt-list').addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-del]');
-  if (!b || !confirm('정말 삭제할까요?')) return;
-  b.disabled = true;
-  try { await api.deleteNotice(b.closest('li').dataset.id); toast('삭제했어요.'); } catch (x) { toast(x.message); }
+
+const sheet = watchSheet(createSheet({
+  root: $('nt-sheet'), saveBtn: $('nt-save'), variant: 'notice', dateFirst: true, savedNote: ' 칠판에는 1분 안에 나옵니다.',
+  toast: (m) => toast(m),
+  get cols() { return COLS[ntKind]; },
+  get photo() { return ntKind === '종례' ? 'keep' : 'plain'; },
+  blank: (date) => ({ line: '', detail: '', end: date, keep: '1w' }),
+  isEmpty: (d) => !d.line.trim() && !d.detail.trim(),
+  validate(d, r) {
+    if (!d.line.trim()) return '칠판에 보일 한 줄을 적어 주세요.';
+    if (join(d).length > 500) return '두 칸을 합쳐 500자까지예요.';
+    if (ntKind === '공지' && (!d.end || d.end < r.group)) return '끝나는 날은 시작하는 날과 같거나 뒤여야 해요.';
+    return '';
+  },
+  payload: (r) => ({ text: join(r.data), start: r.group, end: ntKind === '종례' && !(r.data.end > r.group) ? r.group : r.data.end, keep: r.data.keep }),
+  describe: (d) => join(d),
+  layout,
+  save: (rows) => api.saveNoticeSheet(ntBan, ntKind, rows),
+  reload: (carry) => loadNotices(carry),
+  onAction: (act, group) => { if (act === 'copy') copyGroup(group).catch(fail); },
+}));
+const discard = () => !sheet.dirty() || confirm(`저장 안 한 줄이 ${sheet.dirty()}개 있어요. 버릴까요?`);
+
+async function loadNotices(carry) {
+  const g = gen, seq = ++ntSeq;
+  const res = await api.sheetNotices(ntBan, ntKind);
+  if (g !== gen || seq !== ntSeq) return;
+  ntToday = res.today; ntCanEdit = res.canEdit;
+  if (!$('nt-day').value) $('nt-day').value = res.today;
+  $('nt-readonly').classList.toggle('hidden', res.canEdit);
+  $('nt-save').classList.toggle('hidden', !res.canEdit);
+  $('nt-copy').classList.toggle('hidden', !res.canEdit);
+  $('nt-sheet').classList.toggle('k-notice', ntKind === '공지');
+  $('nt-keep-hint').textContent = ntKind === '공지' ? '공지 사진은 공지가 끝나면 지워집니다. 글은 남아요.'
+    : '사진은 끝난 뒤 1주일이 지나면 지워집니다(사진마다 늘릴 수 있음).';
+  sheet.load(res.items.map((n) => ({ id: n.id, ver: n.ver, image: n.image, editable: res.canEdit, group: n.start,
+    data: { ...split(n.text), end: n.end, keep: n.keep } })), carry);
+}
+
+// 지난 날짜의 줄을 고른 날로 복사. 사진은 새 파일로 (지워졌으면 글만)
+async function copyGroup(from) {
+  const g = gen, seq = ntSeq, to = target();
+  let n = 0;
+  for (const r of sheet.rows().filter((x) => x.group === from && !x.del && x.data.line.trim())) {
+    if (sheet.rows().some((x) => x.group === to && join(x.data) === join(r.data))) continue;
+    let photo = r.photo || null;
+    if (!photo && r.photo !== null && noticeImage(r.image)) {
+      photo = await fetch(noticeImage(r.image)).then((x) => (x.ok ? x.blob() : null)).catch(() => null);
+    }
+    if (g !== gen || seq !== ntSeq) return;
+    if (sheet.add(to, { ...r.data, end: ntKind === '종례' || r.data.end < to ? to : r.data.end }, photo)) n++;
+  }
+  toast(n ? `${n}줄을 복사했어요. 저장을 눌러야 들어갑니다.` : '복사할 새 줄이 없어요.');
+}
+$('nt-copy').addEventListener('click', () => {
+  const from = sheet.rows().filter((r) => written(r) && r.group < target()).map((r) => r.group).sort().pop();
+  if (from) copyGroup(from).catch(fail);
+  else toast('복사할 지난 줄이 없어요.');
+});
+$('nt-ban').addEventListener('change', () => {
+  if (!discard()) { $('nt-ban').value = String(ntBan); return; }
+  ntBan = +$('nt-ban').value;
+  sheet.clear();
   loadNotices().catch(fail);
 });
-$('nt-text').addEventListener('input', () => { $('nt-count').textContent = `${$('nt-text').value.length} / 500`; });
-$('nt-reload').addEventListener('click', () => loadNotices().catch(fail));
-$('nt-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const text = $('nt-text').value.trim(), start = $('nt-start').value, end = $('nt-end').value;
-  if (!text) return toast('안내 내용을 입력해 주세요.');
-  if (!start || !end || end < start) return toast('날짜를 다시 확인해 주세요.');
-  $('nt-add').disabled = true;
-  try {
-    await api.addNotice({ ban: +$('nt-ban').value, kind: $('nt-kind').value, text, start, end });
-    $('nt-text').value = ''; $('nt-count').textContent = '0 / 500';
-    toast('등록했어요. 칠판에는 1분 안에 나옵니다.');
-    await loadNotices();
-  } catch (x) { toast(x.message); }
-  $('nt-add').disabled = false;
+$('nt-day').addEventListener('change', () => { if (!$('nt-day').value) $('nt-day').value = ntToday; sheet.render(); });
+$('nt-reload').addEventListener('click', () => { if (discard()) loadNotices().catch(fail); });
+$('nt-preview').addEventListener('click', () => openBig(ntBan || me?.ban || 1));
+
+// ── 진학 안내: 입시 안내(eum_admissions) 중 신청 · 설명회 · 기타. 권한은 입시 안내와 같음 ──
+const JH_CATS = ['신청', '설명회', '기타'];
+let jhSeq = 0, jhCanAdd = false;
+const jhSheet = watchSheet(createSheet({
+  root: $('jh-sheet'), saveBtn: $('jh-save'), variant: 'adm', photo: 'keep', savedNote: ' 칠판에는 1분 안에 나옵니다.',
+  toast: (m) => toast(m),
+  cols: [
+    { key: 'category', label: '분류', type: 'select', options: JH_CATS.map((c) => [c, c]), skip: true },
+    { key: 'title', label: '제목', type: 'line', max: 60, main: true },
+    { key: 'text', label: '내용', head: '내용 (신청 방법 등)', type: 'area', multi: true, max: 1000, ph: '신청 방법 · 장소' },
+    { key: 'date', label: '시작일', head: '시작일 (선택)', type: 'date' },
+    { key: 'end', label: '마감·끝', type: 'date' },
+    { key: 'link', label: '링크', type: 'url', max: 500, ph: 'https://' },
+  ],
+  blank: () => ({ category: '신청', title: '', text: '', date: '', end: '', tentative: false, link: '', keep: '1w' }),
+  isEmpty: (d) => !d.title.trim() && !d.text.trim() && !d.date && !d.end && !d.link.trim(),
+  validate(d) {
+    if (!d.title.trim()) return '제목을 적어 주세요.';
+    if (!d.date && !d.end) return '마감·끝 날짜를 골라 주세요. 날짜가 있어야 칠판에 나와요.';
+    if (d.date && d.end && d.end < d.date) return '마감·끝은 시작일과 같거나 뒤여야 해요.';
+    if (d.date && d.end && dayCount(d.date, d.end) > 200) return '기간은 200일 이하로 넣어 주세요.';
+    return d.link.trim() && !parseLink(d.link.trim()) ? '링크는 http:// 또는 https:// 로 시작해야 해요.' : '';
+  },
+  // 저장 모양은 입시 안내와 같음: 하루짜리는 date 만
+  payload: (r) => ({ ...r.data, date: r.data.date || r.data.end, end: r.data.date ? r.data.end : '',
+    title: r.data.title.trim(), text: r.data.text.trim(), link: r.data.link.trim() }),
+  describe: (d) => d.title,
+  layout: (rows) => [{ key: '', canAdd: jhCanAdd, rows }],
+  save: (rows) => api.saveAdmissionSheet(rows),
+  reload: async (carry) => { await loadJinhak(carry); window.dispatchEvent(new Event('eum-adm-saved')); },
+}));
+async function loadJinhak(carry) {
+  const g = gen, seq = ++jhSeq;
+  const res = await api.listAdmissions();
+  if (g !== gen || seq !== jhSeq) return;
+  jhCanAdd = res.canAdd;
+  $('jh-readonly').classList.toggle('hidden', res.canAdd);
+  $('jh-save').classList.toggle('hidden', !res.canAdd);
+  // 끝난 것은 '입시 안내' 화면에서 봅니다. 올린 순서(새 줄은 맨 아래)
+  const rows = res.items.filter((x) => JH_CATS.includes(x.category) && (!x.date || (x.end || x.date) >= res.today)).reverse();
+  jhSheet.load(rows.map((x) => ({ id: x.id, ver: x.ver, image: x.image, editable: x.canEdit,
+    data: { category: x.category, title: x.title, text: x.text, date: x.end ? x.date : '', end: x.end || x.date,
+      tentative: !!x.tentative, link: x.link, keep: x.keep || '1w' } })), carry);
+}
+window.addEventListener('eum-adm-loaded', () => { if (me && !jhSheet.dirty()) loadJinhak().catch(fail); });
+$('jh-reload').addEventListener('click', () => {
+  if (jhSheet.dirty() && !confirm(`저장 안 한 줄이 ${jhSheet.dirty()}개 있어요. 버릴까요?`)) return;
+  jhSheet.clear();
+  loadJinhak().catch(fail);
 });
+$('jh-preview').addEventListener('click', () => openBig(me?.ban || 1));
+
+// ── 청소 구역: 반마다 '구역 | 담당' 목록 하나 (날짜 · 사진 없음) ──
+let clBan = 0, clSeq = 0, clCanEdit = false;
+const cleanSheet = watchSheet(createSheet({
+  root: $('cl-sheet'), saveBtn: $('cl-save'), variant: 'clean', savedNote: ' 칠판의 청소 구역 버튼에서 볼 수 있어요.',
+  toast: (m) => toast(m),
+  cols: [{ key: 'area', label: '구역', type: 'line', max: 30, main: true },
+    { key: 'who', label: '담당', head: '담당 (번호: 1, 5, 12번)', type: 'line', max: 60, ph: '1, 5, 12번' }],
+  blank: () => ({ area: '', who: '' }),
+  isEmpty: (d) => !d.area.trim() && !d.who.trim(),
+  validate: (d) => (d.area.trim() ? '' : '구역 이름을 적어 주세요.'),
+  payload: (r) => ({ area: r.data.area.trim(), who: r.data.who.trim() }),
+  describe: (d) => d.area + ' · ' + d.who,
+  layout: (rows) => (clBan ? [{ key: 'all', canAdd: clCanEdit, rows }] : []),
+  save: (rows) => api.saveCleaningSheet(clBan, rows),
+  reload: (carry) => loadCleaning(carry),
+}));
+async function loadCleaning(carry) {
+  const g = gen, seq = ++clSeq;
+  if (!clBan) return;
+  const res = await api.sheetCleaning(clBan);
+  if (g !== gen || seq !== clSeq) return;
+  clCanEdit = res.canEdit;
+  $('cl-readonly').textContent = res.items.length || res.canEdit ? '읽기만 할 수 있습니다.' : '아직 등록된 청소 구역이 없어요. 읽기만 할 수 있습니다.';
+  $('cl-readonly').classList.toggle('hidden', res.canEdit);
+  $('cl-save').classList.toggle('hidden', !res.canEdit);
+  cleanSheet.load(res.items.map((c) => ({ id: c.id, ver: c.ver, editable: res.canEdit, group: 'all', data: { area: c.area, who: c.who } })), carry);
+}
+const discardClean = () => !cleanSheet.dirty() || confirm(`저장 안 한 줄이 ${cleanSheet.dirty()}개 있어요. 버릴까요?`);
+$('cl-ban').addEventListener('change', () => {
+  if (!discardClean()) { $('cl-ban').value = String(clBan); return; }
+  clBan = +$('cl-ban').value;
+  cleanSheet.clear();
+  loadCleaning().catch(fail);
+});
+$('cl-reload').addEventListener('click', () => { if (discardClean()) loadCleaning().catch(fail); });
+$('cl-preview').addEventListener('click', () => openBig(clBan || me?.ban || 1));
 
 // ── 영상 ──
 // 유튜브 주소에서 영상 ID와 시작 시간만 꺼냅니다. 다른 주소는 null (원본과 같은 규칙)
@@ -149,7 +317,7 @@ $('vd-form').addEventListener('submit', async (e) => {
   $('vd-send').disabled = false; $('vd-send').textContent = '보내기';
 });
 
-// ── 올해 학년 · 디자인 ──
+// ── 디자인 (올해 학년은 설정 화면) ──
 let settings = null, thumbs = null;
 async function loadSettings() {
   const g = gen;
@@ -157,8 +325,7 @@ async function loadSettings() {
   const res = await api.boardSettings();
   if (g !== gen) return;
   settings = res;
-  $('grade-field').classList.toggle('hidden', !isHead());
-  $('grade-sel').value = String(res.grade);
+  $('grade-now').textContent = `올해 학년: ${res.grade}학년` + (isHead() ? ' (설정에서 바꿈)' : '');
   const bans = myBans(true);
   $('theme-form').classList.toggle('hidden', !bans.length);
   $('theme-readonly').classList.toggle('hidden', !!bans.length);
@@ -193,17 +360,11 @@ $('theme-grid').addEventListener('click', (e) => {
   chooseTheme(b.dataset.theme === 'y5' ? 'y5-' + color : b.dataset.theme);
 });
 $('theme-colors').addEventListener('click', (e) => { const b = e.target.closest('button[data-color]'); if (b) chooseTheme('y5-' + b.dataset.color); });
-$('grade-sel').addEventListener('change', async () => {
-  const sel = $('grade-sel');
-  sel.disabled = true;
-  try { await api.setGrade(+sel.value); toast('올해 학년을 저장했습니다.'); } catch (x) { toast(x.message); loadSettings().catch(fail); }
-  sel.disabled = false;
-});
 
 // ── 교실별 칠판 링크 · 미리보기 (1920x1080 화면을 그대로 줄여서) ──
 const boardUrl = (ban, extra = '') => new URL(`board/?ban=${ban}${isDemo ? '&demo' : ''}${extra}`, location.href).href;
 function renderLinks() {
-  $('link-list').innerHTML = `<li><a href="${new URL(`board/${isDemo ? '?demo' : ''}`, location.href).href}" target="_blank" rel="noopener">공통 주소 (반을 눌러 고름)</a></li>` + Array.from({ length: CLASSES }, (_, i) => i + 1).map((ban) => `<li data-ban="${ban}">
+  $('link-list').innerHTML = `<li><a href="${new URL(`board/${isDemo ? '?demo' : ''}`, location.href).href}" target="_blank" rel="noopener">공통 주소 (반을 눌러 고름)</a></li>` + Array.from({ length: classCount }, (_, i) => i + 1).map((ban) => `<li data-ban="${ban}">
     <div class="link-actions"><b>${ban}반</b><button type="button" class="primary" data-act="preview">미리보기</button><a class="abtn" target="_blank" rel="noopener" href="${esc(boardUrl(ban))}">열기</a><button type="button" data-act="copy">복사</button></div>
     <p class="muted small hidden link-url">${esc(boardUrl(ban))}</p>
   </li>`).join('');
@@ -315,7 +476,7 @@ function parseTables(students) {
   let oneLine = 0;
   students.forEach((s, i) => {
     let error = '';
-    if (!s.b || s.b < 1 || s.b > CLASSES) error = `반을 골라 주세요. (1~${CLASSES})`;
+    if (!s.b || s.b < 1 || s.b > classCount) error = `반을 골라 주세요. (1~${classCount})`;
     else if (!ttBans.includes(s.b)) error = `${s.b}반은 올릴 수 없습니다. 담임은 자기 반만 올립니다.`;
     else if (!s.n || s.n < 1 || s.n > TT_NUM_MAX) error = `번호를 1~${TT_NUM_MAX} 숫자로 적어 주세요.`;
     else if (seen[s.b + '-' + s.n]) error = `${s.b}반 ${s.n}번 표가 두 개 있습니다.`;

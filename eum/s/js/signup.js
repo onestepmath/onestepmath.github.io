@@ -1,12 +1,13 @@
 // 이음 학생 화면 '신청 · 제출'. 원본 학년부앱 Student.html 과 같은 흐름. 학번 · 이름 · 반은 서버가 명단에서 찾습니다.
-import { api } from '../../js/api.js?v=6';
+import { api, noticeImage } from '../../js/api.js?v=13';
 import { esc } from '../../../js/grade.js';
-import { sortAdmissions, parseFormLink } from '../../js/schedule.js?v=2';
+import { sortAdmissions, parseFormLink } from '../../js/schedule.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 let who = () => null, relogin = () => {};
 let seq = 0;   // 로그아웃 뒤 늦게 온 답은 버림
 let items = [];
+const pic = (v) => (noticeImage(v) ? `<button type="button" class="nt-pic" data-photo aria-label="사진 크게 보기"><img src="${esc(noticeImage(v))}" alt="안내 사진" loading="lazy" onerror="this.parentNode.remove()"></button>` : '');
 
 export function initSignupView(getWho, onExpired) {
   who = getWho; relogin = onExpired;
@@ -35,7 +36,7 @@ const tags = (x, closed) => `<div class="tags"><span class="tag">${x.ban ? x.ban
 
 function card(x, i, draft) {
   const mine = x.mine ? `<div class="rc-mine">신청함: ${esc(x.mine.choice)}${x.mine.answer ? `<span>${esc(x.question || '답')}: ${esc(x.mine.answer)}</span>` : ''}</div>` : '';
-  if (!x.open) return `<article class="card rc-card" data-id="${esc(x.id)}">${tags(x, true)}${mine}<p class="rc-msg"></p></article>`;
+  if (!x.open) return `<article class="card rc-card" data-id="${esc(x.id)}">${tags(x, true)}${pic(x.image)}${mine}<p class="rc-msg"></p></article>`;
   const picks = x.options.map((o) => {
     const own = x.mine?.choice === o.name, full = o.left === 0 && !own;
     const checked = !full && (draft?.choice ? draft.choice === o.name : own);
@@ -43,12 +44,12 @@ function card(x, i, draft) {
       <span>${esc(o.name)}</span><small>${!o.cap ? '' : o.left ? `남은 자리 ${o.left}/${o.cap}` : '정원 참'}</small></label>`;
   }).join('');
   const answer = draft?.answer || x.mine?.answer || '';
-  return `<article class="card rc-card" data-id="${esc(x.id)}">${tags(x, false)}${mine}
+  return `<article class="card rc-card" data-id="${esc(x.id)}">${tags(x, false)}${pic(x.image)}${mine}
     <form novalidate>${picks}${x.question ? `<label class="field"><span>${esc(x.question)}</span><input type="text" maxlength="100" autocomplete="off" value="${esc(answer)}"></label>` : ''}
       <button type="submit" class="primary wide">${x.mine ? '신청 바꾸기' : '신청하기'}</button></form>
     ${x.mine ? '<button type="button" class="wide danger" data-cancel>신청 취소</button>' : ''}<p class="rc-msg" role="status"></p></article>`;
 }
-const formItem = (x) => `<article class="adm${x.past ? ' su-past' : ''}">${tags(x, x.past)}
+const formItem = (x) => `<article class="adm${x.past ? ' su-past' : ''}">${tags(x, x.past)}${pic(x.image)}
   ${parseFormLink(x.link) ? `<a class="btn primary sub-go" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">작성하기</a>` : ''}</article>`;
 
 // flash: { id, text, error } 방금 한 일의 결과를 그 모집 칸에 적습니다.

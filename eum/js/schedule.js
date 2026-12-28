@@ -3,7 +3,7 @@
 import { esc } from '../../js/grade.js';
 
 export const EVENT_CATS = ['', '학사', '시험', '행사', '기타'];
-export const ADM_CATS = ['일정', '설명회', '자료', '기타'];
+export const ADM_CATS = ['일정', '신청', '설명회', '자료', '기타'];
 export const SITES = `<ul class="sites">
   <li><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer"><b>대입정보포털 어디가</b><span>adiga.kr</span></a></li>
   <li><a href="https://www.suneung.re.kr" target="_blank" rel="noopener noreferrer"><b>대학수학능력시험(수능)</b><span>suneung.re.kr</span></a></li>
@@ -110,7 +110,7 @@ function parseAdmissionRow(v, year) {
   const yes = ['예정', 'o', '○', 'ㅇ', 'y', '예', 'v', '√', '✓'].includes(tent);
   if (!yes && !['', '확정', 'x', 'n', '아니오'].includes(tent)) return { error: '예정 칸은 비우거나 "예정"이라고 적어 주세요.' };
   const category = v.cat || '일정';
-  if (!ADM_CATS.includes(category)) return { error: '분류는 일정, 설명회, 자료, 기타 중 하나이거나 비워 주세요.' };
+  if (!ADM_CATS.includes(category)) return { error: '분류는 일정, 신청, 설명회, 자료, 기타 중 하나이거나 비워 주세요.' };
   const link = v.link ? parseLink(v.link) : '';
   if (v.link && !link) return { error: '링크는 http:// 또는 https:// 로 시작하는 주소만 넣을 수 있습니다.' };
   return { category, title: v.title, text: v.text, date, end, tentative: yes, link };

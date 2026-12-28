@@ -44,3 +44,8 @@ textarea { min-height: 72px; }
 .preview-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(30, 24, 18, .94); }
 .preview-stage { position: absolute; left: 50%; top: 50%; overflow: hidden; background: #000; }
 .preview-close { position: absolute; right: 10px; top: 10px; z-index: 2; }
+
+.nt-photo input { width: 100%; font-size: .9rem; }
+.nt-photo p { margin: 2px 0 4px; }
+.nt-thumb { display: block; max-width: 100%; max-height: 120px; border-radius: 8px; border: 1px solid var(--border); margin: 0 0 4px; }
+#nt-photo-box { margin-bottom: 8px; }

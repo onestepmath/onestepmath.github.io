@@ -64,7 +64,7 @@
 }
 
 /* 교사 (1000px 미만): 화면 이름이 겹치는 카드 제목은 숨기고 새로고침은 이름 줄에 */
-.side-nav, .pc-preview { display: none; }
+.side-nav { display: none; }
 @media (max-width: 999px) {
   #board-card > h2, #event-card > .card-head h2, #adm-card > .card-head h2, #su-card > .card-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #event-card, #adm-card, #su-card { position: relative; }
@@ -84,16 +84,6 @@
   #nav-head { display: none; }
 }
 @media (min-width: 1100px) {
-  /* 전자칠판: 왼쪽 입력, 오른쪽 미리보기 · 목록 */
-  #board-card > [data-panel="notice"]:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 24px; align-items: start; }
-  [data-panel="notice"] > .readonly { grid-column: 1 / -1; grid-row: 1; }
-  #nt-form { grid-column: 1; grid-row: 2 / span 2; }
-  .pc-preview { display: block; grid-column: 2; grid-row: 2; }
-  .pc-preview h3 { font-size: 1rem; margin: 0 0 4px; }
-  .pc-preview .board-preview { margin: 0; }
-  .pc-preview iframe { pointer-events: none; }
-  [data-panel="notice"] > .block { grid-column: 2; grid-row: 3; }
-  [data-panel="notice"]:has(> .readonly:not(.hidden)) #nt-form:has(.hidden) { display: none; }
   #board-card > [data-panel="video"]:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
   [data-panel="video"] > .readonly { grid-column: 1 / -1; }
   [data-panel="video"] > .block { margin: 0; padding: 0; border: 0; }
@@ -103,24 +93,10 @@
   [data-panel="design"] > #tt-box ~ .block { grid-column: 1 / -1; grid-row: 5; }
   [data-panel="design"] #link-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
 
-  /* 일정: 달력 | 넣기(여러 개). 입시: 목록 | 올리기(엑셀) */
-  #event-card:has(#ev-seg:not(.hidden)):not(.hidden), #adm-card:has(#adm-seg:not(.hidden)):not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
-  #event-card:not(.hidden), #adm-card:not(.hidden) { grid-template-rows: auto auto 1fr; }
-  #event-card > .card-head, #event-card > .seg, #adm-card > .card-head, #adm-card > .seg, #adm-card > .readonly { grid-column: 1 / -1; }
-  #event-card:has(#ev-seg:not(.hidden)) > [data-panel="cal"].hidden { display: block !important; }
-  #event-card > [data-panel="cal"] { grid-column: 1; grid-row: 2 / span 2; }
-  #event-card:has(#ev-seg:not(.hidden)) > [data-panel="one"], #event-card > [data-panel="bulk"] { grid-column: 2; grid-row: 3; }
-  #event-card:has(#ev-seg:not(.hidden)):has(> [data-panel="bulk"].hidden) > [data-panel="one"].hidden { display: block !important; }
-  #event-card:has(#ev-seg:not(.hidden)):has(> [data-panel="bulk"].hidden) #ev-seg [data-sub="one"] { background: var(--text); border-color: var(--text); color: #fbf6ee; }
-  #ev-seg:not(.hidden), #adm-seg:not(.hidden) { grid-column: 2 !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #ev-seg [data-sub="cal"], #adm-seg [data-sub="list"] { display: none; }
-  #adm-card:has(#adm-seg:not(.hidden)) > [data-panel="list"] { grid-column: 1; grid-row: 2 / span 2; }
-  #adm-card:has(#adm-seg:not(.hidden)) > [data-panel="list"].hidden { display: block !important; }
-  #adm-card > [data-panel="form"], #adm-card > [data-panel="xlsx"] { grid-column: 2; grid-row: 3 / span 2; }
-  #adm-card:has(#adm-seg:not(.hidden)):has(> [data-panel="xlsx"].hidden) > [data-panel="form"].hidden { display: block !important; }
-  #adm-card:has(#adm-seg:not(.hidden)):has(> [data-panel="xlsx"].hidden) #adm-seg [data-sub="form"] { background: var(--text); border-color: var(--text); color: #fbf6ee; }
-  #adm-card > .block { grid-column: 1; }
-  #adm-list { max-height: calc(100vh - 330px); min-height: 300px; }
+  /* 일정 · 입시: 표는 화면 폭 전체, 달력 · 목록 · 그 밖은 읽기 좋은 폭 */
+  #event-card > [data-panel="cal"], #event-card > [data-panel="bulk"], #adm-card > [data-panel="list"], #adm-card > [data-panel="xlsx"], #adm-card > .block { max-width: 760px; }
+  #ev-seg, #adm-seg { max-width: 420px; }
+  #adm-list { max-height: calc(100vh - 290px); min-height: 300px; }
 
   /* 신청 · 제출: 목록 | 만들기 */
   #su-card > .seg { max-width: 420px; }
@@ -136,19 +112,26 @@
   #view-main > section[data-page="settings"] h2 { flex: none; }
   #view-main > section[data-page="settings"] .row { flex: none; }
   #view-main > section[data-page="settings"] .row button { flex: none; white-space: nowrap; }
-  #view-main > div[data-page="settings"]:not(.hidden):has(> #roster-card:not(.hidden)):has(> #head-area:not(.hidden)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-items: start; }
+  #set-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; margin: 0 0 8px; }
+  #view-main .set-off { display: none; }
+  #staff-list li.st-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .st-line > .who { flex: 0 0 300px; }
+  .st-line > .st-edit, .st-line > .st-btns { margin-top: 0; }
+  .st-line .st-edit { flex-wrap: nowrap; }
+  .st-line .st-edit select { flex: none; width: 140px; }
+  .st-line > .st-jh { flex: 0 0 110px; }
+  #view-main > div[data-page="settings"] > #school-card:not(.hidden) { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+  #school-card > * { margin: 0; }
+  #school-card > h2 { flex: none; }
+  #school-card > .row { flex: 0 1 320px; }
   #roster-list .who .muted { min-width: 4.5em; }
   #roster-list .who b { min-width: 7em; }
   #staff-list summary { justify-content: flex-start; }
   #staff-list summary::after { margin-left: auto; }
   #staff-list .who b { min-width: 7em; }
-  #staff-list details[open] { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; }
-  #staff-list details[open] > summary { flex: 0 0 100%; }
-  #staff-list details[open] > .row { margin: 0; flex: 1 1 200px; }
-  #staff-list details[open] > button.wide { width: auto; margin: 0; }
-  #staff-list details[open] > .row.three { flex: 1 1 100%; }
   #signup-list > li[data-email] { display: grid; grid-template-columns: minmax(0, 1fr) 240px 150px; gap: 8px; align-items: end; }
   #signup-list > li[data-email] > * { margin: 0; }
+  #signup-list > li[data-email] > .who { align-self: center; }
   #ro-text, #bk-text { min-height: 260px; }
   .pre-list { max-height: 360px; }
 }
@@ -162,3 +145,20 @@
 .exit-btns { display: flex; }
 .exit-btns button { flex: 1; }
 .page-head + .seg, .page-head + .dd-row { margin-top: 0; }
+/* 교사 목록을 펼친 칸: 역할 · 반 · 저장 한 줄, 진학 담당 · 관리 버튼 한 줄 */
+.st-edit, .st-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.st-edit select { width: auto; flex: 1 1 0; min-width: 0; max-width: 160px; margin: 0; }
+.st-edit button, .st-btns button { flex: none; width: auto; margin: 0; min-height: 36px; padding: 4px 14px; font-size: .9rem; white-space: nowrap; }
+.st-edit select { min-height: 36px; padding-top: 4px; padding-bottom: 4px; }
+.st-btns { display: flex; gap: 6px; margin-left: auto; }
+.jh-flag { display: flex; align-items: center; gap: 6px; margin: 0; min-height: 36px; white-space: nowrap; }
+.jh-flag input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--accent); }
+@media (max-width: 420px) {
+  .st-more { gap: 4px; }
+  .st-btns { gap: 4px; }
+  .st-btns button { min-width: 0; padding: 4px 6px; font-size: .78rem; }
+  .jh-flag { gap: 4px; font-size: .82rem; }
+  .jh-flag input { width: 18px; height: 18px; }
+  .st-edit select { padding-left: 8px; padding-right: 2px; font-size: .9rem; }
+  .st-edit button { padding: 4px 12px; }
+}

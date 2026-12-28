@@ -1,9 +1,9 @@
-// 이음 학생 화면: 로그인 · 처음 가입(반 코드) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
-import { api, isDemo, STU_CONSENT_VER } from '../../js/api.js?v=6';
+// 이음 학생 화면: 로그인 · 처음 가입 신청(선생님 승인) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
+import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=13';
 import { easyPinReason, esc } from '../../../js/grade.js';
 import { setupBack } from '../../../js/back.js?v=5';
-import { initSignupView, loadSignups, clearSignups } from './signup.js?v=2';
-import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, SITES } from '../../js/schedule.js?v=2';
+import { initSignupView, loadSignups, clearSignups } from './signup.js?v=8';
+import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, SITES } from '../../js/schedule.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const STUDENT_KEY = isDemo ? 'math-quiz-student-demo' : 'math-quiz-student';
@@ -11,7 +11,10 @@ const PIN_KEY = isDemo ? 'math-quiz-pin-demo' : 'math-quiz-pin';
 const PIN_KEEP_KEY = PIN_KEY + '-keep';
 const PIN_KEEP_DAYS = 30;
 const NO_CONSENT = '동의하지 않으면 이음을 쓸 수 없어요. 담임 선생님께 말씀해 주세요.';
-let pendingNew = false;
+let pendingNew = false;   // 가입 신청 칸이 열림
+let manual = false;       // '가입하기'를 눌러 연 것 (학번 · 이름을 고쳐도 안 닫힘)
+const WAITING = '승인을 기다리는 중이에요. 담임 선생님이 승인하면 로그인할 수 있어요.';
+const APPLIED = '신청했어요. 담임 선생님이 승인하면 로그인할 수 있어요.';
 let who = null;   // 로그인한 학생 { no, name, pin } (일정 · 입시를 다시 읽을 때)
 let cal = { month: '', day: '', events: [], today: '' };
 let seq = 0;      // 로그아웃 뒤 늦게 온 답은 버림
@@ -33,21 +36,25 @@ function show(view) {
   for (const v of ['login', 'home', 'schedule', 'admission', 'signup']) $('view-' + v).classList.toggle('hidden', v !== view);
   window.scrollTo(0, 0);
 }
-function resetNew() {
-  pendingNew = false;
-  $('new-box').classList.add('hidden');
-  $('btn-login').textContent = '로그인';
-  $('in-pin2').value = ''; $('in-code').value = '';
-  needNew(false);
+// 가입 신청 칸 열기 · 닫기. 처음 가입 칸은 보일 때만 필수 (다 차야 버튼이 진해짐)
+function setNew(on, byButton = false) {
+  pendingNew = on; manual = on && byButton;
+  $('new-box').classList.toggle('hidden', !on);
+  $('new-note').classList.toggle('hidden', !on || byButton);
+  $('remember-row').classList.toggle('hidden', on);
+  $('btn-login').textContent = on ? '가입 신청하기' : '로그인';
+  $('btn-mode').textContent = on ? '로그인으로 돌아가기' : '처음이에요 · 가입하기';
+  $('in-pin2').value = '';
+  $('in-pin2').required = on;
 }
-// 처음 가입 칸은 보일 때만 필수 (다 차야 버튼이 진해짐)
-function needNew(on) { for (const id of ['in-pin2', 'in-code']) $(id).required = on; }
+const resetNew = () => setNew(false);
 function toLogin(msg = '') {
   clearData();
   resetNew();
   $('in-pin').value = '';
   $('form-login').dispatchEvent(new Event('eum-hide-pw'));
   $('login-error').textContent = msg;
+  $('login-note').textContent = '';
   show('login');
 }
 function askConsent() {
@@ -68,14 +75,19 @@ $('cs-chk').addEventListener('change', () => { $('cs-ok').disabled = !$('cs-chk'
 function noticeItem(n, tag) {
   const s = String(n.t), cut = s.search(/[|｜]/);
   const head = cut < 0 ? '' : s.slice(0, cut).trim(), rest = cut < 0 ? s : s.slice(cut + 1).trim();
-  return `<div class="item">${tag ? `<span class="pill">${esc(tag)}</span> ` : ''}${head ? `<b>${esc(head)}</b>${rest ? '<br>' : ''}` : ''}${esc(rest)}</div>`;
+  const img = noticeImage(n.img);
+  const pic = img ? `<button type="button" class="nt-pic" data-photo aria-label="사진 크게 보기"><img src="${esc(img)}" alt="공지 사진" loading="lazy" onerror="this.parentNode.remove()"></button>` : '';
+  return `<div class="item">${tag ? `<span class="pill">${esc(tag)}</span> ` : ''}${head ? `<b>${esc(head)}</b>${rest ? '<br>' : ''}` : ''}${esc(rest)}${pic}</div>`;
 }
 async function loadNotices(ban) {
   const fill = (id, list, empty, tag) => { $(id).innerHTML = list.length ? list.map((n) => noticeItem(n, tag(n))).join('') : `<p class="muted">${esc(empty)}</p>`; };
   $('own-heading').textContent = `${ban}반 공지`;
   try {
-    const res = await api.board(ban, null);
+    // 지금 쓰지 않는 반이면 전체 공지만 (1반 자료에서 반 것은 뺌)
+    const hidden = ban > await loadClasses();
+    const res = await api.board(hidden ? 1 : ban, null);
     if (!res.ok) throw new Error();
+    if (hidden) { res.notice = res.notice.filter((n) => !n.c); res.closing = res.closing.filter((n) => !n.c); }
     fill('own-list', res.notice.filter((n) => n.c), '오늘은 반 공지가 없습니다.', () => '');
     fill('common-list', res.notice.filter((n) => !n.c), '오늘은 전체 공지가 없습니다.', () => '');
     fill('closing-list', res.closing, '', (n) => (n.c ? ban + '반' : ''));
@@ -87,12 +99,22 @@ async function loadNotices(ban) {
   }
 }
 
+// 작은 사진을 누르면 크게 (뒤로 버튼 · Esc · 누르기로 닫힘)
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-photo]');
+  if (!b) return;
+  $('photo-big').src = b.querySelector('img').src;
+  $('dlg-photo').showModal();
+});
+$('dlg-photo').addEventListener('click', () => $('dlg-photo').close());
+
 // ── 일정 · 입시 안내 ──
 function clearData() {
   seq++; who = null;
   clearSignups();
   cal = { month: '', day: '', events: [], today: '' };
-  for (const id of ['next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
+  for (const id of ['own-list', 'common-list', 'closing-list', 'next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
+  $('dlg-photo').close(); $('photo-big').removeAttribute('src');
   $('past-box').classList.add('hidden'); $('past-box').open = false;
 }
 async function loadSchedule() {
@@ -114,7 +136,8 @@ async function loadSchedule() {
     }).join('');
     drawCalendar($('ev-cal'), cal);
     const all = sortAdmissions(res.admissions, res.today);
-    const item = (x) => `<article class="adm">${admissionHtml(x)}</article>`;
+    const pic = (v) => (noticeImage(v) ? `<button type="button" class="nt-pic" data-photo aria-label="사진 크게 보기"><img src="${esc(noticeImage(v))}" alt="안내 사진" loading="lazy" onerror="this.parentNode.remove()"></button>` : '');
+    const item = (x) => `<article class="adm">${admissionHtml(x)}${pic(x.image)}</article>`;
     const now = all.filter((x) => !x.past), past = all.filter((x) => x.past);
     $('adm-list').innerHTML = now.length ? now.map(item).join('') : '<p class="muted">새 입시 안내가 없습니다.</p>';
     $('past-list').innerHTML = past.map(item).join('');
@@ -156,45 +179,50 @@ async function enter(no, name, pin) {
 
 $('form-login').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const err = $('login-error');
-  err.textContent = '';
+  const err = $('login-error'), note = $('login-note');
+  err.textContent = ''; note.textContent = '';
   const no = $('in-no').value.trim(), name = $('in-name').value.trim(), pin = $('in-pin').value.trim();
   if (!/^\d{3,10}$/.test(no) || !name) { err.textContent = '학번과 이름을 넣어 주세요.'; return; }
   if (!/^\d{4}$/.test(pin)) { err.textContent = '비밀번호는 숫자 4자리예요.'; return; }
   const keep = $('in-remember').checked;
-  $('btn-login').disabled = true;
+  // 로그인 칸으로 돌려놓고 안내만 남김
+  const waiting = (msg) => { resetNew(); $('in-pin').value = ''; $('form-login').dispatchEvent(new Event('eum-hide-pw')); note.textContent = msg; };
+  $('btn-login').disabled = true; $('btn-mode').disabled = true;
   try {
     if (!pendingNew) {
       const res = await api.studentLogin(no, name, pin);
+      if (res.status === 'wait') { waiting(WAITING); return; }
       if (res.status === 'new') {
         const why = easyPinReason(pin, no);
         if (why) { err.textContent = `처음이라 비밀번호를 정해야 해요. ${why}`; $('in-pin').value = ''; $('in-pin').focus(); return; }
-        pendingNew = true;
-        $('new-box').classList.remove('hidden');
-        needNew(true);
-        $('btn-login').textContent = '비밀번호 정하고 시작하기';
+        setNew(true);
         $('in-pin2').focus();
         return;
       }
     } else {
-      const code = $('in-code').value.replace(/\s/g, '').toUpperCase();
       if ($('in-pin2').value.trim() !== pin) { err.textContent = '두 비밀번호가 달라요. 다시 넣어 주세요.'; return; }
-      if (!code) { err.textContent = '반 코드를 넣어 주세요.'; return; }
       const why = easyPinReason(pin, no);
       if (why) { err.textContent = why; return; }
       if (!(await askConsent())) { err.textContent = NO_CONSENT; return; }
-      await api.studentSignup(no, name, code, pin, STU_CONSENT_VER);
+      await api.studentSignup(no, name, pin, STU_CONSENT_VER);
+      waiting(APPLIED);
+      return;
     }
     remember(no, name, pin, keep);
     if (await enter(no, name, pin)) { $('in-pin').value = ''; resetNew(); }
   } catch (x) {
     err.textContent = x.message;
   } finally {
-    $('btn-login').disabled = false;
+    $('btn-login').disabled = false; $('btn-mode').disabled = false;
   }
 });
-// 학번 · 이름을 바꾸면 '처음' 단계를 취소
-for (const id of ['in-no', 'in-name']) $(id).addEventListener('input', () => { if (pendingNew) resetNew(); });
+$('btn-mode').addEventListener('click', () => {
+  $('login-error').textContent = ''; $('login-note').textContent = '';
+  setNew(!pendingNew, true);
+  $('form-login').dispatchEvent(new Event('eum-hide-pw'));
+});
+// 학번 · 이름을 바꾸면 '처음' 단계를 취소 (가입하기를 눌러 연 것은 그대로)
+for (const id of ['in-no', 'in-name']) $(id).addEventListener('input', () => { if (pendingNew && !manual) resetNew(); });
 
 $('btn-logout').addEventListener('click', () => {
   forgetPin();
@@ -213,7 +241,7 @@ setupBack(() => {
 
 if (isDemo) {
   $('demo-banner').classList.remove('hidden');
-  $('demo-banner').textContent = '데모: 가짜 학생이에요. 10101 김민준 3847 (가입한 학생) · 10113 정하늘 (처음, 반 코드 HAN234)';
+  $('demo-banner').textContent = '데모: 가짜 학생이에요. 10101 김민준 3847 (가입한 학생) · 10113 정하늘 (처음: 가입하기) · 10114 학생A 2591 (승인 대기)';
   $('go-math').href = '../../index.html?demo';
 }
 

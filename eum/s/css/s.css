@@ -19,3 +19,9 @@
 .dd.soon { background: var(--text); border-color: var(--text); color: #fbf6ee; }
 .dd.soon b { color: #f2b950; }
 .dd span { font-size: .8rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+/* 공지 사진 */
+button.nt-pic { display: block; margin: 4px 0 0; padding: 0; min-height: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: none; line-height: 0; }
+.nt-pic img { display: block; max-width: 100%; max-height: 110px; }
+#dlg-photo { width: calc(100vw - 16px); max-width: 900px; padding: 8px; }
+#photo-big { display: block; margin: 0 auto; max-width: 100%; max-height: 76vh; }

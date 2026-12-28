@@ -35,7 +35,10 @@ main.wrap > .card.auth { position: relative; width: 100%; max-width: 320px; marg
 .auth .fl-form:invalid button.primary { background: #cfc4b2; box-shadow: 0 4px 0 #b9ad99; }
 .auth .new-box { padding: 8px 8px 1px; border-radius: 16px; }
 .auth .new-box p { margin: 0 2px 6px; }
+.auth .new-box:has(#new-note.hidden) { padding: 0; margin: 0; background: none; }
 .auth .check { margin-bottom: 2px; line-height: 1.35; }
 .auth > .link { margin-top: 6px; }
+.auth .note { margin: 4px 2px 8px; font-size: .9rem; font-weight: 700; color: var(--accent); text-align: center; }
+.auth .note:empty { display: none; }
 .inapp { margin: 8px 0 0; font-size: .8rem; line-height: 1.55; color: var(--text-2); }
 .inapp a { font-weight: 700; }

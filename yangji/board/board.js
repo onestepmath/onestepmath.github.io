@@ -303,7 +303,7 @@ function tile(x, today) {
   el.appendChild(t);
   el.addEventListener('click', function (ev) {
     ev.stopPropagation();
-    if (hasDetail(x)) openOverlay('jinhak', x.id); else openOverlay('exam', keyOf(x));
+    if (hasDetail(x)) openOverlay('jinhak', x.id); else openSchedule(x.s ? 'school' : 'adm', keyOf(x));
   });
   return el;
 }
@@ -330,6 +330,9 @@ function renderTiles(today) {
   ['tiles-school', 'tiles-exam'].forEach(function (id, i) {
     var box = $(id);
     clearEl(box);
+    var kind = one ? 'school' : foc ? 'adm' : i ? 'adm' : 'school';
+    box.setAttribute('data-kind', kind);
+    (i ? $('more-exam') : $('more-school')).parentNode.setAttribute('data-kind', kind);
     rows[i].forEach(function (x) { box.appendChild(tile(x, today)); });
     if (!rows[i].length && empty[i]) box.appendChild(makeEl('div', 'tile-empty', empty[i]));
   });
@@ -698,15 +701,23 @@ function renderTimeOv(body) {
   body.appendChild(ul);
 }
 
+var exKind = '';   // 일정 창: '' 전체 · 'school' 학교 · 'adm' 대입
+function openSchedule(kind, key) {
+  exKind = kind;
+  openOverlay('exam', key);
+}
 function viewItems() { return grade() === 1 ? data.school : allItems(); }
 function renderExamOv(body) {
   var today = dayStart(getNow());
   var items = data ? shown(viewItems(), today) : [];
   // 진학 안내는 학년과 상관없이 끝나지 않은 것 모두 ('+N' 뒤의 것까지 볼 수 있게)
   if (data) items = items.concat(jinhakList(today).filter(function (x) { return items.indexOf(x) < 0; })).sort(byDate);
-  $('ov-title').textContent = '전체 일정';
+  // 학교 · 대입을 따로 볼 때 (대입 = 대입 줄과 같은 것)
+  if (data && exKind === 'school') items = shown(data.school, today);
+  if (data && exKind === 'adm') items = admRow(today).sort(byDate);
+  $('ov-title').textContent = exKind === 'school' ? '학교 일정' : exKind === 'adm' ? (grade() === 1 ? '진학 일정' : '대입 일정') : '전체 일정';
   $('ov-badge').hidden = true;
-  var sig = 'exam' + selKey + today.getTime() + JSON.stringify(items);
+  var sig = 'exam' + exKind + selKey + today.getTime() + JSON.stringify(items);
   if (sig === ovSig) return;
   ovSig = sig;
   var oldList = body.querySelector('.ex-list');
@@ -1694,16 +1705,18 @@ function clickable(el, fn) {
 clickable($('clock-col'), function () { if (document.body.getAttribute('data-off') !== '1') openOverlay('time'); });
 // 위 D-day 가 선생님이 올린 항목이면 세부 창
 $('csatBox').addEventListener('click', function (e) {
-  if (!hasDetail(headItem)) return;
-  e.stopPropagation();
-  openOverlay('jinhak', headItem.id);
+  if (hasDetail(headItem)) { e.stopPropagation(); openOverlay('jinhak', headItem.id); }
+  else if (grade() !== 1) { e.stopPropagation(); openSchedule('adm'); }
 });
-clickable($('exam-panel'), function () { openOverlay('exam'); });
-// '대입 +N' 을 누르면 전체 일정에서 가려진 첫 항목부터
-$('more-exam').parentNode.addEventListener('click', function (e) {
-  if (!moreKey) return;
-  e.stopPropagation();
-  openOverlay('exam', moreKey);
+$('schoolBox').addEventListener('click', function (e) { e.stopPropagation(); openSchedule('school'); });
+// 줄(이름 · 빈 곳)을 누르면 그 줄의 일정만, 위쪽 · 시간표를 누르면 전체 일정
+clickable($('exam-panel'), function () { openSchedule(''); });
+[$('tiles-school'), $('tiles-exam'), $('more-school').parentNode, $('more-exam').parentNode].forEach(function (n) {
+  n.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var kind = n.getAttribute('data-kind') || '';
+    openSchedule(kind, n === $('more-exam').parentNode ? moreKey : undefined);
+  });
 });
 Array.prototype.forEach.call(document.querySelectorAll('[data-ov]'), function (n) {
   clickable(n, function () { openOverlay(n.getAttribute('data-ov')); });

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="315" viewBox="0 0 360 315">
+<rect x="0" y="0" width="360" height="315" fill="#fff"/>
+<path d="M70.0 265.0L290.0 265.0L290.0 45.0L70.0 45.0Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M70.0 265.0L290.0 155.0" stroke="#222" stroke-width="2.4" fill="none" /><path d="M70.0 265.0L180.0 45.0" stroke="#222" stroke-width="2.4" fill="none" /><path d="M290.0 155.0L180.0 45.0" stroke="#222" stroke-width="2.4" fill="none" /><path d="M105.8 247.1A40 40 0 0 0 87.9 229.2" stroke="#c0392b" stroke-width="2.4" fill="none"/><circle cx="290.0" cy="155.0" r="4.5" fill="#222"/><circle cx="180.0" cy="45.0" r="4.5" fill="#222"/>
+<text x="55.9" y="288.1" font-size="27" font-family="serif" text-anchor="middle" >A</text><text x="304.1" y="288.1" font-size="27" font-family="serif" text-anchor="middle" >B</text><text x="304.1" y="39.9" font-size="27" font-family="serif" text-anchor="middle" >C</text><text x="55.9" y="39.9" font-size="27" font-family="serif" text-anchor="middle" >D</text><text x="312" y="164" font-size="27" font-family="serif" text-anchor="middle" >M</text><text x="180" y="32" font-size="27" font-family="serif" text-anchor="middle" >N</text>
+<text x="180" y="298" font-size="27" font-family="serif" text-anchor="middle" >4</text>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="355" viewBox="0 0 360 355">
+<rect x="0" y="0" width="360" height="355" fill="#fff"/>
+<circle cx="180" cy="180" r="132" fill="none" stroke="#555" stroke-width="2"/><path d="M312.0 180.0L294.3 114.0L246.0 65.7L180.0 48.0L114.0 65.7L65.7 114.0L48.0 180.0L65.7 246.0L114.0 294.3L180.0 312.0L246.0 294.3L294.3 246.0Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M180.0 180.0L312.0 180.0" stroke="#222" stroke-width="2.4" fill="none" stroke-dasharray="8 6"/><circle cx="180.0" cy="180.0" r="4.5" fill="#222"/>
+<text x="162" y="193" font-size="27" font-family="serif" text-anchor="middle" >O</text><text x="246" y="169" font-size="27" font-family="serif" text-anchor="middle" >6</text>
+</svg>

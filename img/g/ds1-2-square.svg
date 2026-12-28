@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="345" viewBox="0 0 360 345">
+<rect x="0" y="0" width="360" height="345" fill="#fff"/>
+<path d="M211.5 164.1L211.5 282.6L77.4 211.5Z" stroke="#222" stroke-width="2.4" fill="#f3e6d3" stroke-linejoin="round"/><path d="M211.5 164.1L330.0 164.1L330.0 282.6L211.5 282.6Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M211.5 164.1L77.4 211.5L30.0 77.4L164.1 30.0Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M211.5 164.1L330.0 164.1L164.1 30.0Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="213.5" y="150.1" font-size="27" font-family="serif" text-anchor="start" >A</text><text x="340" y="170.1" font-size="27" font-family="serif" text-anchor="start" >B</text><text x="172.1" y="22" font-size="27" font-family="serif" text-anchor="start" >C</text><text x="207.5" y="312.6" font-size="27" font-family="serif" text-anchor="end" >D</text><text x="65.4" y="217.5" font-size="27" font-family="serif" text-anchor="end" >E</text>
+<text x="270.7" y="194.1" font-size="27" font-family="serif" text-anchor="middle" >5</text><text x="201.8" y="109" font-size="27" font-family="serif" text-anchor="start" >6</text><text x="261" y="93" font-size="27" font-family="serif" text-anchor="start" >9</text>
+</svg>

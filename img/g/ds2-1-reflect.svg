@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="340" viewBox="0 0 360 340">
+<rect x="0" y="0" width="360" height="340" fill="#fff"/>
+<path d="M50.0 300.0L335.0 300.0" stroke="#222" stroke-width="2.4" fill="none" /><path d="M50.0 300.0L183.0 69.6" stroke="#222" stroke-width="2.4" fill="none" /><path d="M222.2 219.7L297.0 300.0L111.8 193.0Z" stroke="#222" stroke-width="2.4" fill="#f3e6d3" stroke-linejoin="round"/><path d="M50.0 300.0L222.2 219.7" stroke="#222" stroke-width="2.4" fill="none" stroke-dasharray="8 6"/><path d="M80.0 300.0A30 30 0 0 0 65.0 274.0" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<circle cx="222.2" cy="219.7" r="4.5" fill="#222"/><circle cx="297.0" cy="300.0" r="4.5" fill="#222"/><circle cx="111.8" cy="193.0" r="4.5" fill="#222"/>
+<text x="34" y="317" font-size="27" font-family="serif" text-anchor="middle" >O</text><text x="351" y="309" font-size="27" font-family="serif" text-anchor="middle" >X</text><text x="187" y="60.6" font-size="27" font-family="serif" text-anchor="middle" >Y</text><text x="297" y="333" font-size="27" font-family="serif" text-anchor="middle" >A</text><text x="93.8" y="196" font-size="27" font-family="serif" text-anchor="middle" >B</text><text x="240.2" y="220.7" font-size="27" font-family="serif" text-anchor="middle" >P</text>
+<text x="90" y="263" font-size="27" font-family="serif" text-anchor="start" >60°</text><text x="173.7" y="274" font-size="27" font-family="serif" text-anchor="middle" >10</text>
+</svg>

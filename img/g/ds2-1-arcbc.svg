@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="350" viewBox="0 0 360 350">
+<rect x="0" y="0" width="360" height="350" fill="#fff"/>
+<circle cx="180" cy="170" r="135" fill="none" stroke="#555" stroke-width="2"/><path d="M93.2 66.6L63.1 237.5L296.9 237.5Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M63.1 237.5L263.5 276.1" stroke="#222" stroke-width="2.4" fill="none" /><path d="M263.5 276.1L296.9 237.5" stroke="#222" stroke-width="2.4" fill="none" /><path d="M89.1 90.2A24 24 0 0 0 111.6 82.0" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<text x="81.7" y="61.8" font-size="27" font-family="serif" text-anchor="middle" >A</text><text x="47.5" y="255.5" font-size="27" font-family="serif" text-anchor="middle" >B</text><text x="312.5" y="255.5" font-size="27" font-family="serif" text-anchor="middle" >C</text><text x="274.6" y="299.2" font-size="27" font-family="serif" text-anchor="middle" >D</text>
+<g class="ms" aria-label="π/3"><text x="102.9" y="111.1" font-size="24.8" textLength="12.5" lengthAdjust="spacingAndGlyphs" fill="#000">π</text><text x="103" y="137.4" font-size="24.8" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">3</text><path d="M101 116L117.4 116" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

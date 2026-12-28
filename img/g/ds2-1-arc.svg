@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="345" viewBox="0 0 360 345">
+<rect x="0" y="0" width="360" height="345" fill="#fff"/>
+<circle cx="180" cy="170" r="128" fill="none" stroke="#555" stroke-width="2"/><path d="M116.0 59.1L180.0 298.0L308.0 170.0Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="180.0" cy="170.0" r="4.5" fill="#222"/>
+<text x="106" y="50.8" font-size="27" font-family="serif" text-anchor="middle" >A</text><text x="180" y="327" font-size="27" font-family="serif" text-anchor="middle" >B</text><text x="328" y="179" font-size="27" font-family="serif" text-anchor="middle" >C</text><text x="162" y="175" font-size="27" font-family="serif" text-anchor="middle" >O</text>
+</svg>

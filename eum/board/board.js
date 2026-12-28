@@ -1386,7 +1386,7 @@ function placeButtons() {
     return cs['border' + side + 'Width'] + ' ' + cs['border' + side + 'Style'] + ' ' + cs['border' + side + 'Color'];
   };
   var left = (r.left - sr.left) / s, w = r.width / s, gap = 10;
-  [['tt-btn', left + gap], ['exam-btn', left - w], ['clean-btn', left - w * 2], ['screen-btn', left - w * 3]].forEach(function (pair) {
+  [['tt-btn', left + gap], ['exam-btn', left - w], ['clean-btn', left - w * 2]].forEach(function (pair) {
     var b = $(pair[0]);
     b.style.left = pair[1] + 'px';
     b.style.right = 'auto';

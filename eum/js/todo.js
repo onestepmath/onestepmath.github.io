@@ -1,4 +1,4 @@
-// 이음 교사의 '할 일'. '오늘' 탭(#todo-home: 7일 안 것 보기 · 체크만), '일정' 탭(#todo-body: 전부, 그날 것은 schedule-admin.js),
+// 이음 교사의 '할 일'. 교사 앱의 '일정'(#todo-body: 접힌 '할 일 모두', 그날 것 · 다가오는 7일은 schedule-admin.js),
 // 작은 창(#todo-body: 전부 · 추가)이 같이 씀. 교사 앱에서는 입력 칸이 [+ 추가] 창(#dlg-add) 안에 있음.
 // 마감일 · 받는 사람(나/학년부/전체) · 완료 확인. 화면을 먼저 바꾸고, 저장은 한 번에 하나씩 차례로 보냅니다.
 // 누가 보고 지울 수 있는지, 글자 수 · 개수는 서버(094)에서 다시 확인.
@@ -6,7 +6,6 @@ import { api } from './api.js?v=14';
 
 const $ = (id) => document.getElementById(id);
 const FAR_DAYS = 14;               // 이보다 먼 일정은 접어 둠
-const HOME_DAYS = 7;               // '오늘'에는 이 날 안 마감까지 (지난 것 · 날짜 없는 것 포함)
 
 $('todo-body').innerHTML = `
   <form id="todo-form" class="todo-form hidden" novalidate>
@@ -30,10 +29,6 @@ $('todo-body').innerHTML = `
   <ul id="todo-mine" class="todo-list hidden"></ul>
   <div id="todo-undo" class="todo-undo hidden"><span></span><button type="button" id="todo-undo-btn">되돌리기</button></div>`;
 
-const home = $('todo-home');          // 작은 창에는 없음
-if (home) home.innerHTML = `
-  <ul id="todo-home-list" class="todo-list"></ul>
-  <p id="todo-home-empty" class="muted small"></p>`;
 const dlg = $('dlg-add');             // 교사 앱의 [+ 추가] 창. 작은 창에는 없음
 if (dlg) {
   $('todo-form-box').append($('todo-form'));
@@ -45,7 +40,7 @@ let toast = () => {}, onLost = () => {};
 let todos = [], queue = [], undoList = [], undoTimer = 0;
 let seq = 0;                       // 로그아웃하면 올라가고, 늦게 온 답은 버립니다
 let version = 0;                   // 화면에서 바꿀 때마다 올라갑니다
-let busy = false, loading = false, loaded = false, loadedAt = 0, loadedDay = '', checking = false;
+let busy = false, loading = false, loaded = false, failed = false, loadedAt = 0, loadedDay = '', checking = false;
 let to = '나', laterOpen = false, mineOpen = false;
 const status = new Map();          // 펼친 완료 현황: no → null(읽는 중) | [{name, done}]
 
@@ -139,13 +134,6 @@ function drawUndo(box) {
   box.classList.toggle('hidden', !last);
   box.querySelector('span').textContent = last ? '끝냄: ' + last.text : '';
 }
-function renderHome(open) {
-  if (!home) return;
-  const soon = open.filter((x) => !x.due || daysLeft(x.due) <= HOME_DAYS);
-  $('todo-home-list').replaceChildren(...soon.map((x) => row(x, true, false)));
-  $('todo-home-empty').textContent = !loaded ? '불러오는 중...' : '7일 안에 할 일이 없습니다';
-  $('todo-home-empty').classList.toggle('hidden', !!soon.length);
-}
 function render() {
   const open = todos.filter((x) => !x.done).sort(byDue);
   const far = (x) => !!x.due && daysLeft(x.due) > FAR_DAYS;
@@ -155,15 +143,16 @@ function render() {
   fold('todo-mine-btn', 'todo-mine', todos.filter((x) => x.mine && x.to !== '나').sort(byDue), mineOpen, '내가 올린 것', false);
   $('todo-count').textContent = String(open.length);
   $('todo-count').classList.toggle('hidden', !open.length);
-  $('todo-empty').textContent = !loaded ? '불러오는 중...' : later.length ? '가까운 할 일은 없습니다' : '남은 할 일이 없습니다';
+  $('todo-empty').textContent = todoWait() || (later.length ? '가까운 할 일은 없습니다' : '남은 할 일이 없습니다');
   $('todo-empty').classList.toggle('hidden', !!near.length);
   drawUndo($('todo-undo'));
-  renderHome(open);
   if (dlg) window.dispatchEvent(new Event('eum-todos'));   // 달력 · 그날 내용을 다시 그림
 }
-// 일정 탭: 그 기간의 남은 할 일 / 그 줄
+// 일정 탭: 그 기간의 남은 할 일 / 그 줄 (지우기는 '할 일 모두'에서)
 export const todosIn = (from, to) => todos.filter((x) => !x.done && x.due && from <= x.due && x.due <= to).sort(byDue);
-export const todoRow = (x) => row(x, true);
+export const todoRow = (x, manage = true) => row(x, true, manage);
+// 아직 못 읽었으면 그 안내, 읽었으면 ''
+export const todoWait = () => (loaded ? '' : failed ? '할 일을 불러오지 못했습니다. 잠시 후 다시 읽습니다.' : '불러오는 중...');
 
 // 입력 칸: 평소에는 접어 둠
 function setTo(value) {
@@ -201,7 +190,7 @@ export function clearTodo() {
   seq++; owner = null;
   clearTimeout(undoTimer);
   todos = []; queue = []; undoList = []; status.clear();
-  busy = loading = loaded = laterOpen = mineOpen = false;
+  busy = loading = loaded = failed = laterOpen = mineOpen = false;
   openForm(false); resetForm();
   render();
 }
@@ -220,7 +209,8 @@ async function load() {
   try { items = await api.listTodos(); } catch (e) {
     if (s !== seq) return;
     loading = false;
-    if (!loaded) for (const id of ['todo-empty', 'todo-home-empty']) if ($(id)) $(id).textContent = '할 일을 불러오지 못했습니다. 잠시 후 다시 읽습니다.';
+    failed = true;
+    if (!loaded) render();
     checkAccount();
     return;
   }

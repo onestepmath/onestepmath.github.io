@@ -464,7 +464,7 @@ function openBig(ban) {
   if (Math.min(screen.width, screen.height) < 600 || innerWidth < 700) {
     const n = unsaved() + ($('nf-line').value.trim() || $('nf-detail').value.trim() ? 1 : 0) + xlPicked().length;
     if (n && !confirm(`저장 안 한 줄이 ${n}개 있어요. 미리보기를 열면 지워질 수 있어요. 열까요?`)) return;
-    try { sessionStorage.setItem(BACK_KEY, JSON.stringify({ page, tab })); } catch { /* '오늘'로 돌아옴 */ }
+    try { sessionStorage.setItem(BACK_KEY, JSON.stringify({ page, tab })); } catch { /* '일정'으로 돌아옴 */ }
     location.href = boardUrl(ban, 'preview=1');
     return;
   }
@@ -505,7 +505,7 @@ function clearTt() {
   ttUrl = ''; $('tt-link').innerHTML = ''; $('tt-ban').innerHTML = ''; $('tt-now').textContent = '';
   $('tt-box').classList.add('hidden');
 }
-let page = 'home';
+let page = 'events';
 window.addEventListener('eum-page', (e) => { page = e.detail; if (me && page === 'settings') loadTt().catch(fail); });
 async function loadTt() {
   const g = gen, list = await api.listTimetables();

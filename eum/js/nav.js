@@ -1,12 +1,12 @@
-// 이음 교사 화면 이동: 아래 탭 5개 (넓은 화면은 왼쪽 메뉴). 신청 · 설정은 '더보기' 안. 뒤로 버튼은 js/back.js
+// 이음 교사 화면 이동: 아래 탭 4개 (넓은 화면은 왼쪽 메뉴). 신청 · 설정은 '더보기' 안. 뒤로 버튼은 js/back.js
 import { setupBack } from '../../js/back.js?v=5';
 import { unsaved } from './sheet.js?v=6';
 
 const $ = (id) => document.getElementById(id);
-const PAGES = { home: '오늘', events: '일정', class: '담임', admission: '진학', more: '더보기', signup: '신청 · 제출', settings: '설정' };
+const PAGES = { events: '일정', class: '담임', admission: '진학', more: '더보기', signup: '신청 · 제출', settings: '설정' };
 const UNDER_MORE = ['signup', 'settings'];
 const wide = matchMedia('(min-width: 1100px)');
-let cur = 'home', toastTimer = 0;
+let cur = 'events', toastTimer = 0;
 
 // 창(dialog)이 열려 있으면 그 안에 띄워야 가려지지 않음
 export function toast(msg) {
@@ -19,12 +19,6 @@ export function toast(msg) {
 }
 document.addEventListener('close', (e) => { if (e.target.contains($('toast'))) document.body.append($('toast')); }, true);
 
-function drawTitle() {
-  const d = new Date(Date.now() + 9 * 3600000);
-  $('top-title').textContent = cur === 'home' ? `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${'일월화수목금토'[d.getUTCDay()]})` : PAGES[cur];
-}
-document.addEventListener('visibilitychange', drawTitle);
-
 export function go(page) {
   if (page !== cur && unsaved()) toast(`저장 안 한 줄이 ${unsaved()}개 있어요. 돌아가서 저장해 주세요.`);
   cur = page;
@@ -32,7 +26,7 @@ export function go(page) {
   document.querySelectorAll('#view-main > [data-page]:not(button)').forEach((el) => el.classList.toggle('hidden', el.dataset.page !== page));
   document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.page === tab)));
   $('top-back').classList.toggle('hidden', !under);
-  drawTitle();
+  $('top-title').textContent = PAGES[page];
   openForms();
   window.dispatchEvent(new CustomEvent('eum-page', { detail: page }));
   window.scrollTo(0, 0);
@@ -40,7 +34,7 @@ export function go(page) {
 // 담임 탭은 담임(자기 반) · 부장 · 관리자만
 export function setTabs(canClass) {
   document.querySelector('#tabs [data-page="class"]').classList.toggle('hidden', !canClass);
-  if (!canClass && cur === 'class') go('home');
+  if (!canClass && cur === 'class') go('events');
 }
 // 빨간 숫자: class = 학생 가입 신청(담임 탭), settings = 교사 승인 대기(더보기 탭 · 그 안의 설정)
 export function setPending(page, n) {
@@ -70,13 +64,13 @@ for (const [on, type] of [[window.visualViewport || window, 'resize'], [document
 keyboard();
 
 document.querySelectorAll('#view-main button[data-page], #top-back').forEach((b) => b.addEventListener('click', () => go(b.dataset.page)));
-// 뒤로 버튼: 열린 창(dialog 는 back.js 가 먼저 닫음) → 더보기 안의 화면은 더보기로 → 오늘 → 종료 안내
+// 뒤로 버튼: 열린 창(dialog 는 back.js 가 먼저 닫음) → 더보기 안의 화면은 더보기로 → 일정 → 종료 안내
 setupBack(() => {
   const big = document.querySelector('.preview-overlay');
   if (big) { big.remove(); return true; }
   if (!$('view-main').classList.contains('hidden')) {
-    if (cur === 'home') return false;
-    go(UNDER_MORE.includes(cur) ? 'more' : 'home');
+    if (cur === 'events') return false;
+    go(UNDER_MORE.includes(cur) ? 'more' : 'events');
     return true;
   }
   if (!$('view-signup').classList.contains('hidden')) { document.querySelector('#view-signup [data-go=login]').click(); return true; }

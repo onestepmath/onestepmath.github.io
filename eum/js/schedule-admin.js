@@ -3,7 +3,7 @@ import { api, classCount, noticeImage } from './api.js?v=14';
 import { createSheet, watchSheet } from './sheet.js?v=6';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=5';
-import { todosIn, todoRow, setTodoDay } from './todo.js?v=9';
+import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=10';
 import { parseEventLines, parseAdmissionRows, sortAdmissions, admissionHtml, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, dayCount } from './schedule.js?v=3';
 
 const $ = (id) => document.getElementById(id);
@@ -39,8 +39,7 @@ export function initSchedule(staff, showToast) {
   $('ax-year').innerHTML = [year, year + 1].map((y) => `<option value="${y}">${y}년 3월 ~ ${y + 1}년 2월</option>`).join('');
   if (prev) $('bk-year').value = prev;
   if (prevX) $('ax-year').value = prevX;
-  $('event-card').classList.toggle('hidden', !bans.length);   // 학교 일정을 넣을 수 있는 교사만
-  $('add-seg').classList.toggle('hidden', !bans.length);
+  $('add-seg').classList.toggle('hidden', !bans.length);   // 학교 일정을 넣을 수 있는 교사만
   $('adm-sites').innerHTML = SITES;
   if (changed) { evTab('bulk'); admTab('list'); }
   api.expireImages().catch(() => {}).then(() => { loadAdmissions().catch(fail); });   // 기간 지난 사진 정리
@@ -48,9 +47,9 @@ export function initSchedule(staff, showToast) {
 }
 export function clearSchedule() {
   gen++; me = null;
-  ev = { month: '', day: '', events: [], today: '' };
+  ev = { at: '', day: '', events: [], today: '' };
   adm = [];
-  for (const id of ['ev-cal', 'adm-list', 'bk-ban', 'ef-ban', 'today-events', 'week-events', 'day-events', 'day-todos']) $(id).innerHTML = '';
+  for (const id of ['ev-cal', 'adm-list', 'bk-ban', 'ef-ban', 'day-events', 'day-todos', 'next-list']) $(id).innerHTML = '';
   $('day-title').textContent = '';
   $('dlg-add').close(); efEdit = null;
   evSheet.clear(); admSheet.clear();
@@ -58,9 +57,12 @@ export function clearSchedule() {
   clearXlsx();
 }
 
-// ── 오늘 탭의 학교 일정 · 일정 탭의 달력과 그날 내용 ──
-// ev.day 가 '' 이면 아래 칸에 그 달 전체
-let ev = { month: '', day: '', events: [], today: '' };
+// ── 달력(한 주 ↔ 한 달) · 고른 날 · 다가오는 7일 ──
+// day = 고른 날, at = 달력이 보여 주는 주 · 달에 든 날
+let ev = { at: '', day: '', events: [], today: '' };
+const OPEN_KEY = 'eum-cal-open';   // 펼침 기억 (이 기기만). 처음에는 폰은 접힘, 넓은 화면은 펼침
+let calOpen = matchMedia('(min-width: 1000px)').matches;
+try { calOpen = { 1: true, 0: false }[localStorage.getItem(OPEN_KEY)] ?? calOpen; } catch { /* 기억 못 해도 됩니다 */ }
 const dot = (d) => `${+d.slice(5, 7)}.${+d.slice(8)}`;
 const longDay = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${weekday(d)})`;
 const moveDays = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
@@ -76,48 +78,68 @@ function eventLi(x, acts) {
 }
 // 공통 + 우리 반. 반이 없는 부장 · 관리자는 모두
 const forMe = (x) => x.ban === 0 || x.ban === me.ban || (isHead() && !me.ban);
-function drawToday() {
-  const t = ev.today, week = moveDays(t, 7), mine = ev.events.filter(forMe);
-  const list = (items, none) => items.map((x) => eventLi(x)).join('') || `<li class="muted small">${none}</li>`;
-  $('today-events').innerHTML = list(mine.filter((x) => x.date <= t && t <= x.end), '오늘 학교 일정이 없습니다');
-  $('week-events').innerHTML = list(mine.filter((x) => t < x.date && x.date <= week), '7일 안에 학교 일정이 없습니다');
-}
+const parse = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
 function drawEvents() {
-  if (!me || !ev.month) return;
-  const [y, m] = ev.month.split('-').map(Number), pad = (n) => String(n).padStart(2, '0');
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
-  const from = `${ev.month}-01`, to = `${ev.month}-${pad(last)}`, dues = new Set(todosIn(from, to).map((x) => x.due));
-  let cells = [...'일월화수목금토'].map((w, i) => `<span${i ? '' : ' class="sun"'}>${w}</span>`).join('') + '<span></span>'.repeat(first);
-  for (let n = 1; n <= last; n++) {
-    const d = `${ev.month}-${pad(n)}`, some = dues.has(d) || ev.events.some((x) => x.date <= d && d <= x.end);
-    const cls = [(first + n - 1) % 7 === 0 ? 'sun' : '', d === ev.today ? 'today' : '', d === ev.day ? 'on' : ''].filter(Boolean).join(' ');
-    cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${m}월 ${n}일${some ? ', 일정 있음' : ''}" aria-pressed="${d === ev.day}">${n}<i>${some ? '<em></em>' : ''}</i></button>`;
+  if (!me || !ev.at) return;
+  const t = ev.today, [y, m] = ev.at.split('-').map(Number), first = ev.at.slice(0, 8) + '01';
+  const wd = (d) => new Date(Date.parse(d)).getUTCDay();
+  const from = calOpen ? first : moveDays(ev.at, -wd(ev.at));
+  const n = calOpen ? new Date(Date.UTC(y, m, 0)).getUTCDate() : 7, to = moveDays(from, n - 1);
+  const dues = new Set(todosIn(from, to).map((x) => x.due));
+  let cells = [...'일월화수목금토'].map((w, i) => `<span${i ? '' : ' class="sun"'}>${w}</span>`).join('') + '<span></span>'.repeat(wd(from));
+  for (let i = 0; i < n; i++) {
+    const d = moveDays(from, i), some = dues.has(d) || ev.events.some((x) => x.date <= d && d <= x.end);
+    const cls = [wd(d) ? '' : 'sun', d === t ? 'today' : '', d === ev.day ? 'on' : ''].filter(Boolean).join(' ');
+    cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${longDay(d)}${some ? ', 일정 있음' : ''}" aria-pressed="${d === ev.day}">${+d.slice(8)}<i>${some ? '<em></em>' : ''}</i></button>`;
   }
-  $('ev-cal').innerHTML = `<div class="cal-top"><h2>${y}년 ${m}월</h2><span><button type="button" data-move="-1">‹ 이전</button><button type="button" data-move="1">다음 ›</button></span></div><div class="cal-grid">${cells}</div>`;
-  const a = ev.day || from, b = ev.day || to;
-  const shown = ev.events.filter((x) => x.date <= b && x.end >= a), jobs = todosIn(a, b);
-  $('day-title').textContent = ev.day ? longDay(ev.day) : `${m}월 전체`;
-  $('day-events').innerHTML = shown.map((x) => eventLi(x, true)).join('') || (jobs.length ? '' : '<li class="muted small">일정이 없습니다</li>');
-  $('day-todos').replaceChildren(...jobs.map(todoRow));
+  const unit = calOpen ? '달' : '주';
+  $('ev-cal').innerHTML = `<div class="cal-top"><h2>${y}년 ${m}월</h2><span><button type="button" class="mv" data-move="-1" aria-label="이전 ${unit}">‹</button><button type="button" class="mv" data-move="1" aria-label="다음 ${unit}">›</button><button type="button" data-open aria-expanded="${calOpen}">${calOpen ? '접기' : '한 달 펼치기'}</button></span></div><div class="cal-grid">${cells}</div>`;
+
+  // 고른 날: 학교 일정 + 할 일. 오늘이면 지난 할 일도. 다른 반 일정은 접어 둠
+  const now = ev.day === t, here = ev.events.filter((x) => x.date <= ev.day && ev.day <= x.end);
+  const mine = here.filter(forMe), other = here.filter((x) => !forMe(x)), jobs = todosIn(now ? '' : ev.day, ev.day);
+  $('day-title').textContent = (now ? '오늘 ' : '') + longDay(ev.day);
+  $('day-now').classList.toggle('hidden', now && from <= t && t <= to);
+  $('day-events').innerHTML = mine.map((x) => eventLi(x, true)).join('');
+  $('day-todos').replaceChildren(...jobs.map((x) => todoRow(x, false)));
+  $('day-empty').textContent = todoWait() || (now ? '오늘 일정과 할 일이 없습니다' : '일정이 없습니다');
+  $('day-empty').classList.toggle('hidden', !todoWait() && !!(mine.length || jobs.length));
+  $('day-other').classList.toggle('hidden', !other.length);
+  $('day-other').querySelector('summary').textContent = `다른 반 일정 ${other.length}개`;
+  $('day-other').querySelector('ul').innerHTML = other.map((x) => eventLi(x)).join('');
+
+  // 다가오는 7일: 내일부터, 학교 일정과 할 일을 날짜순으로
+  const a = moveDays(t, 1), b = moveDays(t, 7);
+  const next = [...ev.events.filter((x) => forMe(x) && a <= x.date && x.date <= b).map((x) => [x.date, parse(eventLi(x))]),
+    ...todosIn(a, b).map((x) => [x.due, todoRow(x, false)])].sort((p, q) => p[0].localeCompare(q[0])).map((p) => p[1]);
+  $('next-list').replaceChildren(...(next.length ? next : [parse(`<li class="muted small">${todoWait() || '7일 안에 일정과 할 일이 없습니다'}</li>`)]));
 }
 window.addEventListener('eum-todos', drawEvents);
 $('ev-cal').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.move) {
-    const [y, m] = ev.month.split('-').map(Number);
-    ev.month = new Date(Date.UTC(y, m - 1 + +b.dataset.move, 1)).toISOString().slice(0, 7);
-    ev.day = ev.month === ev.today.slice(0, 7) ? ev.today : '';
-  } else ev.day = ev.day === b.dataset.day ? '' : b.dataset.day;   // 한 번 더 누르면 그 달 전체
+    const n = +b.dataset.move, [y, m] = ev.at.split('-').map(Number);
+    ev.at = calOpen ? new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 10) : moveDays(ev.at, 7 * n);
+  } else if (b.dataset.day) ev.day = ev.at = b.dataset.day;
+  else {
+    calOpen = !calOpen;
+    try { localStorage.setItem(OPEN_KEY, calOpen ? '1' : '0'); } catch { /* 기억 못 해도 됩니다 */ }
+    if (ev.day.slice(0, 7) === ev.at.slice(0, 7)) ev.at = ev.day;   // 접으면 고른 날이 든 주로
+  }
+  const at = b.dataset.move ? `[data-move="${b.dataset.move}"]` : b.dataset.day ? `[data-day="${b.dataset.day}"]` : '[data-open]';
   drawEvents();
+  $('ev-cal').querySelector(at)?.focus({ preventScroll: true });
 });
+$('day-now').addEventListener('click', () => { ev.day = ev.at = ev.today; drawEvents(); });
+// 켜 둔 채 날이 바뀌면 새 오늘로
+document.addEventListener('visibilitychange', () => { if (me && ev.today && document.visibilityState !== 'hidden' && today() !== ev.today) loadEvents().catch(fail); });
 async function loadEvents(carry) {
   const g = gen, res = await api.listEvents();
   if (g !== gen) return;
+  if (!ev.day || (ev.day === ev.today && res.today !== ev.today)) ev.day = ev.at = res.today;
   ev.events = res.events; ev.today = res.today;
-  if (!ev.month) { ev.month = res.today.slice(0, 7); ev.day = res.today; }
   drawEvents();
-  drawToday();
   if (carry || !evSheet.dirty()) fillEvents(carry);
 }
 
@@ -157,18 +179,19 @@ $('ev-seg').addEventListener('click', (e) => {
   evTab(b.dataset.sub);
   if (b.dataset.sub === 'one') evSheet.render();
 });
-$('event-card').addEventListener('toggle', () => { if ($('event-card').open && evSheet.rows().length) evSheet.render(); });
-
-// ── [+ 추가] 창: 할 일(todo.js) / 학교 일정 하나 ──
+// ── [+ 추가] 창: 할 일(todo.js) / 학교 일정 하나 / 여러 개('many': 글로 붙여넣기 · 표) ──
 let efEdit = null;   // 고치는 일정
 function addTab(name) {
-  $('add-seg').querySelectorAll('button').forEach((b) => { const on = b.dataset.add === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  $('add-seg').querySelectorAll('button').forEach((b) => { const on = b.dataset.add === (name === 'many' ? 'event' : name); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   $('todo-form').classList.toggle('hidden', name !== 'todo');
   $('ev-form').classList.toggle('hidden', name !== 'event');
+  $('event-card').classList.toggle('hidden', name !== 'many');
+  $('dlg-add').classList.toggle('many', name === 'many');   // 표가 들어가게 넓게
+  if (name === 'many' && evSheet.rows().length) evSheet.render();
 }
 function openAdd(x) {
   efEdit = x || null;
-  const day = ev.day && ev.day > ev.today ? ev.day : '';   // 달력에서 고른 날을 미리 넣음
+  const day = ev.day > ev.today ? ev.day : '';   // 달력에서 고른 날을 미리 넣음
   $('add-title').textContent = x ? '학교 일정 고치기' : '추가';
   $('add-seg').classList.toggle('hidden', !!x || !evBans.length);
   $('ef-text').value = x?.text || ''; $('ef-date').value = x?.date || day; $('ef-end').value = x && x.end > x.date ? x.end : '';
@@ -181,12 +204,9 @@ function openAdd(x) {
 }
 $('add-open').addEventListener('click', () => openAdd());
 $('add-close').addEventListener('click', () => $('dlg-add').close());
+$('dlg-add').addEventListener('close', () => { if (me && evSheet.dirty()) toast(`표에 저장 안 한 줄이 ${evSheet.dirty()}개 있습니다. [+ 추가] → 학교 일정 → 여러 개 넣기에 남아 있습니다.`); });
 $('add-seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-add]'); if (b) addTab(b.dataset.add); });
-$('ef-many').addEventListener('click', () => {
-  $('dlg-add').close();
-  $('event-card').open = true;
-  $('event-card').scrollIntoView();
-});
+$('ef-many').addEventListener('click', () => addTab('many'));
 $('ev-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const x = { date: $('ef-date').value, end: $('ef-end').value || $('ef-date').value, ban: +$('ef-ban').value, category: $('ef-cat').value, text: $('ef-text').value.replace(/\s+/g, ' ').trim() };
@@ -203,7 +223,7 @@ $('ev-form').addEventListener('submit', async (e) => {
       msg = res.conflicts?.length ? '다른 선생님이 먼저 고친 일정이라 저장하지 않았습니다. 새로 읽었으니 다시 확인해 주세요.' : '저장했습니다.';
     } else if (!(await api.addEvents([x])).added) msg = '이미 있는 일정입니다.';
     if (g !== gen) return;
-    ev.day = x.date; ev.month = x.date.slice(0, 7);
+    ev.day = ev.at = x.date;
     $('dlg-add').close();
     toast(msg);
     loadEvents().catch(fail);
@@ -256,7 +276,7 @@ $('bk-save').addEventListener('click', async () => {
   $('bk-save').disabled = true;
   try {
     const res = await api.addEvents(bulk);
-    $('bk-text').value = ''; clearBulk(); $('event-card').open = false;
+    $('bk-text').value = ''; clearBulk(); $('dlg-add').close();
     toast(`일정 ${res.added}개를 넣었습니다.`);
     await loadEvents();
   } catch (err) { toast(err.message); $('bk-save').disabled = false; }

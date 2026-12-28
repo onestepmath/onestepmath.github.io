@@ -19,9 +19,9 @@
   <link rel="stylesheet" href="css/board-admin.css?v=10">
   <link rel="stylesheet" href="css/schedule.css?v=2">
   <link rel="stylesheet" href="css/signup.css?v=2">
-  <link rel="stylesheet" href="css/todo.css?v=5">
+  <link rel="stylesheet" href="css/todo.css?v=6">
   <link rel="stylesheet" href="css/sheet.css?v=6">
-  <link rel="stylesheet" href="css/app.css?v=13">
+  <link rel="stylesheet" href="css/app.css?v=14">
   <link rel="stylesheet" href="css/login.css?v=2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
@@ -83,26 +83,11 @@
 
     <div id="view-main" class="hidden">
       <nav class="tabbar" id="tabs" aria-label="화면 고르기">
-        <button type="button" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3 1.8"/></svg><span>오늘</span></button>
         <button type="button" data-page="events"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8.5 3v4.5M15.5 3v4.5"/></svg><span>일정</span></button>
         <button type="button" data-page="class"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="11" r="3"/><path d="M3.5 20c.6-3.4 2.9-5 6-5s5.4 1.6 6 5M15.5 5a2.8 2.8 0 0 1 .6 5.4M17.5 14c2 .8 3.2 2.6 3.5 5"/></svg><span>담임</span><i class="hm-dot hidden" data-dot="class" aria-label="학생 가입 신청"></i></button>
         <button type="button" data-page="admission"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.8v4.7c3 2.7 8 2.7 11 0v-4.7"/></svg><span>진학</span></button>
         <button type="button" data-page="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="2.6"/></svg><span>더보기</span><i class="hm-dot hidden" data-dot="settings" aria-label="교사 승인 대기"></i></button>
       </nav>
-      <div data-page="home" id="home-page">
-        <section class="card">
-          <h2>오늘 일정</h2>
-          <ul id="today-events" class="rows"></ul>
-        </section>
-        <section class="card">
-          <div class="card-head"><h2>할 일</h2><span class="muted small">체크하면 사라져요</span><button type="button" id="todo-pop">작은 창으로 열기</button></div>
-          <div id="todo-home"></div>
-        </section>
-        <section class="card">
-          <h2>이번 주</h2>
-          <ul id="week-events" class="rows"></ul>
-        </section>
-      </div>
       <div class="hidden" data-page="class" id="class-card">
         <div class="chips" id="cls-seg">
           <button type="button" data-sub="closing">종례</button>
@@ -202,49 +187,24 @@
           <ul id="roster-list" class="list"></ul>
         </div>
       </div>
-      <div class="hidden" data-page="events" id="events-page">
+      <div data-page="events" id="events-page">
         <section class="card" id="cal-card"><div id="ev-cal"></div></section>
         <section class="card" id="day-card">
-          <h2 id="day-title"></h2>
+          <div class="card-head"><h2 id="day-title"></h2><button type="button" id="day-now" class="hidden">오늘로</button><button type="button" id="todo-pop">작은 창으로 열기</button></div>
           <ul id="day-events" class="rows"></ul>
           <ul id="day-todos" class="todo-list"></ul>
+          <p id="day-empty" class="muted small hidden"></p>
+          <details id="day-other" class="fold hidden"><summary></summary><ul class="rows"></ul></details>
         </section>
-        <details class="card fold" id="todo-all"><summary><h2 id="todo-title">할 일 모두 <em id="todo-count" class="pill hidden"></em></h2></summary>
+        <section class="card" id="next-card">
+          <h2>다가오는 7일</h2>
+          <ul id="next-list" class="todo-list mix"></ul>
+        </section>
+        <details class="card fold" id="todo-all"><summary><h2 id="todo-title">할 일 모두 · 내가 올린 것 <em id="todo-count" class="pill hidden"></em></h2></summary>
           <div id="todo-body"></div>
         </details>
-        <details class="card fold hidden" id="event-card"><summary><h2>학교 일정 여러 개 넣기</h2></summary>
-        <div class="seg two-seg" id="ev-seg">
-          <button type="button" data-sub="bulk">글로 붙여넣기</button>
-          <button type="button" data-sub="one">표 입력</button>
-        </div>
-        <div data-panel="one" class="hidden">
-          <div class="sh-bar">
-            <span class="grow muted small">앞으로의 일정 · 빈 줄에 이어 쓰세요</span>
-            <button type="button" class="link" id="ev-reload">새로고침</button>
-            <button type="button" class="primary sh-save" id="ev-save" disabled>저장</button>
-          </div>
-          <div id="ev-sheet"></div>
-          <p class="muted small sh-keys">Enter 다음 줄 · Tab 옆 칸 · 엑셀에서 날짜와 내용을 함께 Ctrl+V</p>
-          <p class="muted small sh-warn">학생 이름은 적지 않습니다.</p>
-        </div>
-        <div data-panel="bulk" class="hidden">
-          <form id="bk-form" novalidate>
-            <div class="two">
-              <label class="field"><span>대상</span><select id="bk-ban"></select></label>
-              <label class="field"><span>분류</span><select id="bk-cat"><option value="">분류 없음</option><option>학사</option><option>시험</option><option>행사</option><option>기타</option></select></label>
-            </div>
-            <label class="field"><span>학년도 (3월~다음 해 2월)</span><select id="bk-year"></select></label>
-            <label class="field"><span>한 줄에 하나 (100줄까지)</span><textarea id="bk-text" rows="6" maxlength="20000" placeholder="3/2 개학식&#10;5/4~5/8 중간고사"></textarea></label>
-            <p class="muted small">학생 이름은 적지 않습니다.</p>
-            <button type="submit" class="primary wide">미리 보기</button>
-          </form>
-          <p class="small" id="bk-summary" role="status"></p>
-          <div id="bk-list"></div>
-          <button type="button" class="primary wide hidden" id="bk-save"></button>
-        </div>
-        </details>
       </div>
-      <div class="fab-box hidden" data-page="events"><button type="button" class="primary" id="add-open">+ 추가</button></div>
+      <div class="fab-box" data-page="events"><button type="button" class="primary" id="add-open">+ 추가</button></div>
       <div class="hidden" data-page="more">
         <section class="card more-list">
           <button type="button" data-page="signup"><b>신청 · 제출</b><span aria-hidden="true">›</span></button>
@@ -413,6 +373,37 @@
       <button type="submit" class="primary" id="ef-save">올리기</button>
       <button type="button" class="link" id="ef-many">여러 개 한꺼번에 넣기</button>
     </form>
+    <div id="event-card" class="hidden">
+      <div class="seg two-seg" id="ev-seg">
+        <button type="button" data-sub="bulk">글로 붙여넣기</button>
+        <button type="button" data-sub="one">표 입력</button>
+      </div>
+      <div data-panel="one" class="hidden">
+        <div class="sh-bar">
+          <span class="grow muted small">앞으로의 일정 · 빈 줄에 이어 쓰세요</span>
+          <button type="button" class="link" id="ev-reload">새로고침</button>
+          <button type="button" class="primary sh-save" id="ev-save" disabled>저장</button>
+        </div>
+        <div id="ev-sheet"></div>
+        <p class="muted small sh-keys">Enter 다음 줄 · Tab 옆 칸 · 엑셀에서 날짜와 내용을 함께 Ctrl+V</p>
+        <p class="muted small sh-warn">학생 이름은 적지 않습니다.</p>
+      </div>
+      <div data-panel="bulk" class="hidden">
+        <form id="bk-form" novalidate>
+          <div class="two">
+            <label class="field"><span>대상</span><select id="bk-ban"></select></label>
+            <label class="field"><span>분류</span><select id="bk-cat"><option value="">분류 없음</option><option>학사</option><option>시험</option><option>행사</option><option>기타</option></select></label>
+          </div>
+          <label class="field"><span>학년도 (3월~다음 해 2월)</span><select id="bk-year"></select></label>
+          <label class="field"><span>한 줄에 하나 (100줄까지)</span><textarea id="bk-text" rows="6" maxlength="20000" placeholder="3/2 개학식&#10;5/4~5/8 중간고사"></textarea></label>
+          <p class="muted small">학생 이름은 적지 않습니다.</p>
+          <button type="submit" class="primary wide">미리 보기</button>
+        </form>
+        <p class="small" id="bk-summary" role="status"></p>
+        <div id="bk-list"></div>
+        <button type="button" class="primary wide hidden" id="bk-save"></button>
+      </div>
+    </div>
   </dialog>
   <dialog id="dlg-days" aria-labelledby="dp-title">
     <form id="dp-form" novalidate>
@@ -438,6 +429,6 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=24"></script>
+  <script type="module" src="js/eum.js?v=25"></script>
 </body>
 </html>

@@ -550,3 +550,6 @@ body .bottom-row .card+.card{border-left:2px solid color-mix(in srgb,var(--brown
 .timeline-svg rect[fill="var(--beige)"]{fill:color-mix(in srgb,var(--brown) 32%,var(--ivory))}
 .timeline-svg line[stroke="var(--beige)"]{stroke:color-mix(in srgb,var(--brown) 46%,transparent);stroke-width:2}
 .timeline-svg line[stroke="var(--brown)"]{stroke-opacity:.75;stroke-width:2}
+
+/* 교사 화면 미리보기: 폰이 버거워하지 않게 움직임을 끕니다. */
+body.preview *,body.preview *::before,body.preview *::after{animation:none!important}

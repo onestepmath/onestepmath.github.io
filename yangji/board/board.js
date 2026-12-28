@@ -1791,7 +1791,7 @@ if (document.fonts) {
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(refit, 120); });
 }
 
-if (!preview) document.body.classList.add('live');
+document.body.classList.add(preview ? 'preview' : 'live');
 useTheme($('themeRoot').getAttribute('data-theme'));
 buildClock();
 fitStage();

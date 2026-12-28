@@ -361,7 +361,7 @@ $('theme-grid').addEventListener('click', (e) => {
 });
 $('theme-colors').addEventListener('click', (e) => { const b = e.target.closest('button[data-color]'); if (b) chooseTheme('y5-' + b.dataset.color); });
 
-// ── 교실별 칠판 링크 · 미리보기 (1920x1080 화면을 그대로 줄여서) ──
+// ── 교실별 칠판 링크 · 미리보기 (실제 칠판을 작은 창에 띄움) ──
 const boardUrl = (ban, extra = '') => new URL(`../yangji/board/?ban=${ban}${isDemo ? '&demo' : ''}${extra}`, location.href).href;
 function renderLinks() {
   $('link-list').innerHTML = `<li><a href="${new URL(`../yangji/board/${isDemo ? '?demo' : ''}`, location.href).href}" target="_blank" rel="noopener">공통 주소 (반을 눌러 고름)</a></li>` + Array.from({ length: classCount }, (_, i) => i + 1).map((ban) => `<li data-ban="${ban}">
@@ -408,7 +408,7 @@ function openBig(ban) {
   fitPreviews();
 }
 function fitPreviews() {
-  document.querySelectorAll('.board-preview').forEach((box) => { if (box.firstChild) box.firstChild.style.transform = `scale(${box.clientWidth / 1920})`; });
+  // 칠판은 창 크기에 맞춰 스스로 줄어듭니다. 1920x1080 창을 밖에서 줄이면 폰에서 글자가 안 그려졌습니다.
   const overlay = document.querySelector('.preview-overlay');
   if (!overlay) return;
   // 폰을 세워 들었으면 90도 돌려 가로 화면으로 크게
@@ -418,7 +418,6 @@ function fitPreviews() {
   stage.style.width = 1920 * scale + 'px';
   stage.style.height = 1080 * scale + 'px';
   stage.style.transform = 'translate(-50%, -50%)' + (turn ? ' rotate(90deg)' : '');
-  stage.firstChild.style.transform = `scale(${scale})`;
 }
 window.addEventListener('resize', fitPreviews);
 

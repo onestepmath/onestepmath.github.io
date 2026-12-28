@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="325" viewBox="0 0 360 325">
+<rect x="0" y="0" width="360" height="325" fill="#fff"/>
+<circle cx="180" cy="172" r="130" fill="none" stroke="#555" stroke-width="2"/><path d="M180.0 42.0L67.4 237.0L292.6 237.0Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M165.0 68.0A30 30 0 0 0 195.0 68.0" stroke="#c0392b" stroke-width="2.4" fill="none"/><circle cx="180.0" cy="172.0" r="4.5" fill="#222"/>
+<text x="180" y="206" font-size="27" font-family="serif" text-anchor="middle" >O</text><text x="180" y="30" font-size="27" font-family="serif" text-anchor="middle" >A</text><text x="53.4" y="261" font-size="27" font-family="serif" text-anchor="end" >B</text><text x="306.6" y="261" font-size="27" font-family="serif" text-anchor="start" >C</text>
+<text x="180" y="108" font-size="27" font-family="serif" text-anchor="middle" >60°</text><g class="ms" aria-label="5√3"><text x="157.3" y="271" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="#000">5</text><text x="186.5" y="271" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="#000">3</text><path d="M171.6 262.9L174.6 261L178.9 272.1L184.9 247.8L201.6 247.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="310" viewBox="0 0 360 310">
+<rect x="0" y="0" width="360" height="310" fill="#fff"/>
+<circle cx="176" cy="160" r="134" fill="none" stroke="#555" stroke-width="2"/><path d="M308.6 140.9L60.0 227.0L292.0 227.0Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M280.3 150.7A30 30 0 0 0 303.0 170.3" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<text x="320.6" y="136.9" font-size="27" font-family="serif" text-anchor="start" >A</text><text x="50" y="251" font-size="27" font-family="serif" text-anchor="end" >B</text><text x="302" y="251" font-size="27" font-family="serif" text-anchor="start" >C</text>
+<g class="ms" aria-label="π/3"><text x="248.3" y="186.4" font-size="24.8" textLength="12.5" lengthAdjust="spacingAndGlyphs" fill="#000">π</text><text x="248.4" y="212.7" font-size="24.8" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">3</text><path d="M246.4 191.3L262.8 191.3" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

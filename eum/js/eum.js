@@ -1,11 +1,11 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리
-import { api, isDemo, classCount, loadClasses } from './api.js?v=13';
-import { initBoard, clearBoard } from './board-admin.js?v=14';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=9';
-import { initSignup, clearSignup } from './signup-admin.js?v=8';
-import { startTodo, clearTodo } from './todo.js?v=7';
-import { go, setSettingsCard, setPending } from './nav.js?v=8';
-import { unsaved } from './sheet.js?v=5';
+import { api, isDemo, classCount, loadClasses } from './api.js?v=14';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=18';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=12';
+import { initSignup, clearSignup } from './signup-admin.js?v=9';
+import { startTodo, clearTodo } from './todo.js?v=9';
+import { go, setTabs, setPending, toast } from './nav.js?v=11';
+import { unsaved } from './sheet.js?v=6';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,18 +17,11 @@ let signups = [];
 function show(view) {
   const moved = $('view-' + view).classList.contains('hidden');   // 같은 화면을 다시 그릴 때는 위치 그대로
   $('loading').classList.add('hidden');
-  $('btn-top-logout').classList.toggle('hidden', view !== 'main');
+  document.body.classList.toggle('in', view === 'main');   // 머리 · 아래 탭은 로그인한 뒤에만
   if (view !== 'main' || moved) go('home');
   VIEWS.forEach((v) => $('view-' + v).classList.toggle('hidden', v !== view));
   document.querySelectorAll('.error').forEach((p) => { p.textContent = ''; });
   if (moved) window.scrollTo(0, 0);
-}
-let toastTimer;
-function toast(msg) {
-  $('toast').textContent = msg;
-  $('toast').classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3500);
 }
 // 반 수를 줄여 지금은 안 쓰는 반
 const banText = (b) => (b > classCount ? `${b}반(숨김)` : `${b}반`);
@@ -49,14 +42,15 @@ async function start() {
   $('su-ban').innerHTML = banOptions(+$('su-ban').value || null);
   if (!s) { clearTodo(); return show('login'); }
   if (!me) { clearTodo(); return show('nostaff'); }
-  $('me-name').textContent = `${me.name} 선생님`;
-  $('me-role').textContent = roleLabel(me);
+  const who = (grade) => { $('top-who').textContent = `${me.name} · ${me.ban ? `${grade}${me.ban}반` : me.role}`; };
+  who('');
+  if (me.ban) api.boardSettings().then((r) => { if (me?.ban) who(r.grade + '학년 '); }, () => {});
   const head = me.role === '관리자' || me.role === '부장';
   $('head-area').classList.toggle('hidden', !head);
   $('school-card').classList.toggle('hidden', !head);
   const roster = head || (me.role === '담임' && !!me.ban);
-  $('roster-card').classList.toggle('hidden', !roster);
-  setSettingsCard(me);
+  $('seg-roster').classList.toggle('hidden', !roster);   // 학생 명단은 담임(자기 반) · 부장 · 관리자만
+  setTabs(roster);
   if (!head) signups = [];
   if (!roster) waiting = [];
   drawPending();
@@ -65,6 +59,8 @@ async function start() {
   initBoard(me, toast);
   initSchedule(me, toast);
   initSignup(me, toast);
+  const back = backPage();   // 폰에서 칠판 미리보기를 보고 돌아왔으면 보던 화면으로
+  if (back) go(back);
   if (roster) await loadRoster();
   if (head) await Promise.all([loadHead(), loadSchool()]);
 }
@@ -73,11 +69,14 @@ async function loadHead() {
   [signups, staff] = await Promise.all([api.listSignups(), api.listStaff()]);
   drawSignups();
   drawStaff();
-  drawSetTab();
 }
 
-// 처음 화면 '설정' 숫자: 교사 신청(부장) + 학생 신청
-const drawPending = () => setPending(signups.length + waiting.length);
+// 빨간 숫자: 담임 = 학생 가입 신청, 더보기 > 설정 = 교사 신청(부장)
+function drawPending() {
+  setPending('class', waiting.length);
+  setPending('settings', signups.length);
+  $('seg-roster').textContent = waiting.length ? `학생 ${waiting.length}` : '학생';
+}
 
 function drawSignups() {
   $('signup-count').textContent = `${signups.length}명`;
@@ -95,26 +94,9 @@ function drawSignups() {
   }).join('') : '<li class="muted">기다리는 신청이 없어요.</li>';
 }
 
-// PC에서는 설정을 '학생 명단 | 교사' 탭으로 나누고, 교사는 한 명을 한 줄로
+// PC에서는 교사 한 명을 한 줄로
 const pc = matchMedia('(min-width: 1000px)');
-let setTab = 'roster';
-function drawSetTab() {
-  const on = pc.matches && !$('roster-card').classList.contains('hidden') && !$('head-area').classList.contains('hidden');
-  $('set-seg').classList.toggle('hidden', !on);
-  $('roster-card').classList.toggle('set-off', on && setTab !== 'roster');
-  $('head-area').classList.toggle('set-off', on && setTab !== 'staff');
-  const wait = $('signup-list').querySelectorAll('li[data-email]').length;
-  $('set-seg').querySelectorAll('button').forEach((b) => {
-    b.classList.toggle('on', b.dataset.set === setTab);
-    if (b.dataset.set === 'staff') b.textContent = wait ? `교사 (승인 대기 ${wait})` : '교사';
-    else b.textContent = waiting.length ? `학생 명단 (승인 대기 ${waiting.length})` : '학생 명단';
-  });
-}
-$('set-seg').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-set]');
-  if (b) { setTab = b.dataset.set; drawSetTab(); }
-});
-pc.addEventListener('change', () => { if (me) { drawStaff(); drawSetTab(); } });
+pc.addEventListener('change', () => { if (me) drawStaff(); });
 
 function drawStaff() {
   $('staff-count').textContent = `${staff.length}명`;
@@ -269,7 +251,6 @@ function drawWaiting() {
     <div class="row"><button type="button" class="primary" data-wait="approve">승인</button><button type="button" data-wait="reject">거절</button></div></div>
   </li>`).join('');
   drawPending();
-  drawSetTab();
 }
 $('wait-reload').addEventListener('click', () => loadRoster().then(() => toast('새로 읽었어요.'), (e) => toast(e.message)));
 $('wait-list').addEventListener('click', async (e) => {

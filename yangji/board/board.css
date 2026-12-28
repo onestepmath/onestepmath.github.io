@@ -258,7 +258,7 @@ html,body{font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-se
 #stage{position:fixed;left:0;top:0;transform-origin:0 0;z-index:1}
 #stage .board{width:100%;height:100%;grid-template-rows:minmax(0,1fr)}
 #state{position:absolute;right:760px;bottom:2px;font-size:18px;font-weight:700;color:var(--coral);pointer-events:none;z-index:2}
-body.live .exam-head{padding-right:118px}
+body.live .exam-head{padding-right:176px}
 .right-col,.bottom-row,.card{min-height:0}
 .right-col{grid-template-columns:minmax(0,1fr)}
 .card{overflow:hidden}
@@ -326,10 +326,25 @@ body[data-focus=school] #tiles-school{grid-column:2;grid-row:1}body[data-focus=s
 #exam-btn::before{right:10px}
 #clean-btn::before{right:20px}
 /* 전체 화면: 오른쪽 위에 눈에 띄지 않게 */
-#screen-btn{position:absolute;top:6px;right:10px;z-index:3;padding:10px 14px;border:0;background:transparent;color:var(--ink);opacity:.28;font-family:inherit;font-size:18px;font-weight:700;cursor:pointer}
-#screen-btn:active{opacity:.8}
-#screen-btn:focus-visible{opacity:1;outline:3px solid #f2b950}
+#top-btns{position:absolute;top:6px;right:10px;z-index:3;display:flex}
+body.preview #top-btns{display:none}
+#screen-btn,#theme-btn{padding:10px 14px;border:0;background:transparent;color:var(--ink);opacity:.28;font-family:inherit;font-size:18px;font-weight:700;cursor:pointer}
+#screen-btn:active,#theme-btn:active{opacity:.8}
+#screen-btn:focus-visible,#theme-btn:focus-visible{opacity:1;outline:3px solid #f2b950}
 #screen-btn[hidden]{display:none}
+/* 테마 고르기: 이 기기만 (board.js pickTheme) */
+#theme-panel{position:absolute;right:34px;top:56px;z-index:5;width:960px;padding:18px 22px 14px;border:1px solid color-mix(in srgb,var(--brown) 26%,transparent);border-top:2px solid var(--coral);background:var(--ivory);color:var(--ink);box-shadow:0 20px 60px rgba(40,30,60,.25)}
+#theme-panel[hidden],#theme-colors[hidden],#theme-reset[hidden]{display:none}
+#theme-panel .th-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+#theme-title{margin:0 auto 0 0;font-size:28px;font-weight:800;color:var(--coral)}
+#theme-panel .tt-b{border-radius:6px}
+#theme-panel p{margin:12px 0 0;font-size:18px;color:var(--brown)}
+#theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#theme-grid button,#theme-colors button{padding:6px;border:3px solid color-mix(in srgb,var(--brown) 22%,transparent);border-radius:10px;background:color-mix(in srgb,var(--white) 60%,transparent);color:var(--ink);font-family:inherit;font-size:20px;font-weight:700;cursor:pointer}
+#theme-grid img,#theme-grid i{display:block;width:100%;aspect-ratio:16/9;margin-bottom:6px;border-radius:6px;object-fit:cover}
+#theme-colors{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:12px}
+#theme-colors i{display:block;height:44px;margin-bottom:6px;border:1px solid rgba(0,0,0,.2);border-radius:6px}
+#theme-panel button.on{border-color:var(--coral)}
 #tt-panel{position:absolute;right:34px;bottom:22px;z-index:3;width:496px;max-height:600px;display:flex;flex-direction:column;gap:10px;padding:16px 18px;overflow:hidden;border:2px solid var(--win-edge);border-radius:32px;background:var(--win-bg);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 30px 80px rgba(40,30,60,.28);color:var(--ink)}
 #tt-panel .tt-head{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 0 10px}
 #tt-panel #tt-title{font-size:26px;gap:10px;letter-spacing:-.02em;white-space:nowrap;margin-right:auto;padding-left:2px}
@@ -551,5 +566,17 @@ body .bottom-row .card+.card{border-left:2px solid color-mix(in srgb,var(--brown
 .timeline-svg line[stroke="var(--beige)"]{stroke:color-mix(in srgb,var(--brown) 46%,transparent);stroke-width:2}
 .timeline-svg line[stroke="var(--brown)"]{stroke-opacity:.75;stroke-width:2}
 
-/* 교사 화면 미리보기: 폰이 버거워하지 않게 움직임을 끕니다. */
-body.preview *,body.preview *::before,body.preview *::after{animation:none!important}
+/* 교사 화면 미리보기: 폰이 버거워하지 않게 움직임 · 흐림 · 필터 · 눈을 모두 끄고, 16:9 자리에만 그립니다 (자리는 board.js fitStage) */
+body.preview *,body.preview *::before,body.preview *::after{animation:none!important;transition:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important;will-change:auto!important}
+body.preview .w-snow,body.preview #hand-s{display:none!important}
+body.preview{background:#1e1812}
+body.preview #stage{overflow:hidden}
+body.preview #themeRoot .bg{left:var(--pv-x);top:var(--pv-y);right:auto;bottom:auto;width:var(--pv-w);height:var(--pv-h);overflow:hidden}
+#pv-bar[hidden],#pv-wide[hidden]{display:none}
+#pv-bar button{position:fixed;z-index:9;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#3a2f25;font:700 16px 'Pretendard','Malgun Gothic',sans-serif}
+#pv-close{top:14px;right:14px}
+#pv-wide{left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%)}
+@media (orientation:landscape){#pv-wide{display:none}#pv-bar #pv-close{top:8px;right:8px;min-height:40px;padding:0 13px;font-size:14px}}
+
+/* 눌러서 크게 보는 창 글씨: Pretendard. 테마의 !important 나눔스퀘어라운드보다 앞서야 함 (2026-12-28 사용자) */
+#overlay .overlay,#overlay .overlay *,#tt-panel,#tt-panel *,#theme-panel,#theme-panel *{font-family:'Pretendard Variable','Pretendard','Malgun Gothic',sans-serif!important}

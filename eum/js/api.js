@@ -228,10 +228,12 @@ const supabaseApi = {
   // 신청 · 취소: 정원 · 마감 같은 거절은 {ok:false, message, full, closed} 그대로 돌려줌
   async studentApply(no, name, pin, id, choice, answer) { return stu('eum_student_apply', { p_no: no, p_name: name, p_pin: pin, p_id: id, p_choice: choice, p_answer: answer }); },
   async studentCancel(no, name, pin, id) { return stu('eum_student_cancel', { p_no: no, p_name: name, p_pin: pin, p_id: id }); },
-  // ── 오늘의 할 일 (084, 본인 것만) ──
-  async listTodos() { return await rpc('eum_list_todos'); },
-  async addTodo(text, id) { await rpc('eum_add_todo', { p_text: text, p_id: id }); },
-  async setTodoDone(id, done) { await rpc('eum_set_todo_done', { p_id: id, p_done: done }); },
+  // ── 오늘의 할 일 (094: 마감일 · 받는 사람 · 완료 확인) ──
+  async listTodos() { return await rpc('eum_todo_list'); },
+  async addTodo(t) { return await rpc('eum_todo_add', { p_text: t.text, p_id: t.id, p_due: t.due, p_to: t.to, p_track: t.track }); },
+  async setTodoDone(no, done) { await rpc('eum_todo_check', { p_no: no, p_done: done }); },
+  async deleteTodo(no) { await rpc('eum_todo_delete', { p_no: no }); },
+  async todoStatus(no) { return await rpc('eum_todo_status', { p_no: no }); },
 };
 
 // 2028 대입 기본 일정 (데모용. 실제 목록은 082 의 eum_add_admission_defaults 와 같게)
@@ -463,15 +465,28 @@ function staffMe(db) {
   return me;
 }
 
-// 할 일 데모 (SQL 084 와 같은 규칙). 계정마다 예시 하나
+// 할 일 데모 (SQL 094 와 같은 규칙)
+const todoTo = (to, role) => to === '전체' || (to === '학년부' && ['관리자', '부장', '담임'].includes(role));
+const todoPeople = (db, t) => db.staff.filter((s) => s.active && s.email !== t.owner && todoTo(t.to, s.role));
 async function loadTodos() {
   const db = await load();
   if (!db.me || !db.staff.some((s) => s.email === db.me && s.active)) throw new Error('이음 교사만 할 수 있어요.');
+  let changed = false;
   if (!db.todos) {
     // 다른 데모 자료를 만드는 저장과 겹쳐 다시 만들어져도 같은 번호가 되게 정해 둠
     db.todos = db.staff.map((s, i) => ({ owner: s.email, id: `demo-todo-${i}`, text: '(예시) 상담 일지 정리', done: false }));
-    save(db);
+    const boss = db.staff[1];
+    db.todos.push({ owner: boss.email, id: 'demo-todo-share', text: '(예시) 생활기록부 1차 점검', due: new Date(Date.parse(kstDay()) + 3 * 86400000).toISOString().slice(0, 10), to: '학년부', track: true, done: false });
+    changed = true;
   }
+  // 084 때의 데모 자료: 번호 · '나' · 날짜 없음
+  for (const t of db.todos) {
+    if (t.no) continue;
+    db.todoNo = (db.todoNo || 0) + 1;
+    Object.assign(t, { no: db.todoNo, due: t.due || null, to: t.to || '나', track: !!t.track, checks: t.checks || [] });
+    changed = true;
+  }
+  if (changed) save(db);
   return db;
 }
 
@@ -482,6 +497,11 @@ function saveSheet(db) {
   try { save(db); } catch { throw new Error('데모 저장 공간이 모자라요. 사진 있는 글을 지우고 다시 해 주세요.'); }
 }
 // 표의 한 줄: 겹침이면 null, 지웠으면 'gone', 아니면 고칠 줄(새 줄은 undefined 를 담은 {})
+// 담임은 '전체' 종례도 올림 (095 eum_can_post_notice 와 같게)
+function canPost(db, ban, kind) {
+  const me = db.staff.find((s) => s.email === db.me && s.active);
+  return canEdit(db, ban) || (!!me && ban === 0 && kind === '종례' && me.role === '담임' && me.ban >= 1 && me.ban <= classesOf(db));
+}
 function sheetTarget(list, x, conflicts) {
   if (!x.id) return { old: null };
   const old = list.find((v) => v.id === x.id);
@@ -750,13 +770,19 @@ const demoApi = {
     const from = new Date(Date.parse(today) - 60 * 86400000).toISOString().slice(0, 10);
     const items = db.notices.filter((n) => n.ban === ban && n.kind === kind && n.end >= from)
       .sort((a, b) => b.start.localeCompare(a.start) || (a.pos || 0) - (b.pos || 0))
-      .map((n) => ({ id: n.id, ver: String(n.u || 0), text: n.text, author: n.author, image: n.image || '', keep: n.keep || '1w', start: n.start, end: n.end }));
-    return { today, canEdit: canEdit(db, ban), items };
+      .map((n) => ({ id: n.id, ver: String(n.u || 0), text: n.text, author: n.author, image: n.image || '', keep: n.keep || '1w', start: n.start, end: n.end,
+        canEdit: canEdit(db, ban) || (canPost(db, ban, kind) && n.owner === me.email) }));
+    return { today, canEdit: canPost(db, ban, kind), items };
   },
   async saveNoticeSheet(ban, kind, rows) {
     const db = await loadBoard(), me = staffMe(db), conflicts = [];
     checkBan(db, ban);
-    if (!canEdit(db, ban)) throw new Error('이 대상에는 안내를 등록할 권한이 없습니다.');
+    if (!canPost(db, ban, kind)) throw new Error('이 대상에는 안내를 등록할 권한이 없습니다.');
+    const all = canEdit(db, ban);
+    // 남의 전체 종례가 한 줄이라도 있으면 아무것도 저장하지 않음 (서버와 같게)
+    if (!all && rows.some((x) => x.id && db.notices.some((n) => n.id === x.id && n.ban === ban && n.kind === kind && n.owner !== me.email))) {
+      throw new Error('다른 선생님이 올린 전체 종례는 고칠 수 없어요.');
+    }
     let saved = 0;
     for (const x of rows) {
       const t = sheetTarget(db.notices.filter((n) => n.ban === ban && n.kind === kind), x, conflicts);
@@ -771,7 +797,7 @@ const demoApi = {
       if (t.old) Object.assign(t.old, next);
       else {
         const pos = Math.max(0, ...db.notices.filter((n) => n.ban === ban && n.kind === kind && n.start === x.start).map((n) => n.pos || 0)) + 1;
-        db.notices.push({ id: crypto.randomUUID(), ban, kind, author: me.name, image: '', pos, ...next });
+        db.notices.push({ id: crypto.randomUUID(), ban, kind, author: me.name, owner: me.email, image: '', pos, ...next });
       }
       saved++;
     }
@@ -1132,20 +1158,51 @@ const demoApi = {
     db.applies = db.applies.filter((a) => !(a.rid === id && isOwnApply(a, no, name))); save(db);
     return { ok: true };
   },
-  async listTodos() { const db = await loadTodos(); return db.todos.filter((t) => t.owner === db.me && !t.done).map(({ id, text }) => ({ id, text })); },
-  async addTodo(text, id) {
+  async listTodos() {
+    const db = await loadTodos(), me = staffMe(db), old = new Date(Date.parse(kstDay()) - 60 * 86400000).toISOString().slice(0, 10);
+    const out = [];
+    for (const t of db.todos) {
+      const mine = t.owner === me.email, by = db.staff.find((s) => s.email === t.owner && s.active);
+      if (!by) continue;
+      if (mine ? t.done && (t.to === '나' || (t.due && t.due < old)) : !todoTo(t.to, me.role) || t.checks.includes(me.email)) continue;
+      const people = mine && t.track ? todoPeople(db, t) : null;
+      out.push({ no: t.no, id: t.id, text: t.text, due: t.due, to: t.to, track: t.track, mine, by: by.name, done: mine && !!t.done,
+        n: people && people.filter((s) => t.checks.includes(s.email)).length, m: people && people.length });
+    }
+    return out.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.no - b.no);
+  },
+  async addTodo({ text, id, due, to, track }) {
     const db = await loadTodos(), value = cleanLine(text);
     if (!value) throw new Error('할 일을 써 주세요.');
     if (value.length > 100) throw new Error('할 일은 100자까지 쓸 수 있습니다.');
-    const mine = db.todos.filter((t) => t.owner === db.me);
-    if (mine.some((t) => t.id === id)) return;
+    if (!due) throw new Error('날짜를 골라 주세요.');
+    if (!['나', '학년부', '전체'].includes(to)) throw new Error('받는 사람을 다시 골라 주세요.');
+    const mine = db.todos.filter((t) => t.owner === db.me), same = mine.find((t) => t.id === id);
+    if (same) return { no: same.no, id };
     if (mine.filter((t) => !t.done).length >= 100) throw new Error('남은 할 일은 100개까지입니다. 끝낸 것을 체크해 주세요.');
-    db.todos.push({ owner: db.me, id, text: value, done: false }); save(db);
+    db.todoNo = (db.todoNo || 0) + 1;
+    db.todos.push({ no: db.todoNo, owner: db.me, id, text: value, due, to, track: to !== '나' && !!track, done: false, checks: [] }); save(db);
+    return { no: db.todoNo, id };
   },
-  async setTodoDone(id, done) {
-    const db = await loadTodos(), t = db.todos.find((x) => x.owner === db.me && x.id === id);
-    if (!t) throw new Error('없어진 할 일입니다.');
-    t.done = done !== false; save(db);
+  async setTodoDone(no, done) {
+    const db = await loadTodos(), me = staffMe(db), t = db.todos.find((x) => x.no === no);
+    if (!t || (t.owner !== me.email && !todoTo(t.to, me.role))) throw new Error('없어진 할 일입니다.');
+    if (t.owner === me.email) t.done = done !== false;
+    else {
+      t.checks = t.checks.filter((e) => e !== me.email);
+      if (done !== false) t.checks.push(me.email);
+    }
+    save(db);
+  },
+  async deleteTodo(no) {
+    const db = await loadTodos(), t = db.todos.find((x) => x.no === no && x.owner === db.me);
+    if (!t) throw new Error('올린 사람만 지울 수 있어요. 새로고침해 주세요.');
+    db.todos = db.todos.filter((x) => x !== t); save(db);
+  },
+  async todoStatus(no) {
+    const db = await loadTodos(), t = db.todos.find((x) => x.no === no && x.owner === db.me && x.track);
+    if (!t) throw new Error('완료 확인을 볼 수 없는 할 일입니다.');
+    return todoPeople(db, t).map((s) => ({ name: s.name, done: t.checks.includes(s.email) })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   },
   async resetDemo() { localStorage.removeItem(KEY); },
 };

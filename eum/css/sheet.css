@@ -1,5 +1,4 @@
 /* 이음 교사 '표 입력' (js/sheet.js): PC 는 표, 폰(799px 이하)은 줄 목록 */
-.seg.seg6 { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 540px; }
 .sh-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
 .sh-bar select, .sh-bar input[type="date"] { width: auto; flex: 0 1 auto; min-width: 0; }
 .sh-bar button { flex: none; }
@@ -10,12 +9,12 @@
 .sheet { border: 1px solid var(--field); border-radius: 12px; overflow: clip; font-size: .95rem; }
 .sh-row { display: grid; grid-template-columns: var(--cols); align-items: stretch; border-top: 1px solid var(--border); background: #fff; position: relative; }
 .sheet-notice { --cols: 30px minmax(0, 6fr) minmax(0, 5fr) 176px 34px; }
+.sheet-notice:not(.k-notice) { --cols: 30px minmax(0, 5fr) minmax(0, 4fr) 140px 176px 34px; }
 .sheet-notice.k-notice { --cols: 30px minmax(0, 5fr) minmax(0, 4fr) 140px 104px 34px; }
 .sheet-clean { --cols: 30px minmax(0, 1fr) minmax(0, 1fr) 34px; max-width: 760px; }
 .sheet-clean .sh-head .sh-hg { display: none; }
 .sheet-event { --cols: 30px 142px 142px 82px 82px minmax(0, 1fr) 34px; }
 .sheet-adm { --cols: 30px 76px minmax(0, 3fr) minmax(0, 4fr) 132px 132px 36px minmax(0, 2fr) 92px 32px; }
-.sheet-adm.sheet-jinhak { --cols: 30px 84px minmax(0, 3fr) minmax(0, 4fr) 132px 132px minmax(0, 2fr) 92px 32px; }
 .sh-head .sh-row { border-top: 0; background: var(--accent-soft); color: var(--text-2); font-size: .8rem; font-weight: 700; }
 .sh-head .sh-row > * { padding: 5px 6px; }
 .sh-group { display: grid; grid-template-columns: 112px minmax(0, 1fr); border-top: 1px solid var(--field); }
@@ -55,7 +54,7 @@
 .pf-box label select { width: auto; display: inline-block; }
 
 @media (max-width: 799px) {
-  .seg.seg6 { max-width: none; }
+  .seg.seg-line { max-width: none; }
   .sheet { overflow: visible; border: 0; border-radius: 0; }
   .sh-head { display: none; }
   .sh-group { display: block; border-top: 0; }
@@ -78,6 +77,7 @@
   .sheet-notice .sh-c-detail textarea, .sheet-adm .sh-c-text textarea { min-height: 30px; padding: 3px 6px; color: inherit; }
   .sheet-notice .sh-row:not(.sel) .sh-c-end, .sheet-adm .sh-row:not(.sel) .sh-c:not(.sh-c-title):not(.has) { display: none; }
   .sheet-adm .sh-row:not(.sel) .sh-c-category { display: none; }
+  .sheet-notice:not(.k-notice) .sh-row:not(.sel) .sh-c-end.has { display: flex; }   /* 여러 날 종례는 늘 보임 */
   .sheet-notice .sh-c-end { grid-column: 2 / -1; gap: 4px; font-size: .85rem; }
   /* 일정 · 입시: 칸마다 자리를 정해 둠 */
   .sheet-event .sh-c, .sheet-adm .sh-c { gap: 4px; font-size: .85rem; }
@@ -105,11 +105,9 @@
   .sheet-notice .sh-x { grid-column: 4; grid-row: 2; justify-self: end; }
   .sh-row:not(.sel):not(.del) .sh-x { display: none; }
   .sh-keys { display: none; }
-  /* 저장 버튼은 아래 고정 */
-  .sh-bar .sh-save { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40; min-height: 46px; box-shadow: 0 8px 18px -10px rgba(60, 40, 20, .6); }
+  /* 저장 버튼은 아래 고정 (아래 탭 위. --tab 은 app.css) */
+  .sh-bar .sh-save { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tab, 0px) + 10px); z-index: 40; min-height: 46px; box-shadow: 0 8px 18px -10px rgba(60, 40, 20, .6); }
   .sh-bar .sh-save:disabled { opacity: 1; background: #b9ab98; border-color: #b9ab98; }
-  body:has(.sh-save:not(.hidden)) #view-main { padding-bottom: 64px; }
-  .toast { bottom: 76px; }
 }
 .sh-gh b { white-space: nowrap; font-size: .92rem; }
 /* PC: 줄이 많아 아래로 내려가도 저장 버튼이 보이게 */

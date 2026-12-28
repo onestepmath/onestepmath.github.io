@@ -1,22 +1,47 @@
-/* 오늘의 할 일 (교사 화면 카드 · 작은 창) */
+/* 할 일 (교사 앱 · 작은 창) */
 #todo-count { font-style: normal; }
-.todo-form { display: flex; gap: 6px; margin-top: 4px; }
-.todo-form input { flex: 1; min-width: 0; width: auto; }
-.todo-form button { flex: none; }
-.todo-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 244px; overflow-y: auto; }
-.todo-list label { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 1px 2px; border-bottom: 1px solid var(--border); font-size: .95rem; cursor: pointer; }
-.todo-list input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--text); }
-.todo-list span { min-width: 0; overflow-wrap: anywhere; }
+.todo-head-btns { display: flex; flex: none; gap: 6px; }
+#todo-new { flex: none; min-height: 34px; padding: 3px 14px; font-size: .85rem; white-space: nowrap; }
+.todo-form { display: grid; gap: 8px; margin: 6px 0 4px; padding: 10px; border-radius: 14px; background: var(--accent-soft); }
+.todo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.todo-row .chip { flex: 1 0 auto; min-height: 36px; padding: 4px 9px; font-size: .85rem; white-space: nowrap; }
+.todo-row .chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: #fbf6ee; }
+#todo-due { flex: 1 1 100%; }
+.todo-track { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: .9rem; cursor: pointer; }
+.todo-track input, .todo-list input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--text); }
+.todo-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 300px; overflow-y: auto; }
+.todo-list li { border-bottom: 1px solid var(--border); }
+.todo-line { display: flex; align-items: center; gap: 6px; }
+.todo-list label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 2px; font-size: .95rem; cursor: pointer; }
+.todo-main { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.todo-meta { font-size: .8rem; color: var(--text-2); }
+/* 줄 오른쪽 D-day · 아래 작은 버튼 (일정 · 종례 줄도 같이 씀) */
+.dd { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.dd.hot { background: #9b2743; color: #fff; }
+.row-acts { display: flex; gap: 4px; margin: 0 0 4px -8px; }
+.todo-list .row-acts { margin-left: 24px; }
+.row-acts button { min-height: 32px; padding: 2px 8px; border: 0; background: none; color: var(--accent); font-size: .8rem; }
+.todo-who { margin: 0 0 6px; padding: 6px 10px; border-radius: 10px; background: var(--bg); font-size: .85rem; }
+.todo-who p { margin: 0; }
+.todo-fold { display: block; width: 100%; min-height: 34px; margin-top: 6px; padding: 2px 10px; font-size: .85rem; color: var(--accent); }
 #todo-empty { margin: 4px 0 0; }
 .todo-undo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 4px 4px 4px 12px; border-radius: 12px; background: var(--text); color: #fff; font-size: .85rem; }
 .todo-undo span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .todo-undo button { flex: none; min-height: 36px; }
-#todo-pop { display: none; flex: none; font-size: .85rem; white-space: nowrap; }
+#todo-pop { min-height: 34px; padding: 3px 12px; display: none; flex: none; font-size: .85rem; white-space: nowrap; }
 @media (min-width: 700px) { #todo-pop { display: inline-block; } }
+.eum-t .todo-list { max-height: none; margin-top: 2px; }
+.eum-t .todo-list li:last-child { border-bottom: 0; }
+.eum-t .todo-list label { min-height: 48px; }
+.eum-t .todo-list .todo-text { font-size: .98rem; line-height: 1.35; }
+/* 체크 칸: 시안의 둥근 네모 */
+.eum-t .todo-list input[type="checkbox"] { appearance: none; border: 2px solid #b9a68f; border-radius: 6px; background: #fff; }
+.eum-t .todo-list input[type="checkbox"]:checked { background: var(--text); border-color: var(--text); }
 /* 작은 창 (todo/) */
 body.todo-only .wrap { max-width: none; padding: 6px; }
 body.todo-only .card { margin-bottom: 0; padding: 7px 10px; }
 body.todo-only .todo-list { max-height: none; }
+body.todo-only .card-head h2 { font-size: 1rem; white-space: nowrap; }
 body.todo-only .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #todo-top { flex: none; min-height: 32px; padding: 3px 12px; font-size: .8rem; white-space: nowrap; }
 body.todo-only .todo-undo { position: sticky; bottom: 6px; }

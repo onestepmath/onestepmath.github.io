@@ -1,9 +1,9 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=13';
+import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=14';
 import { qrSvg } from './qr.js?v=1';
 
 const THEME_ID = /^(v[1-6]|y[1-4]|y5-[a-z]+)$/, THEME_VER = 2;
-// 교사 화면의 미리보기: 받은 자료를 한 번 그리고 끝냅니다.
+// 교사 화면의 미리보기: 받은 자료를 한 번 그리고 끝냅니다. (다시 받기 · 초침 · 배경 효과 없음 - 폰에서 깜빡임)
 var preview = new URLSearchParams(location.search).has('preview');
 var NS = 'http://www.w3.org/2000/svg';
 var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -27,6 +27,10 @@ var TIPS = [
 ];
 // 단색 테마의 배경색
 var PRESETS = { cream: '#f3ecdd', sky: '#d6e8f7', mint: '#d5efe2', lavender: '#e4ddf6', pink: '#f9dbe3', navy: '#17223f', forest: '#16352c', charcoal: '#222429' };
+
+var COLOR_NAMES = { sky: '하늘', cream: '크림', mint: '민트', lavender: '라벤더', pink: '핑크', navy: '남색', forest: '숲', charcoal: '먹색' };
+var THEMES = [['v5', '벚꽃 캠퍼스'], ['v1', '수채화 캠퍼스'], ['v2', '새벽 하늘'], ['v3', '밤 칠판 별자리'], ['v4', '종이와 연필'], ['v6', '바다 수평선'],
+  ['y1', '그라데이션'], ['y2', '네온 밤 도시'], ['y3', '파스텔 캐릭터'], ['y4', '볼드 포스터'], ['y5', '단색']];
 
 var ban = null, lastSig = null, data = null, pollTimer = null, resizeTimer = null;
 var theme = '', ver = null, ttv = null, nums = [], themeSeq = 0;
@@ -461,11 +465,15 @@ function fitList(id, rows, max, build, unit, emptyText) {
   fill();
   while (ul.scrollHeight > ul.clientHeight + 1 && count > 1) { count--; fill(); }
 }
+var tapKey = '';   // 종례 칸에서 누른 줄 → 창을 열 때 그 줄부터
 function noticeRow(numbered) {
   return function (n, i) {
     var li = makeEl('li');
     if (numbered) li.appendChild(makeEl('span', 'num', String(i + 1)));
-    li.appendChild(makeEl('span', 'txt', splitNotice(n.t).head.replace(/\s+/g, ' ')));
+    var s = splitNotice(n.t);
+    li.appendChild(makeEl('span', 'txt', s.head.replace(/\s+/g, ' ')));
+    if (numbered && s.detail) li.appendChild(makeEl('b', 'cls pic', '내용'));   // 누르면 세부 내용이 있음
+    if (numbered) li.addEventListener('click', function () { tapKey = rowKey({ t: s.head, detail: s.detail, img: n.img }); });
     if (!numbered && isNew(n)) { li.className = 'fresh'; li.appendChild(newMark()); }
     if (n.img) li.appendChild(makeEl('b', 'cls pic', '사진'));
     if (n.c) li.appendChild(clsMark());
@@ -930,6 +938,7 @@ var ttWatcher = null;
 function stepBack() {
   if ((curOv === 'notice' || curOv === 'closing') && !ovBig && smallKey) { openSmall(''); return; }
   if (curOv === 'jinhak' && !ovBig && jinhakList(dayStart(getNow())).some(function (x) { return x.id === selKey; })) { backToList(); return; }
+  if (!$('theme-panel').hidden) { closeThemes(); return; }
   if (curOv || !ttOpen) { closeOverlay(); return; }
   if (!ttNum) { closeTimetable(); return; }
   ttNum = 0;
@@ -1414,10 +1423,71 @@ function useTheme(id, html) {
   if (typeof html === 'string') $('themeRoot').innerHTML = html;
   theme = id || '';
   document.body.removeAttribute('style');
+  if (preview) fitStage();   // 미리보기 자리(--pv-*)도 body 에 적어 둠
   var c = /^y5-(\w+)$/.exec(theme);
   if (c && PRESETS[c[1]]) setColour(PRESETS[c[1]]);
   setTimeout(function () { paintTt(); paintWin(); placeButtons(); }, 0);
 }
+
+// 테마 고르기: 이 기기에만 기억하고 서버 설정보다 먼저 씁니다. 교사 화면의 미리보기는 서버 설정 그대로.
+var THEME_KEY = 'eum-board-theme', lastRaw = null, thumbs = null, themeTimer = null;
+function savedTheme() {
+  if (preview) return '';
+  try {
+    var t = localStorage.getItem(THEME_KEY) || '', c = /^y5-(\w+)$/.exec(t);
+    return THEME_ID.test(t) && (!c || Object.hasOwn(PRESETS, c[1])) ? t : '';
+  } catch (e) { return ''; }
+}
+function wantTheme(raw) { return savedTheme() || (THEME_ID.test(raw.theme) ? raw.theme : 'v5'); }
+function pickTheme(id) {
+  try { if (id) localStorage.setItem(THEME_KEY, id); else localStorage.removeItem(THEME_KEY); }
+  catch (e) { setState('이 기기에 테마를 저장하지 못했습니다.'); return; }
+  if (lastRaw) draw(lastRaw);
+  drawThemes();
+}
+function drawThemes() {
+  var now = lastRaw ? wantTheme(lastRaw) : theme, base = now.split('-')[0];
+  clearEl($('theme-grid')); clearEl($('theme-colors'));
+  THEMES.forEach(function (t) {
+    var b = makeEl('button', t[0] === base ? 'on' : ''), src = thumbs && thumbs[t[0]], pic = makeEl(src ? 'img' : 'i');
+    if (src) { pic.src = src; pic.alt = ''; }
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(t[0] === base));
+    b.appendChild(pic);
+    b.appendChild(makeEl('span', '', t[1]));
+    b.addEventListener('click', function () { pickTheme(t[0] !== 'y5' ? t[0] : base === 'y5' ? now : 'y5-sky'); });
+    $('theme-grid').appendChild(b);
+  });
+  $('theme-colors').hidden = base !== 'y5';
+  Object.keys(COLOR_NAMES).forEach(function (id) {
+    var on = now === 'y5-' + id, b = makeEl('button', on ? 'on' : ''), dot = makeEl('i');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(on));
+    dot.style.background = PRESETS[id];
+    b.appendChild(dot);
+    b.appendChild(makeEl('span', '', COLOR_NAMES[id]));
+    b.addEventListener('click', function () { pickTheme('y5-' + id); });
+    $('theme-colors').appendChild(b);
+  });
+  $('theme-reset').hidden = !savedTheme();
+  clearTimeout(themeTimer);
+  themeTimer = setTimeout(closeThemes, 60000);
+}
+function closeThemes() { clearTimeout(themeTimer); $('theme-panel').hidden = true; }
+$('theme-btn').addEventListener('click', function () {
+  if (!$('theme-panel').hidden) { closeThemes(); return; }
+  $('theme-panel').hidden = false;
+  drawThemes();
+  if (!thumbs) {
+    fetch('themes/thumbs.json?v=1').then(function (r) { return r.json(); })
+      .then(function (t) { thumbs = t; if (!$('theme-panel').hidden) drawThemes(); }, function () {});
+  }
+});
+$('theme-close').addEventListener('click', closeThemes);
+$('theme-reset').addEventListener('click', function () { pickTheme(''); });
+document.addEventListener('pointerdown', function (e) {
+  if (!$('theme-panel').hidden && !e.target.closest('#theme-panel, #theme-btn')) closeThemes();
+});
 
 // 선과 모서리는 종례사항 칸을 그대로 따라갑니다.
 function frameLike(el) {
@@ -1496,6 +1566,14 @@ function fitStage() {
   var w = window.innerWidth || 1920, h = window.innerHeight || 1080;
   var s = Math.min(w / 1920, h / 1080);
   var st = $('stage').style;
+  if (preview) {   // 폰을 세워도 늘이지 않고 16:9 그대로 가운데
+    var x = (w - 1920 * s) / 2, y = (h - 1080 * s) / 2, bs = document.body.style;
+    st.width = '1920px'; st.height = '1080px';
+    st.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    bs.setProperty('--pv-x', x + 'px'); bs.setProperty('--pv-y', y + 'px');
+    bs.setProperty('--pv-w', 1920 * s + 'px'); bs.setProperty('--pv-h', 1080 * s + 'px');
+    return;
+  }
   st.width = (w / s) + 'px';
   st.height = (h / s) + 'px';
   st.transform = 'scale(' + s + ')';
@@ -1615,7 +1693,8 @@ function draw(raw) {
     }
     return;
   }
-  var want = THEME_ID.test(raw.theme) ? raw.theme : 'v5';
+  lastRaw = raw;
+  var want = wantTheme(raw);
   if (want !== theme) {
     // 디자인이 바뀌었으면 그림 파일을 먼저 받고 그립니다.
     var seq = ++themeSeq;
@@ -1625,6 +1704,7 @@ function draw(raw) {
         function () { if (seq !== themeSeq) return; ver = null; show(raw); });
     return;
   }
+  themeSeq++;   // 받던 다른 테마는 버림
   show(raw);
 }
 
@@ -1674,7 +1754,7 @@ function startBoard(n) {
   nums = [];
   stopPolling();
   load();
-  pollTimer = setInterval(load, 60000);
+  if (!preview) pollTimer = setInterval(load, 60000);
 }
 
 // ---------- 시작 ----------
@@ -1719,7 +1799,12 @@ clickable($('exam-panel'), function () { openSchedule(''); });
   });
 });
 Array.prototype.forEach.call(document.querySelectorAll('[data-ov]'), function (n) {
-  clickable(n, function () { openOverlay(n.getAttribute('data-ov')); });
+  clickable(n, function () {
+    var key = tapKey;
+    tapKey = '';
+    openOverlay(n.getAttribute('data-ov'));
+    if (key && curOv === 'closing') { ovSel = key; ovSig = ''; clearEl($('ov-body')); renderOverlay(); }
+  });
 });
 $('close-btn').addEventListener('click', closeOverlay);
 $('clean-btn').addEventListener('click', function () { openOverlay('clean'); });
@@ -1796,13 +1881,27 @@ useTheme($('themeRoot').getAttribute('data-theme'));
 buildClock();
 fitStage();
 tick();
-setInterval(tick, 200);
+setInterval(tick, preview ? 10000 : 200);
 
 var first = parseBanParam(new URLSearchParams(location.search).get('ban'));
 var saved = first ? 0 : savedBan();
 if (first) startBoard(first);
 else if (saved) { startBoard(saved); showBanChange(saved); }
 else showPick('');
+
+// 폰의 미리보기: 교사 화면에서 이 페이지로 바로 옴. [닫기] · 뒤로 버튼으로 돌아감
+if (preview && window.top === window) {
+  $('pv-bar').hidden = false;
+  $('pv-wide').hidden = !(document.fullscreenEnabled && screen.orientation && screen.orientation.lock);
+  $('pv-close').addEventListener('click', function () {
+    if (history.length > 1) history.back(); else location.href = '../../eum/index.html' + (isDemo ? '?demo' : '');
+  });
+  $('pv-wide').addEventListener('click', function () {
+    document.documentElement.requestFullscreen()
+      .then(function () { return screen.orientation.lock('landscape'); })
+      .catch(function () { setState('폰을 가로로 눕혀 주세요.'); });
+  });
+}
 
 // 수능 시험장 모드: 새 주소로 넘어가지 않고 칠판 위에 덮어 띄웁니다(전체 화면이 풀리지 않게).
 var examFrame = null;

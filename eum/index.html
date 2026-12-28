@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f1e9dc">
   <title>이음</title>
@@ -16,21 +16,23 @@
   <meta name="apple-mobile-web-app-title" content="이음">
   <link rel="stylesheet" href="../fonts/fonts.css?v=5">
   <link rel="stylesheet" href="css/eum.css?v=4">
-  <link rel="stylesheet" href="css/board-admin.css?v=6">
+  <link rel="stylesheet" href="css/board-admin.css?v=9">
   <link rel="stylesheet" href="css/schedule.css?v=2">
   <link rel="stylesheet" href="css/signup.css?v=2">
-  <link rel="stylesheet" href="css/todo.css?v=2">
-  <link rel="stylesheet" href="css/sheet.css?v=3">
-  <link rel="stylesheet" href="css/app.css?v=8">
+  <link rel="stylesheet" href="css/todo.css?v=5">
+  <link rel="stylesheet" href="css/sheet.css?v=6">
+  <link rel="stylesheet" href="css/app.css?v=12">
   <link rel="stylesheet" href="css/login.css?v=2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-t">
   <div id="demo-banner" class="demo-banner hidden"></div>
   <header class="topbar">
-    <span class="brand" id="brand-home" role="link" tabindex="0" title="처음 화면으로"><img class="logo" src="icons/teacher-192.png" alt="" width="26" height="26">이음</span>
-    <span class="sub">학년부 교사용</span>
-    <button type="button" id="btn-top-logout" class="link out hidden" data-logout>로그아웃</button>
+    <span class="brand out-only"><img class="logo" src="icons/teacher-192.png" alt="" width="26" height="26">이음</span>
+    <span class="sub out-only">학년부 교사용</span>
+    <button type="button" id="top-back" class="hidden" data-page="more" aria-label="더보기로 돌아가기">‹</button>
+    <h1 id="top-title" class="in-only"></h1>
+    <span id="top-who" class="in-only"></span>
   </header>
   <main class="wrap">
     <p id="loading" class="muted center">불러오는 중…</p>
@@ -80,70 +82,74 @@
     </section>
 
     <div id="view-main" class="hidden">
-      <nav class="side-nav" id="tabs" aria-label="화면 고르기">
-        <button type="button" data-page="home">처음 화면</button><button type="button" data-page="board">전자칠판 공지</button><button type="button" data-page="events">일정</button><button type="button" data-page="admission">입시 안내</button><button type="button" data-page="signup">신청 · 제출</button><button type="button" data-page="settings">설정</button>
+      <nav class="tabbar" id="tabs" aria-label="화면 고르기">
+        <button type="button" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3 1.8"/></svg><span>오늘</span></button>
+        <button type="button" data-page="events"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8.5 3v4.5M15.5 3v4.5"/></svg><span>일정</span></button>
+        <button type="button" data-page="class"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="11" r="3"/><path d="M3.5 20c.6-3.4 2.9-5 6-5s5.4 1.6 6 5M15.5 5a2.8 2.8 0 0 1 .6 5.4M17.5 14c2 .8 3.2 2.6 3.5 5"/></svg><span>담임</span><i class="hm-dot hidden" data-dot="class" aria-label="학생 가입 신청"></i></button>
+        <button type="button" data-page="admission"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.8v4.7c3 2.7 8 2.7 11 0v-4.7"/></svg><span>진학</span></button>
+        <button type="button" data-page="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="2.6"/></svg><span>더보기</span><i class="hm-dot hidden" data-dot="settings" aria-label="교사 승인 대기"></i></button>
       </nav>
-      <div id="nav-head" class="nav-back hidden"><button type="button" class="back-pill" data-page="home">‹ 처음 화면</button><h1 id="nav-title"></h1></div>
-      <section class="card" data-page="home" id="todo-card" aria-labelledby="todo-title">
-        <div class="who-line"><h1 id="me-name"></h1><span id="me-role"></span></div>
-        <div class="card-head">
-          <h2 id="todo-title">오늘의 할 일 <em id="todo-count" class="pill hidden"></em></h2>
-          <button type="button" id="todo-pop">작은 창으로 열기</button>
-        </div>
-        <form id="todo-form" class="todo-form" novalidate>
-          <input type="text" id="todo-input" maxlength="100" autocomplete="off" enterkeyhint="done" aria-label="새 할 일" placeholder="할 일을 쓰고 Enter">
-          <button type="submit" class="primary">추가</button>
-        </form>
-        <ul id="todo-list" class="todo-list"></ul>
-        <p id="todo-empty" class="muted small"></p>
-        <div id="todo-undo" class="todo-undo hidden"><span id="todo-undo-text"></span><button type="button" id="todo-undo-btn">되돌리기</button></div>
-      </section>
-      <nav class="home-menu" data-page="home" aria-label="메뉴">
-        <button type="button" class="hm-card" data-page="board"><i class="hm-ic" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="10" y="18" width="80" height="52" rx="7" fill="#fbf7f0" stroke="#3a2f25" stroke-width="5" stroke-linejoin="round"/><path d="M24 36h34M24 52h48M36 70l-8 16M64 70l8 16" fill="none" stroke="#3a2f25" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="hm-tx"><b>전자칠판 공지</b><span>공지 · 종례 · 청소 · 영상 · 칠판</span></span><span class="hm-go" aria-hidden="true">›</span></button>
-        <button type="button" class="hm-card" data-page="events"><i class="hm-ic" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="14" y="20" width="72" height="66" rx="8" fill="#fbf7f0" stroke="#3a2f25" stroke-width="5" stroke-linejoin="round"/><path d="M14 40h72M32 12v16M68 12v16M28 56h12M28 70h12" fill="none" stroke="#3a2f25" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="52" y="52" width="20" height="18" rx="4" fill="#3a2f25"/></svg></i><span class="hm-tx"><b>일정</b><span>달력 · 넣기 · 여러 개 붙여넣기</span></span><span class="hm-go" aria-hidden="true">›</span></button>
-        <button type="button" class="hm-card" data-page="admission"><i class="hm-ic" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M8 40L50 20l42 20-42 20z" fill="#fbf7f0" stroke="#3a2f25" stroke-width="5" stroke-linejoin="round"/><path d="M26 51v22c12 11 36 11 48 0V51" fill="#fbf7f0" stroke="#3a2f25" stroke-width="5" stroke-linejoin="round"/><path d="M86 44v26" fill="none" stroke="#3a2f25" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="hm-tx"><b>입시 안내</b><span>설명회 · 자료 · 수능 일정</span></span><span class="hm-go" aria-hidden="true">›</span></button>
-        <button type="button" class="hm-card" data-page="signup"><i class="hm-ic" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="20" y="18" width="60" height="70" rx="7" fill="#fbf7f0" stroke="#3a2f25" stroke-width="5" stroke-linejoin="round"/><rect x="34" y="10" width="32" height="15" rx="5" fill="#3a2f25"/><path d="M34 52l9 9 19-19M34 75h32" fill="none" stroke="#3a2f25" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="hm-tx"><b>신청 · 제출</b><span>앱 신청 · 구글 설문지</span></span><span class="hm-go" aria-hidden="true">›</span></button>
-        <button type="button" class="hm-card" data-page="settings"><i class="hm-ic" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M18 28h64M18 50h64M18 72h64" fill="none" stroke="#3a2f25" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="28" r="10" fill="#fbf7f0" stroke="#3a2f25" stroke-width="5" stroke-linejoin="round"/><circle cx="66" cy="50" r="10" fill="#fbf7f0" stroke="#3a2f25" stroke-width="5" stroke-linejoin="round"/><circle cx="46" cy="72" r="10" fill="#fbf7f0" stroke="#3a2f25" stroke-width="5" stroke-linejoin="round"/></svg></i><span class="hm-tx"><b>설정</b><span id="hm-settings-sub">내 계정</span></span><i class="hm-dot hidden" id="hm-pending" aria-label="승인 대기"></i><span class="hm-go" aria-hidden="true">›</span></button>
-      </nav>
-      <section class="card hidden" data-page="board" id="board-card">
-        <h2>전자칠판 공지</h2>
-        <div class="seg seg6" id="bd-seg">
+      <div data-page="home" id="home-page">
+        <section class="card">
+          <h2>오늘 일정</h2>
+          <ul id="today-events" class="rows"></ul>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>할 일</h2><span class="muted small">체크하면 사라져요</span><button type="button" id="todo-pop">작은 창으로 열기</button></div>
+          <div id="todo-home"></div>
+        </section>
+        <section class="card">
+          <h2>이번 주</h2>
+          <ul id="week-events" class="rows"></ul>
+        </section>
+      </div>
+      <div class="hidden" data-page="class" id="class-card">
+        <div class="chips" id="cls-seg">
           <button type="button" data-sub="closing">종례</button>
           <button type="button" data-sub="notice">공지</button>
-          <button type="button" data-sub="jinhak">진학</button>
           <button type="button" data-sub="clean">청소</button>
           <button type="button" data-sub="video">영상</button>
-          <button type="button" data-sub="design">칠판</button>
+          <button type="button" data-sub="roster" id="seg-roster">학생</button>
         </div>
 
         <div data-panel="notice">
+          <section class="card hidden" id="nf-card">
+            <h2 id="nf-head">새 종례</h2>
+            <form id="nf-form" novalidate>
+              <label class="field"><span>제목</span><input type="text" id="nf-line" maxlength="100" autocomplete="off" enterkeyhint="next" placeholder="칠판에 크게 보이는 한 줄"></label>
+              <label class="field"><span>세부 내용 (안 써도 됩니다)</span><textarea id="nf-detail" rows="4" maxlength="490" placeholder="칠판에서 제목을 누르면 보이는 글"></textarea></label>
+              <div class="field"><span class="nf-lb" id="nf-days-lb">보이는 기간</span><button type="button" id="nf-days" aria-haspopup="dialog" aria-labelledby="nf-days-lb nf-days-tx"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8.5 3v4.5M15.5 3v4.5"/></svg><b id="nf-days-tx"></b><span id="nf-days-n"></span></button></div>
+              <div class="field"><span class="nf-lb">대상</span><div class="chip-row" id="nf-to" role="group" aria-label="대상"></div></div>
+              <details class="fold" id="nf-more"><summary>사진</summary>
+                <div class="field nt-photo" id="nf-photo"></div>
+              </details>
+              <div class="nf-btns"><button type="button" id="nf-cancel" class="hidden">취소</button><button type="submit" class="primary" id="nf-save">올리기</button></div>
+              <p class="muted small">학생 이름, 성적, 연락처는 적지 않습니다.</p>
+            </form>
+          </section>
+          <section class="card">
+            <div class="card-head"><h2 id="nl-head">올린 종례</h2><button type="button" class="link" id="nt-preview">칠판 미리보기</button></div>
+            <ul id="nl-list" class="rows"></ul>
+            <button type="button" id="nl-past-btn" class="todo-fold hidden" aria-expanded="false"></button>
+            <ul id="nl-past" class="rows hidden"></ul>
+          </section>
+          <details class="card fold" id="nt-table"><summary><h2>표로 한꺼번에 넣기</h2></summary>
           <div class="sh-bar">
             <select id="nt-ban" aria-label="대상"></select>
-            <input type="date" id="nt-day" aria-label="쓰는 날짜">
+            <input type="date" id="nt-day" aria-label="시작하는 날">
             <button type="button" id="nt-copy">지난 것 복사</button>
             <button type="button" class="link" id="nt-reload">새로고침</button>
-            <button type="button" id="nt-preview">칠판 미리보기</button>
             <button type="button" class="primary sh-save" id="nt-save" disabled>저장</button>
           </div>
           <p class="muted small hidden" id="nt-readonly">읽기만 할 수 있습니다.</p>
+          <p class="muted small hidden" id="nt-others">다른 선생님이 올린 것은 보기만 됩니다.</p>
           <div id="nt-sheet"></div>
           <p class="muted small sh-keys">Enter 다음 줄 · Tab 옆 칸 · 엑셀에서 여러 줄 Ctrl+V · 사진은 줄을 고르고 Ctrl+V 또는 끌어다 놓기</p>
           <p class="muted small sh-warn">학생 이름, 성적, 연락처는 적지 않습니다. 이름 · 얼굴 · 성적이 보이는 사진은 올리지 마세요(주소를 아는 사람은 볼 수 있어요). <span id="nt-keep-hint"></span></p>
+          </details>
         </div>
 
-        <div data-panel="jinhak" class="hidden">
-          <div class="sh-bar">
-            <button type="button" class="link grow" id="jh-reload">새로고침</button>
-            <button type="button" id="jh-preview">칠판 미리보기</button>
-            <button type="button" class="primary sh-save" id="jh-save" disabled>저장</button>
-          </div>
-          <p class="muted small hidden" id="jh-readonly">보기만 됩니다. 올리기 · 고치기는 진학 담당 · 부장 선생님만 할 수 있어요.</p>
-          <div id="jh-sheet" class="sheet-jinhak"></div>
-          <p class="muted small sh-keys">Enter 다음 줄 · Tab 옆 칸 · 엑셀에서 여러 줄 Ctrl+V · 사진은 줄을 고르고 Ctrl+V 또는 끌어다 놓기</p>
-          <p class="muted small sh-warn">모든 반 칠판과 학생 화면에 보입니다. 하루짜리는 '마감·끝'에만 적어도 됩니다. 마감이 지나면 칠판에서 빠집니다. 학생 이름, 성적, 연락처는 적지 않습니다.</p>
-        </div>
-
-        <div data-panel="clean" class="hidden">
+        <div data-panel="clean" class="card hidden">
           <div class="sh-bar">
             <select id="cl-ban" aria-label="반"></select>
             <button type="button" class="link grow" id="cl-reload">새로고침</button>
@@ -156,7 +162,7 @@
           <p class="muted small sh-warn">칠판은 누구나 볼 수 있으니 이름 대신 번호를 적어 주세요. 바꿀 때까지 그대로 남습니다.</p>
         </div>
 
-        <div data-panel="video" class="hidden">
+        <div data-panel="video" class="card hidden">
           <p class="muted small readonly hidden">읽기만 할 수 있습니다.</p>
           <form id="vd-form" novalidate>
             <label class="field"><span>유튜브 링크</span><input type="text" id="vd-url" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="500" placeholder="링크를 붙여 넣으세요"></label>
@@ -174,55 +180,46 @@
           </div>
         </div>
 
-        <div data-panel="design" class="hidden">
-          <h3>칠판 디자인</h3>
-          <p class="muted small" id="grade-now"></p>
-          <div id="theme-form" class="hidden">
-            <label class="field"><span>대상</span><select id="theme-ban"></select></label>
-            <p class="muted small" id="theme-hint"></p>
-            <div id="theme-grid" class="theme-grid"></div>
-            <div id="theme-colors" class="theme-colors hidden"></div>
+        <div data-panel="roster" class="card hidden">
+          <div class="card-head"><h3>학생 명단 <span id="roster-count" class="pill"></span></h3>
+            <label class="ban-pick"><span class="sr">반</span><select id="ro-ban"></select></label></div>
+          <div class="wait-none small"><span class="muted" id="wait-none">가입 신청 없음</span><button type="button" class="link" id="wait-reload">새로고침</button></div>
+          <div class="wait-box hidden" id="wait-box">
+            <div class="card-head"><b>가입 신청 <span id="wait-count" class="pill"></span></b><button type="button" class="primary" id="wait-all">모두 승인</button></div>
+            <ul id="wait-list" class="list"></ul>
           </div>
-          <p class="muted small hidden" id="theme-readonly">담임은 자기 반, 부장은 모든 반의 디자인을 바꿀 수 있습니다.</p>
-
-          <div class="block hidden" id="tt-box">
-            <h3>개인 시간표 엑셀로 넣기</h3>
-            <p class="small" id="tt-now" role="status"></p>
-            <p class="muted small">학교 시간표 엑셀을 그대로 올립니다. <b>교시</b> 칸 바로 위의 학번(예: 30815는 8반 15번)으로 학생을 찾습니다. 여러 학생 표가 한 파일에 있어도 됩니다. 올린 반만 새 파일로 바뀝니다.</p>
-            <div class="two">
-              <label class="field"><span>반</span><select id="tt-ban"></select></label>
-              <label class="field"><span>양식의 끝 번호</span><input type="number" id="tt-count" inputmode="numeric" min="1" max="60" value="30"></label>
+          <p class="muted small">학생 주소: <a id="ro-link" href="s/">학생 화면 열기</a></p>
+          <details class="paste"><summary><b>명단 넣기</b></summary>
+            <label class="field"><span>한 줄에 '학번 이름' (예: 10101 홍길동)</span><textarea id="ro-text" rows="6"></textarea></label>
+            <button type="button" class="wide" id="ro-preview">미리 보기</button>
+            <div id="ro-pre" class="hidden">
+              <p id="ro-sum" class="small"></p>
+              <ul id="ro-rows" class="pre-list"></ul>
+              <button type="button" class="primary wide" id="ro-save">저장</button>
             </div>
-            <button type="button" class="wide" id="tt-template">학교 파일이 없으면: 빈 양식 받기</button>
-            <div id="tt-link"></div>
-            <label class="field" style="margin-top:12px"><span>표 아래 안내 글 (비우면 파일에 있는 글을 씁니다)</span><textarea id="tt-note" rows="3" maxlength="300" placeholder="예: 9.28.까지 파란색 부분도 수업"></textarea></label>
-            <input type="file" id="tt-file" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-            <button type="button" class="primary wide" id="tt-upload">엑셀 올리기</button>
-            <p class="muted small">칠판 링크를 아는 사람은 번호와 시간표(교사 이름 · 교실)를 볼 수 있습니다. 학생 이름은 읽거나 저장하지 않습니다.</p>
-            <p class="small" id="tt-summary" role="status"></p>
-            <div id="tt-pick"></div>
-            <button type="button" class="wide hidden" id="tt-check">확인</button>
-            <div id="tt-result"></div>
-            <button type="button" class="primary wide hidden" id="tt-save"></button>
-          </div>
-
-          <div class="block">
-            <h3>교실별 전자칠판 링크</h3>
-            <ul id="link-list" class="list"></ul>
-          </div>
+          </details>
+          <ul id="roster-list" class="list"></ul>
         </div>
-      </section>
-      <section class="card hidden" data-page="events" id="event-card">
-        <div class="card-head"><h2>일정</h2><button type="button" class="link" id="ev-reload">새로고침</button></div>
-        <div class="seg hidden" id="ev-seg">
-          <button type="button" data-sub="cal">달력</button>
-          <button type="button" data-sub="one">표 입력</button>
+      </div>
+      <div class="hidden" data-page="events" id="events-page">
+        <section class="card" id="cal-card"><div id="ev-cal"></div></section>
+        <section class="card" id="day-card">
+          <h2 id="day-title"></h2>
+          <ul id="day-events" class="rows"></ul>
+          <ul id="day-todos" class="todo-list"></ul>
+        </section>
+        <details class="card fold" id="todo-all"><summary><h2 id="todo-title">할 일 모두 <em id="todo-count" class="pill hidden"></em></h2></summary>
+          <div id="todo-body"></div>
+        </details>
+        <details class="card fold hidden" id="event-card"><summary><h2>학교 일정 여러 개 넣기</h2></summary>
+        <div class="seg two-seg" id="ev-seg">
           <button type="button" data-sub="bulk">글로 붙여넣기</button>
+          <button type="button" data-sub="one">표 입력</button>
         </div>
-        <div data-panel="cal"><div id="ev-cal"></div></div>
         <div data-panel="one" class="hidden">
           <div class="sh-bar">
             <span class="grow muted small">앞으로의 일정 · 빈 줄에 이어 쓰세요</span>
+            <button type="button" class="link" id="ev-reload">새로고침</button>
             <button type="button" class="primary sh-save" id="ev-save" disabled>저장</button>
           </div>
           <div id="ev-sheet"></div>
@@ -244,9 +241,19 @@
           <div id="bk-list"></div>
           <button type="button" class="primary wide hidden" id="bk-save"></button>
         </div>
-      </section>
+        </details>
+      </div>
+      <div class="fab-box hidden" data-page="events"><button type="button" class="primary" id="add-open">+ 추가</button></div>
+      <div class="hidden" data-page="more">
+        <section class="card more-list">
+          <button type="button" data-page="signup"><b>신청 · 제출</b><span aria-hidden="true">›</span></button>
+          <button type="button" data-page="settings"><b>설정</b><i class="hm-dot hidden" data-dot="settings" aria-label="교사 승인 대기"></i><span aria-hidden="true">›</span></button>
+          <div class="more-row"><b>전자칠판</b><select id="bl-ban" aria-label="반"></select><button type="button" id="bl-preview">미리보기</button></div>
+          <button type="button" data-logout><b>로그아웃</b></button>
+        </section>
+      </div>
       <section class="card hidden" data-page="admission" id="adm-card">
-        <div class="card-head"><h2>입시 안내</h2><button type="button" class="link" id="adm-reload">새로고침</button></div>
+        <div class="card-head"><h2>진학</h2><button type="button" class="link" id="adm-reload">새로고침</button></div>
         <p class="muted small hidden" id="adm-readonly">보기만 됩니다. 올리기 · 고치기는 진학 담당 · 부장 선생님만 할 수 있어요.</p>
         <div class="seg hidden" id="adm-seg">
           <button type="button" data-sub="list">목록</button>
@@ -258,11 +265,12 @@
           <div class="sh-bar">
             <button type="button" class="hidden" id="adm-defaults">2028 대입 기본 일정 넣기</button>
             <span class="grow"></span>
+            <button type="button" id="adm-preview">미리보기</button>
             <button type="button" class="primary sh-save" id="adm-save" disabled>저장</button>
           </div>
           <div id="adm-sheet"></div>
           <p class="muted small sh-keys">Enter 다음 줄 · Tab 옆 칸 · 엑셀에서 여러 줄 Ctrl+V · 사진은 줄을 고르고 Ctrl+V 또는 끌어다 놓기</p>
-          <p class="muted small sh-warn">모든 학생에게 보입니다. 학생 이름, 성적, 연락처는 적지 않고, 이름 · 얼굴 · 성적이 보이는 사진은 올리지 마세요(주소를 아는 사람은 볼 수 있어요). 사진은 끝난 뒤 1주일이 지나면 지워집니다(사진마다 늘릴 수 있음). 날짜가 없는 안내의 사진은 그대로 남아요.</p>
+          <p class="muted small sh-warn">모든 학생에게 보이고, 날짜를 적은 안내는 끝날 때까지 모든 반 칠판에도 나옵니다. 하루짜리는 '마감·끝'에만 적어도 됩니다. 학생 이름, 성적, 연락처는 적지 않고, 이름 · 얼굴 · 성적이 보이는 사진은 올리지 마세요(주소를 아는 사람은 볼 수 있어요). 사진은 끝난 뒤 1주일이 지나면 지워집니다(사진마다 늘릴 수 있음). 날짜가 없는 안내의 사진은 그대로 남아요.</p>
         </div>
         <div data-panel="xlsx" class="hidden">
           <h3>수능 일정 엑셀로 넣기</h3>
@@ -336,8 +344,8 @@
       </section>
       <section class="card hidden" data-page="settings">
         <h2>내 계정</h2>
-        <div class="row"><button type="button" id="btn-pw">암호 바꾸기</button><button type="button" data-logout>로그아웃</button></div>
-        <p class="muted small">계정을 수학 한 걸음 교무실과 같이 써요. 여기서 로그아웃하거나 암호를 바꾸면 교무실에도 적용돼요.</p>
+        <div class="row"><button type="button" id="btn-pw">암호 바꾸기</button></div>
+        <p class="muted small">계정을 수학 한 걸음 교무실과 같이 써요. 로그아웃하거나 암호를 바꾸면 교무실에도 적용돼요.</p>
       </section>
       <div class="hidden" data-page="settings">
       <section class="card hidden" id="school-card">
@@ -347,27 +355,6 @@
           <label class="mini"><span>반 수</span><select id="cls-sel"></select></label>
         </div>
         <p class="muted small hidden" id="cls-note">반 수는 관리자만 바꿀 수 있어요.</p>
-      </section>
-      <div class="seg hidden" id="set-seg"><button type="button" data-set="roster" class="on">학생 명단</button><button type="button" data-set="staff">교사</button></div>
-      <section class="card hidden" id="roster-card">
-        <div class="card-head"><h2>학생 명단 <span id="roster-count" class="pill"></span></h2>
-          <label class="ban-pick"><span class="sr">반</span><select id="ro-ban"></select></label></div>
-        <div class="wait-none small"><span class="muted" id="wait-none">가입 신청 없음</span><button type="button" class="link" id="wait-reload">새로고침</button></div>
-        <div class="wait-box hidden" id="wait-box">
-          <div class="card-head"><b>가입 신청 <span id="wait-count" class="pill"></span></b><button type="button" class="primary" id="wait-all">모두 승인</button></div>
-          <ul id="wait-list" class="list"></ul>
-        </div>
-        <p class="muted small">학생 주소: <a id="ro-link" href="s/">학생 화면 열기</a></p>
-        <details class="paste"><summary><b>명단 넣기</b></summary>
-          <label class="field"><span>한 줄에 '학번 이름' (예: 10101 홍길동)</span><textarea id="ro-text" rows="6"></textarea></label>
-          <button type="button" class="wide" id="ro-preview">미리 보기</button>
-          <div id="ro-pre" class="hidden">
-            <p id="ro-sum" class="small"></p>
-            <ul id="ro-rows" class="pre-list"></ul>
-            <button type="button" class="primary wide" id="ro-save">저장</button>
-          </div>
-        </details>
-        <ul id="roster-list" class="list"></ul>
       </section>
       <div id="head-area" class="hidden">
         <section class="card">
@@ -379,10 +366,65 @@
           <ul id="staff-list" class="list"></ul>
         </section>
       </div>
+      <section class="card hidden" id="tt-box">
+        <details><summary><h2>개인 시간표 엑셀</h2></summary>
+          <p class="small" id="tt-now" role="status"></p>
+          <p class="muted small">학교 시간표 엑셀을 그대로 올립니다. <b>교시</b> 칸 바로 위의 학번(예: 30815는 8반 15번)으로 학생을 찾습니다. 여러 학생 표가 한 파일에 있어도 됩니다. 올린 반만 새 파일로 바뀝니다.</p>
+          <div class="two">
+            <label class="field"><span>반</span><select id="tt-ban"></select></label>
+            <label class="field"><span>양식의 끝 번호</span><input type="number" id="tt-count" inputmode="numeric" min="1" max="60" value="30"></label>
+          </div>
+          <button type="button" class="wide" id="tt-template">학교 파일이 없으면: 빈 양식 받기</button>
+          <div id="tt-link"></div>
+          <label class="field" style="margin-top:12px"><span>표 아래 안내 글 (비우면 파일에 있는 글을 씁니다)</span><textarea id="tt-note" rows="3" maxlength="300" placeholder="예: 9.28.까지 파란색 부분도 수업"></textarea></label>
+          <input type="file" id="tt-file" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          <button type="button" class="primary wide" id="tt-upload">엑셀 올리기</button>
+          <p class="muted small">칠판 링크를 아는 사람은 번호와 시간표(교사 이름 · 교실)를 볼 수 있습니다. 학생 이름은 읽거나 저장하지 않습니다.</p>
+          <p class="small" id="tt-summary" role="status"></p>
+          <div id="tt-pick"></div>
+          <button type="button" class="wide hidden" id="tt-check">확인</button>
+          <div id="tt-result"></div>
+          <button type="button" class="primary wide hidden" id="tt-save"></button>
+        </details>
+      </section>
+      <section class="card" id="link-card">
+        <h2>전자칠판 주소</h2>
+        <div class="link-actions"><select id="ln-ban" aria-label="반"></select><a class="abtn" id="ln-open" target="_blank" rel="noopener">열기</a><button type="button" id="ln-copy">복사</button></div>
+        <p class="muted small hidden" id="ln-url"></p>
+        <p class="muted small">교실 컴퓨터에서 여는 주소입니다. 테마는 칠판 오른쪽 위 '테마'에서 바꿉니다.</p>
+      </section>
       </div>
     </div>
   </main>
 
+  <dialog id="dlg-add" aria-label="추가">
+    <div class="card-head"><h2 id="add-title" tabindex="-1" autofocus>추가</h2><button type="button" class="link" id="add-close">닫기</button></div>
+    <div class="seg two-seg" id="add-seg"><button type="button" data-add="todo">할 일</button><button type="button" data-add="event">학교 일정</button></div>
+    <div id="todo-form-box"></div>
+    <form id="ev-form" class="todo-form hidden" novalidate>
+      <input type="text" id="ef-text" maxlength="100" autocomplete="off" aria-label="일정 내용" placeholder="일정">
+      <div class="two">
+        <label class="mini"><span>날짜</span><input type="date" id="ef-date"></label>
+        <label class="mini"><span>끝나는 날 (선택)</span><input type="date" id="ef-end"></label>
+        <label class="mini"><span>대상</span><select id="ef-ban"></select></label>
+        <label class="mini"><span>분류</span><select id="ef-cat"><option value="">분류 없음</option><option>학사</option><option>시험</option><option>행사</option><option>기타</option></select></label>
+      </div>
+      <button type="submit" class="primary" id="ef-save">올리기</button>
+      <button type="button" class="link" id="ef-many">여러 개 한꺼번에 넣기</button>
+    </form>
+  </dialog>
+  <dialog id="dlg-days" aria-labelledby="dp-title">
+    <form id="dp-form" novalidate>
+      <h2 id="dp-title" tabindex="-1" autofocus>보이는 기간</h2>
+      <div class="dp-in">
+        <label class="mini"><span>시작하는 날</span><input type="text" id="dp-from" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="예: 1.4"></label><i aria-hidden="true">~</i>
+        <label class="mini"><span>끝나는 날</span><input type="text" id="dp-to" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="예: 1.8"></label>
+      </div>
+      <p id="dp-say" role="status"></p>
+      <div id="dp-cal"></div>
+      <div class="row"><button type="button" id="dp-cancel">취소</button><button type="submit" class="primary">확인</button></div>
+    </form>
+  </dialog>
   <dialog id="dlg-pw">
     <form id="form-pw" method="dialog">
       <h2 id="pw-title"></h2>
@@ -395,6 +437,6 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=19"></script>
+  <script type="module" src="js/eum.js?v=23"></script>
 </body>
 </html>

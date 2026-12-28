@@ -1,9 +1,10 @@
-// 이음 교사 화면 '일정' · '입시 안내'. 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(082)에서 다시 합니다.
-import { api, classCount, noticeImage } from './api.js?v=13';
-import { createSheet, watchSheet } from './sheet.js?v=5';
+// 이음 교사 화면 '일정' · '진학'(입시 안내). 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(082)에서 다시 합니다.
+import { api, classCount, noticeImage } from './api.js?v=14';
+import { createSheet, watchSheet } from './sheet.js?v=6';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=4';
-import { drawCalendar, parseEventLines, parseAdmissionRows, sortAdmissions, admissionHtml, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, dayCount } from './schedule.js?v=3';
+import { todosIn, todoRow, setTodoDay } from './todo.js?v=9';
+import { parseEventLines, parseAdmissionRows, sortAdmissions, admissionHtml, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, dayCount } from './schedule.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 let me = null, toast = () => {};
@@ -25,7 +26,7 @@ export function initSchedule(staff, showToast) {
   me = staff; toast = showToast; gen++;
   const bans = isHead() ? Array.from({ length: classCount + 1 }, (_, i) => i) : canAddEvent() ? [me.ban] : [];
   evBans = bans;
-  for (const id of ['bk-ban']) {
+  for (const id of ['bk-ban', 'ef-ban']) {
     const sel = $(id), prev = sel.value;
     sel.innerHTML = bans.map((b) => `<option value="${b}">${b ? b + '반' : '전체'}</option>`).join('');
     if (bans.map(String).includes(prev)) sel.value = prev;
@@ -38,9 +39,10 @@ export function initSchedule(staff, showToast) {
   $('ax-year').innerHTML = [year, year + 1].map((y) => `<option value="${y}">${y}년 3월 ~ ${y + 1}년 2월</option>`).join('');
   if (prev) $('bk-year').value = prev;
   if (prevX) $('ax-year').value = prevX;
-  $('ev-seg').classList.toggle('hidden', !bans.length);
+  $('event-card').classList.toggle('hidden', !bans.length);   // 학교 일정을 넣을 수 있는 교사만
+  $('add-seg').classList.toggle('hidden', !bans.length);
   $('adm-sites').innerHTML = SITES;
-  if (changed) { evTab('cal'); admTab('list'); }
+  if (changed) { evTab('bulk'); admTab('list'); }
   api.expireImages().catch(() => {}).then(() => { loadAdmissions().catch(fail); });   // 기간 지난 사진 정리
   loadEvents().catch(fail);
 }
@@ -48,31 +50,82 @@ export function clearSchedule() {
   gen++; me = null;
   ev = { month: '', day: '', events: [], today: '' };
   adm = [];
-  for (const id of ['ev-cal', 'adm-list', 'bk-ban']) $(id).innerHTML = '';
-  evSheet.clear(); admSheet.clear(); pinned = '';
+  for (const id of ['ev-cal', 'adm-list', 'bk-ban', 'ef-ban', 'today-events', 'week-events', 'day-events', 'day-todos']) $(id).innerHTML = '';
+  $('day-title').textContent = '';
+  $('dlg-add').close(); efEdit = null;
+  evSheet.clear(); admSheet.clear();
   clearBulk(); $('bk-text').value = ''; $('bk-cat').value = '';
   clearXlsx();
 }
 
-// ── 일정 달력 ──
+// ── 오늘 탭의 학교 일정 · 일정 탭의 달력과 그날 내용 ──
+// ev.day 가 '' 이면 아래 칸에 그 달 전체
 let ev = { month: '', day: '', events: [], today: '' };
-const rowActions = (x) => (x.canEdit ? `<details><summary></summary><div class="row">
-  <button type="button" data-ev="edit">고치기</button><button type="button" class="danger" data-ev="del">삭제</button></div></details>` : '');
-const drawEvents = () => drawCalendar($('ev-cal'), ev, rowActions);
+const dot = (d) => `${+d.slice(5, 7)}.${+d.slice(8)}`;
+const longDay = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${weekday(d)})`;
+const moveDays = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
+function dday(x) {
+  const n = dayCount(ev.today, x.date);
+  return x.end < ev.today ? '<b class="dd">지남</b>' : n <= 0 ? '<b class="dd hot">오늘</b>' : `<b class="dd${n === 1 ? ' hot' : ''}">D-${n}</b>`;
+}
+function eventLi(x, acts) {
+  const when = x.end > x.date ? `${dot(x.date)} ~ ${dot(x.end)}` : `${dot(x.date)} (${weekday(x.date)})`;
+  const sub = [when, x.ban ? x.ban + '반' : acts ? '학교 일정' : '', x.category].filter(Boolean).join(' · ');
+  return `<li data-id="${esc(x.id)}"><div class="rw"><div><b>${esc(x.text)}</b><span>${esc(sub)}</span></div>${dday(x)}</div>${acts && x.canEdit
+    ? '<div class="row-acts"><button type="button" data-ev="edit">고치기</button><button type="button" data-ev="del">지우기</button></div>' : ''}</li>`;
+}
+// 공통 + 우리 반. 반이 없는 부장 · 관리자는 모두
+const forMe = (x) => x.ban === 0 || x.ban === me.ban || (isHead() && !me.ban);
+function drawToday() {
+  const t = ev.today, week = moveDays(t, 7), mine = ev.events.filter(forMe);
+  const list = (items, none) => items.map((x) => eventLi(x)).join('') || `<li class="muted small">${none}</li>`;
+  $('today-events').innerHTML = list(mine.filter((x) => x.date <= t && t <= x.end), '오늘 학교 일정이 없습니다');
+  $('week-events').innerHTML = list(mine.filter((x) => t < x.date && x.date <= week), '7일 안에 학교 일정이 없습니다');
+}
+function drawEvents() {
+  if (!me || !ev.month) return;
+  const [y, m] = ev.month.split('-').map(Number), pad = (n) => String(n).padStart(2, '0');
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const from = `${ev.month}-01`, to = `${ev.month}-${pad(last)}`, dues = new Set(todosIn(from, to).map((x) => x.due));
+  let cells = [...'일월화수목금토'].map((w, i) => `<span${i ? '' : ' class="sun"'}>${w}</span>`).join('') + '<span></span>'.repeat(first);
+  for (let n = 1; n <= last; n++) {
+    const d = `${ev.month}-${pad(n)}`, some = dues.has(d) || ev.events.some((x) => x.date <= d && d <= x.end);
+    const cls = [(first + n - 1) % 7 === 0 ? 'sun' : '', d === ev.today ? 'today' : '', d === ev.day ? 'on' : ''].filter(Boolean).join(' ');
+    cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${m}월 ${n}일${some ? ', 일정 있음' : ''}" aria-pressed="${d === ev.day}">${n}<i>${some ? '<em></em>' : ''}</i></button>`;
+  }
+  $('ev-cal').innerHTML = `<div class="cal-top"><h2>${y}년 ${m}월</h2><span><button type="button" data-move="-1">‹ 이전</button><button type="button" data-move="1">다음 ›</button></span></div><div class="cal-grid">${cells}</div>`;
+  const a = ev.day || from, b = ev.day || to;
+  const shown = ev.events.filter((x) => x.date <= b && x.end >= a), jobs = todosIn(a, b);
+  $('day-title').textContent = ev.day ? longDay(ev.day) : `${m}월 전체`;
+  $('day-events').innerHTML = shown.map((x) => eventLi(x, true)).join('') || (jobs.length ? '' : '<li class="muted small">일정이 없습니다</li>');
+  $('day-todos').replaceChildren(...jobs.map(todoRow));
+}
+window.addEventListener('eum-todos', drawEvents);
+$('ev-cal').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.move) {
+    const [y, m] = ev.month.split('-').map(Number);
+    ev.month = new Date(Date.UTC(y, m - 1 + +b.dataset.move, 1)).toISOString().slice(0, 7);
+    ev.day = ev.month === ev.today.slice(0, 7) ? ev.today : '';
+  } else ev.day = ev.day === b.dataset.day ? '' : b.dataset.day;   // 한 번 더 누르면 그 달 전체
+  drawEvents();
+});
 async function loadEvents(carry) {
   const g = gen, res = await api.listEvents();
   if (g !== gen) return;
   ev.events = res.events; ev.today = res.today;
-  ev.month ||= res.today.slice(0, 7);
+  if (!ev.month) { ev.month = res.today.slice(0, 7); ev.day = res.today; }
   drawEvents();
+  drawToday();
   if (carry || !evSheet.dirty()) fillEvents(carry);
 }
 
-// 표: 고칠 수 있는 앞으로의 일정 (달력에서 '고치기'를 누른 지난 일정도)
-let evBans = [], pinned = '';
+// 표: 고칠 수 있는 앞으로의 일정
+let evBans = [];
 const banList = () => evBans.map((b) => [String(b), b ? b + '반' : '전체']);
 function fillEvents(carry) {
-  evSheet.load(ev.events.filter((x) => x.canEdit && (x.end >= ev.today || x.id === pinned))
+  evSheet.load(ev.events.filter((x) => x.canEdit && x.end >= ev.today)
     .map((x) => ({ id: x.id, ver: x.ver, data: { date: x.date, end: x.end > x.date ? x.end : '', ban: String(x.ban), category: x.category, text: x.text } })), carry);
 }
 const evSheet = watchSheet(createSheet({
@@ -104,26 +157,69 @@ $('ev-seg').addEventListener('click', (e) => {
   evTab(b.dataset.sub);
   if (b.dataset.sub === 'one') evSheet.render();
 });
+$('event-card').addEventListener('toggle', () => { if ($('event-card').open && evSheet.rows().length) evSheet.render(); });
+
+// ── [+ 추가] 창: 할 일(todo.js) / 학교 일정 하나 ──
+let efEdit = null;   // 고치는 일정
+function addTab(name) {
+  $('add-seg').querySelectorAll('button').forEach((b) => { const on = b.dataset.add === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  $('todo-form').classList.toggle('hidden', name !== 'todo');
+  $('ev-form').classList.toggle('hidden', name !== 'event');
+}
+function openAdd(x) {
+  efEdit = x || null;
+  const day = ev.day && ev.day > ev.today ? ev.day : '';   // 달력에서 고른 날을 미리 넣음
+  $('add-title').textContent = x ? '학교 일정 고치기' : '추가';
+  $('add-seg').classList.toggle('hidden', !!x || !evBans.length);
+  $('ef-text').value = x?.text || ''; $('ef-date').value = x?.date || day; $('ef-end').value = x && x.end > x.date ? x.end : '';
+  $('ef-cat').value = x?.category || ''; $('ef-ban').value = String(x ? x.ban : evBans[0] ?? 0);
+  $('ef-save').textContent = x ? '저장' : '올리기';
+  $('ef-many').classList.toggle('hidden', !!x);
+  if (!x) setTodoDay(day);
+  addTab(x ? 'event' : 'todo');
+  $('dlg-add').showModal();
+}
+$('add-open').addEventListener('click', () => openAdd());
+$('add-close').addEventListener('click', () => $('dlg-add').close());
+$('add-seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-add]'); if (b) addTab(b.dataset.add); });
+$('ef-many').addEventListener('click', () => {
+  $('dlg-add').close();
+  $('event-card').open = true;
+  $('event-card').scrollIntoView();
+});
+$('ev-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const x = { date: $('ef-date').value, end: $('ef-end').value || $('ef-date').value, ban: +$('ef-ban').value, category: $('ef-cat').value, text: $('ef-text').value.replace(/\s+/g, ' ').trim() };
+  if (!x.text) { $('ef-text').focus(); return toast('일정을 써 주세요.'); }
+  if (!x.date) return toast('날짜를 골라 주세요.');
+  if (x.end < x.date) return toast('끝나는 날은 시작일보다 빠를 수 없어요.');
+  if (dayCount(x.date, x.end) > 100) return toast('기간은 100일 이하로 넣어 주세요.');
+  const g = gen, old = efEdit;
+  $('ef-save').disabled = true;
+  try {
+    let msg = '올렸습니다.';
+    if (old) {
+      const res = await api.saveEventSheet([{ key: 'one', id: old.id, ver: old.ver, del: false, ...x }]);
+      msg = res.conflicts?.length ? '다른 선생님이 먼저 고친 일정이라 저장하지 않았습니다. 새로 읽었으니 다시 확인해 주세요.' : '저장했습니다.';
+    } else if (!(await api.addEvents([x])).added) msg = '이미 있는 일정입니다.';
+    if (g !== gen) return;
+    ev.day = x.date; ev.month = x.date.slice(0, 7);
+    $('dlg-add').close();
+    toast(msg);
+    loadEvents().catch(fail);
+  } catch (err) { toast(err.message); } finally { $('ef-save').disabled = false; }
+});
 $('ev-reload').addEventListener('click', () => {
   if (evSheet.dirty() && !confirm(`저장 안 한 줄이 ${evSheet.dirty()}개 있어요. 버릴까요?`)) return;
   evSheet.clear();
   loadEvents().catch(fail);
 });
-$('ev-cal').addEventListener('click', async (e) => {
+$('day-events').addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-ev]');
   if (!b) return;
   const x = ev.events.find((v) => v.id === b.closest('[data-id]').dataset.id);
   if (!x) return;
-  if (b.dataset.ev === 'edit') {
-    pinned = x.id;
-    evTab('one');
-    if (!evSheet.focusId(x.id)) {
-      if (evSheet.dirty()) return toast('저장 안 한 줄을 먼저 저장해 주세요.');
-      fillEvents();
-      evSheet.focusId(x.id);
-    }
-    return;
-  }
+  if (b.dataset.ev === 'edit') return openAdd(x);
   if (!confirm(`'${x.text}' 일정을 삭제할까요?`)) return;
   b.disabled = true;
   try { await api.deleteEvent(x.id); toast('삭제했어요.'); } catch (err) { toast(err.message); }
@@ -160,7 +256,7 @@ $('bk-save').addEventListener('click', async () => {
   $('bk-save').disabled = true;
   try {
     const res = await api.addEvents(bulk);
-    $('bk-text').value = ''; clearBulk(); evTab('cal');
+    $('bk-text').value = ''; clearBulk(); $('event-card').open = false;
     toast(`일정 ${res.added}개를 넣었습니다.`);
     await loadEvents();
   } catch (err) { toast(err.message); $('bk-save').disabled = false; }
@@ -187,30 +283,29 @@ async function loadAdmissions(carry) {
     admSheet.load(res.items.filter((x) => x.canEdit).reverse().map((x) => ({ id: x.id, ver: x.ver, image: x.image,
       data: { category: x.category, title: x.title, text: x.text, date: x.date, end: x.end, tentative: !!x.tentative, link: x.link, keep: x.keep || '1w' } })), carry);
   }
-  window.dispatchEvent(new Event('eum-adm-loaded'));   // '전자칠판 공지 > 진학' 표도 다시
 }
 let admCanAdd = false;
-window.addEventListener('eum-adm-saved', () => { if (me && !admSheet.dirty()) loadAdmissions().catch(fail); });
 const admSheet = watchSheet(createSheet({
-  root: $('adm-sheet'), saveBtn: $('adm-save'), variant: 'adm', photo: 'keep', toast: (m) => toast(m),
+  root: $('adm-sheet'), saveBtn: $('adm-save'), variant: 'adm', photo: 'keep', savedNote: ' 날짜가 있으면 칠판에도 1분 안에 나옵니다.', toast: (m) => toast(m),
   cols: [
     { key: 'category', label: '분류', type: 'select', options: ADM_CATS.map((c) => [c, c]), skip: true },
     { key: 'title', label: '제목', type: 'line', max: 60, main: true },
-    { key: 'text', label: '내용', head: '내용 (선택)', type: 'area', multi: true, max: 1000, ph: '내용 (선택)' },
+    { key: 'text', label: '내용', head: '내용 (신청 방법 · 장소)', type: 'area', multi: true, max: 1000, ph: '신청 방법 · 장소 (선택)' },
     { key: 'date', label: '날짜', type: 'date' },
-    { key: 'end', label: '끝나는 날', type: 'date' },
+    { key: 'end', label: '마감·끝', type: 'date' },
     { key: 'tentative', label: '예정', type: 'check' },
     { key: 'link', label: '링크', type: 'url', max: 500, ph: 'https://' },
   ],
   blank: () => ({ category: '일정', title: '', text: '', date: '', end: '', tentative: false, link: '', keep: '1w' }),
-  isEmpty: (d) => !d.title.trim() && !d.text.trim() && !d.date && !d.link.trim(),
+  isEmpty: (d) => !d.title.trim() && !d.text.trim() && !d.date && !d.end && !d.link.trim(),
   validate(d) {
     if (!d.title.trim()) return '제목을 적어 주세요.';
-    if (d.end && (!d.date || d.end < d.date)) return '끝나는 날은 날짜와 같거나 뒤여야 해요.';
-    if (d.end && dayCount(d.date, d.end) > 200) return '기간은 200일 이하로 넣어 주세요.';
+    if (d.date && d.end && d.end < d.date) return '마감·끝은 날짜와 같거나 뒤여야 해요.';
+    if (d.date && d.end && dayCount(d.date, d.end) > 200) return '기간은 200일 이하로 넣어 주세요.';
     return d.link.trim() && !parseLink(d.link.trim()) ? '링크는 http:// 또는 https:// 로 시작해야 해요.' : '';
   },
-  payload: (r) => ({ ...r.data, title: r.data.title.trim(), text: r.data.text.trim(), link: r.data.link.trim() }),
+  // 하루짜리를 '마감·끝'에만 적었으면 그날로
+  payload: (r) => ({ ...r.data, date: r.data.date || r.data.end, end: r.data.date ? r.data.end : '', title: r.data.title.trim(), text: r.data.text.trim(), link: r.data.link.trim() }),
   describe: (d) => d.title,
   layout: (rows) => [{ key: '', canAdd: admCanAdd, rows }],
   save: (rows) => api.saveAdmissionSheet(rows),

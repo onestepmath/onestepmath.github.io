@@ -969,7 +969,7 @@ function renderOverlay() {
   $('ov-size').textContent = ovBig ? '작게' : '크게 보기';
   $('ov-list-back').hidden = true;
   $('overlay').classList.toggle('clean', curOv === 'clean');
-  $('overlay').classList.toggle('themed', curOv === 'clean' || curOv === 'closing' || curOv === 'notice' || curOv === 'jinhak');
+  $('overlay').classList.add('themed');   // 모든 창이 같은 테마
   setTimeout(paintWin, 0);
   if (curOv === 'clean') { renderCleanOv(body); return; }
   if (curOv === 'jinhak') { $('ov-badge').hidden = true; renderJinhakOv(body); return; }

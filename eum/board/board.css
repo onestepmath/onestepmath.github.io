@@ -458,6 +458,12 @@ body{--win-bg:linear-gradient(160deg,color-mix(in srgb,var(--ivory) 92%,transpar
 
 /* 청소 구역 · 종례 · 공지 창: 개인 시간표 카드와 같은 모양(네모 틀, 테마 배경 그대로) */
 #overlay.themed .overlay{z-index:0;background:var(--ivory)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-radius:0;border:1px solid color-mix(in srgb,var(--brown) 18%,transparent);border-top:2px solid color-mix(in srgb,var(--coral) 70%,transparent)}
+/* 일정 창 안쪽 칸도 각지게, 배경이 비치게 */
+#overlay.themed .tt-row,#overlay.themed .ex-row.sel,#overlay.themed .ex-detail{border-radius:6px;box-shadow:none;background:color-mix(in srgb,var(--white) 62%,transparent)}
+#overlay.themed .tt-row{border-width:1px;border-color:color-mix(in srgb,var(--brown) 18%,transparent)}
+#overlay.themed .tt-row.now{border:3px solid var(--coral)}
+#overlay.themed .ex-detail{border:1px solid color-mix(in srgb,var(--brown) 18%,transparent)}
+#overlay.themed .ex-cat{border-radius:6px}
 #overlay.themed .ov-title{color:var(--coral)}
 #overlay.themed .ov-title::before{display:none}
 #overlay.themed .close-btn,#overlay.themed .size-btn,#overlay.themed .day-b,#overlay.themed .ov-badge,#overlay.themed .ov-split .ov-item.on,#overlay.themed .ov-det{border-radius:6px}
@@ -516,3 +522,6 @@ body .csat-pill.notice .pill-row .pill-main{display:-webkit-box;-webkit-box-orie
 .jh-det .jh-link span{font-size:17px}
 #overlay.small .cln-list{column-gap:28px}
 #overlay.small .cln-list li{gap:10px;padding:2px 4px}
+/* 아래 세 칸(진학 안내 · 종례사항 · 오늘의 급식)은 제목과 선을 같은 강조로. 굵기 · 색만 정해서, 선이 없는 디자인에는 새 선이 안 생김 */
+.bottom-row .card[data-ov] .card-title{color:var(--coral);font-size:30px;border-bottom-width:1.5px;border-bottom-color:color-mix(in srgb,var(--coral) 55%,transparent)}
+body .bottom-row .card{border-top-width:2px;border-top-color:color-mix(in srgb,var(--coral) 70%,transparent)}

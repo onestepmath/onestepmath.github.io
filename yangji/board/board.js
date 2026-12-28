@@ -2,7 +2,7 @@
 import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=13';
 import { qrSvg } from './qr.js?v=1';
 
-const THEME_ID = /^(v[1-6]|y[1-4]|y5-[a-z]+)$/, THEME_VER = 1;
+const THEME_ID = /^(v[1-6]|y[1-4]|y5-[a-z]+)$/, THEME_VER = 2;
 // 교사 화면의 미리보기: 받은 자료를 한 번 그리고 끝냅니다.
 var preview = new URLSearchParams(location.search).has('preview');
 var NS = 'http://www.w3.org/2000/svg';

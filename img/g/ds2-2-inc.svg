@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="355" viewBox="0 0 360 355">
+<rect x="0" y="0" width="360" height="355" fill="#fff"/>
+<path d="M180.0 46.0L70.0 310.0L290.0 310.0Z" stroke="#222" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="180" cy="236.66666666666666" r="73.33333333333334" fill="none" stroke="#555" stroke-width="2"/><path d="M112.3 208.5L247.7 208.5" stroke="#222" stroke-width="2.4" fill="none" /><circle cx="112.3" cy="208.5" r="4.5" fill="#222"/><circle cx="247.7" cy="208.5" r="4.5" fill="#222"/>
+<text x="180" y="35" font-size="27" font-family="serif" text-anchor="middle" >A</text><text x="54.4" y="331.5" font-size="27" font-family="serif" text-anchor="middle" >B</text><text x="305.6" y="331.5" font-size="27" font-family="serif" text-anchor="middle" >C</text><text x="92.3" y="211.5" font-size="27" font-family="serif" text-anchor="middle" >D</text><text x="267.7" y="211.5" font-size="27" font-family="serif" text-anchor="middle" >E</text>
+<text x="121" y="134.2" font-size="27" font-family="serif" text-anchor="middle" >13</text><text x="239" y="134.2" font-size="27" font-family="serif" text-anchor="middle" >13</text><text x="180" y="343" font-size="27" font-family="serif" text-anchor="middle" >10</text>
+</svg>

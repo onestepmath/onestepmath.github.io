@@ -539,3 +539,14 @@ body[data-off="1"] .clock-col:active .csat-pill:not(.notice){transform:none}
 #overlay.small .cal-grid{gap:4px}
 #overlay.small .cal-w{font-size:19px}
 #overlay.small .cal-d{font-size:22px}
+/* 오늘의 응원: 공지사항 제목과 같은 색 · 선 */
+body .csat-pill .pill-kicker{color:var(--coral);font-size:30px;font-weight:800}
+body .csat-pill .pill-kicker::before{background:var(--coral)}
+body .csat-pill,body .csat-pill.active{border-top:2px solid color-mix(in srgb,var(--coral) 70%,transparent)}
+/* 칠판 뒤에서도 보이게: 경계선 · 날짜 진행 막대 진하게 */
+body .clock-col{border-right:2px solid color-mix(in srgb,var(--brown) 46%,transparent)}
+body .dday-box.school{border-left:2px solid color-mix(in srgb,var(--brown) 46%,transparent)}
+body .bottom-row .card+.card{border-left:2px solid color-mix(in srgb,var(--brown) 42%,transparent)}
+.timeline-svg rect[fill="var(--beige)"]{fill:color-mix(in srgb,var(--brown) 32%,var(--ivory))}
+.timeline-svg line[stroke="var(--beige)"]{stroke:color-mix(in srgb,var(--brown) 46%,transparent);stroke-width:2}
+.timeline-svg line[stroke="var(--brown)"]{stroke-opacity:.75;stroke-width:2}

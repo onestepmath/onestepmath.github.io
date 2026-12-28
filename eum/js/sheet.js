@@ -1,7 +1,7 @@
 // 이음 교사 화면 '표 입력' (종례 · 공지 · 일정 · 입시 안내가 함께 씀): 줄 입력 · Enter · Tab · 붙여넣기 · 사진 · 바뀐 줄만 저장
-import { noticeImage } from './api.js?v=14';
+import { noticeImage } from './api.js?v=15';
 import { esc } from '../../js/grade.js';
-import { weekday, schoolYear } from './schedule.js?v=3';
+import { weekday, schoolYear } from './schedule.js?v=4';
 
 export const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 export const addDays = (ymd, n) => new Date(Date.parse(ymd) + n * 86400000).toISOString().slice(0, 10);

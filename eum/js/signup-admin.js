@@ -1,9 +1,9 @@
 // 이음 교사 화면 '신청 · 제출'(모집 · 구글 설문지). 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(083)에서 다시 합니다.
-import { api, noticeImage } from './api.js?v=14';
-import { photoField } from './sheet.js?v=6';
+import { api, noticeImage } from './api.js?v=15';
+import { photoField } from './sheet.js?v=7';
 import { esc } from '../../js/grade.js';
-import { buildXlsx } from './xlsx.js?v=5';
-import { sortAdmissions, parseFormLink, isFormEditLink, FORM_LINK_MSG } from './schedule.js?v=3';
+import { buildXlsx } from './xlsx.js?v=6';
+import { sortAdmissions, parseFormLink, isFormEditLink, FORM_LINK_MSG } from './schedule.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 let me = null, toast = () => {};

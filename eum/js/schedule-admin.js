@@ -1,11 +1,11 @@
 // 이음 교사 화면 '일정' · '진학'(입시 안내). 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(082)에서 다시 합니다.
-import { api, classCount, noticeImage } from './api.js?v=14';
-import { createSheet, watchSheet, photoField } from './sheet.js?v=6';
+import { api, classCount, noticeImage } from './api.js?v=15';
+import { createSheet, watchSheet, photoField } from './sheet.js?v=7';
 import { esc } from '../../js/grade.js';
-import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=5';
+import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=6';
 import { xrow, fillRows, guardForm } from './rows.js?v=1';
-import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=10';
-import { parseEventLines, parseAdmissionRows, sortAdmissions, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, dayCount } from './schedule.js?v=3';
+import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=11';
+import { parseEventLines, parseAdmissionRows, admissionKey, sortAdmissions, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, admName, dayCount } from './schedule.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 let me = null, toast = () => {};
@@ -293,15 +293,15 @@ let adm = [], admCat = '전체', admPastOpen = false;
 function drawAdmissions() {
   const cats = ['전체', ...ADM_CATS.filter((c) => adm.some((x) => x.category === c)), '사이트'];
   if (!cats.includes(admCat)) admCat = '전체';
-  $('adm-cats').innerHTML = cats.map((c) => `<button type="button" data-cat="${c}" class="${c === admCat ? 'on' : ''}" aria-pressed="${c === admCat}">${c}</button>`).join('');
+  $('adm-cats').innerHTML = cats.map((c) => `<button type="button" data-cat="${c}" class="${c === admCat ? 'on' : ''}" aria-pressed="${c === admCat}">${admName(c)}</button>`).join('');
   const site = admCat === '사이트', all = admCat === '전체';
   $('adm-box').classList.toggle('hidden', site); $('adm-site-box').classList.toggle('hidden', !site);
   $('adm-open').classList.toggle('hidden', site || !admCanAdd);
-  $('adm-head').textContent = all ? '진행 · 예정' : admCat;
+  $('adm-head').textContent = all ? '진행 · 예정' : admName(admCat);
   const far = (x) => (Math.abs(x.dday) > 180 ? x.date.slice(0, 4) + '.' : '');   // 먼 날짜는 연도도 (내년 1월과 그다음 해 1월 구별)
   const li = (x) => {
     const pic = noticeImage(x.image), when = !x.date ? '' : x.end && x.end !== x.date ? `${far(x)}${dot(x.date)} ~ ${dot(x.end)}` : `${far(x)}${dot(x.date)} (${weekday(x.date)})`;
-    return xrow({ id: x.id, title: x.title, sub: [all || !when ? x.category : '', when, x.tentative ? '날짜 예정' : ''].filter(Boolean).join(' · '),
+    return xrow({ id: x.id, title: x.title, sub: [all || !when ? (x.category === '대학별' ? '대학별' : admName(x.category)) : '', when, x.tentative ? '날짜 예정' : ''].filter(Boolean).join(' · '),
       badge: !x.date ? '' : x.past ? '지남' : x.ongoing ? '진행 중' : x.dday === 0 ? '오늘' : 'D-' + x.dday, hot: x.ongoing || (!x.past && x.date && x.dday <= 1),
       body: `${x.text ? `<p class="pre">${esc(x.text)}</p>` : ''}${parseLink(x.link) ? `<a class="adm-link" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">링크 열기</a>` : ''}${pic
         ? `<img class="xr-pic" src="${esc(pic)}" alt="안내 사진" loading="lazy" onerror="this.remove()">` : ''}<p class="muted small">올린 사람: ${esc(x.author || '')}</p>`,
@@ -344,7 +344,7 @@ const admData = (d) => ({ ...d, date: d.date || d.end, end: d.date ? d.end : '',
 const admSheet = watchSheet(createSheet({
   root: $('adm-sheet'), saveBtn: $('adm-save'), variant: 'adm', photo: 'keep', savedNote: ' 날짜가 있으면 칠판에도 1분 안에 나옵니다.', toast: (m) => toast(m),
   cols: [
-    { key: 'category', label: '분류', type: 'select', options: ADM_CATS.map((c) => [c, c]), skip: true },
+    { key: 'category', label: '분류', type: 'select', options: ADM_CATS.map((c) => [c, admName(c)]), skip: true },
     { key: 'title', label: '제목', type: 'line', max: 60, main: true },
     { key: 'text', label: '내용', head: '내용 (신청 방법 · 장소)', type: 'area', multi: true, max: 1000, ph: '신청 방법 · 장소 (선택)' },
     { key: 'date', label: '날짜', type: 'date' },
@@ -399,7 +399,7 @@ for (const id of ['adm-list', 'adm-past']) $(id).addEventListener('click', async
 // 쓰기 창 #dlg-adm: 하나 쓰기 / 표 입력 / 엑셀
 let afEdit = null;
 const afPhoto = photoField($('af-photo'), (m) => toast(m));
-$('af-cat').innerHTML = ADM_CATS.map((c) => `<option>${c}</option>`).join('');
+$('af-cat').innerHTML = ADM_CATS.map((c) => `<option value="${c}">${admName(c)}</option>`).join('');
 const afRead = () => ({ title: $('af-title').value.replace(/\s+/g, ' '), text: $('af-text').value, date: $('af-date').value, end: $('af-end').value, category: $('af-cat').value, tentative: $('af-tent').checked, link: $('af-link').value });
 function fillAf(x) {
   afEdit = x;
@@ -410,10 +410,54 @@ function fillAf(x) {
   $('af-more').open = !!x?.image;
   $('af-save').textContent = x ? '저장' : '올리기';
   $('af-head').textContent = x ? '안내 고치기' : '새 안내';
+  $('af-uni').value = ''; $('af-own').value = ''; $('af-kind').selectedIndex = 0;
+  uniFields();
 }
-const afDraft = () => { const d = afRead(); return !afEdit && !!(d.title.trim() || d.text.trim() || d.date || d.end || d.link.trim() || afPhoto.change()?.photo); };
+// 새로 쓸 때 '대학별'이면 제목 대신 대학 이름 · 일정 종류 (대학마다 한 건으로 저장)
+const uniMode = () => !afEdit && $('af-cat').value === '대학별';
+function uniFields() {
+  const on = uniMode();
+  $('af-title').closest('label').classList.toggle('hidden', on);
+  $('af-uni-box').classList.toggle('hidden', !on); $('af-kind-box').classList.toggle('hidden', !on);
+  $('af-own-box').classList.toggle('hidden', !on || !!$('af-kind').value);
+}
+for (const id of ['af-cat', 'af-kind']) $(id).addEventListener('change', uniFields);
+const uniRead = () => (uniMode() ? [$('af-uni').value, $('af-kind').value, $('af-own').value] : null);
+async function saveUniv() {
+  const names = [...new Set($('af-uni').value.split(/[,，、]/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean))];
+  const kind = ($('af-kind').value || $('af-own').value).replace(/\s+/g, ' ').trim();
+  if (!names.length) { $('af-uni').focus(); return toast('대학 이름을 적어 주세요.'); }
+  if (!kind) { $('af-own').focus(); return toast('일정 종류를 적어 주세요.'); }
+  if (names.length > 50) return toast('한 번에 50곳까지 올릴 수 있어요.');
+  const d = afRead(), ch = afPhoto.change();
+  const items = names.map((n) => admData({ ...d, title: `${n} ${kind}` }));
+  const long = items.find((x) => x.title.length > 60);
+  if (long) return toast(`제목이 60자를 넘어요: ${long.title.slice(0, 20)}…`);
+  const bad = admProblem(items[0]);
+  if (bad) return toast(bad);
+  if (afPhoto.busy()) return toast('사진을 준비하는 중이에요. 잠깐 뒤에 눌러 주세요.');
+  const g = gen;
+  $('af-save').disabled = true;
+  try {
+    // 이미 있는 것(같은 제목 · 날짜)은 빼서, 연결이 끊긴 뒤 다시 눌러도 두 번 올라가지 않게
+    const have = new Set((await api.listAdmissions()).items.map(admissionKey));
+    const rows = items.filter((x) => !have.has(admissionKey(x)))
+      .map((x, i) => ({ key: 'u' + i, id: '', ver: '', del: false, ...x, keep: ch?.keep || '1w', ...(ch?.photo ? { photo: ch.photo } : {}) }));
+    const skipped = items.length - rows.length;
+    if (rows.length) await api.saveAdmissionSheet(rows);   // 한 번에 저장: 모두 되거나 모두 안 됨
+    if (g !== gen) return;
+    toast((rows.length ? `${rows.length}건을 올렸습니다.` : '새로 올린 것이 없습니다.') + (skipped ? ` 이미 있는 ${skipped}건은 건너뛰었어요.` : '') + (rows.length && d.date + d.end ? ' 칠판에는 1분 안에 나옵니다.' : ''));
+    fillAf(null);
+    $('dlg-adm').close();
+    loadAdmissions().catch(fail);
+  } catch (err) {
+    toast(err.message + ' 다시 눌러도 이미 올라간 것은 또 올라가지 않아요.');
+    loadAdmissions().catch(fail);
+  } finally { $('af-save').disabled = false; }
+}
+const afDraft = () => { const d = afRead(); return !afEdit && !!($('af-uni').value.trim() || d.title.trim() || d.text.trim() || d.date || d.end || d.link.trim() || afPhoto.change()?.photo); };
 const afWin = guardForm($('dlg-adm'), {
-  state: () => { const c = afPhoto.change(); return JSON.stringify([afRead(), c && [c.photo ? c.photo.size : String(c.photo), c.keep]]); },
+  state: () => { const c = afPhoto.change(); return JSON.stringify([afRead(), uniRead(), c && [c.photo ? c.photo.size : String(c.photo), c.keep]]); },
   editing: () => !!afEdit, draft: afDraft, reset: () => fillAf(null), toast: (m) => toast(m),
 });
 $('dlg-adm').addEventListener('close', () => { if (me && admSheet.dirty()) toast(`표에 저장 안 한 줄이 ${admSheet.dirty()}개 있습니다. [+ 안내 올리기] → 표 입력에 남아 있습니다.`); });
@@ -428,6 +472,7 @@ $('af-close').addEventListener('click', () => $('dlg-adm').close());
 $('af-clear').addEventListener('click', () => { if (confirm('쓰던 글을 지우고 새로 쓸까요?')) { fillAf(null); $('af-clear').classList.add('hidden'); } });
 $('af-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (uniMode()) return saveUniv();
   const d = afRead(), bad = admProblem(d);
   if (bad) { if (!d.title.trim()) $('af-title').focus(); return toast(bad); }
   if (afPhoto.busy()) return toast('사진을 준비하는 중이에요. 잠깐 뒤에 눌러 주세요.');
@@ -467,7 +512,7 @@ function previewXlsx() {
   $('ax-list').innerHTML = res.items.map((x) => {
     if (x.error) return `<div class="prev-row bad"><b>${esc(x.line)}</b><span>${esc(x.error)}</span></div>`;
     const day = (d) => `${d} (${weekday(d)})`;
-    return `<div class="prev-row${x.duplicate ? ' dup' : ''}"><b>${esc(x.title)}</b><span>${day(x.date)}${x.end ? ' ~ ' + day(x.end) : ''} · ${esc(x.category)}${x.tentative ? ' · 예정' : ''}${x.duplicate ? ' · 이미 있음' : ''}</span></div>`;
+    return `<div class="prev-row${x.duplicate ? ' dup' : ''}"><b>${esc(x.title)}</b><span>${day(x.date)}${x.end ? ' ~ ' + day(x.end) : ''} · ${esc(admName(x.category))}${x.tentative ? ' · 예정' : ''}${x.duplicate ? ' · 이미 있음' : ''}</span></div>`;
   }).join('');
   const add = res.items.filter((x) => !x.error && !x.duplicate), dup = res.items.filter((x) => x.duplicate).length;
   const past = add.filter((x) => (x.end || x.date) < today()).length;

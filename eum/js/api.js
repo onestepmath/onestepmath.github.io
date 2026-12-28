@@ -5,7 +5,7 @@ const demoByUrl = (() => { const q = new URLSearchParams(location.search).get('d
 export const isDemo = !SUPABASE_URL || !SUPABASE_ANON_KEY || demoByUrl;
 
 import { easyPinReason } from '../../js/grade.js';
-import { EVENT_CATS, ADM_CATS, cleanLine, cleanText, parseLink, parseFormLink, isFormEditLink, FORM_LINK_MSG, dayCount, schoolYear, eventKey } from './schedule.js?v=3';
+import { EVENT_CATS, ADM_CATS, cleanLine, cleanText, parseLink, parseFormLink, isFormEditLink, FORM_LINK_MSG, dayCount, schoolYear, eventKey } from './schedule.js?v=4';
 
 // 이름 → 로그인 이메일 (js/api.js loginEmail, SQL colleague_email 과 같게)
 export function loginEmail(id) {
@@ -432,8 +432,15 @@ function seedSchedule(db) {
   jh('신청', '(예시) 면접 특강 신청', after(3), '', '(예시) 방과 후 2시간씩 3회입니다.\n담임 선생님께 신청서를 내 주세요.');
   jh('신청', '(예시) 추천전형 신청', after(-2), after(7), '(예시) 진학실에서 신청서를 받아 작성합니다.');
   jh('신청', '(예시) 모의논술 신청', after(5), after(12), '(예시) 대학 입학처 누리집에서 직접 신청합니다.\n접수 첫날 마감될 수 있습니다.', 'https://admission.skku.edu');
+  // 같은 날 여러 대학 (칠판에는 한 칸으로 묶임)
+  for (const [kind, names] of [['1단계 합격자 발표', '충남대 건국대 아주대 단국대 인하대 숭실대 세종대 한밭대'], ['논술고사', '가톨릭대 홍익대'], ['면접', '공주대 목원대']]) {
+    for (const n of names.split(' ')) jh('대학별', `(예시) ${n} ${kind}`, after(6), '', '(예시) 입학처 누리집에서 확인합니다.');
+  }
+  jh('대학별', '(예시) 건국대 논술고사', after(20), '', '(예시) 고사장 · 입실 시각은 수험표에서 확인합니다.');
   db.admissions.push({ id: crypto.randomUUID(), category: '설명회', title: '(예시) 학부모 대입 설명회', text: '(예시) 시청각실에서 합니다.', date: after(15), end: '', tentative: false, link: 'https://www.adiga.kr', author: boss.name, owner: boss.email, at: Date.now() });
 }
+// 대학별은 한도를 따로 (다른 대입 항목을 밀어내지 않게, 096 과 같게)
+const under150 = () => { const n = [0, 0]; return (x) => ++n[+(x.category === '대학별')] <= 150; };
 async function loadBoard() {
   const db = await load();
   if (!db.events) { seedSchedule(db); save(db); }
@@ -707,8 +714,8 @@ const demoApi = {
       school: db.events.filter((x) => (x.ban === 0 || x.ban === ban) && x.end >= today).sort(byStart).slice(0, 150)
         .map((x) => ({ d: x.date, e: x.end > x.date ? x.end : '', t: x.text, cat: x.category })),
       adm: db.admissions.filter((x) => x.date && (x.end || x.date) >= new Date(Date.parse(today) - 400 * 86400000).toISOString().slice(0, 10))
-        .filter((x) => !['신청', '설명회', '기타'].includes(x.category) || (x.end || x.date) >= today)
-        .sort(byStart).slice(0, 150).map((x) => ({ d: x.date, e: x.end, t: x.title, cat: x.category, q: x.tentative ? 1 : 0, id: x.id,
+        .filter((x) => !['신청', '설명회', '기타', '대학별'].includes(x.category) || (x.end || x.date) >= today)
+        .sort(byStart).filter(under150()).map((x) => ({ d: x.date, e: x.end, t: x.title, cat: x.category, q: x.tentative ? 1 : 0, id: x.id,
           ...(x.text ? { b: x.text } : {}), ...(x.link ? { l: x.link } : {}), ...(x.image ? { img: x.image } : {}) })),
       video: v ? { id: v.id, title: v.title, mode: v.mode, key: v.key, start: v.start } : null,
       theme: themeOf(db, ban), grade: db.settings.grade || 3, nums: tt.map((t) => t.n), ttv: await hash(JSON.stringify(tt)),

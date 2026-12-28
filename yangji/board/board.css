@@ -578,5 +578,19 @@ body.preview #themeRoot .bg{left:var(--pv-x);top:var(--pv-y);right:auto;bottom:a
 #pv-wide{left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%)}
 @media (orientation:landscape){#pv-wide{display:none}#pv-bar #pv-close{top:8px;right:8px;min-height:40px;padding:0 13px;font-size:14px}}
 
+/* 대학 일정 창: 종류별 대학 이름 큰 칸 4열, 넘치면 안에서 밀어 봄 */
+.uv-dd{margin-left:18px;white-space:nowrap}
+.uv-scroll{flex:1;min-height:0;overflow-y:auto}
+.uv-kind{font-size:34px;font-weight:800;color:var(--coral);margin-top:24px;padding-bottom:8px;border-bottom:3px solid var(--beige)}
+.uv-kind small{margin-left:12px;font-size:27px;color:var(--brown)}
+.uv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.uv-name{min-height:100px;padding:12px 10px;border:2px solid color-mix(in srgb,var(--brown) 25%,transparent);border-radius:6px;background:color-mix(in srgb,var(--white) 75%,transparent);color:var(--ink);font-size:46px;font-weight:800;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
+.uv-name.long{font-size:34px}
+.uv-name:active{background:var(--coral);color:var(--onaccent)}
+.uv-name:focus-visible{outline:4px solid #f2b950;outline-offset:2px}
+.uv-nav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px}
+.uv-nav .size-btn{font-size:28px;padding:10px 26px}
+.uv-nav p{font-size:24px;font-weight:600;color:var(--brown);text-align:center}
+
 /* 눌러서 크게 보는 창 글씨: Pretendard. 테마의 !important 나눔스퀘어라운드보다 앞서야 함 (2026-12-28 사용자) */
 #overlay .overlay,#overlay .overlay *,#tt-panel,#tt-panel *,#theme-panel,#theme-panel *{font-family:'Pretendard Variable','Pretendard','Malgun Gothic',sans-serif!important}

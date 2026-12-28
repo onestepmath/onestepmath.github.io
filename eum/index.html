@@ -354,6 +354,9 @@
         <label class="field"><span>분류</span><select id="af-cat"></select></label>
         <label class="check-row"><input type="checkbox" id="af-tent">날짜 예정</label>
       </div>
+      <label class="field hidden" id="af-uni-box"><span>대학 이름 (여러 곳은 쉼표로)</span><input type="text" id="af-uni" maxlength="300" autocomplete="off" placeholder="예: 충남대, 건국대"></label>
+      <label class="field hidden" id="af-kind-box"><span>일정 종류</span><select id="af-kind"><option>1단계 합격자 발표</option><option>최초 합격자 발표</option><option>추가 합격 발표</option><option>논술고사</option><option>면접</option><option value="">직접 쓰기</option></select></label>
+      <label class="field hidden" id="af-own-box"><span>일정 종류 직접 쓰기</span><input type="text" id="af-own" maxlength="40" autocomplete="off" placeholder="예: 실기고사"></label>
       <label class="field"><span>링크 (선택)</span><input type="text" id="af-link" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://"></label>
       <details class="fold" id="af-more"><summary>사진</summary><div class="field nt-photo" id="af-photo"></div></details>
       <div class="nf-btns"><button type="button" id="af-clear" class="hidden">새로 쓰기</button><button type="submit" class="primary" id="af-save">올리기</button></div>
@@ -454,6 +457,6 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=26"></script>
+  <script type="module" src="js/eum.js?v=27"></script>
 </body>
 </html>

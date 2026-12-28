@@ -1,5 +1,5 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=14';
+import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=15';
 import { qrSvg } from './qr.js?v=1';
 
 const THEME_ID = /^(v[1-6]|y[1-4]|y5-[a-z]+)$/, THEME_VER = 2;
@@ -37,6 +37,8 @@ var theme = '', ver = null, ttv = null, nums = [], themeSeq = 0;
 var lastDay = '', curState = null, selKey = '', curOv = '', ovSig = '', ovTimer = null;
 // 진학 안내 분류(대입 줄에 마감 표시와 함께). '일정'은 보통 대입 일정
 var JH_CATS = ['신청', '설명회', '기타'];
+// '대학별'(u): 대학 발표 · 고사일. 진학 창에 보이고 날짜가 지나면 빠짐. 위 D-day · 수능 · 띠 · 대입 집중 판단에는 쓰지 않음
+function common(list) { return list.filter(function (x) { return !x.u; }); }
 // 공지 창: ovBig = 크게 보기, smallKey = 작은 창에서 내용을 펼친 글
 var ovBig = false, smallKey = '';
 
@@ -110,13 +112,13 @@ function admItem(x) {
   var tips = [];
   for (var i = 0; i < TIPS.length; i++) if (TIPS[i][0].test(t)) { tips = TIPS[i][1]; break; }
   var cat = String(x.cat || ''), link = String(x.l || '');
-  return { id: String(x.id || ''), cat: cat, j: JH_CATS.indexOf(cat) >= 0, b: String(x.b || ''),
+  return { id: String(x.id || ''), cat: cat, j: JH_CATS.indexOf(cat) >= 0, u: cat === '대학별', b: String(x.b || ''),
     link: /^https?:\/\/[^\s<>"'`\\]+$/i.test(link) ? link : '', img: noticeImage(x.img),
-    d: x.d, e: e, t: t, c: c, lab: c !== '시험' ? c : (x.cat && x.cat !== '일정' ? String(x.cat) : '시험'),
-    s: 0, k: '', q: !!x.q, by: !e && /(모집\s*요강|합격자)\s*발표/.test(t), x: tips };
+    d: x.d, e: e, t: t, c: c, lab: cat === '대학별' ? cat : c !== '시험' ? c : (x.cat && x.cat !== '일정' ? String(x.cat) : '시험'),
+    s: 0, k: '', q: !!x.q, by: cat !== '대학별' && !e && /(모집\s*요강|합격자)\s*발표/.test(t), x: tips };
 }
 // 세부 창을 여는 것: 진학 항목 전부, 그 밖에는 링크 · 사진이 있는 것('자료'는 내용만 있어도). 기본 대입 일정은 지금처럼 전체 일정 창
-function hasDetail(x) { return !!(x && x.id) && (x.j || !!(x.link || x.img || (x.cat !== '일정' && x.b))); }
+function hasDetail(x) { return !!(x && x.id) && (x.j || x.u || !!(x.link || x.img || (x.cat !== '일정' && x.b))); }
 function byDate(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }
 function isCsat(x) { return /^(수능|대학수학능력시험)(\s*\(.*\))?$/.test(x.t); }
 
@@ -139,7 +141,7 @@ function isCsatDay(x) { return !x.s && /수능|대학수학능력시험/.test(x.
 function grade() { return data ? data.grade : 3; }
 function csatIn(y) {
   if (!data) return null;
-  var list = data.adm.filter(function (x) { return isCsatDay(x) && schoolYearOf(parseD(x.d)) === y; });
+  var list = common(data.adm).filter(function (x) { return isCsatDay(x) && schoolYearOf(parseD(x.d)) === y; });
   return list.filter(isCsat)[0] || list[0] || csatGuess(y);
 }
 function csatGuess(y) {
@@ -183,7 +185,7 @@ function ddayOf(x, today) { return running(x, today) ? '진행 중' : ddayStr(x.
 function isWin(x) { return !x.s && !!x.e && /접수|등록/.test(x.t); }
 function focusOn(today) {
   var lim = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 45);
-  var a = data.adm.filter(function (x) { return !x.j && !/평가$/.test(x.t); });
+  var a = common(data.adm).filter(function (x) { return !x.j && !/평가$/.test(x.t); });
   return a.some(function (x) { return isWin(x) && openOn(x, today); }) ||
     a.filter(function (x) { return parseD(endOf(x)) >= today && parseD(x.d) <= lim; }).length > 4;
 }
@@ -244,7 +246,7 @@ function cheer(now) {
   var n = cs ? daysFrom(today, cs.d) : null, k = ex ? daysFrom(today, ex.d) : 99;
   if (n === 0) return '오늘, 네 편이 여기 있어';
   if (ex && k <= 0) return '아는 것부터 차근차근';
-  if (g === 3 && data && data.adm.some(function (x) { return /원서\s*접수/.test(x.t) && openOn(x, today); })) return '원서 쓰는 너, 이미 멋져';
+  if (g === 3 && data && common(data.adm).some(function (x) { return /원서\s*접수/.test(x.t) && openOn(x, today); })) return '원서 쓰는 너, 이미 멋져';
   if (now.getMonth() === 2 && now.getDate() < 8) return h >= 17 ? '첫 주, 정말 애썼어' : '새 학년, 만나서 반가워';
   if (g === 3 && !ring) {
     L = { morning: ['좋은 아침, 오늘도 반가워', '느긋하게 시작해도 좋아'], day: ['지금까지 정말 잘 왔어', '오늘 하루도 기분 좋게'], evening: ['오늘 하루도 수고했어', '따뜻한 저녁 보내'] }[t];
@@ -271,9 +273,9 @@ function renderHead(today) {
     sub = ev ? { n: ev.t, d: ddayOf(ev, today) } : null;
   } else {
     var cs = targetCsat(today), big = null;
-    if (g === 3 && off) big = nextItem(data.adm, today);
+    if (g === 3 && off) big = nextItem(common(data.adm), today);
     else if (cs && parseD(cs.d) >= today) big = cs;
-    else if (g === 3) big = shown(data.adm, today).filter(function (x) { return parseD(x.d) >= today; })[0] || null;
+    else if (g === 3) big = shown(common(data.adm), today).filter(function (x) { return parseD(x.d) >= today; })[0] || null;
     if (big) main = { n: isCsatDay(big) ? '수능' : big.t.replace('합격자 ', '').replace('수능 성적 통지', '수능 성적'), d: ddayOf(big, today) };
     sub = exBox;
   }
@@ -288,9 +290,9 @@ function renderHead(today) {
 function keyOf(x) { return x.s + '|' + x.d + '|' + x.t; }
 
 // 진학 안내는 빨간색, 신청은 마감 날짜로 (D-day 도 마감까지)
-function colorClass(x) { return x.j ? '수시' : x.c; }
+function colorClass(x) { return x.j || x.u ? '수시' : x.c; }
 function dayText(x, today) { return x.j ? jhDay(x, today) : running(x, today) ? '진행 중' : ddayStr(x.d, today); }
-function dateText(x) { return x.j && x.cat === '신청' ? '~' + md(endOf(x)) + ' 마감' : fmtShort(x); }
+function dateText(x) { return x.grp ? md(x.d) : x.j && x.cat === '신청' ? '~' + md(endOf(x)) + ' 마감' : fmtShort(x); }
 
 function tile(x, today) {
   var op = !x.j && running(x, today), w = op && isWin(x), le = daysFrom(today, endOf(x));
@@ -307,7 +309,7 @@ function tile(x, today) {
   el.appendChild(t);
   el.addEventListener('click', function (ev) {
     ev.stopPropagation();
-    if (hasDetail(x)) openOverlay('jinhak', x.id); else openSchedule(x.s ? 'school' : 'adm', keyOf(x));
+    if (x.grp) openDay(x.d); else if (hasDetail(x)) openOverlay('jinhak', x.id); else openSchedule(x.s ? 'school' : 'adm', keyOf(x));
   });
   return el;
 }
@@ -316,10 +318,55 @@ function tile(x, today) {
 function admRow(today) {
   var jh = jinhakList(today);
   var adm = grade() === 1 ? [] : shown(data.adm, today).filter(function (x) {
-    return !x.j && !jh.some(function (j) { return j.t === x.t && j.d === x.d; });
+    return !x.j && !x.u && !jh.some(function (j) { return j.t === x.t && j.d === x.d; });
   });
   function key(x) { return x.j ? endOf(x) : x.d; }
-  return adm.concat(jh).sort(function (a, b) { return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : byDate(a, b); });
+  return groupU(adm.concat(jh).sort(function (a, b) { return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : byDate(a, b); }));
+}
+// 칸 n개에 넣을 것: 대학별은 가장 가까운 날 한 칸만
+function pickTiles(list, n) {
+  var one = false;
+  return list.filter(function (x) { if (!x.u) return true; if (one) return false; one = true; return true; }).slice(0, n);
+}
+
+// ---------- 대학별 묶음 ----------
+// 제목 끝말로 종류를, 그 앞을 대학 이름으로. 못 나누면 '그 밖'에 제목 전체
+var U_KINDS = [['1단계 합격자 발표', /\s*1\s*단계\s*합격자?\s*발표$/], ['최초 합격자 발표', /\s*최초\s*합격자?\s*발표$/],
+  ['추가 합격 발표', /\s*(추가\s*합격자?|충원(\s*합격자?)?)\s*발표$/], ['논술고사', /\s*논술(\s*(고사|시험|전형))?$/], ['면접', /\s*면접(\s*(고사|시험|전형|평가))?$/]];
+var EXAMPLE = /^[(（]\s*예시\s*[)）]\s*/;
+function univPart(title) {
+  var s = title.replace(EXAMPLE, '');
+  for (var i = 0; i < U_KINDS.length; i++) {
+    var m = U_KINDS[i][1].exec(s);
+    if (m && m.index > 0) return { kind: U_KINDS[i][0], name: s.slice(0, m.index) };
+  }
+  return { kind: '그 밖', name: s };
+}
+function byKind(items) {
+  return U_KINDS.map(function (k) { return k[0]; }).concat('그 밖').map(function (kind) {
+    return { kind: kind, items: items.filter(function (x) { return univPart(x.t).kind === kind; }) };
+  }).filter(function (g) { return g.items.length; });
+}
+// 같은 날(시작일) 대학별이 둘 이상이면 한 줄로
+function univGroup(items) {
+  if (items.length === 1) return items[0];
+  var names = {};
+  items.forEach(function (x) { names[univPart(x.t).name] = 1; });
+  var n = Object.keys(names).length, d = items[0].d;
+  var e = items.reduce(function (m, x) { return endOf(x) > m ? endOf(x) : m; }, d);
+  return { grp: true, u: true, j: false, s: 0, id: '', cat: '대학별', c: '시험', lab: '대학별', d: d, e: e > d ? e : '',
+    t: '대학 일정 ' + (n > 1 ? n + '곳' : items.length + '건'), q: items.every(function (x) { return x.q; }), by: false, k: '', b: '', link: '', img: '',
+    x: byKind(items).map(function (g) { return g.kind + ' ' + g.items.length + '곳'; }) };
+}
+function groupU(list) {
+  var out = [], seen = {};
+  list.forEach(function (x) {
+    if (!x.u) { out.push(x); return; }
+    if (seen[x.d]) return;
+    seen[x.d] = 1;
+    out.push(univGroup(list.filter(function (y) { return y.u && y.d === x.d; })));
+  });
+  return out;
 }
 var moreKey = '';   // '대입 +N' 을 누르면 전체 일정에서 처음 고를 것
 
@@ -329,7 +376,8 @@ function renderTiles(today) {
   var foc = !g1 && adm.length > 0 && (focusOn(today) || !school.length);
   document.body.setAttribute('data-focus', one ? 'school' : foc ? 'on' : 'off');
   $('more-exam').parentNode.firstChild.textContent = g1 ? '진학' : '대입';
-  var rows = one ? [school.slice(0, 4), school.slice(4, 8)] : foc ? [adm.slice(0, 4), adm.slice(4, 8)] : [school.slice(0, 4), adm.slice(0, 4)];
+  var picked = pickTiles(adm, foc ? 8 : 4);
+  var rows = one ? [school.slice(0, 4), school.slice(4, 8)] : foc ? [picked.slice(0, 4), picked.slice(4, 8)] : [school.slice(0, 4), picked];
   var empty = one ? ['등록된 학교 일정이 없습니다', ''] : foc ? ['', ''] : ['등록된 학교 일정이 없습니다', '등록된 대입 일정이 없습니다'];
   ['tiles-school', 'tiles-exam'].forEach(function (id, i) {
     var box = $(id);
@@ -342,9 +390,9 @@ function renderTiles(today) {
   });
   var hid = school.length - (one ? 8 : 4);
   $('more-school').textContent = !foc && hid > 0 ? '+' + hid : '';
-  var seen = foc ? 8 : 4, rest = adm.length - seen;
+  var hidden = adm.filter(function (x) { return picked.indexOf(x) < 0; }), rest = hidden.length;
   $('more-exam').textContent = rest > 0 ? '+' + rest : '';
-  moreKey = rest > 0 ? keyOf(adm[seen]) : '';
+  moreKey = rest > 0 ? keyOf(hidden[0]) : '';
 }
 
 function renderTimeline(today) {
@@ -362,7 +410,7 @@ function renderTimeline(today) {
       mk('line', { x1: xm, y1: 140, x2: xm, y2: 150, stroke: 'var(--brown)', 'stroke-opacity': yr ? 0.55 : 0.28, 'stroke-width': yr ? 1.8 : 1 }),
       mk('text', { x: (xm + fx(nm)) / 2, y: 171, 'text-anchor': 'middle', fill: 'var(--brown)', 'font-size': yr ? 22 : 20, 'font-weight': yr ? 800 : 600 }, yr ? String(d.getFullYear()).slice(2) + '.' + m : String(m)));
   }
-  var adm = grade() === 1 ? [] : data.adm;
+  var adm = grade() === 1 ? [] : common(data.adm);
   function find(re) { return adm.filter(function (x) { return inYear(x) && re.test(x.t); })[0] || null; }
   function bar(x, col, op, h) {
     h = h || 18;
@@ -484,7 +532,7 @@ function noticeRow(numbered) {
 // 끝나지 않은 것만, 마감(끝나는 날)이 가까운 순
 function jinhakList(today) {
   if (!data) return [];
-  return data.adm.filter(function (x) { return x.j && parseD(endOf(x)) >= today; })
+  return data.adm.filter(function (x) { return (x.j || x.u) && parseD(endOf(x)) >= today; })
     .sort(function (a, b) { return endOf(a) < endOf(b) ? -1 : endOf(a) > endOf(b) ? 1 : byDate(a, b); });
 }
 // 기간이 아직 안 열렸으면 '시작 전', 아니면 마감(하루짜리는 그날)까지 D-day
@@ -495,11 +543,11 @@ var jhShown = '';
 function renderJinhakOv(body) {
   var today = dayStart(getNow()), list = jinhakList(today);
   var one = data && selKey && !list.some(function (x) { return x.id === selKey; }) ? data.adm.filter(function (x) { return x.id === selKey; })[0] : null;
-  var items = one ? [one] : list;
-  var picked = items.filter(function (x) { return x.id === selKey; })[0];
-  var sel = picked || (ovBig ? items[0] : null);
+  var items = one ? [one] : groupU(list);
+  var picked = items.filter(function (x) { return !x.grp && x.id === selKey; })[0];
+  var sel = picked || (ovBig ? items.filter(function (x) { return !x.grp; })[0] || null : null);
   jhShown = sel ? sel.id : '';
-  $('ov-title').textContent = one && !one.j ? '대입 일정' : '진학 안내';
+  $('ov-title').textContent = one && !one.j && !one.u ? '대입 일정' : '진학 안내';
   $('ov-list-back').hidden = ovBig || !!one || !picked;
   var sig = 'jinhak' + ovBig + selKey + today.getTime() + JSON.stringify(items);
   if (sig === ovSig) return;
@@ -508,7 +556,7 @@ function renderJinhakOv(body) {
   clearEl(body);
   if (!items.length) { body.appendChild(emptyBox('진학 안내가 없습니다')); return; }
   function day(x) { return x.j ? jhDay(x, today) : ddayOf(x, today); }
-  function pick(x) { selKey = x.id; ovFull = false; renderOverlay(); armClose(); }
+  function pick(x) { if (x.grp) { openDay(x.d); return; } selKey = x.id; ovFull = false; renderOverlay(); armClose(); }
   function row(x, cls, textCls, on) {
     var li = makeEl('li', cls + (on ? ' on' : ''));
     li.appendChild(makeEl('span', 'jh-dd', day(x)));
@@ -534,11 +582,12 @@ function renderJinhakOv(body) {
     foot();
     return;
   }
-  var wrap = makeEl('div', 'ov-split jh-split' + (one ? ' solo' : '') + (ovFull && sel.img ? ' full' : ''));
+  var wrap = makeEl('div', 'ov-split jh-split' + (one ? ' solo' : '') + (ovFull && sel && sel.img ? ' full' : ''));
   var ol = makeEl('ol', 'ov-list');
   items.forEach(function (x) { ol.appendChild(row(x, 'ov-item', 'ov-text', x === sel)); });
   var det = makeEl('div', 'ov-det');
-  fillJinhak(det, sel, day(sel), wrap);
+  if (sel) fillJinhak(det, sel, day(sel), wrap);
+  else det.appendChild(emptyBox('왼쪽에서 날짜를 누르면 대학이 나옵니다'));
   wrap.appendChild(ol);
   wrap.appendChild(det);
   body.appendChild(wrap);
@@ -723,6 +772,7 @@ function renderExamOv(body) {
   // 학교 · 대입을 따로 볼 때 (대입 = 대입 줄과 같은 것)
   if (data && exKind === 'school') items = shown(data.school, today);
   if (data && exKind === 'adm') items = admRow(today).sort(byDate);
+  items = groupU(items);
   $('ov-title').textContent = exKind === 'school' ? '학교 일정' : exKind === 'adm' ? (grade() === 1 ? '진학 일정' : '대입 일정') : '전체 일정';
   $('ov-badge').hidden = true;
   var sig = 'exam' + exKind + selKey + today.getTime() + JSON.stringify(items);
@@ -746,7 +796,7 @@ function renderExamOv(body) {
     var row = makeEl('div', 'ex-row' + (nw && i ? ' mg' : '') + (x === sel ? ' sel' : ''));
     row.appendChild(makeEl('span', 'ex-m', ml));
     row.appendChild(makeEl('span', 'ex-bar dot-' + colorClass(x)));
-    row.appendChild(makeEl('span', 'ex-dt', x.j && x.cat === '신청' ? '~' + md(endOf(x)) : fmtShort(x)));
+    row.appendChild(makeEl('span', 'ex-dt', x.grp ? md(x.d) : x.j && x.cat === '신청' ? '~' + md(endOf(x)) : fmtShort(x)));
     row.appendChild(makeEl('span', 'ex-ti', x.t + (x.q ? ' (예정)' : '')));
     row.appendChild(makeEl('span', 'ex-dd c-' + colorClass(x), dd(x)));
     row.addEventListener('click', function () { selKey = keyOf(x); renderOverlay(); armClose(); });
@@ -757,14 +807,14 @@ function renderExamOv(body) {
   det.appendChild(makeEl('span', 'ex-cat dot-' + colorClass(sel) + ' cat-' + colorClass(sel), (sel.s ? '학교' : sel.lab) + (sel.q ? ' · 예정' : '')));
   det.appendChild(makeEl('div', 'ex-bigd c-' + colorClass(sel), dd(sel)));
   det.appendChild(makeEl('div', 'ex-bigt', sel.t));
-  det.appendChild(makeEl('div', 'ex-bigdt', fmtFull(sel)));
+  det.appendChild(makeEl('div', 'ex-bigdt', fmtFull(sel.grp ? { d: sel.d } : sel)));
   var ul = makeEl('ul', 'ex-lines');
   sel.x.forEach(function (l) { ul.appendChild(makeEl('li', '', l)); });
   det.appendChild(ul);
-  if (hasDetail(sel)) {
-    var go = makeEl('button', 'size-btn ex-go', '자세히 보기');
+  if (sel.grp || hasDetail(sel)) {
+    var go = makeEl('button', 'size-btn ex-go', sel.grp ? '대학 이름 보기' : '자세히 보기');
     go.type = 'button';
-    go.addEventListener('click', function () { openOverlay('jinhak', sel.id); });
+    go.addEventListener('click', function () { if (sel.grp) openDay(sel.d); else openOverlay('jinhak', sel.id); });
     det.appendChild(go);
   }
   wrap.appendChild(list);
@@ -772,6 +822,89 @@ function renderExamOv(body) {
   body.appendChild(wrap);
   if (top >= 0) list.scrollTop = top;
   else if (selRow) list.scrollTop = Math.max(0, selRow.offsetTop - list.offsetTop - list.clientHeight / 3);
+}
+
+// ---------- 대학 일정 창 (같은 날 대학별 묶음) ----------
+var uDay = '', uId = '';
+// 창을 거쳐 들어온 길: 닫기 · 뒤로는 한 단계씩 (openOverlay 가 비우므로 연 뒤에 다시 넣음)
+var ovBack = [];
+function openVia(path, open) { open(); ovBack = path; }
+function here() { return { kind: curOv, key: curOv === 'univ' ? uDay : selKey, ex: exKind, big: ovBig }; }
+function openDay(day) { openVia(curOv ? ovBack.concat(here()) : [], function () { openOverlay('univ', day); }); }
+function stepClose() {
+  var back = ovBack.slice(), p = back.pop();
+  if (!p) { closeOverlay(); return; }
+  openVia(back, function () {
+    exKind = p.ex;
+    openOverlay(p.kind, p.key);
+    if (ovBig !== p.big) { ovBig = p.big; ovSig = ''; renderOverlay(); }
+  });
+}
+function openAllAdm() {
+  var last = ovBack[ovBack.length - 1];
+  if (last && last.kind === 'exam') { stepClose(); return; }
+  var day = uDay, today = dayStart(getNow()), row = admRow(today).filter(function (x) { return x.u && x.d === day; })[0];
+  openVia(ovBack.concat(here()), function () { openSchedule('adm', row ? keyOf(row) : ''); });
+}
+function renderUnivOv(body) {
+  var today = dayStart(getNow()), list = jinhakList(today).filter(function (x) { return x.u; });
+  var days = list.map(function (x) { return x.d; }).sort().filter(function (d, i, a) { return a.indexOf(d) === i; });
+  if (days.indexOf(uDay) < 0) uDay = days.filter(function (d) { return d >= uDay; })[0] || days[days.length - 1] || '';
+  var items = list.filter(function (x) { return x.d === uDay; });
+  var sel = items.filter(function (x) { return x.id === uId; })[0];
+  if (!sel) uId = '';
+  $('ov-list-back').hidden = !sel;
+  var sig = 'univ' + uDay + uId + today.getTime() + JSON.stringify(list);
+  if (sig === ovSig) return;
+  ovSig = sig;
+  var old = body.querySelector('.uv-scroll'), top = old && old.getAttribute('data-day') === uDay ? old.scrollTop : Number(body.getAttribute('data-top') || 0);
+  clearEl(body);
+  if (!items.length) { $('ov-title').textContent = '대학 일정'; body.appendChild(emptyBox('예정된 대학 일정이 없습니다')); return; }
+  var d = parseD(uDay), group = univGroup(items);
+  $('ov-title').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ') 대학 일정';
+  $('ov-title').appendChild(makeEl('span', 'uv-dd', ddayOf(group, today)));
+  if (sel) {
+    var wrap = makeEl('div', 'ov-split jh-split solo' + (ovFull && sel.img ? ' full' : '')), det = makeEl('div', 'ov-det');
+    fillJinhak(det, sel, ddayOf(sel, today), wrap);
+    wrap.appendChild(det);
+    body.appendChild(wrap);
+    return;
+  }
+  var scroll = makeEl('div', 'uv-scroll');
+  scroll.setAttribute('data-day', uDay);
+  byKind(items).forEach(function (g) {
+    var h = makeEl('h3', 'uv-kind', g.kind);
+    h.appendChild(makeEl('small', '', g.items.length + '곳'));
+    scroll.appendChild(h);
+    var grid = makeEl('div', 'uv-grid');
+    g.items.forEach(function (x) {
+      var name = univPart(x.t).name;
+      var b = makeEl('button', 'uv-name' + (name.length > 7 ? ' long' : ''), name);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        body.setAttribute('data-top', scroll.scrollTop);
+        uId = x.id; ovFull = false; renderOverlay(); armClose();
+      });
+      grid.appendChild(b);
+    });
+    scroll.appendChild(grid);
+  });
+  scroll.addEventListener('scroll', armClose);
+  body.appendChild(scroll);
+  var at = days.indexOf(uDay), nav = makeEl('div', 'uv-nav');
+  function go(step, label) {
+    var day = days[at + step];
+    var b = makeEl('button', 'size-btn', day ? label.replace('@', md(day)) : '');
+    b.type = 'button';
+    if (!day) b.style.visibility = 'hidden';
+    b.addEventListener('click', function () { uDay = day; body.removeAttribute('data-top'); clearEl(body); renderOverlay(); armClose(); });
+    return b;
+  }
+  nav.appendChild(go(-1, '< 이전 날 @'));
+  nav.appendChild(makeEl('p', '', '대학 이름을 누르면 날짜 · 내용 · 링크가 나옵니다' + (items.some(function (x) { return EXAMPLE.test(x.t); }) ? ' (예시 자료)' : '')));
+  nav.appendChild(go(1, '다음 날 @ >'));
+  body.appendChild(nav);
+  scroll.scrollTop = top;
 }
 
 // ---------- 개인 시간표 ----------
@@ -939,7 +1072,8 @@ function stepBack() {
   if ((curOv === 'notice' || curOv === 'closing') && !ovBig && smallKey) { openSmall(''); return; }
   if (curOv === 'jinhak' && !ovBig && jinhakList(dayStart(getNow())).some(function (x) { return x.id === selKey; })) { backToList(); return; }
   if (!$('theme-panel').hidden) { closeThemes(); return; }
-  if (curOv || !ttOpen) { closeOverlay(); return; }
+  if (curOv === 'univ' && uId) { backToList(); return; }
+  if (curOv || !ttOpen) { stepClose(); return; }
   if (!ttNum) { closeTimetable(); return; }
   ttNum = 0;
   renderTt();
@@ -972,6 +1106,8 @@ function renderOverlay() {
   $('ov-size').hidden = !sized;
   $('ov-size').textContent = ovBig ? '작게' : '크게 보기';
   $('ov-list-back').hidden = true;
+  $('ov-all').hidden = curOv !== 'univ';
+  $('ov-all').textContent = grade() === 1 ? '전체 진학 일정' : '전체 대입 일정';
   $('overlay').classList.toggle('clean', curOv === 'clean');
   $('overlay').classList.add('themed');   // 모든 창이 같은 테마
   setTimeout(paintWin, 0);
@@ -979,6 +1115,7 @@ function renderOverlay() {
   if (curOv === 'jinhak') { $('ov-badge').hidden = true; renderJinhakOv(body); return; }
   if (curOv === 'time') { renderTimeOv(body); return; }
   if (curOv === 'exam') { renderExamOv(body); return; }
+  if (curOv === 'univ') { $('ov-badge').hidden = true; renderUnivOv(body); return; }
   $('ov-badge').hidden = true;
   var title, rows, empty;
   if (curOv === 'meal') {
@@ -1143,6 +1280,7 @@ function renderSmall(body, rows, empty) {
 // 작은 창의 '< 목록'
 function backToList() {
   closeCal();
+  if (curOv === 'univ') { uId = ''; ovFull = false; renderOverlay(); armClose(); return; }
   if (curOv !== 'jinhak') { openSmall(''); return; }
   selKey = '';
   renderOverlay();
@@ -1311,6 +1449,8 @@ function openOverlay(kind, key) {
   $('ov-body').removeAttribute('data-top');
   clDay = ''; clCache = {};
   selKey = key || '';
+  uDay = kind === 'univ' ? key || '' : ''; uId = '';
+  ovBack = [];
   clearEl($('ov-body'));
   $('overlay').classList.add('open');
   if (kind === 'clean') loadCleaning();
@@ -1319,6 +1459,7 @@ function openOverlay(kind, key) {
   $('close-btn').focus();
 }
 function closeOverlay() {
+  ovBack = [];
   closeCal();
   clearTimeout(ovTimer);
   curOv = '';
@@ -1806,7 +1947,8 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-ov]'), function (n
     if (key && curOv === 'closing') { ovSel = key; ovSig = ''; clearEl($('ov-body')); renderOverlay(); }
   });
 });
-$('close-btn').addEventListener('click', closeOverlay);
+$('close-btn').addEventListener('click', stepClose);
+$('ov-all').addEventListener('click', openAllAdm);
 $('clean-btn').addEventListener('click', function () { openOverlay('clean'); });
 if (document.fullscreenEnabled) {
   $('screen-btn').hidden = false;
@@ -1828,7 +1970,7 @@ $('day-pick').addEventListener('click', toggleCal);
 // 창 바깥을 누르면 닫습니다. 창 안에서 밀기 시작해 밖에서 뗀 것은 닫지 않습니다.
 var downOutside = false;
 $('overlay').addEventListener('pointerdown', function (e) { downOutside = e.target === e.currentTarget; });
-$('overlay').addEventListener('click', function (e) { if (downOutside && e.target === e.currentTarget) closeOverlay(); });
+$('overlay').addEventListener('click', function (e) { if (downOutside && e.target === e.currentTarget) stepClose(); });
 $('tt-btn').addEventListener('click', function () { if (ttOpen) closeTimetable(); else openTimetable(); });
 $('tt-close').addEventListener('click', closeTimetable);
 $('tt-back').addEventListener('click', stepBack);

@@ -1,9 +1,9 @@
 // 이음 학생 화면: 로그인 · 처음 가입 신청(선생님 승인) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
-import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=14';
+import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=15';
 import { easyPinReason, esc } from '../../../js/grade.js';
 import { setupBack } from '../../../js/back.js?v=5';
-import { initSignupView, loadSignups, clearSignups } from './signup.js?v=9';
-import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, SITES } from '../../js/schedule.js?v=3';
+import { initSignupView, loadSignups, clearSignups } from './signup.js?v=10';
+import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, SITES } from '../../js/schedule.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const STUDENT_KEY = isDemo ? 'math-quiz-student-demo' : 'math-quiz-student';

@@ -1,6 +1,6 @@
 // 이음 교사 화면 이동: 아래 탭 4개 (넓은 화면은 왼쪽 메뉴). 신청 · 설정은 '더보기' 안. 뒤로 버튼은 js/back.js
 import { setupBack } from '../../js/back.js?v=5';
-import { unsaved } from './sheet.js?v=6';
+import { unsaved } from './sheet.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const PAGES = { events: '일정', class: '담임', admission: '진학', more: '더보기', signup: '신청 · 제출', settings: '설정' };

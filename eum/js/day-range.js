@@ -1,5 +1,5 @@
 // 기간 고르기 창 (#dlg-days): 달력에서 첫 날 → 끝 날을 누르거나, 위 두 칸에 날짜를 씀. 하루면 한 번만 누르고 확인.
-import { weekday } from './schedule.js?v=3';
+import { weekday } from './schedule.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, '0');

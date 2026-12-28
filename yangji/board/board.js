@@ -1820,3 +1820,15 @@ window.addEventListener('message', function (e) {
   examFrame.remove();
   examFrame = null;
 });
+
+// 화면 켜짐 유지: 칠판이 보이는 동안 화면이 저절로 꺼지지 않게 (전체 화면 포함)
+var wake = null, waking = false;
+function keepAwake() {
+  if (!navigator.wakeLock || waking || document.visibilityState !== 'visible' || (wake && !wake.released)) return;
+  waking = true;
+  navigator.wakeLock.request('screen')
+    .then(function (w) { wake = w; }, function () {})
+    .then(function () { waking = false; });
+}
+['visibilitychange', 'fullscreenchange', 'click'].forEach(function (ev) { document.addEventListener(ev, keepAwake); });
+keepAwake();

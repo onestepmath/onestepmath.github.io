@@ -527,4 +527,51 @@ function admissionTemplate() {
   return buildXlsx([{ name: '입시 일정', widths: [13, 13, 32, 7, 9, 34, 22], head: 4, rows: rows, colStyle: 9 }]);
 }
 
-export { buildXlsx, admissionPick, admissionTemplate, xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX };
+// ── 종례 · 공지 한꺼번에 넣기 ──
+// '날짜'와 '제목'이 있는 줄을 제목 줄로 보고 그 아래를 읽습니다. 날짜 칸의 글자 풀이는 화면(board-admin.js)에서
+function noticePick(rows, styles, from1904) {
+  var cols = null;
+  var out = [];
+  for (var i = 0; i < rows.length; i++) {
+    var cells = rows[i].cells;
+    if (!cols) {
+      var found = {};
+      for (var c = 0; c < cells.length; c++) {
+        var label = cells[c] ? String(cells[c].value).replace(/\s+/g, '') : '';
+        if (label.length > 12) continue;
+        ['날짜', '제목', '내용'].forEach(function (name) { if (found[name] === undefined && label.indexOf(name) === 0) found[name] = c; });
+      }
+      if (found['날짜'] !== undefined && found['제목'] !== undefined) cols = found;
+      continue;
+    }
+    var get = function (name) { return cols[name] === undefined ? null : cells[cols[name]]; };
+    var day = get('날짜'), title = get('제목'), text = get('내용');
+    var value = day ? day.value : '';
+    var num = false;
+    if (typeof value === 'number') {
+      var kind = styles[day.style] || '';
+      if (kind || (value >= 40000 && value < 80000)) value = serialDate(value, kind || 'ymd', from1904);
+      else num = true;
+    }
+    var item = { n: rows[i].n, date: String(value).trim().slice(0, 60), num: num,
+      title: String(title ? title.value : '').trim().slice(0, 600), text: String(text ? text.value : '').trim().slice(0, 600) };
+    if (!item.date && !item.title && !item.text) continue;
+    if (/^[(（]\s*예시/.test(item.title)) continue;
+    out.push(item);
+    if (out.length > 100) throw xlsxError('한 번에 100줄까지 넣을 수 있습니다. 파일을 나눠 주세요.');
+  }
+  return cols ? out : null;
+}
+
+function noticeTemplate(kind) {
+  var rows = [
+    [[kind + ' 한꺼번에 올리기 양식', 1]],
+    [['한 줄에 하나. 날짜: 1/4, 1월 4일, 1.4 (기간은 1.4~1.6). (예시) 줄은 들어가지 않습니다.', 2]],
+    ['날짜', '제목', '내용'].map(function (h) { return [h, 3]; }),
+    [['1/4', 5], ['(예시) 개학식', 4], ['8시 30분까지 교실에 들어옵니다.', 4]]
+  ];
+  // 빈 칸도 '글자' 모양: 1.10 이 1.1 로 바뀌지 않게
+  return buildXlsx([{ name: kind, widths: [18, 34, 62], head: 3, rows: rows, colStyle: 9 }]);
+}
+
+export { noticePick, noticeTemplate, buildXlsx, admissionPick, admissionTemplate, xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX };

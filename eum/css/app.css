@@ -183,7 +183,7 @@
   #event-card[open] { grid-column: 1 / -1; }
   [data-page="more"] > .card { max-width: 760px; }
   #class-card > [data-panel="notice"]:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
-  #nt-table { grid-column: 1 / -1; }
+  #xl-box { grid-column: 1 / -1; max-width: 760px; }
 }
 @media (min-width: 1100px) {
   #class-card > [data-panel="video"]:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: start; }

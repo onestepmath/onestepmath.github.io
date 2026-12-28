@@ -2,7 +2,7 @@
 import { api, classCount, noticeImage } from './api.js?v=14';
 import { createSheet, watchSheet } from './sheet.js?v=6';
 import { esc } from '../../js/grade.js';
-import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=4';
+import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=5';
 import { todosIn, todoRow, setTodoDay } from './todo.js?v=9';
 import { parseEventLines, parseAdmissionRows, sortAdmissions, admissionHtml, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, dayCount } from './schedule.js?v=3';
 

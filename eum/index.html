@@ -16,12 +16,12 @@
   <meta name="apple-mobile-web-app-title" content="이음">
   <link rel="stylesheet" href="../fonts/fonts.css?v=5">
   <link rel="stylesheet" href="css/eum.css?v=4">
-  <link rel="stylesheet" href="css/board-admin.css?v=9">
+  <link rel="stylesheet" href="css/board-admin.css?v=10">
   <link rel="stylesheet" href="css/schedule.css?v=2">
   <link rel="stylesheet" href="css/signup.css?v=2">
   <link rel="stylesheet" href="css/todo.css?v=5">
   <link rel="stylesheet" href="css/sheet.css?v=6">
-  <link rel="stylesheet" href="css/app.css?v=12">
+  <link rel="stylesheet" href="css/app.css?v=13">
   <link rel="stylesheet" href="css/login.css?v=2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
@@ -133,19 +133,20 @@
             <button type="button" id="nl-past-btn" class="todo-fold hidden" aria-expanded="false"></button>
             <ul id="nl-past" class="rows hidden"></ul>
           </section>
-          <details class="card fold" id="nt-table"><summary><h2>표로 한꺼번에 넣기</h2></summary>
-          <div class="sh-bar">
-            <select id="nt-ban" aria-label="대상"></select>
-            <input type="date" id="nt-day" aria-label="시작하는 날">
-            <button type="button" id="nt-copy">지난 것 복사</button>
-            <button type="button" class="link" id="nt-reload">새로고침</button>
-            <button type="button" class="primary sh-save" id="nt-save" disabled>저장</button>
-          </div>
-          <p class="muted small hidden" id="nt-readonly">읽기만 할 수 있습니다.</p>
-          <p class="muted small hidden" id="nt-others">다른 선생님이 올린 것은 보기만 됩니다.</p>
-          <div id="nt-sheet"></div>
-          <p class="muted small sh-keys">Enter 다음 줄 · Tab 옆 칸 · 엑셀에서 여러 줄 Ctrl+V · 사진은 줄을 고르고 Ctrl+V 또는 끌어다 놓기</p>
-          <p class="muted small sh-warn">학생 이름, 성적, 연락처는 적지 않습니다. 이름 · 얼굴 · 성적이 보이는 사진은 올리지 마세요(주소를 아는 사람은 볼 수 있어요). <span id="nt-keep-hint"></span></p>
+          <details class="card fold hidden" id="xl-box"><summary><h2>엑셀로 한꺼번에 넣기</h2></summary>
+            <p class="muted small">양식을 받아 한 줄에 하나씩 <b>날짜 · 제목 · 내용</b>을 적고 올립니다.</p>
+            <button type="button" class="wide" id="xl-template">양식 내려받기</button>
+            <div id="xl-link"></div>
+            <input type="file" id="xl-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+            <button type="button" class="primary wide" id="xl-upload">엑셀 올리기</button>
+            <p class="small" id="xl-summary" role="status"></p>
+            <div id="xl-list" class="scroll-list"></div>
+            <div id="xl-foot" class="hidden">
+              <div class="field"><span class="nf-lb">대상</span><div class="chip-row" id="xl-to" role="group" aria-label="대상"></div></div>
+              <label class="check-row hidden" id="xl-dup-row"><input type="checkbox" id="xl-dup">이미 있는 것도 넣기</label>
+              <button type="button" class="primary wide" id="xl-save"></button>
+            </div>
+            <p class="muted small">학생 이름, 성적, 연락처는 적지 않습니다.</p>
           </details>
         </div>
 
@@ -437,6 +438,6 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=23"></script>
+  <script type="module" src="js/eum.js?v=24"></script>
 </body>
 </html>

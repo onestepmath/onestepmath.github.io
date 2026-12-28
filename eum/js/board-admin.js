@@ -3,9 +3,9 @@
 // 원본 학년부앱 Teacher.html 의 같은 화면을 옮긴 것. 권한 확인은 서버(081)에서 다시 합니다.
 import { api, isDemo, classCount, noticeImage } from './api.js?v=14';
 import { esc } from '../../js/grade.js';
-import { pickDays, daysText, daysNote } from './day-range.js?v=1';
-import { createSheet, watchSheet, unsaved, addDays, dayLabel, photoField } from './sheet.js?v=6';
-import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=4';
+import { pickDays, daysText, daysNote, readDay } from './day-range.js?v=1';
+import { createSheet, watchSheet, unsaved, dayLabel, photoField } from './sheet.js?v=6';
+import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, noticePick, noticeTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,16 +30,8 @@ export function initBoard(staff, showToast) {
   options($('vd-ban'), bans, '모든 반');
   $('vd-form').classList.toggle('hidden', !bans.length);
   document.querySelectorAll('#class-card [data-panel="video"] .readonly').forEach((p) => p.classList.toggle('hidden', !!bans.length));
-  // 종례 · 공지의 대상: 부장은 '모든 반'(공통) + 반마다, 그 밖은 '모든 반' + 내 반 (고치기는 서버가 정함)
-  const view = isHead() ? bans : me.ban ? [0, me.ban] : [0];
-  options($('nt-ban'), view, '전체');
-  for (const o of $('nt-ban').options) if (+o.value && +o.value === me.ban) o.textContent = `우리 반 (${me.ban}반)`;
-  if (!sheet.dirty()) {
-    if (!isHead() && me.ban) $('nt-ban').value = String(me.ban);
-    ntBan = +$('nt-ban').value;
-    const g = gen;
-    api.expireImages().catch(() => {}).then(() => { if (g === gen) loadNotices().catch(fail); });   // 기간 지난 사진 정리
-  }
+  const g = gen;
+  api.expireImages().then(() => { if (g === gen) loadList().catch(fail); }).catch(() => {});   // 기간 지난 사진 정리
   options($('cl-ban'), Array.from({ length: classCount }, (_, i) => i + 1), '');
   if (!cleanSheet.dirty() && me.ban && me.ban <= classCount) $('cl-ban').value = String(me.ban);
   if (!cleanSheet.dirty()) { clBan = +$('cl-ban').value; cleanSheet.clear(); }
@@ -50,11 +42,12 @@ export function initBoard(staff, showToast) {
 }
 export function clearBoard() {
   gen++; me = null;
-  for (const id of ['vd-list', 'nt-ban', 'cl-ban', 'vd-ban', 'bl-ban', 'ln-ban']) $(id).innerHTML = '';
+  for (const id of ['vd-list', 'cl-ban', 'vd-ban', 'bl-ban', 'ln-ban']) $(id).innerHTML = '';
   tab = 'closing'; ntKind = '종례'; nfBan = null; nl = {};
-  resetNf(); $('nl-list').innerHTML = $('nl-past').innerHTML = ''; $('nt-table').open = false;
-  sheet.clear(); cleanSheet.clear();
-  $('nt-day').value = ''; $('vd-url').value = ''; $('vd-title').value = '';
+  resetNf(); $('nl-list').innerHTML = $('nl-past').innerHTML = ''; $('xl-box').open = false; $('xl-box').classList.add('hidden');
+  clearXl(); $('xl-link').innerHTML = '';
+  cleanSheet.clear();
+  $('vd-url').value = ''; $('vd-title').value = '';
   closeBig(); clearTt();
 }
 
@@ -63,10 +56,8 @@ let tab = 'closing';
 const KIND = { closing: '종례', notice: '공지' };
 function showTab(name) {
   if (me && KIND[name] && KIND[name] !== ntKind) {
-    if (!discard()) return;
     ntKind = KIND[name];
-    sheet.clear();
-    loadNotices().catch(fail);
+    clearXl(); $('xl-link').innerHTML = '';
     nl = {}; resetNf(true);
     loadList().catch(fail);
   }
@@ -76,112 +67,20 @@ function showTab(name) {
   document.querySelectorAll('#cls-seg button').forEach((b) => { const on = b.dataset.sub === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   if (!me) return;
   if (name === 'video') loadVideos().catch(fail);
-  if (KIND[name]) sheet.render();
   if (name === 'clean') { if (cleanSheet.dirty()) cleanSheet.render(); else loadCleaning().catch(fail); }
 }
 $('cls-seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) showTab(b.dataset.sub); });
 
-// ── 종례 · 공지: 표 입력 (저장 모양은 '한 줄 | 자세한 내용') ──
-let ntKind = '종례', ntBan = 0, ntSeq = 0, ntToday = '', ntCanEdit = false;
+// ── 종례 · 공지 (저장 모양은 '제목 | 세부 내용') ──
+let ntKind = '종례';
 const join = (d) => (d.detail.trim() ? `${d.line.trim()} | ${d.detail.trim()}` : d.line.trim());
 const split = (text) => {
   const cut = String(text).search(/[|｜]/);
   return cut < 0 ? { line: String(text), detail: '' } : { line: text.slice(0, cut).trim(), detail: text.slice(cut + 1).trim() };
 };
-const LINE = { key: 'line', type: 'line', max: 500, main: true };
-const DETAIL = { key: 'detail', label: '세부 내용', head: '세부 내용 (선택)', type: 'area', multi: true, max: 500, ph: '세부 내용 (선택)' };
-const COLS = {
-  종례: [{ ...LINE, label: '제목', head: '제목 (칠판에 보이는 한 줄)' }, DETAIL, { key: 'end', label: '끝나는 날', head: '끝나는 날 (비우면 그날만)', type: 'date', skip: true }],
-  공지: [{ ...LINE, label: '제목', head: '제목 (칠판에 보이는 한 줄)' }, DETAIL, { key: 'end', label: '끝나는 날', type: 'date' }],
-};
-const written = (r) => r.id || r.data.line.trim() || r.data.detail.trim() || r.photo;
-const target = () => $('nt-day').value || ntToday;
-const dayName = (d) => (d === ntToday ? '오늘' : d === addDays(ntToday, -1) ? '어제' : d === addDays(ntToday, 1) ? '내일' : d > ntToday ? '예정' : '');
-
-function layout(rows) {
-  const to = target();
-  if (!to) return [];
-  const dates = [...new Set(rows.filter(written).map((r) => r.group))].filter((d) => d !== to).sort().reverse();
-  return [to, ...dates].map((d) => {
-    const mine = rows.filter((r) => r.group === d), n = mine.filter(written).length;
-    const copy = d !== to && ntCanEdit && n ? `<button type="button" class="sh-copy" data-act="copy">${to === ntToday ? '오늘' : dayLabel(to).split(' ')[0]}로 복사</button>` : '';
-    return { key: d, canAdd: d === to && ntCanEdit, rows: mine,
-      head: `<b>${esc(dayLabel(d))}${ntKind === '공지' ? '부터' : ''}</b><span>${[dayName(d), n + '건'].filter(Boolean).join(' · ')}</span>${copy}` };
-  });
-}
-
-const sheet = watchSheet(createSheet({
-  root: $('nt-sheet'), saveBtn: $('nt-save'), variant: 'notice', dateFirst: true, savedNote: ' 칠판에는 1분 안에 나옵니다.',
-  toast: (m) => toast(m),
-  get cols() { return COLS[ntKind]; },
-  get photo() { return ntKind === '종례' ? 'keep' : 'plain'; },
-  blank: (date) => ({ line: '', detail: '', end: ntKind === '종례' ? '' : date, keep: '1w' }),   // 종례는 비우면 그날 하루
-  isEmpty: (d) => !d.line.trim() && !d.detail.trim(),
-  validate(d, r) {
-    if (!d.line.trim()) return '제목을 적어 주세요.';
-    if (join(d).length > 500) return '두 칸을 합쳐 500자까지예요.';
-    if (ntKind === '공지' ? !d.end || d.end < r.group : d.end && d.end < r.group) return '끝나는 날은 시작하는 날과 같거나 뒤여야 해요.';
-    return '';
-  },
-  payload: (r) => ({ text: join(r.data), start: r.group, end: r.data.end || r.group, keep: r.data.keep }),
-  describe: (d) => join(d),
-  layout,
-  save: (rows) => api.saveNoticeSheet(ntBan, ntKind, rows),
-  reload: (carry) => { loadList().catch(fail); return loadNotices(carry); },
-  onAction: (act, group) => { if (act === 'copy') copyGroup(group).catch(fail); },
-}));
-const discard = () => !sheet.dirty() || confirm(`저장 안 한 줄이 ${sheet.dirty()}개 있어요. 버릴까요?`);
-
-async function loadNotices(carry) {
-  const g = gen, seq = ++ntSeq;
-  const res = await api.sheetNotices(ntBan, ntKind);
-  if (g !== gen || seq !== ntSeq) return;
-  ntToday = res.today; ntCanEdit = res.canEdit;
-  if (!$('nt-day').value) $('nt-day').value = res.today;
-  $('nt-readonly').classList.toggle('hidden', res.canEdit);
-  $('nt-save').classList.toggle('hidden', !res.canEdit);
-  $('nt-copy').classList.toggle('hidden', !res.canEdit);
-  $('nt-sheet').classList.toggle('k-notice', ntKind === '공지');
-  $('nt-keep-hint').textContent = ntKind === '공지' ? '공지 사진은 공지가 끝나면 지워집니다. 글은 남아요.'
-    : '사진은 끝난 뒤 1주일이 지나면 지워집니다(사진마다 늘릴 수 있음).';
-  // 담임이 '전체'를 볼 때: 남이 올린 줄은 보기만 (서버 095)
-  $('nt-others').classList.toggle('hidden', !(res.canEdit && res.items.some((n) => n.canEdit === false)));
-  sheet.load(res.items.map((n) => ({ id: n.id, ver: n.ver, image: n.image, editable: n.canEdit ?? res.canEdit, group: n.start,
-    data: { ...split(n.text), end: ntKind === '종례' && !(n.end > n.start) ? '' : n.end, keep: n.keep } })), carry);
-}
-
-// 지난 날짜의 줄을 고른 날로 복사. 사진은 새 파일로 (지워졌으면 글만)
-async function copyGroup(from) {
-  const g = gen, seq = ntSeq, to = target();
-  let n = 0;
-  for (const r of sheet.rows().filter((x) => x.group === from && !x.del && x.data.line.trim())) {
-    if (sheet.rows().some((x) => x.group === to && join(x.data) === join(r.data))) continue;
-    let photo = r.photo || null;
-    if (!photo && r.photo !== null && noticeImage(r.image)) {
-      photo = await fetch(noticeImage(r.image)).then((x) => (x.ok ? x.blob() : null)).catch(() => null);
-    }
-    if (g !== gen || seq !== ntSeq) return;
-    if (sheet.add(to, { ...r.data, end: ntKind === '종례' ? '' : r.data.end < to ? to : r.data.end }, photo)) n++;
-  }
-  toast(n ? `${n}줄을 복사했어요. 저장을 눌러야 들어갑니다.` : '복사할 새 줄이 없어요.');
-}
-$('nt-copy').addEventListener('click', () => {
-  const from = sheet.rows().filter((r) => written(r) && r.group < target()).map((r) => r.group).sort().pop();
-  if (from) copyGroup(from).catch(fail);
-  else toast('복사할 지난 줄이 없어요.');
-});
-$('nt-ban').addEventListener('change', () => {
-  if (!discard()) { $('nt-ban').value = String(ntBan); return; }
-  ntBan = +$('nt-ban').value;
-  sheet.clear();
-  loadNotices().catch(fail);
-});
-$('nt-day').addEventListener('change', () => { if (!$('nt-day').value) $('nt-day').value = ntToday; sheet.render(); });
-$('nt-reload').addEventListener('click', () => { if (discard()) loadNotices().catch(fail); });
 $('nt-preview').addEventListener('click', () => openBig(nfBan || me?.ban || 1));
-$('nt-table').addEventListener('toggle', () => { if ($('nt-table').open && ntToday) sheet.render(); });
 
-// ── 새 종례 · 공지 한 건 + 올린 목록 (표와 같은 저장을 한 줄씩 씀) ──
+// ── 새 종례 · 공지 한 건 + 올린 목록 (저장 함수에 한 줄씩 넘김) ──
 let nfDays = { start: '', end: '' };   // 보이는 기간
 let nfBan = null, nfEdit = null, nfImage = '', nl = {}, nlSeq = 0, pastOpen = false;
 const nfPhoto = photoField($('nf-photo'), (m) => toast(m));
@@ -225,7 +124,9 @@ function drawNf() {
   } else {
     $('nf-to').innerHTML = [me.ban, 0].filter((b) => nl[b]?.canEdit).map((b) => `<button type="button" class="chip" data-ban="${b}" aria-pressed="${b === nfBan}"${nfEdit ? ' disabled' : ''}>${banName(b)}</button>`).join('');
   }
-  $('nf-card').classList.toggle('hidden', !Object.values(nl).some((r) => r.canEdit));
+  const none = !Object.values(nl).some((r) => r.canEdit);
+  $('nf-card').classList.toggle('hidden', none);
+  $('xl-box').classList.toggle('hidden', none);
 }
 async function loadList() {
   const g = gen, seq = ++nlSeq, kind = ntKind;
@@ -262,8 +163,7 @@ $('nf-days').addEventListener('click', async () => {
 $('nf-to').addEventListener('click', (e) => { const b = e.target.closest('button[data-ban]'); if (b) { nfBan = +b.dataset.ban; drawNf(); } });
 $('nf-to').addEventListener('change', (e) => { nfBan = +e.target.value; loadList().catch(fail); });
 $('nf-cancel').addEventListener('click', () => fillNf(null));
-// 저장한 뒤 목록 · 표를 새로 읽음 (표에 저장 안 한 줄이 있으면 표는 그대로)
-const reread = () => { loadList().catch(fail); if (!sheet.dirty()) loadNotices().catch(fail); };
+const reread = () => { loadList().catch(fail); };
 $('nf-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   // '|' 는 제목과 세부 내용을 나누는 표시라 제목에는 못 씀
@@ -308,6 +208,136 @@ for (const id of ['nl-list', 'nl-past']) $(id).addEventListener('click', async (
     if (nfEdit?.id === x.id) fillNf(null);
   } catch (err) { toast(err.message); }
   reread();
+});
+
+// ── 엑셀로 한꺼번에 넣기: 읽기 → 미리보기 → [N개 넣기]를 눌러야 저장 ──
+let xlRows = null, xlBan = 0, xlSeq = 0, xlSaving = false, xlUrl = '';
+function clearXl() {
+  xlSeq++; xlRows = null;
+  $('xl-summary').textContent = ''; $('xl-list').innerHTML = '';
+  $('xl-foot').classList.add('hidden'); $('xl-dup').checked = false;
+}
+// 날짜 칸의 글 → { start, end } 또는 { why }. 연도 규칙은 달력 창(readDay)과 같음. '1.4~1.6'은 기간
+function xlDays(raw, num) {
+  const help = '날짜를 읽지 못했어요. 1/4 처럼 써 주세요';
+  if (!raw) return { why: '날짜가 비었어요' };
+  if (num && /^\d{1,2}\.[123]$/.test(raw)) { const [m, d] = raw.split('.'); return { why: `숫자 ${raw}로 바뀌어 ${m}월 ${d}일인지 ${d}0일인지 몰라요. ${m}/${d} 처럼 써 주세요` }; }
+  const parts = raw.split(/[~～〜∼]/).map((s) => s.replace(/\([^)]*\)?/g, '').trim());
+  const start = readDay(parts[0]);
+  if (!start || parts.length > 2) return { why: help };
+  let end = start;
+  if (parts.length === 2) {
+    const z = parts[1], year = +start.slice(0, 4);
+    if (/^\d{1,2}\s*일?$/.test(z)) end = readDay(`${year}.${+start.slice(5, 7)}.${parseInt(z, 10)}`);
+    else if (/^(\d{4}\D|\d{8}$)/.test(z)) end = readDay(z);
+    else {
+      const got = readDay(z);
+      const at = (y) => (got ? readDay(`${y}.${+got.slice(5, 7)}.${+got.slice(8)}`) : '');
+      end = at(year);
+      if (end && end.slice(5, 7) < start.slice(5, 7)) end = at(year + 1);   // 12월 ~ 1월
+    }
+    if (!end) return { why: help };
+  }
+  if (end < start) return { why: '끝나는 날이 시작하는 날보다 빨라요' };
+  if (end < kst()) return { why: '이미 지난 날이에요' };
+  return { start, end };
+}
+function xlParse(x) {
+  const d = { line: x.title.replace(/[|｜]/g, '/').replace(/\s+/g, ' ').trim(), detail: x.text.replace(/\r\n?/g, '\n') };
+  const days = xlDays(x.date, x.num), text = join(d);
+  const why = days.why || (!d.line ? '제목이 비었어요' : text.length > 500 ? '제목과 내용을 합쳐 500자까지예요' : '');
+  return { ...d, ...days, n: x.n, raw: x.date, text, why };
+}
+const xlBans = () => (isHead() ? myBans(true) : [me.ban, 0].filter((b) => nl[b]?.canEdit));
+const xlPicked = () => (xlRows || []).filter((r) => !r.why && (!r.dup || $('xl-dup').checked));
+function drawXl() {
+  const picked = xlPicked(), bad = xlRows.filter((r) => r.why).length, dup = xlRows.filter((r) => !r.why && r.dup).length;
+  $('xl-summary').textContent = [`읽은 줄 ${xlRows.length}개`, `넣을 것 ${picked.length}개`, dup ? `이미 있음 ${dup}개` : '', bad ? `문제 ${bad}개` : ''].filter(Boolean).join(' · ');
+  $('xl-list').innerHTML = xlRows.map((r) => {
+    const note = r.why || (r.dup ? r.dup + ($('xl-dup').checked ? ' (그래도 넣음)' : ' (빼고 넣음)') : '');
+    return `<div class="prev-row${r.why ? ' bad' : r.dup && !$('xl-dup').checked ? ' dup' : ''}"><span>${esc(r.start ? daysText(r.start, r.end) : r.raw || '날짜 없음')}</span><b>${esc(r.line || '(제목 없음)')}</b>${r.detail ? `<span class="pre">${esc(r.detail)}</span>` : ''}${note ? `<span class="xl-why">${esc(`${note} · 엑셀 ${r.n}번째 줄`)}</span>` : ''}</div>`;
+  }).join('');
+  if (isHead()) {
+    $('xl-to').innerHTML = `<select aria-label="대상">${xlBans().map((b) => `<option value="${b}"${b === xlBan ? ' selected' : ''}>${esc(banName(b))}</option>`).join('')}</select>`;
+  } else {
+    $('xl-to').innerHTML = xlBans().map((b) => `<button type="button" class="chip" data-ban="${b}" aria-pressed="${b === xlBan}">${esc(banName(b))}</button>`).join('');
+  }
+  $('xl-dup-row').classList.toggle('hidden', !dup);
+  $('xl-save').textContent = `${picked.length}개 넣기`;
+  $('xl-save').disabled = xlSaving || !picked.length;
+  $('xl-foot').classList.remove('hidden');
+}
+// 고른 대상에 이미 있는 것(같은 날 · 같은 내용)을 표시
+async function checkXl() {
+  const g = gen, seq = ++xlSeq, kind = ntKind;
+  $('xl-save').disabled = true;
+  const res = await api.sheetNotices(xlBan, kind);
+  if (g !== gen || seq !== xlSeq || !xlRows) return;
+  const key = (start, end, text) => [start, end, String(text).replace(/\r\n?/g, '\n').trim()].join('\n');
+  const have = new Set(res.items.map((n) => key(n.start, n.end, n.text))), seen = new Set();
+  for (const r of xlRows) {
+    if (r.why) continue;
+    const k = key(r.start, r.end, r.text);
+    r.dup = have.has(k) ? '이미 있음' : seen.has(k) ? '파일에 같은 줄이 있음' : '';
+    seen.add(k);
+  }
+  drawXl();
+}
+$('xl-template').addEventListener('click', () => {
+  if (xlUrl) URL.revokeObjectURL(xlUrl);
+  xlUrl = URL.createObjectURL(new Blob([noticeTemplate(ntKind)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = document.createElement('a');
+  a.className = 'abtn wide';
+  a.textContent = '안 받아지면 여기를 누르세요';
+  a.href = xlUrl;
+  a.download = ntKind + '_양식.xlsx';
+  $('xl-link').replaceChildren(a);
+  a.click();
+});
+$('xl-upload').addEventListener('click', () => { $('xl-file').value = ''; $('xl-file').click(); });
+$('xl-file').addEventListener('change', async () => {
+  const file = $('xl-file').files?.[0];
+  if (!file) return;
+  clearXl();
+  const g = gen, seq = xlSeq;
+  const stop = (message) => { if (g !== gen || seq !== xlSeq) return; clearXl(); toast(message); $('xl-summary').textContent = message; };
+  const problem = xlsxFileProblem(file, 1024 * 1024);
+  if (problem) return stop(problem);
+  try {
+    const found = await readXlsxSheets(await file.arrayBuffer(), noticePick, '"날짜 · 제목 · 내용" 머리 줄을 찾지 못했습니다. 받은 양식에 적어 올려 주세요.');
+    if (g !== gen || seq !== xlSeq) return;
+    if (!found[0].rows.length) return stop('넣을 줄이 없습니다. (예시) 줄 아래에 적어 주세요.');
+    xlRows = found[0].rows.map(xlParse);
+    const bans = xlBans();
+    xlBan = bans.includes(nfBan) ? nfBan : bans[0];
+    drawXl();
+    await checkXl();
+  } catch (err) {
+    stop(err && err.friendly ? err.message : '엑셀 파일(.xlsx)을 읽지 못했습니다. 엑셀에서 다시 저장해 올려 주세요.');
+  }
+});
+const pickXlBan = (ban) => { if (xlSaving || !xlRows) return; xlBan = ban; drawXl(); checkXl().catch(fail); };
+$('xl-to').addEventListener('click', (e) => { const b = e.target.closest('button[data-ban]'); if (b) pickXlBan(+b.dataset.ban); });
+$('xl-to').addEventListener('change', (e) => pickXlBan(+e.target.value));
+$('xl-dup').addEventListener('change', () => { if (xlRows) drawXl(); });
+$('xl-save').addEventListener('click', async () => {
+  const picked = xlPicked();
+  if (xlSaving || !picked.length) return;
+  const g = gen, ban = xlBan, kind = ntKind;
+  xlSaving = true; $('xl-save').disabled = true;
+  try {
+    await api.saveNoticeSheet(ban, kind, picked.map((r, i) => ({ key: 'x' + i, id: '', ver: '', del: false, text: r.text, start: r.start, end: r.end, keep: '1w' })));
+    if (g !== gen) return;
+    const message = `${banName(ban)}에 ${kind} ${picked.length}개를 올렸습니다.`;
+    clearXl();
+    $('xl-summary').textContent = message + ' 위 목록에서 고치거나 지울 수 있어요.';
+    toast(message + ' 칠판에는 1분 안에 나옵니다.');
+    if (isHead() && ban && !nfEdit) nfBan = ban;   // 올린 반의 목록을 보여 줌
+    reread();
+  } catch (x) {
+    toast(x.message);
+    if (xlRows) $('xl-save').disabled = false;
+  } finally { xlSaving = false; }
 });
 
 // ── 청소 구역: 반마다 '구역 | 담당' 목록 하나 (날짜 · 사진 없음) ──
@@ -432,7 +462,7 @@ function closeBig() { document.querySelector('.preview-overlay')?.remove(); }
 function openBig(ban) {
   closeBig();
   if (Math.min(screen.width, screen.height) < 600 || innerWidth < 700) {
-    const n = unsaved() + ($('nf-line').value.trim() || $('nf-detail').value.trim() ? 1 : 0);
+    const n = unsaved() + ($('nf-line').value.trim() || $('nf-detail').value.trim() ? 1 : 0) + xlPicked().length;
     if (n && !confirm(`저장 안 한 줄이 ${n}개 있어요. 미리보기를 열면 지워질 수 있어요. 열까요?`)) return;
     try { sessionStorage.setItem(BACK_KEY, JSON.stringify({ page, tab })); } catch { /* '오늘'로 돌아옴 */ }
     location.href = boardUrl(ban, 'preview=1');

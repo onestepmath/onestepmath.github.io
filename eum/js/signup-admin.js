@@ -2,7 +2,7 @@
 import { api, noticeImage } from './api.js?v=14';
 import { photoField } from './sheet.js?v=6';
 import { esc } from '../../js/grade.js';
-import { buildXlsx } from './xlsx.js?v=4';
+import { buildXlsx } from './xlsx.js?v=5';
 import { sortAdmissions, parseFormLink, isFormEditLink, FORM_LINK_MSG } from './schedule.js?v=3';
 
 const $ = (id) => document.getElementById(id);

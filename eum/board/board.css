@@ -468,10 +468,12 @@ body{--win-bg:linear-gradient(160deg,color-mix(in srgb,var(--ivory) 92%,transpar
 #overlay.themed .ov-title::before{display:none}
 #overlay.themed .close-btn,#overlay.themed .size-btn,#overlay.themed .day-b,#overlay.themed .ov-badge,#overlay.themed .ov-split .ov-item.on,#overlay.themed .ov-det{border-radius:6px}
 
-/* 진학 안내 칸: 종례 칸과 같은 줄, 번호 자리에 D-day */
-#list-jinhak{justify-content:flex-start;gap:26px}
-#list-jinhak .num{min-width:76px;text-align:left;justify-content:flex-start;justify-items:start;font-size:28px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#list-jinhak .num.wait{font-size:22px;color:var(--brown)}
+/* 공지사항 칸: 위에서부터 */
+#list-notice{justify-content:flex-start;gap:26px}
+#list-notice .cls{flex:none}
+/* 대입 줄의 진학 안내 타일 · '+N' · 전체 일정의 '자세히 보기' */
+.ev-label small:not(:empty){cursor:pointer}
+.ex-go{align-self:flex-start;flex:none}
 /* 진학 창: 종례 · 공지 창의 모양에 D-day · 기간 · QR */
 .jh-split .jh-dd{flex:none;min-width:118px;font-size:34px;color:var(--coral);white-space:nowrap;font-variant-numeric:tabular-nums}
 .jh-split.solo{grid-template-columns:minmax(0,1fr)}
@@ -491,14 +493,6 @@ body{--win-bg:linear-gradient(160deg,color-mix(in srgb,var(--ivory) 92%,transpar
 .ov-split.full .jh-when,.ov-split.full .jh-link{display:none}
 .ov-split.full .jh-body{grid-template-columns:minmax(0,1fr);overflow:hidden}
 .ov-split.full .jh-main .ov-photo{flex:1 1 0}
-/* 시계 아래 공지 */
-.csat-pill.notice{cursor:pointer}
-.csat-pill.notice .prog{display:none}
-.csat-pill.notice .pill-kicker .cls{font-size:18px}
-body .csat-pill.notice .pill-row{display:block}
-body .csat-pill.notice .pill-row .pill-main{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center;line-height:1.3;padding:6px 0 4px}
-.csat-pill.notice:focus-visible{outline:4px solid var(--coral);outline-offset:-4px}
-
 /* 작은 창(공지 창 크기)의 진학 · 종례 · 청소 */
 #overlay.small.jinhak .overlay{height:740px}
 #overlay.small .ov-head{flex-wrap:wrap}
@@ -522,6 +516,6 @@ body .csat-pill.notice .pill-row .pill-main{display:-webkit-box;-webkit-box-orie
 .jh-det .jh-link span{font-size:17px}
 #overlay.small .cln-list{column-gap:28px}
 #overlay.small .cln-list li{gap:10px;padding:2px 4px}
-/* 아래 세 칸(진학 안내 · 종례사항 · 오늘의 급식)은 제목과 선을 같은 강조로. 굵기 · 색만 정해서, 선이 없는 디자인에는 새 선이 안 생김 */
+/* 아래 세 칸(공지사항 · 종례사항 · 오늘의 급식)은 제목과 선을 같은 강조로. 굵기 · 색만 정해서, 선이 없는 디자인에는 새 선이 안 생김 */
 .bottom-row .card[data-ov] .card-title{color:var(--coral);font-size:30px;border-bottom-width:1.5px;border-bottom-color:color-mix(in srgb,var(--coral) 55%,transparent)}
 body .bottom-row .card{border-top-width:2px;border-top-color:color-mix(in srgb,var(--coral) 70%,transparent)}

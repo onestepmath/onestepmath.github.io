@@ -31,7 +31,7 @@ var PRESETS = { cream: '#f3ecdd', sky: '#d6e8f7', mint: '#d5efe2', lavender: '#e
 var ban = null, lastSig = null, data = null, pollTimer = null, resizeTimer = null;
 var theme = '', ver = null, ttv = null, nums = [], themeSeq = 0;
 var lastDay = '', curState = null, selKey = '', curOv = '', ovSig = '', ovTimer = null;
-// 진학 칸에 나오는 분류. '일정'은 대입 줄
+// 진학 안내 분류(대입 줄에 마감 표시와 함께). '일정'은 보통 대입 일정
 var JH_CATS = ['신청', '설명회', '기타'];
 // 공지 창: ovBig = 크게 보기, smallKey = 작은 창에서 내용을 펼친 글
 var ovBig = false, smallKey = '';
@@ -283,15 +283,20 @@ function renderHead(today) {
 
 function keyOf(x) { return x.s + '|' + x.d + '|' + x.t; }
 
+// 진학 안내는 빨간색, 신청은 마감 날짜로 (D-day 도 마감까지)
+function colorClass(x) { return x.j ? '수시' : x.c; }
+function dayText(x, today) { return x.j ? jhDay(x, today) : running(x, today) ? '진행 중' : ddayStr(x.d, today); }
+function dateText(x) { return x.j && x.cat === '신청' ? '~' + md(endOf(x)) + ' 마감' : fmtShort(x); }
+
 function tile(x, today) {
-  var op = running(x, today), w = op && isWin(x), le = daysFrom(today, endOf(x));
-  var el = makeEl('div', 'tile' + (w ? ' now' : ''));
+  var op = !x.j && running(x, today), w = op && isWin(x), le = daysFrom(today, endOf(x));
+  var el = makeEl('div', 'tile' + (w ? ' now' : '') + (x.j ? ' jh' : ''));
   var top = makeEl('div', 'tile-top');
-  var d = makeEl('span', 'tile-d c-' + x.c);
-  d.appendChild(makeEl('i', 'tile-dot dot-' + x.c));
-  d.appendChild(document.createTextNode(op ? '진행 중' : ddayStr(x.d, today)));
+  var d = makeEl('span', 'tile-d c-' + colorClass(x));
+  d.appendChild(makeEl('i', 'tile-dot dot-' + colorClass(x)));
+  d.appendChild(document.createTextNode(dayText(x, today)));
   top.appendChild(d);
-  top.appendChild(makeEl('span', 'tile-date', w ? (le ? '마감 D-' + le : '오늘 마감') : op ? '~' + md(x.e) : fmtShort(x)));
+  top.appendChild(makeEl('span', 'tile-date', w ? (le ? '마감 D-' + le : '오늘 마감') : op ? '~' + md(x.e) : dateText(x)));
   el.appendChild(top);
   var t = makeEl('div', 'tile-t', x.t);
   if (x.q) t.appendChild(makeEl('span', 'tile-q', '(예정)'));
@@ -303,10 +308,23 @@ function tile(x, today) {
   return el;
 }
 
+// 대입 줄: 대입 일정 + 진학 안내를 가까운 날짜(진학 안내는 마감) 순으로. 1학년은 진학 안내만
+function admRow(today) {
+  var jh = jinhakList(today);
+  var adm = grade() === 1 ? [] : shown(data.adm, today).filter(function (x) {
+    return !x.j && !jh.some(function (j) { return j.t === x.t && j.d === x.d; });
+  });
+  function key(x) { return x.j ? endOf(x) : x.d; }
+  return adm.concat(jh).sort(function (a, b) { return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : byDate(a, b); });
+}
+var moreKey = '';   // '대입 +N' 을 누르면 전체 일정에서 처음 고를 것
+
 function renderTiles(today) {
-  var one = grade() === 1, school = shown(data.school, today), adm = one ? [] : shown(data.adm, today).filter(function (x) { return !x.j; });
-  var foc = adm.length > 0 && (focusOn(today) || !school.length);
+  var g1 = grade() === 1, school = shown(data.school, today), adm = admRow(today);
+  var one = g1 && !adm.length;   // 1학년: 진학 안내가 없으면 학교 일정 두 줄
+  var foc = !g1 && adm.length > 0 && (focusOn(today) || !school.length);
   document.body.setAttribute('data-focus', one ? 'school' : foc ? 'on' : 'off');
+  $('more-exam').parentNode.firstChild.textContent = g1 ? '진학' : '대입';
   var rows = one ? [school.slice(0, 4), school.slice(4, 8)] : foc ? [adm.slice(0, 4), adm.slice(4, 8)] : [school.slice(0, 4), adm.slice(0, 4)];
   var empty = one ? ['등록된 학교 일정이 없습니다', ''] : foc ? ['', ''] : ['등록된 학교 일정이 없습니다', '등록된 대입 일정이 없습니다'];
   ['tiles-school', 'tiles-exam'].forEach(function (id, i) {
@@ -317,8 +335,9 @@ function renderTiles(today) {
   });
   var hid = school.length - (one ? 8 : 4);
   $('more-school').textContent = !foc && hid > 0 ? '+' + hid : '';
-  var rest = adm.length - (foc ? 8 : 4);
+  var seen = foc ? 8 : 4, rest = adm.length - seen;
   $('more-exam').textContent = rest > 0 ? '+' + rest : '';
+  moreKey = rest > 0 ? keyOf(adm[seen]) : '';
 }
 
 function renderTimeline(today) {
@@ -460,20 +479,6 @@ function jinhakList(today) {
 // 기간이 아직 안 열렸으면 '시작 전', 아니면 마감(하루짜리는 그날)까지 D-day
 function notYet(x, today) { return !!x.e && parseD(x.d) > today; }
 function jhDay(x, today) { return notYet(x, today) ? '시작 전' : ddayStr(endOf(x), today); }
-function jinhakRow(x) {
-  var today = dayStart(getNow()), li = makeEl('li');
-  li.appendChild(makeEl('span', 'num' + (notYet(x, today) ? ' wait' : ''), jhDay(x, today)));
-  var t = makeEl('span', 'txt', x.t);
-  if (x.q) t.appendChild(makeEl('span', 'tile-q', '(예정)'));
-  li.appendChild(t);
-  li.setAttribute('role', 'button');
-  li.tabIndex = 0;
-  li.addEventListener('click', function (e) { e.stopPropagation(); openOverlay('jinhak', x.id); });
-  li.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openOverlay('jinhak', x.id); }
-  });
-  return li;
-}
 // 진학 창: 작게 = 목록 ↔ 한 건, 크게 = 왼쪽 목록 · 오른쪽 내용. 대입 줄 · 위 D-day 에서 연 다른 분류는 그 하나만
 var jhShown = '';
 function renderJinhakOv(body) {
@@ -579,7 +584,7 @@ function fillJinhak(det, sel, dayText, wrap) {
   det.appendChild(cols);
 }
 function renderCards() {
-  fitList('list-jinhak', jinhakList(dayStart(getNow())), 6, jinhakRow, '건 더', '진학 안내가 없습니다');
+  fitList('list-notice', noticeList(), 6, noticeRow(false), '건 더', '공지가 없습니다');
   fitList('list-closing', data ? data.closing : [], 5, noticeRow(true), '건 더', '종례사항이 없습니다');
   renderLunch();
 }
@@ -726,6 +731,8 @@ function viewItems() { return grade() === 1 ? data.school : allItems(); }
 function renderExamOv(body) {
   var today = dayStart(getNow());
   var items = data ? shown(viewItems(), today) : [];
+  // 진학 안내는 학년과 상관없이 끝나지 않은 것 모두 ('+N' 뒤의 것까지 볼 수 있게)
+  if (data) items = items.concat(jinhakList(today).filter(function (x) { return items.indexOf(x) < 0; })).sort(byDate);
   $('ov-title').textContent = '전체 일정';
   $('ov-badge').hidden = true;
   var sig = 'exam' + selKey + today.getTime() + JSON.stringify(items);
@@ -739,7 +746,7 @@ function renderExamOv(body) {
     return;
   }
   var sel = items.filter(function (x) { return keyOf(x) === selKey; })[0] || items[0];
-  function dd(x) { return running(x, today) ? '진행 중' : ddayStr(x.d, today); }
+  function dd(x) { return dayText(x, today); }
   var wrap = makeEl('div', 'exam-ov'), list = makeEl('div', 'ex-list'), pm = '', py = 0;
   var selRow = null;
   items.forEach(function (x, i) {
@@ -748,22 +755,28 @@ function renderExamOv(body) {
     pm = mkey; py = y;
     var row = makeEl('div', 'ex-row' + (nw && i ? ' mg' : '') + (x === sel ? ' sel' : ''));
     row.appendChild(makeEl('span', 'ex-m', ml));
-    row.appendChild(makeEl('span', 'ex-bar dot-' + x.c));
-    row.appendChild(makeEl('span', 'ex-dt', fmtShort(x)));
+    row.appendChild(makeEl('span', 'ex-bar dot-' + colorClass(x)));
+    row.appendChild(makeEl('span', 'ex-dt', x.j && x.cat === '신청' ? '~' + md(endOf(x)) : fmtShort(x)));
     row.appendChild(makeEl('span', 'ex-ti', x.t + (x.q ? ' (예정)' : '')));
-    row.appendChild(makeEl('span', 'ex-dd c-' + x.c, dd(x)));
+    row.appendChild(makeEl('span', 'ex-dd c-' + colorClass(x), dd(x)));
     row.addEventListener('click', function () { selKey = keyOf(x); renderOverlay(); armClose(); });
     if (x === sel) selRow = row;
     list.appendChild(row);
   });
   var det = makeEl('div', 'ex-detail');
-  det.appendChild(makeEl('span', 'ex-cat dot-' + sel.c + ' cat-' + sel.c, (sel.s ? '학교' : sel.lab) + (sel.q ? ' · 예정' : '')));
-  det.appendChild(makeEl('div', 'ex-bigd c-' + sel.c, dd(sel)));
+  det.appendChild(makeEl('span', 'ex-cat dot-' + colorClass(sel) + ' cat-' + colorClass(sel), (sel.s ? '학교' : sel.lab) + (sel.q ? ' · 예정' : '')));
+  det.appendChild(makeEl('div', 'ex-bigd c-' + colorClass(sel), dd(sel)));
   det.appendChild(makeEl('div', 'ex-bigt', sel.t));
   det.appendChild(makeEl('div', 'ex-bigdt', fmtFull(sel)));
   var ul = makeEl('ul', 'ex-lines');
   sel.x.forEach(function (l) { ul.appendChild(makeEl('li', '', l)); });
   det.appendChild(ul);
+  if (hasDetail(sel)) {
+    var go = makeEl('button', 'size-btn ex-go', '자세히 보기');
+    go.type = 'button';
+    go.addEventListener('click', function () { openOverlay('jinhak', sel.id); });
+    det.appendChild(go);
+  }
   wrap.appendChild(list);
   wrap.appendChild(det);
   body.appendChild(wrap);
@@ -1473,8 +1486,7 @@ function tick() {
   var today = dayStart(now), off = !ringOn(today);
   document.body.setAttribute('data-off', off ? '1' : '0');
   $('clock-col').setAttribute('aria-label', off ? '시계와 다음 일정 보기' : '수능 시간표 보기');
-  var notes = noticeList();
-  if (notes.length) renderNoticePill(notes); else { pillSig = ''; setPillButton(false); if (off) renderCheerPill(today); else renderCsatPill(now, st); }
+  if (off) renderCheerPill(today); else renderCsatPill(now, st);
   // 날짜가 바뀌면 '새 글' 표시도 다시
   if (ymd !== lastDay) { lastDay = ymd; renderSchedule(); if (data) { renderCards(); renderOverlay(); } }
   checkLunch(ymd);
@@ -1490,29 +1502,6 @@ function cheerLine(today) {
   else if (k <= 14) lines = [ex.k + ' ' + k + '일 전, 하나씩 해내자', '오늘 한 만큼 분명히 남아'];
   else lines = ['너의 속도로 가도 충분해', '오늘도 한 걸음, 잘하고 있어', '웃는 하루가 되길 응원해', '작은 노력이 쌓여 큰 힘이 돼'];
   return lines[today.getDate() % lines.length];
-}
-// 공지가 있는 날은 응원 · 수능 안내 자리에 공지. 2건 이상이면 6초마다 번갈아
-var pillSig = '', NOTICE_MS = 6000;
-function setPillButton(on) {
-  var p = $('csat-pill');
-  if (on) { p.setAttribute('role', 'button'); p.setAttribute('aria-label', '공지사항 보기'); p.tabIndex = 0; }
-  else { p.removeAttribute('role'); p.removeAttribute('aria-label'); p.removeAttribute('tabindex'); }
-}
-function renderNoticePill(notes) {
-  var i = Math.floor(Date.now() / NOTICE_MS) % notes.length, n = notes[i];
-  var head = splitNotice(n.t).head.replace(/\s+/g, ' ');
-  var sig = [i, notes.length, head, isNew(n), n.c].join('|');
-  if (sig === pillSig) return;
-  pillSig = sig;
-  setPillButton(true);
-  $('csat-pill').className = 'csat-pill gap notice';
-  var kick = $('pill-kick');
-  kick.textContent = '공지사항' + (notes.length > 1 ? ' ' + (i + 1) + '/' + notes.length : '');
-  if (isNew(n)) kick.appendChild(newMark());
-  if (n.c) kick.appendChild(clsMark());
-  $('pill-left').textContent = '';
-  $('pill-sub').textContent = '';
-  $('pill-main').textContent = head;
 }
 function renderCheerPill(today) {
   $('csat-pill').className = 'csat-pill gap';
@@ -1670,18 +1659,6 @@ function clickable(el, fn) {
   });
 }
 clickable($('clock-col'), function () { openOverlay('time'); });
-// 공지가 떠 있을 때 그 자리를 누르면 공지 창 (시계의 수능 시간표는 열지 않음)
-$('csat-pill').addEventListener('click', function (e) {
-  if (!this.classList.contains('notice')) return;
-  e.stopPropagation();
-  openOverlay('notice');
-});
-$('csat-pill').addEventListener('keydown', function (e) {
-  if (!this.classList.contains('notice') || (e.key !== 'Enter' && e.key !== ' ')) return;
-  e.preventDefault();
-  e.stopPropagation();
-  openOverlay('notice');
-});
 // 위 D-day 가 선생님이 올린 항목이면 세부 창
 $('csatBox').addEventListener('click', function (e) {
   if (!hasDetail(headItem)) return;
@@ -1689,6 +1666,12 @@ $('csatBox').addEventListener('click', function (e) {
   openOverlay('jinhak', headItem.id);
 });
 clickable($('exam-panel'), function () { openOverlay('exam'); });
+// '대입 +N' 을 누르면 전체 일정에서 가려진 첫 항목부터
+$('more-exam').parentNode.addEventListener('click', function (e) {
+  if (!moreKey) return;
+  e.stopPropagation();
+  openOverlay('exam', moreKey);
+});
 Array.prototype.forEach.call(document.querySelectorAll('[data-ov]'), function (n) {
   clickable(n, function () { openOverlay(n.getAttribute('data-ov')); });
 });

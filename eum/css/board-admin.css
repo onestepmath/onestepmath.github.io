@@ -24,6 +24,7 @@ textarea { min-height: 72px; }
 #ax-template, #ax-upload { margin-bottom: 6px; }
 .scroll-list { max-height: 60vh; overflow: auto; }
 #xl-box .wide { margin-top: 8px; }
+#xl-box > p:first-child { margin-top: 0; }
 #xl-summary:not(:empty) { margin: 10px 0 4px; }
 #xl-foot .field { margin: 10px 0 0; }
 .prev-row .xl-why { font-weight: 700; color: var(--accent); }

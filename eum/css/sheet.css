@@ -49,7 +49,7 @@
 .sh-x { align-self: center; border: 0; background: none; min-height: 32px; padding: 0; color: var(--text-2); font-size: 1.15rem; }
 .sh-row.del button.sh-x { font-size: .68rem; }
 .sh-note { grid-column: 1 / -1; margin: 0; padding: 4px 10px 6px; font-size: .8rem; color: var(--critical); }
-#adm-list .nt-thumb, #rc-list .nt-thumb, #fm-list .nt-thumb { margin: 4px 0; }
+#rc-list .nt-thumb, #fm-list .nt-thumb { margin: 4px 0; }
 .pf-box label { display: inline-block; margin: 0 8px; font-size: .85rem; }
 .pf-box label select { width: auto; display: inline-block; }
 

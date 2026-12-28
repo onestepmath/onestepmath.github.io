@@ -11,7 +11,7 @@ let cur = 'events', toastTimer = 0;
 // 창(dialog)이 열려 있으면 그 안에 띄워야 가려지지 않음
 export function toast(msg) {
   const t = $('toast');
-  (document.querySelector('dialog[open]') || document.body).append(t);
+  ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t);
   t.textContent = msg;
   t.classList.remove('hidden');
   clearTimeout(toastTimer);

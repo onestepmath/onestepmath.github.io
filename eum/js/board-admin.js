@@ -5,6 +5,7 @@ import { api, isDemo, classCount, noticeImage } from './api.js?v=14';
 import { esc } from '../../js/grade.js';
 import { pickDays, daysText, daysNote, readDay } from './day-range.js?v=1';
 import { createSheet, watchSheet, unsaved, dayLabel, photoField } from './sheet.js?v=6';
+import { xrow, fillRows, guardForm, drafts, allowLeave } from './rows.js?v=1';
 import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, noticePick, noticeTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=5';
 
 const $ = (id) => document.getElementById(id);
@@ -28,7 +29,7 @@ export function initBoard(staff, showToast) {
   if (!nfEdit && !$('nf-line').value && !$('nf-detail').value) resetNf();
   loadList().catch(fail);
   options($('vd-ban'), bans, '모든 반');
-  $('vd-form').classList.toggle('hidden', !bans.length);
+  $('vd-card').classList.toggle('hidden', !bans.length);
   document.querySelectorAll('#class-card [data-panel="video"] .readonly').forEach((p) => p.classList.toggle('hidden', !!bans.length));
   const g = gen;
   api.expireImages().then(() => { if (g === gen) loadList().catch(fail); }).catch(() => {});   // 기간 지난 사진 정리
@@ -43,8 +44,8 @@ export function initBoard(staff, showToast) {
 export function clearBoard() {
   gen++; me = null;
   for (const id of ['vd-list', 'cl-ban', 'vd-ban', 'bl-ban', 'ln-ban']) $(id).innerHTML = '';
-  tab = 'closing'; ntKind = '종례'; nfBan = null; nl = {};
-  resetNf(); $('nl-list').innerHTML = $('nl-past').innerHTML = ''; $('xl-box').open = false; $('xl-box').classList.add('hidden');
+  tab = 'closing'; ntKind = '종례'; nfBan = nlBan = null; nl = {};
+  resetNf(); $('dlg-nf').close(); $('nl-list').innerHTML = $('nl-past').innerHTML = $('nl-ban').innerHTML = '';
   clearXl(); $('xl-link').innerHTML = '';
   cleanSheet.clear();
   $('vd-url').value = ''; $('vd-title').value = '';
@@ -66,6 +67,7 @@ function showTab(name) {
   document.querySelectorAll('#class-card [data-panel]').forEach((el) => el.classList.toggle('hidden', el.dataset.panel !== panel));
   document.querySelectorAll('#cls-seg button').forEach((b) => { const on = b.dataset.sub === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   if (!me) return;
+  drawNf();
   if (name === 'video') loadVideos().catch(fail);
   if (name === 'clean') { if (cleanSheet.dirty()) cleanSheet.render(); else loadCleaning().catch(fail); }
 }
@@ -78,10 +80,11 @@ const split = (text) => {
   const cut = String(text).search(/[|｜]/);
   return cut < 0 ? { line: String(text), detail: '' } : { line: text.slice(0, cut).trim(), detail: text.slice(cut + 1).trim() };
 };
-$('nt-preview').addEventListener('click', () => openBig(nfBan || me?.ban || 1));
+$('nt-preview').addEventListener('click', () => openBig(nlBan || me?.ban || 1));
 
-// ── 새 종례 · 공지 한 건 + 올린 목록 (저장 함수에 한 줄씩 넘김) ──
+// ── 올린 목록 + 쓰기 창 #dlg-nf (한 건 / 엑셀. 저장 함수에 한 줄씩 넘김) ──
 let nfDays = { start: '', end: '' };   // 보이는 기간
+let nlBan = null;   // 목록에 보이는 반 (부장 · 관리자는 고름. 전체로 올린 것은 늘 함께)
 let nfBan = null, nfEdit = null, nfImage = '', nl = {}, nlSeq = 0, pastOpen = false;
 const nfPhoto = photoField($('nf-photo'), (m) => toast(m));
 const kst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
@@ -102,8 +105,7 @@ function fillNf(x, edit) {
   nfPhoto.set(nfImage, x?.keep || '1w');
   $('nf-more').open = !!nfImage;
   if (x) nfBan = x.ban;
-  else if (me && !isHead()) nfBan = me.ban;   // 전체로 올린 뒤에도 다음 글은 우리 반부터
-  $('nf-cancel').classList.toggle('hidden', !x);
+  else if (me) nfBan = isHead() ? nlBan ?? 0 : me.ban;   // 전체로 올린 뒤에도 다음 글은 우리 반부터
   $('nf-save').textContent = edit ? '저장' : '올리기';
   drawNf();
 }
@@ -114,6 +116,7 @@ function resetNf(keepText) {
 function drawNf() {
   $('nf-head').textContent = nfEdit ? ntKind + ' 고치기' : '새 ' + ntKind;
   $('nl-head').textContent = '올린 ' + ntKind;
+  $('nf-open').textContent = `+ ${ntKind} 쓰기`;
   $('nf-photo').classList.toggle('plain', ntKind === '공지');   // 공지 사진은 끝나면 바로 지움 (보관 기간 없음)
   if (!me) return;
   if (isHead()) {
@@ -124,14 +127,17 @@ function drawNf() {
   } else {
     $('nf-to').innerHTML = [me.ban, 0].filter((b) => nl[b]?.canEdit).map((b) => `<button type="button" class="chip" data-ban="${b}" aria-pressed="${b === nfBan}"${nfEdit ? ' disabled' : ''}>${banName(b)}</button>`).join('');
   }
-  const none = !Object.values(nl).some((r) => r.canEdit);
-  $('nf-card').classList.toggle('hidden', none);
-  $('xl-box').classList.toggle('hidden', none);
+  // 쓰기 버튼은 종례 · 공지에서, 올릴 수 있는 교사만
+  $('nf-open').classList.toggle('hidden', !KIND[tab] || !Object.values(nl).some((r) => r.canEdit));
 }
 async function loadList() {
   const g = gen, seq = ++nlSeq, kind = ntKind;
-  nfBan ??= me.ban && me.ban <= classCount ? me.ban : 0;
-  const bans = [...new Set([isHead() ? nfBan : me.ban, 0])].filter((b) => b != null);
+  nlBan ??= me.ban && me.ban <= classCount ? me.ban : 0;
+  if (nlBan > classCount) nlBan = 0;
+  nfBan ??= nlBan;
+  $('nl-ban').classList.toggle('hidden', !isHead());
+  if (isHead()) { options($('nl-ban'), myBans(true), '전체'); $('nl-ban').value = String(nlBan); }
+  const bans = [...new Set([isHead() ? nlBan : me.ban, 0])].filter((b) => b != null);
   const res = await Promise.all(bans.map((b) => api.sheetNotices(b, kind)));
   if (g !== gen || seq !== nlSeq) return;
   nl = Object.fromEntries(res.map((r, i) => [bans[i], { ...r, ban: bans[i], items: r.items.map((x) => ({ ...x, ban: bans[i] })) }]));
@@ -143,17 +149,19 @@ function drawList() {
   const li = (x) => {
     const on = x.start <= t && t <= x.end, d = split(x.text), mine = x.canEdit ?? nl[x.ban].canEdit, can = Object.values(nl).some((r) => r.canEdit);
     const when = x.start === x.end ? (x.start === t ? '오늘' : dayLabel(x.start)) : `${md(x.start)} ~ ${md(x.end)}`;
-    return `<li data-id="${esc(x.id)}"><div class="rw"><div><b>${esc(d.line)}</b><span>${esc([banName(x.ban), when, mine && !isHead() ? '' : x.author].filter(Boolean).join(' · '))}</span>${d.detail ? `<details class="nl-more"><summary>세부 내용 있음</summary><p>${esc(d.detail)}</p></details>` : ''}</div>${noticeImage(x.image)
-      ? `<img class="nl-pic" src="${esc(noticeImage(x.image))}" alt="사진" loading="lazy" onerror="this.remove()">` : ''}<b class="dd${on ? ' hot' : ''}">${on ? '오늘' : x.start > t ? '예정' : '지남'}</b></div>
-      <div class="row-acts">${mine ? '<button type="button" data-nl="edit">고치기</button>' : ''}${can ? '<button type="button" data-nl="copy">다시 올리기</button>' : ''}${mine ? '<button type="button" data-nl="del">지우기</button>' : ''}</div></li>`;
+    const pic = noticeImage(x.image);
+    return xrow({ id: x.id, title: d.line, sub: [banName(x.ban), when, d.detail ? '세부 내용' : '', pic ? '사진' : ''].filter(Boolean).join(' · '),
+      badge: on ? '오늘' : x.start > t ? '예정' : '지남', hot: on,
+      body: `${d.detail ? `<p class="pre">${esc(d.detail)}</p>` : ''}${pic ? `<img class="xr-pic" src="${esc(pic)}" alt="사진" loading="lazy" onerror="this.remove()">` : ''}${x.author ? `<p class="muted small">올린 사람: ${esc(x.author)}</p>` : ''}`,
+      acts: `${mine ? '<button type="button" data-nl="edit">고치기</button>' : ''}${can ? '<button type="button" data-nl="copy">다시 올리기</button>' : ''}${mine ? '<button type="button" data-nl="del">지우기</button>' : ''}` });
   };
   const live = items.filter((x) => x.end >= t).sort((a, b) => a.start.localeCompare(b.start)), past = items.filter((x) => x.end < t).sort((a, b) => b.end.localeCompare(a.end));
-  $('nl-list').innerHTML = live.map(li).join('') || `<li class="muted small">지금 올린 ${ntKind}가 없습니다</li>`;
+  fillRows($('nl-list'), live.map(li).join('') || `<li class="muted small">지금 올린 ${ntKind}가 없습니다</li>`);
   $('nl-past-btn').classList.toggle('hidden', !past.length);
   $('nl-past-btn').textContent = `지난 ${ntKind} ${past.length}개 ${pastOpen ? '접기' : '보기'}`;
   $('nl-past-btn').setAttribute('aria-expanded', String(pastOpen));
   $('nl-past').classList.toggle('hidden', !pastOpen || !past.length);
-  $('nl-past').innerHTML = pastOpen ? past.map(li).join('') : '';
+  fillRows($('nl-past'), pastOpen ? past.map(li).join('') : '');
 }
 $('nl-past-btn').addEventListener('click', () => { pastOpen = !pastOpen; drawList(); });
 $('nf-days').addEventListener('click', async () => {
@@ -161,8 +169,30 @@ $('nf-days').addEventListener('click', async () => {
   if (got && g === gen && was === nfEdit) setDays(got.start, got.end);
 });
 $('nf-to').addEventListener('click', (e) => { const b = e.target.closest('button[data-ban]'); if (b) { nfBan = +b.dataset.ban; drawNf(); } });
-$('nf-to').addEventListener('change', (e) => { nfBan = +e.target.value; loadList().catch(fail); });
-$('nf-cancel').addEventListener('click', () => fillNf(null));
+$('nf-to').addEventListener('change', (e) => { nfBan = +e.target.value; });
+$('nl-ban').addEventListener('change', () => { nlBan = +$('nl-ban').value; loadList().catch(fail); });
+// 쓰기 창
+function nfTab(name) {
+  $('nf-form').classList.toggle('hidden', name !== 'one');
+  $('xl-box').classList.toggle('hidden', name !== 'xl');
+  $('nf-seg').querySelectorAll('button').forEach((b) => { const on = b.dataset.nf === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+}
+const nfDraft = () => !nfEdit && !!($('nf-line').value.trim() || $('nf-detail').value.trim() || nfPhoto.change()?.photo);
+const nfWin = guardForm($('dlg-nf'), {
+  state: () => { const c = nfPhoto.change(); return JSON.stringify([$('nf-line').value, $('nf-detail').value, nfDays, nfBan, c && [c.photo ? c.photo.size : String(c.photo), c.keep]]); },
+  editing: () => !!nfEdit, draft: nfDraft, reset: () => fillNf(null), toast: (m) => toast(m),
+});
+function openNf(isCopy) {
+  $('nf-seg').classList.toggle('hidden', !!nfEdit || !!isCopy);
+  $('nf-cancel').classList.toggle('hidden', !nfDraft() || !!isCopy);
+  nfTab('one'); drawNf();
+  nfWin.open(isCopy);
+}
+$('nf-open').addEventListener('click', () => { if (!nfDraft()) fillNf(null); openNf(); });
+$('nf-close').addEventListener('click', () => $('dlg-nf').close());
+$('nf-seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-nf]'); if (b) nfTab(b.dataset.nf); });
+$('nf-cancel').addEventListener('click', () => { if (confirm('쓰던 글을 지우고 새로 쓸까요?')) { fillNf(null); $('nf-cancel').classList.add('hidden'); } });
+window.addEventListener('eum-page', (e) => { if (me && e.detail === 'class' && KIND[tab]) loadList().catch(fail); });
 const reread = () => { loadList().catch(fail); };
 $('nf-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -183,7 +213,9 @@ $('nf-form').addEventListener('submit', async (e) => {
     const res = await api.saveNoticeSheet(nfBan, ntKind, [row]);
     if (g !== gen) return;
     toast(res?.conflicts?.length ? '다른 선생님이 먼저 고친 글이라 저장하지 않았습니다. 새로 읽었으니 다시 확인해 주세요.' : (old ? '저장했습니다.' : '올렸습니다.') + ' 칠판에는 1분 안에 나옵니다.');
+    if (isHead() && nfBan) nlBan = nfBan;   // 올린 반의 목록을 보여 줌
     fillNf(null);
+    $('dlg-nf').close();
     reread();
   } catch (x) { toast(x.message); } finally { $('nf-save').disabled = false; }
 });
@@ -193,11 +225,11 @@ for (const id of ['nl-list', 'nl-past']) $(id).addEventListener('click', async (
   const x = Object.values(nl).flatMap((r) => r.items).find((v) => v.id === b.closest('li').dataset.id);
   if (!x) return;
   if (b.dataset.nl !== 'del') {
-    const edit = b.dataset.nl === 'edit', ban = nfBan;
+    const edit = b.dataset.nl === 'edit', ban = isHead() ? nlBan : me.ban;
+    if (nfDraft() && !confirm('쓰던 글이 있습니다. 지우고 이 글을 열까요?')) return;
     fillNf(x, edit);
     if (!edit && !nl[x.ban].canEdit) { nfBan = ban; drawNf(); }   // 남의 전체 글을 우리 반에 다시 올릴 때
-    window.scrollTo(0, 0);
-    $('nf-line').focus();
+    openNf(!edit);
     return;
   }
   if (!confirm(`'${split(x.text).line}' ${ntKind}를 지울까요?`)) return;
@@ -329,10 +361,9 @@ $('xl-save').addEventListener('click', async () => {
     await api.saveNoticeSheet(ban, kind, picked.map((r, i) => ({ key: 'x' + i, id: '', ver: '', del: false, text: r.text, start: r.start, end: r.end, keep: '1w' })));
     if (g !== gen) return;
     const message = `${banName(ban)}에 ${kind} ${picked.length}개를 올렸습니다.`;
-    clearXl();
-    $('xl-summary').textContent = message + ' 위 목록에서 고치거나 지울 수 있어요.';
+    clearXl(); $('dlg-nf').close();
     toast(message + ' 칠판에는 1분 안에 나옵니다.');
-    if (isHead() && ban && !nfEdit) nfBan = ban;   // 올린 반의 목록을 보여 줌
+    if (isHead() && ban) nlBan = ban;   // 올린 반의 목록을 보여 줌
     reread();
   } catch (x) {
     toast(x.message);
@@ -402,11 +433,8 @@ export function parseYouTube(url) {
 async function loadVideos() {
   const g = gen, list = await api.listVideos();
   if (g !== gen) return;
-  $('vd-list').innerHTML = list.length ? list.map((v) => `<li data-key="${esc(v.key)}">
-    <div class="who"><b>${esc(v.title || '제목 없는 영상')}</b><span class="pill">${v.ban ? +v.ban + '반' : '모든 반'}</span></div>
-    <p class="muted small">${v.mode === 'show' ? '바로 띄우기' : '링크만'} · ${esc(v.author || '')}</p>
-    <div class="row"><a class="abtn" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}${v.start ? '&amp;t=' + Number(v.start) + 's' : ''}">영상 확인</a>${v.canStop ? '<button type="button" class="danger" data-stop>끝내기</button>' : ''}</div>
-  </li>`).join('') : '<li class="muted">지금 켜진 영상이 없습니다.</li>';
+  $('vd-list').innerHTML = list.map((v) => `<li data-key="${esc(v.key)}"><div class="rw"><div><b>${esc(v.title || '제목 없는 영상')}</b><span>${[v.ban ? +v.ban + '반' : '모든 반', esc(v.author || '')].filter(Boolean).join(' · ')}</span></div><b class="dd${v.mode === 'show' ? ' hot' : ''}">${v.mode === 'show' ? '바로 띄움' : '링크만'}</b></div>
+    <div class="row-acts"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}${v.start ? '&amp;t=' + Number(v.start) + 's' : ''}">영상 확인</a>${v.canStop ? '<button type="button" data-stop>끝내기</button>' : ''}</div></li>`).join('') || '<li class="muted small">지금 켜진 영상이 없습니다</li>';
 }
 $('vd-list').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-stop]');
@@ -462,9 +490,10 @@ function closeBig() { document.querySelector('.preview-overlay')?.remove(); }
 function openBig(ban) {
   closeBig();
   if (Math.min(screen.width, screen.height) < 600 || innerWidth < 700) {
-    const n = unsaved() + ($('nf-line').value.trim() || $('nf-detail').value.trim() ? 1 : 0) + xlPicked().length;
-    if (n && !confirm(`저장 안 한 줄이 ${n}개 있어요. 미리보기를 열면 지워질 수 있어요. 열까요?`)) return;
+    const n = unsaved() + drafts() + xlPicked().length;
+    if (n && !confirm(`저장 안 한 글이 ${n}개 있어요. 미리보기를 열면 지워질 수 있어요. 열까요?`)) return;
     try { sessionStorage.setItem(BACK_KEY, JSON.stringify({ page, tab })); } catch { /* '일정'으로 돌아옴 */ }
+    allowLeave();
     location.href = boardUrl(ban, 'preview=1');
     return;
   }

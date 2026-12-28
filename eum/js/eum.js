@@ -1,11 +1,12 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리
 import { api, isDemo, classCount, loadClasses } from './api.js?v=14';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=20';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=14';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=21';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=15';
 import { initSignup, clearSignup } from './signup-admin.js?v=10';
 import { startTodo, clearTodo } from './todo.js?v=10';
-import { go, setTabs, setPending, toast } from './nav.js?v=12';
+import { go, setTabs, setPending, toast } from './nav.js?v=13';
 import { unsaved } from './sheet.js?v=6';
+import { drafts } from './rows.js?v=1';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -398,7 +399,8 @@ document.addEventListener('click', async (e) => {
     return show(go.dataset.go);
   }
   if (e.target.closest('[data-logout]')) {
-    if (unsaved() && !confirm(`저장 안 한 줄이 ${unsaved()}개 있어요. 그래도 로그아웃할까요?`)) return;
+    const left = unsaved() + drafts();
+    if (left && !confirm(`저장 안 한 글이 ${left}개 있어요. 그래도 로그아웃할까요?`)) return;
     try { await api.signOut(); clearBoard(); clearSchedule(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; signups = []; waiting = []; $('wait-list').innerHTML = ''; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; show('login'); } catch (x) { toast(x.message); }
   }
 });

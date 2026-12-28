@@ -112,16 +112,6 @@
     });
   }
 
-  var full = $('full'), root = document.documentElement;
-  if (!root.requestFullscreen) full.hidden = true;
-  full.addEventListener('click', function () {
-    var p = document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen();
-    if (p && p.catch) p.catch(function () {});
-  });
-  document.addEventListener('fullscreenchange', function () {
-    full.textContent = document.fullscreenElement ? '전체 화면 끝' : '전체 화면';
-  });
-
   // 화면 켜짐 유지
   var lock = null, asking = false;
   function keepAwake() {

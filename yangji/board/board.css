@@ -586,6 +586,7 @@ body.preview #themeRoot .bg{left:var(--pv-x);top:var(--pv-y);right:auto;bottom:a
 .uv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
 .uv-name{min-height:100px;padding:12px 10px;border:2px solid color-mix(in srgb,var(--brown) 25%,transparent);border-radius:6px;background:color-mix(in srgb,var(--white) 75%,transparent);color:var(--ink);font-size:46px;font-weight:800;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
 .uv-name.long{font-size:34px}
+.uv-name small{display:block;font-size:24px;font-weight:600;color:var(--brown)}
 .uv-name:active{background:var(--coral);color:var(--onaccent)}
 .uv-name:focus-visible{outline:4px solid #f2b950;outline-offset:2px}
 .uv-nav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px}

@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="css/signup.css?v=2">
   <link rel="stylesheet" href="css/todo.css?v=6">
   <link rel="stylesheet" href="css/sheet.css?v=7">
-  <link rel="stylesheet" href="css/app.css?v=23">
+  <link rel="stylesheet" href="css/app.css?v=24">
   <link rel="stylesheet" href="css/my-tt.css?v=1">
   <link rel="stylesheet" href="css/login.css?v=2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -164,7 +164,10 @@
         </div>
       </div>
       <div data-page="events" id="events-page">
-        <section class="card" id="cal-card"><div id="ev-cal"></div></section>
+        <section class="card" id="cal-card"><div id="ev-cal"></div><button type="button" class="wide hidden" id="ap-line"></button></section>
+        <div id="ev-side">
+        <div class="seg two-seg hidden" id="ev-tabs"><button type="button" data-tab="school"></button><button type="button" data-tab="uni"></button></div>
+        <div id="tab-school">
         <section class="card" id="day-card">
           <div class="card-head"><h2 id="day-title"></h2><button type="button" id="day-now" class="hidden">오늘로</button><button type="button" id="todo-pop">작은 창으로 열기</button></div>
           <ul id="day-events" class="rows"></ul>
@@ -179,6 +182,12 @@
         <details class="card fold" id="todo-all"><summary><h2 id="todo-title">할 일 모두 · 내가 올린 것 <em id="todo-count" class="pill hidden"></em></h2></summary>
           <div id="todo-body"></div>
         </details>
+        </div>
+        <div id="tab-uni" class="hidden">
+        <section class="card" id="ap-day"><div class="card-head"><h2 id="ap-day-head"></h2><button type="button" id="ap-now" class="hidden">오늘로</button></div><ul id="ap-day-list" class="rows"></ul><p id="ap-empty" class="muted small hidden"></p></section>
+        <section class="card hidden" id="ap-next"><h2>다가오는 7일</h2><ul id="ap-next-list" class="rows"></ul></section>
+        </div>
+        </div>
       </div>
       <div class="fab-box" data-page="events"><button type="button" class="primary" id="add-open">+ 추가</button></div>
       <div class="fab-box hidden" data-page="class"><button type="button" class="primary hidden" id="nf-open"></button></div>
@@ -193,6 +202,14 @@
         </section>
       </div>
       <div class="hidden" data-page="admission" id="adm-page">
+        <section class="card hidden" id="ap-admin">
+          <h2>지원 대학 알림</h2>
+          <p class="muted small" id="ap-status"></p>
+          <div class="nf-btns"><button type="button" id="ap-clear" class="hidden">모두 지우기</button><button type="button" id="ap-open">지원 현황 올리기</button></div>
+          <details class="fold hidden" id="ap-miss"><summary></summary><p class="small" id="ap-miss-list"></p></details>
+          <p class="muted small">지원한 대학의 발표 · 면접일이 되면 일정과 위젯에 알려 줍니다. 대학별 일정이 있어야 알릴 수 있어요. 지원 내용은 학생 · 칠판에 안 보입니다.</p>
+        </section>
+        <div id="adm-guide">
         <div class="chips" id="adm-cats"></div>
         <section class="card" id="adm-box">
           <div class="card-head"><h2 id="adm-head">진행 · 예정</h2><button type="button" class="link" id="adm-preview">칠판 미리보기</button></div>
@@ -202,6 +219,7 @@
           <p class="muted small hidden" id="adm-readonly">올리기 · 고치기는 진학 담당 · 부장 선생님만 할 수 있습니다.</p>
         </section>
         <section class="card hidden" id="adm-site-box"><h2>공식 사이트</h2><div id="adm-sites"></div></section>
+        </div>
       </div>
       <section class="card hidden" data-page="mytt">
         <div class="card-head"><h2>내 시간표</h2></div>
@@ -359,6 +377,18 @@
       <p class="muted small">학생 이름, 성적, 연락처는 적지 않습니다.</p>
     </div>
   </dialog>
+  <dialog id="dlg-app" class="write" aria-labelledby="ap-title">
+    <div class="card-head"><h2 id="ap-title" tabindex="-1" autofocus>지원 현황 올리기</h2><button type="button" class="link" id="ap-close">닫기</button></div>
+    <p class="ap-note"><b>저장하는 것: 대학 · 전형뿐</b><br>번호 · 이름 · 성적 칸은 지우고 올려 주세요. 남아 있어도 읽거나 보내지 않습니다.</p>
+    <button type="button" class="primary wide" id="ap-pick">엑셀 고르기</button>
+    <input type="file" id="ap-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <button type="button" class="link" id="ap-sample">예시 파일 받기</button>
+    <div id="ap-link"></div>
+    <details class="fold hidden" id="ap-map-box"><summary>칸 직접 고르기</summary><div id="ap-map"></div></details>
+    <p class="small" id="ap-sum" role="status"></p>
+    <div id="ap-pre"></div>
+    <button type="button" class="primary wide hidden" id="ap-save"></button>
+  </dialog>
   <dialog id="dlg-adm" class="write" aria-labelledby="af-head">
     <div class="card-head"><h2 id="af-head" tabindex="-1" autofocus>새 안내</h2><button type="button" class="link" id="af-close">닫기</button></div>
     <div class="seg" id="adm-seg"><button type="button" data-sub="one">하나 쓰기</button><button type="button" data-sub="form">표 입력</button><button type="button" data-sub="xlsx">엑셀</button></div>
@@ -376,6 +406,7 @@
       <label class="field hidden" id="af-uni-box"><span>대학 이름 (여러 곳은 쉼표로)</span><input type="text" id="af-uni" maxlength="300" autocomplete="off" placeholder="예: 충남대, 건국대"></label>
       <label class="field hidden" id="af-kind-box"><span>일정 종류</span><select id="af-kind"><option>1단계 합격자 발표</option><option>최초 합격자 발표</option><option>추가 합격 발표</option><option>논술고사</option><option>면접</option><option value="">직접 쓰기</option></select></label>
       <label class="field hidden" id="af-own-box"><span>일정 종류 직접 쓰기</span><input type="text" id="af-own" maxlength="40" autocomplete="off" placeholder="예: 실기고사"></label>
+      <label class="field hidden" id="af-track-box"><span>전형 (선택 · 비우면 그 대학 지원자 전체)</span><input type="text" id="af-track" maxlength="30" autocomplete="off" placeholder="예: 학생부종합"></label>
       <label class="field"><span>링크 (선택)</span><input type="text" id="af-link" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://"></label>
       <details class="fold" id="af-more"><summary>사진</summary><div class="field nt-photo" id="af-photo"></div></details>
       <div class="nf-btns"><button type="button" id="af-clear" class="hidden">새로 쓰기</button><button type="submit" class="primary" id="af-save">올리기</button></div>
@@ -476,7 +507,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=28"></script>
+  <script type="module" src="js/eum.js?v=36"></script>
   <script type="module" src="js/my-tt.js?v=1"></script>
 </body>
 </html>

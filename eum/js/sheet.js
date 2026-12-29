@@ -1,5 +1,5 @@
 // 이음 교사 화면 '표 입력' (종례 · 공지 · 일정 · 입시 안내가 함께 씀): 줄 입력 · Enter · Tab · 붙여넣기 · 사진 · 바뀐 줄만 저장
-import { noticeImage } from './api.js?v=16';
+import { noticeImage } from './api.js?v=21';
 import { esc } from '../../js/grade.js';
 import { weekday, schoolYear } from './schedule.js?v=4';
 

@@ -1,5 +1,6 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=15';
+import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=21';
+import { U_KINDS, EXAMPLE, univPart, U_REGIONS, regionOf } from '../../eum/js/univ.js?v=3';
 import { qrSvg } from './qr.js?v=1';
 
 const THEME_ID = /^(v[1-6]|y[1-4]|y5-[a-z]+)$/, THEME_VER = 2;
@@ -330,18 +331,6 @@ function pickTiles(list, n) {
 }
 
 // ---------- 대학별 묶음 ----------
-// 제목 끝말로 종류를, 그 앞을 대학 이름으로. 못 나누면 '그 밖'에 제목 전체
-var U_KINDS = [['1단계 합격자 발표', /\s*1\s*단계\s*합격자?\s*발표$/], ['최초 합격자 발표', /\s*최초\s*합격자?\s*발표$/],
-  ['추가 합격 발표', /\s*(추가\s*합격자?|충원(\s*합격자?)?)\s*발표$/], ['논술고사', /\s*논술(\s*(고사|시험|전형))?$/], ['면접', /\s*면접(\s*(고사|시험|전형|평가))?$/]];
-var EXAMPLE = /^[(（]\s*예시\s*[)）]\s*/;
-function univPart(title) {
-  var s = title.replace(EXAMPLE, '');
-  for (var i = 0; i < U_KINDS.length; i++) {
-    var m = U_KINDS[i][1].exec(s);
-    if (m && m.index > 0) return { kind: U_KINDS[i][0], name: s.slice(0, m.index) };
-  }
-  return { kind: '그 밖', name: s };
-}
 function byKind(items) {
   return U_KINDS.map(function (k) { return k[0]; }).concat('그 밖').map(function (kind) {
     return { kind: kind, items: items.filter(function (x) { return univPart(x.t).kind === kind; }) };
@@ -872,14 +861,20 @@ function renderUnivOv(body) {
   }
   var scroll = makeEl('div', 'uv-scroll');
   scroll.setAttribute('data-day', uDay);
-  byKind(items).forEach(function (g) {
+  // 지역별로 (그 안에서는 종류 순), 종류는 이름 아래에
+  var ordered = byKind(items).reduce(function (a, g) { return a.concat(g.items); }, []);
+  U_REGIONS.map(function (r) {
+    return { kind: r, items: ordered.filter(function (x) { return regionOf(univPart(x.t).name) === r; }) };
+  }).filter(function (g) { return g.items.length; }).forEach(function (g) {
     var h = makeEl('h3', 'uv-kind', g.kind);
     h.appendChild(makeEl('small', '', g.items.length + '곳'));
     scroll.appendChild(h);
     var grid = makeEl('div', 'uv-grid');
     g.items.forEach(function (x) {
-      var name = univPart(x.t).name;
+      var p = univPart(x.t), name = p.name;
       var b = makeEl('button', 'uv-name' + (name.length > 7 ? ' long' : ''), name);
+      var sub = [p.kind === '그 밖' ? '' : p.kind, p.track || ''].filter(Boolean).join(' · ');
+      if (sub) b.appendChild(makeEl('small', '', sub));
       b.type = 'button';
       b.addEventListener('click', function () {
         body.setAttribute('data-top', scroll.scrollTop);

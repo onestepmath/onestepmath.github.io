@@ -1,10 +1,12 @@
 // 이음 교사 화면 '일정' · '진학'(입시 안내). 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(082)에서 다시 합니다.
-import { api, classCount, noticeImage } from './api.js?v=16';
-import { createSheet, watchSheet, photoField } from './sheet.js?v=8';
+import { api, classCount, noticeImage } from './api.js?v=21';
+import { createSheet, watchSheet, photoField } from './sheet.js?v=12';
 import { esc } from '../../js/grade.js';
-import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=6';
+import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=7';
 import { xrow, fillRows, guardForm } from './rows.js?v=1';
-import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=12';
+import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=16';
+import { initApps, clearApps, setAppsDays, appRows, appLi, KIND_NAMES } from './apps.js?v=8';
+import { univPart } from './univ.js?v=3';
 import { parseEventLines, parseAdmissionRows, admissionKey, sortAdmissions, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, admName, dayCount } from './schedule.js?v=4';
 
 const $ = (id) => document.getElementById(id);
@@ -49,12 +51,16 @@ export function initSchedule(staff, showToast) {
   if (changed) { evTab('bulk'); admCat = '전체'; fillAf(null); }
   api.expireImages().catch(() => {}).then(() => { loadAdmissions().catch(fail); });   // 기간 지난 사진 정리
   loadEvents().catch(fail);
+  initApps(staff, showToast);
 }
 export function clearSchedule() {
+  clearApps();
   gen++; me = null;
   ev = { at: '', day: '', events: [], today: '' };
   adm = []; admPastOpen = false; fillAf(null); $('dlg-adm').close();
-  for (const id of ['ev-cal', 'adm-list', 'adm-past', 'adm-cats', 'bk-ban', 'ef-ban', 'day-events', 'day-todos', 'next-list']) $(id).innerHTML = '';
+  for (const id of ['ev-cal', 'adm-list', 'adm-past', 'adm-cats', 'bk-ban', 'ef-ban', 'day-events', 'day-todos', 'next-list', 'ap-day-list', 'ap-next-list']) $(id).innerHTML = '';
+  for (const id of ['ap-line', 'ev-tabs', 'tab-uni', 'ap-next']) $(id).classList.add('hidden');
+  $('tab-school').classList.remove('hidden'); evTabOn = 'school';
   $('day-title').textContent = '';
   $('dlg-add').close(); efEdit = null;
   evSheet.clear(); admSheet.clear();
@@ -65,6 +71,14 @@ export function clearSchedule() {
 // ── 달력(한 주 ↔ 한 달) · 고른 날 · 다가오는 7일 ──
 // day = 고른 날, at = 달력이 보여 주는 주 · 달에 든 날
 let ev = { at: '', day: '', events: [], today: '' };
+let evTabOn = 'school';   // 보던 탭(학교일정 / 대학일정)은 날짜를 바꿔도 그대로
+// 대학 일정 목록: 여럿이면 종류별로 묶음
+function uniList(rows) {
+  if (rows.length < 2) return rows.map(appLi).join('');
+  const kinds = new Map();
+  for (const r of rows) { const k = univPart(r.x.title).kind; kinds.set(k, [...(kinds.get(k) || []), r]); }
+  return [...kinds].map(([k, list]) => `<li class="ap-kind">${KIND_NAMES[k] || k}</li>${list.map(appLi).join('')}`).join('');
+}
 const OPEN_KEY = 'eum-cal-open';   // 펼침 기억 (이 기기만). 처음에는 폰은 접힘, 넓은 화면은 펼침
 let calOpen = matchMedia('(min-width: 1000px)').matches;
 try { calOpen = { 1: true, 0: false }[localStorage.getItem(OPEN_KEY)] ?? calOpen; } catch { /* 기억 못 해도 됩니다 */ }
@@ -91,14 +105,21 @@ function drawEvents() {
   const from = calOpen ? first : moveDays(ev.at, -wd(ev.at));
   const n = calOpen ? new Date(Date.UTC(y, m, 0)).getUTCDate() : 7, to = moveDays(from, n - 1);
   const dues = new Set(todosIn(from, to).map((x) => x.due));
+  // 앞으로 남은 해당 대학 일정이 없으면(일반 교사 포함) 탭 없이 학교 일정만
+  const all = appRows(), tabs = all.some((r) => (r.x.end || r.x.date) >= t);
+  const covers = (r, d) => r.x.date <= d && d <= (r.x.end || r.x.date);
+  const uni = tabs ? all : [], uniOn = (d) => uni.filter((r) => covers(r, d));
+  let legend = false;
   let cells = [...'일월화수목금토'].map((w, i) => `<span${i ? '' : ' class="sun"'}>${w}</span>`).join('') + '<span></span>'.repeat(wd(from));
   for (let i = 0; i < n; i++) {
     const d = moveDays(from, i), some = dues.has(d) || ev.events.some((x) => x.date <= d && d <= x.end);
     const cls = [wd(d) ? '' : 'sun', d === t ? 'today' : '', d === ev.day ? 'on' : ''].filter(Boolean).join(' ');
-    cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${longDay(d)}${some ? ', 일정 있음' : ''}" aria-pressed="${d === ev.day}">${+d.slice(8)}<i>${some ? '<em></em>' : ''}</i></button>`;
+    const u = uniOn(d).length > 0;
+    legend ||= u;
+    cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${longDay(d)}${some ? ', 일정 있음' : ''}${u ? ', 대학 일정 있음' : ''}" aria-pressed="${d === ev.day}">${+d.slice(8)}<i>${some ? '<em></em>' : ''}${u ? '<em class="uni"></em>' : ''}</i></button>`;
   }
   const unit = calOpen ? '달' : '주';
-  $('ev-cal').innerHTML = `<div class="cal-top"><h2>${y}년 ${m}월</h2><span><button type="button" class="mv" data-move="-1" aria-label="이전 ${unit}">‹</button><button type="button" class="mv" data-move="1" aria-label="다음 ${unit}">›</button><button type="button" data-open aria-expanded="${calOpen}">${calOpen ? '접기' : '한 달 펼치기'}</button></span></div><div class="cal-grid">${cells}</div>`;
+  $('ev-cal').innerHTML = `<div class="cal-top"><h2>${y}년 ${m}월</h2><span><button type="button" class="mv" data-move="-1" aria-label="이전 ${unit}">‹</button><button type="button" class="mv" data-move="1" aria-label="다음 ${unit}">›</button><button type="button" data-open aria-expanded="${calOpen}">${calOpen ? '접기' : '한 달 펼치기'}</button></span></div><div class="cal-grid">${cells}</div>${legend ? '<p class="cal-key"><span><em></em>학교 일정 · 할 일</span><span><em class="uni"></em>대학 일정</span></p>' : ''}`;
 
   // 고른 날: 학교 일정 + 할 일. 오늘이면 지난 할 일도. 다른 반 일정은 접어 둠
   const now = ev.day === t, here = ev.events.filter((x) => x.date <= ev.day && ev.day <= x.end);
@@ -113,13 +134,44 @@ function drawEvents() {
   $('day-other').querySelector('summary').textContent = `다른 반 일정 ${other.length}개`;
   $('day-other').querySelector('ul').innerHTML = other.map((x) => eventLi(x)).join('');
 
+  // 오늘 알림 줄: 어느 날 · 어느 탭을 보든 오늘 것
+  const todays = uniOn(t);
+  $('ap-line').classList.toggle('hidden', !todays.length);
+  $('ap-line').textContent = todays.length ? `오늘 지원 대학 일정 ${todays.length}건 · 살펴봐 주세요` : '';
+
   // 다가오는 7일: 내일부터, 학교 일정과 할 일을 날짜순으로
   const a = moveDays(t, 1), b = moveDays(t, 7);
   const next = [...ev.events.filter((x) => forMe(x) && a <= x.date && x.date <= b).map((x) => [x.date, parse(eventLi(x))]),
     ...todosIn(a, b).map((x) => [x.due, todoRow(x, false)])].sort((p, q) => p[0].localeCompare(q[0])).map((p) => p[1]);
   $('next-list').replaceChildren(...(next.length ? next : [parse(`<li class="muted small">${todoWait() || '7일 안에 일정과 할 일이 없습니다'}</li>`)]));
+
+  // 탭 · 대학일정
+  const day = uni.filter((r) => covers(r, ev.day)), soon = uni.filter((r) => a <= r.x.date && r.x.date <= b);
+  $('ap-day-head').textContent = (now ? '오늘 ' : '') + longDay(ev.day);
+  $('ap-now').classList.toggle('hidden', now && from <= t && t <= to);
+  fillRows($('ap-day-list'), uniList(day));
+  $('ap-empty').textContent = '해당 일정이 없습니다';
+  $('ap-empty').classList.toggle('hidden', !!day.length);
+  $('ap-next').classList.toggle('hidden', !soon.length);
+  fillRows($('ap-next-list'), uniList(soon));
+  const tab = tabs ? evTabOn : 'school';
+  $('ev-tabs').classList.toggle('hidden', !tabs);
+  for (const btn of $('ev-tabs').children) {
+    const on = btn.dataset.tab === tab;
+    btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = btn.dataset.tab === 'uni' ? `대학일정 ${day.length}` : `학교일정 ${mine.length + jobs.length}`;
+  }
+  $('tab-school').classList.toggle('hidden', tab !== 'school');
+  $('tab-uni').classList.toggle('hidden', tab !== 'uni');
 }
 window.addEventListener('eum-todos', drawEvents);
+window.addEventListener('eum-apps', drawEvents);
+$('ap-line').addEventListener('click', () => {
+  ev.day = ev.at = ev.today; evTabOn = 'uni'; drawEvents();
+  $('ev-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('ev-tabs').addEventListener('click', (e) => { const btn = e.target.closest('button[data-tab]'); if (btn) { evTabOn = btn.dataset.tab; drawEvents(); } });
+$('ap-now').addEventListener('click', () => { ev.day = ev.at = ev.today; drawEvents(); });
 $('ev-cal').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -138,7 +190,7 @@ $('ev-cal').addEventListener('click', (e) => {
 });
 $('day-now').addEventListener('click', () => { ev.day = ev.at = ev.today; drawEvents(); });
 // 켜 둔 채 날이 바뀌면 새 오늘로
-document.addEventListener('visibilitychange', () => { if (me && ev.today && document.visibilityState !== 'hidden' && today() !== ev.today) loadEvents().catch(fail); });
+document.addEventListener('visibilitychange', () => { if (me && ev.today && document.visibilityState !== 'hidden' && today() !== ev.today) { loadEvents().catch(fail); loadAdmissions().catch(fail); } });
 async function loadEvents(carry) {
   const g = gen, res = await api.listEvents();
   if (g !== gen) return;
@@ -325,6 +377,7 @@ async function loadAdmissions(carry) {
   $('adm-readonly').classList.toggle('hidden', res.canAdd);
   $('adm-defaults').classList.toggle('hidden', !res.canDefaults);
   admCanAdd = res.canAdd;
+  setAppsDays(res.items, res.today);
   drawAdmissions();
   // 표는 올린 순서(새 줄은 맨 아래)
   if (carry || !admSheet.dirty()) {
@@ -410,7 +463,7 @@ function fillAf(x) {
   $('af-more').open = !!x?.image;
   $('af-save').textContent = x ? '저장' : '올리기';
   $('af-head').textContent = x ? '안내 고치기' : '새 안내';
-  $('af-uni').value = ''; $('af-own').value = ''; $('af-kind').selectedIndex = 0;
+  $('af-uni').value = ''; $('af-own').value = ''; $('af-track').value = ''; $('af-kind').selectedIndex = 0;
   uniFields();
 }
 // 새로 쓸 때 '대학별'이면 제목 대신 대학 이름 · 일정 종류 (대학마다 한 건으로 저장)
@@ -419,18 +472,20 @@ function uniFields() {
   const on = uniMode();
   $('af-title').closest('label').classList.toggle('hidden', on);
   $('af-uni-box').classList.toggle('hidden', !on); $('af-kind-box').classList.toggle('hidden', !on);
+  $('af-track-box').classList.toggle('hidden', !on);
   $('af-own-box').classList.toggle('hidden', !on || !!$('af-kind').value);
 }
 for (const id of ['af-cat', 'af-kind']) $(id).addEventListener('change', uniFields);
-const uniRead = () => (uniMode() ? [$('af-uni').value, $('af-kind').value, $('af-own').value] : null);
+const uniRead = () => (uniMode() ? [$('af-uni').value, $('af-kind').value, $('af-own').value, $('af-track').value] : null);
 async function saveUniv() {
   const names = [...new Set($('af-uni').value.split(/[,，、]/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean))];
   const kind = ($('af-kind').value || $('af-own').value).replace(/\s+/g, ' ').trim();
   if (!names.length) { $('af-uni').focus(); return toast('대학 이름을 적어 주세요.'); }
   if (!kind) { $('af-own').focus(); return toast('일정 종류를 적어 주세요.'); }
   if (names.length > 50) return toast('한 번에 50곳까지 올릴 수 있어요.');
+  const track = $('af-track').value.replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
   const d = afRead(), ch = afPhoto.change();
-  const items = names.map((n) => admData({ ...d, title: `${n} ${kind}` }));
+  const items = names.map((n) => admData({ ...d, title: `${n} ${kind}${track ? ` [${track}]` : ''}` }));
   const long = items.find((x) => x.title.length > 60);
   if (long) return toast(`제목이 60자를 넘어요: ${long.title.slice(0, 20)}…`);
   const bad = admProblem(items[0]);

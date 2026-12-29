@@ -20,7 +20,7 @@ body.eum-t { --hot: #a8432f; background: transparent; }
 
 /* 카드 · 버튼: 각진 모서리 */
 :is(.eum-t, .eum-s, .todo-only) .card { border: 1px solid var(--border); border-radius: 6px; }
-:is(.eum-t, .eum-s, .todo-only) :is(button, input:not([type=checkbox], [type=radio]), select, textarea, .sites a, .todo-undo, .ev-day, .prev-row, .toast) { border-radius: 5px; }
+:is(.eum-t, .eum-s, .todo-only) :is(button, input:not([type=checkbox], [type=radio]), select, textarea, .sites a, .abtn, .todo-undo, .ev-day, .prev-row, .toast) { border-radius: 5px; }
 :is(.eum-t, .eum-s, .todo-only) :is(dialog, .exit-card) { border-radius: 8px; }
 :is(.eum-t, .eum-s, .todo-only) :is(.tag, .dd, .pill) { border-radius: 4px; }
 :is(.eum-t, .eum-s, .todo-only) button:hover { background: #faf5ec; }

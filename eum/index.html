@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/todo.css?v=6">
   <link rel="stylesheet" href="css/sheet.css?v=7">
   <link rel="stylesheet" href="css/app.css?v=23">
+  <link rel="stylesheet" href="css/my-tt.css?v=1">
   <link rel="stylesheet" href="css/login.css?v=2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
@@ -185,6 +186,7 @@
       <div class="hidden" data-page="more">
         <section class="card more-list">
           <button type="button" data-page="signup"><b>신청 · 제출</b><span aria-hidden="true">›</span></button>
+          <button type="button" data-page="mytt"><b>내 시간표</b><span aria-hidden="true">›</span></button>
           <button type="button" data-page="settings"><b>설정</b><i class="hm-dot hidden" data-dot="settings" aria-label="교사 승인 대기"></i><span aria-hidden="true">›</span></button>
           <div class="more-row"><b>전자칠판</b><select id="bl-ban" aria-label="반"></select><button type="button" id="bl-preview">미리보기</button></div>
           <button type="button" data-logout><b>로그아웃</b></button>
@@ -201,6 +203,12 @@
         </section>
         <section class="card hidden" id="adm-site-box"><h2>공식 사이트</h2><div id="adm-sites"></div></section>
       </div>
+      <section class="card hidden" data-page="mytt">
+        <div class="card-head"><h2>내 시간표</h2></div>
+        <p class="muted small">칸을 눌러 과목을 적어 주세요. 선생님만 볼 수 있고, 바탕화면 위젯에도 오늘 것이 나와요.</p>
+        <p class="muted small" id="mt-state" role="status"></p>
+        <table id="mt-table"></table>
+      </section>
       <section class="card hidden" data-page="signup" id="su-card">
         <div class="card-head"><h2>신청 · 제출</h2><button type="button" class="link" id="su-reload">새로고침</button></div>
         <div class="seg two-seg" id="su-seg">
@@ -310,6 +318,16 @@
       </div>
     </div>
   </main>
+
+  <dialog id="dlg-mt" class="write" aria-labelledby="mt-head">
+    <div class="card-head"><h2 id="mt-head" tabindex="-1" autofocus></h2><button type="button" class="link" id="mt-close">닫기</button></div>
+    <form id="mt-form" novalidate>
+      <label class="field">과목<input type="text" id="mt-subject" maxlength="20" autocomplete="off"></label>
+      <label class="field">반 · 교실<input type="text" id="mt-room" maxlength="20" autocomplete="off" placeholder="예: 3-2"></label>
+      <div id="mt-used"></div>
+      <div class="actions"><button type="button" id="mt-del">비우기</button><button type="submit" class="primary" id="mt-save">저장</button></div>
+    </form>
+  </dialog>
 
   <dialog id="dlg-nf" class="write" aria-labelledby="nf-head">
     <div class="card-head"><h2 id="nf-head" tabindex="-1" autofocus>새 종례</h2><button type="button" class="link" id="nf-close">닫기</button></div>
@@ -458,6 +476,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=27"></script>
+  <script type="module" src="js/eum.js?v=28"></script>
+  <script type="module" src="js/my-tt.js?v=1"></script>
 </body>
 </html>

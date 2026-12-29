@@ -1,11 +1,11 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리
-import { api, isDemo, classCount, loadClasses } from './api.js?v=15';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=22';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=16';
-import { initSignup, clearSignup } from './signup-admin.js?v=11';
-import { startTodo, clearTodo } from './todo.js?v=11';
-import { go, setTabs, setPending, toast } from './nav.js?v=14';
-import { unsaved } from './sheet.js?v=7';
+import { api, isDemo, classCount, loadClasses } from './api.js?v=16';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=23';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=17';
+import { initSignup, clearSignup } from './signup-admin.js?v=12';
+import { startTodo, clearTodo } from './todo.js?v=12';
+import { go, setTabs, setPending, toast } from './nav.js?v=15';
+import { unsaved } from './sheet.js?v=8';
 import { drafts } from './rows.js?v=1';
 import { esc } from '../../js/grade.js';
 

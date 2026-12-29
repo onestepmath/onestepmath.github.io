@@ -234,6 +234,8 @@ const supabaseApi = {
   async setTodoDone(no, done) { await rpc('eum_todo_check', { p_no: no, p_done: done }); },
   async deleteTodo(no) { await rpc('eum_todo_delete', { p_no: no }); },
   async todoStatus(no) { return await rpc('eum_todo_status', { p_no: no }); },
+  async listMyTt() { return await rpc('eum_my_tt_list'); },
+  async saveMyTt(dow, period, subject, room) { await rpc('eum_my_tt_save', { p_dow: dow, p_period: period, p_subject: subject, p_room: room }); },
 };
 
 // 2028 대입 기본 일정 (데모용. 실제 목록은 082 의 eum_add_admission_defaults 와 같게)
@@ -1164,6 +1166,18 @@ const demoApi = {
     if (r.closed || (r.date && r.date < kstDay())) return { ok: false, closed: true, message: '마감된 모집입니다.' };
     db.applies = db.applies.filter((a) => !(a.rid === id && isOwnApply(a, no, name))); save(db);
     return { ok: true };
+  },
+  // ── 내 시간표 (098 과 같은 규칙: 본인 것만) ──
+  async listMyTt() {
+    const db = await load(), me = staffMe(db);
+    return (db.myTt || []).filter((x) => x.owner === me.email).map(({ owner, ...x }) => x).sort((a, b) => a.dow - b.dow || a.period - b.period);
+  },
+  async saveMyTt(dow, period, subject, room) {
+    const db = await load(), me = staffMe(db), s = cleanLine(subject), r = cleanLine(room);
+    if (s.length > 20 || r.length > 20) throw new Error('20자 안으로 적어 주세요.');
+    db.myTt = (db.myTt || []).filter((x) => !(x.owner === me.email && x.dow === dow && x.period === period));
+    if (s) db.myTt.push({ owner: me.email, dow, period, subject: s, room: r });
+    save(db);
   },
   async listTodos() {
     const db = await loadTodos(), me = staffMe(db), old = new Date(Date.parse(kstDay()) - 60 * 86400000).toISOString().slice(0, 10);

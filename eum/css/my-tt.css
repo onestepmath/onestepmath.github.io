@@ -1,0 +1,13 @@
+/* 더보기 > 내 시간표 */
+#mt-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+#mt-table th { padding: 2px 0; font-size: .82rem; font-weight: 500; color: var(--text-2); }
+#mt-table tr > th:first-child { width: 38px; }
+#mt-table th small { display: block; font-size: .68rem; }
+#mt-table td { padding: 2px; }
+#mt-table td button { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; min-height: 50px; padding: 2px 1px; border-radius: 8px; font-size: .8rem; line-height: 1.2; overflow-wrap: anywhere; }
+#mt-table td button small { font-size: .68rem; color: var(--text-2); }
+#mt-used { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+#mt-used .chip { min-height: 34px; padding: 3px 10px; font-size: .85rem; }
+#mt-form .field { margin-top: 8px; }
+#mt-form .actions { display: flex; gap: 8px; margin-top: 12px; }
+#mt-form .actions .primary { flex: 1; }

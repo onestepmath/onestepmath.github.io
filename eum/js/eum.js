@@ -7,7 +7,7 @@ import { startTodo, clearTodo } from './todo.js?v=19';
 import { go, setTabs, setPending, toast } from './nav.js?v=22';
 import { unsaved } from './sheet.js?v=15';
 import { drafts } from './rows.js?v=1';
-import { initEvening, clearEvening } from './evening.js?v=2';
+import { initEvening, clearEvening } from './evening.js?v=3';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);

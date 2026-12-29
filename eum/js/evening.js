@@ -54,10 +54,10 @@ function freeList(t) {
 
 function draw() {
   if (!month) return;
-  const t = today(), [y, m] = month.split('-').map(Number), days = monthDays();
-  const head = '월화수목금토일'.split('').map((w, i) => `<em${i > 4 ? ' class="we"' : ''}>${w}</em>`).join('');
+  const t = today(), [y, m] = month.split('-').map(Number), days = monthDays().filter((d) => !isWeekend(d));
+  const head = '월화수목금'.split('').map((w) => `<em>${w}</em>`).join('');
   $('evg-title').textContent = `${y}년 ${m}월`;
-  $('evg-grid').innerHTML = head + '<em></em>'.repeat((dow(days[0]) + 6) % 7) + days.map((d) => cell(d, t)).join('');
+  $('evg-grid').innerHTML = head + '<em></em>'.repeat(dow(days[0]) - 1) + days.map((d) => cell(d, t)).join('');
   $('evg-free').innerHTML = freeList(t);
   $('evg-state').textContent = state === 'loading' ? '불러오는 중...' : '';
   $('evg-pick').classList.toggle('hidden', !picked.size);

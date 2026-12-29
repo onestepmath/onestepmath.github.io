@@ -18,9 +18,8 @@
 .k-d { background: #6f6a86; }
 .evg-key i.k-free { background: #e4efdd; border-color: #6f9a62; }
 .evg-key i.k-rest, .eum-t .evg-day.rest { background: repeating-linear-gradient(135deg, #e4e1da 0 4px, #f0eee8 4px 8px); }
-#evg-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+#evg-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 #evg-grid > em { font-style: normal; text-align: center; font-size: .72rem; color: var(--text-2); }
-#evg-grid > em.we { color: #a8432f; }
 .eum-t .evg-day { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; min-width: 0; min-height: 76px; padding: 2px; border: 1px solid var(--border); border-radius: 5px; background: #fff; line-height: 1.2; }
 .evg-day b { font-size: .82rem; }
 .evg-day small { font-size: .66rem; color: #7d5b52; white-space: nowrap; overflow: hidden; }

@@ -244,10 +244,10 @@ async function loadJoin() {
 function drawJoin() {
   const open = !!joinUntil && Date.parse(joinUntil) > Date.now();
   const d = open ? new Date(joinUntil) : null;
-  $('join-state').textContent = open ? '가입 받는 중' : '가입 닫힘';
+  $('join-state').textContent = open ? '전체 반 가입 받는 중' : '가입 닫힘';
   $('join-until').textContent = open
     ? `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}까지` : '';
-  $('join-btn').textContent = open ? '닫기' : '가입 받기';
+  $('join-btn').textContent = open ? '닫기' : '전체 반 가입 받기';
   $('join-btn').classList.toggle('primary', !open);
   $('join-btn').dataset.open = open ? '' : '1';
   $('join-btn').disabled = false;

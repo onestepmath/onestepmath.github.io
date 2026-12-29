@@ -129,6 +129,9 @@ export function graphSvg(spec) {
       boxes.push(best.b); return m ? m.draw(best.x, best.y, text) : text(r1(best.x), r1(best.y), t);
     };
     boxes.push([X(ax) + 6, Y(y1) - 6, X(ax) + 8 + cw(yn), Y(y1) + 14], [X(ax) - 20, Y(ay) + 3, X(ax) - 4, Y(ay) + 21], [X(x1) - 1 - cw(xn), Y(ay) + 3, X(x1), Y(ay) + 21]);
+    // 두 자리 아래 첨자(b₁₀)는 첨자 글자끼리 벌어져 'b1 0'으로 보임 → 작은 보통 숫자를 내려 그림 (한 그래프 안에서는 모두 같은 모양으로)
+    const long = /[₀-₉]{2}/.test(spec);
+    const sub = (h) => (long ? h.replace(/([₀-₉]+)([^₀-₉]*)/g, (_, d, rest) => `<tspan font-size="13" dy="4">${[...d].map((c) => c.charCodeAt(0) - 0x2080).join('')}</tspan>${rest ? `<tspan dy="-4">${rest}</tspan>` : ''}`) : h);
     let names = '';
     // 선생님이 붙인 이름: 글자 폭을 따로 재고 esc()를 거침
     const wide = (t) => [...t].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 18 : /[A-Z]/.test(c) ? 13 : 10), 0);
@@ -137,7 +140,7 @@ export function graphSvg(spec) {
     for (const [a, b, , , xm] of marks) {   // x축 위 이름(값)은 자리가 좁아 먼저 놓음
       const t = xm ? minus(xm) : num(a), w = wide(t), px = X(a), y = Y(ay);
       const under = [[px - w / 2, y + 19], [px + 5, y + 19], [px - 5 - w, y + 19]], over = [[px - w / 2, y - 8], [px + 5, y - 8], [px - 5 - w, y - 8]];
-      names += place(esc(t), [...(b < 0 ? [...over, ...under] : [...under, ...over]), [px - w / 2, y + 38]], w, y);
+      names += place(sub(esc(t)), [...(b < 0 ? [...over, ...under] : [...under, ...over]), [px - w / 2, y + 38]], w, y);
     }
     for (const [a, b, , name] of pts) {
       if (name === '') continue;
@@ -147,7 +150,7 @@ export function graphSvg(spec) {
       const cand = [[px + 8, py + 19], [px - 8 - w, py + 19], [px + 8, py - 8], [px - 8 - w, py - 8]];
       // 이름은 짧아서 점 바로 옆 · 위아래 · 조금 먼 자리도 살펴봄
       if (name !== undefined) cand.push([px - w - 10, py + 1], [px + 10, py + 1], [px - w - 10, py + 6],[px + 10, py + 6], [px - w / 2, py - 10], [px - w / 2, py + 23], [px - w - 14, py - 12], [px + 14, py - 12], [px - w - 14, py + 24], [px + 14, py + 24]);
-      names += place(esc(t), cand, w, py);
+      names += place(sub(esc(t)), cand, w, py);
     }
     for (const c of curves) if (flat(c)) { const h = c.f(x0), t = `y = ${num(h)}`, w = t.length * 9.6, ly = Y(h); names += place(t, [-5, 18].flatMap((d) => [[X(x0) + 2, ly + d], [X(ax) + 8, ly + d], [X(x1) - w - 2, ly + d], [X(ax) - w - 8, ly + d]])); }
     for (const v of verts) {

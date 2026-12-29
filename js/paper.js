@@ -2,7 +2,7 @@
 // - 한글은 명조, 숫자·영문은 Times 계열, 문자(x, a, f …)는 기울임
 // - (가)(나) 조건은 네모 상자, ㄱ.ㄴ.ㄷ.은 <보기> 상자
 // - 맨 끝 출처 줄 "[… · 3점]"에서 배점을 뽑아 문장 끝에 [3점]
-import { graphSvg } from './graph.js?v=7';
+import { graphSvg } from './graph.js?v=8';
 import { esc, imgHtml } from './grade.js';
 
 // 문제 그림(표·그래프)은 글자 크기에 맞춰 같이 커지고 작아지게: 원래 폭 20px = 1em (표 칸 여백이 넓어 본문보다 조금 작게)
@@ -28,7 +28,7 @@ const conv = (s, map, italic) => [...s].map((c) => {
 // 분수 a/b → 위아래 분수 (2026-12 사용자 요청: 1/3 대신 시험지 같은 분수)
 // n(A)/n(S) · V(X)/n 처럼 글자 + 괄호(함수 꼴)도 한 덩어리
 // 위·아래는 숫자 · 문자 · 첨자 · √ 덩어리 또는 괄호 하나 (괄호는 벗김: (n+1)/2 → n+1 위, 2 아래)
-const ATOM = String.raw`(?:[A-Za-z]\([^()]*\)|\([^()]*\)!?|[√−-]?[0-9A-Za-zσμπ.\u0304\u0302\u202f⁰¹²³⁴⁵⁶⁷⁸⁹ⁿₙᵣₖ₀₁₂₃₄₅₆₇₈₉ₘₚ₊₋\uE000-\uF8FF]+!?)`;   // 059: 5!/(2! × 2!) · n!/(n − r)! 도 분수로
+const ATOM = String.raw`(?:[A-Za-z]\([^()]*\)|\([^()]*\)!?|[√−-]?[0-9A-Za-zα-ωΔ.\u0304\u0302\u202f⁰¹²³⁴⁵⁶⁷⁸⁹ⁿₙᵣₖ₀₁₂₃₄₅₆₇₈₉ₘₚ₊₋\uE000-\uF8FF]+!?)`;   // 059: 5!/(2! × 2!) · n!/(n − r)! 도 분수로
 const FRAC = new RegExp(`(${ATOM})/(${ATOM})`, 'g');
 const unwrap = (t) => (/^\(.*\)$/.test(t) ? t.slice(1, -1) : t);
 // 근호 (2026-12 사용자 요청: 루트 기호를 교과서처럼) √n · √100 → 윗줄 아래에 n
@@ -37,21 +37,71 @@ const RAD_SVG = '<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden
 const radHtml = (body, tall) => `<span class="rad${tall ? ' tall' : ''}"><span class="rs">${RAD_SVG}<span class="sr">√</span></span><span class="rb">${body}</span></span>`;
 const RAD_ATOM = /(√[0-9A-Za-zσμπ.\u0304\u0302\u202f]+)/;
 const radAtoms = (s, inner) => s.split(RAD_ATOM).map((t, k) => (k % 2 ? radHtml(inner(t.slice(1))) : inner(t))).join('');
-function fracWith(str, inner) {
+// 겹친 괄호 · 중괄호 · 근호 합이 있는 분수 (1/{(k+1)(k+2)} · 1/(√(a) + √(b)) · 1/((2k−1)a)): 위 ATOM으로는 못 읽어 짝 괄호를 세어 찾음
+// 먼저 만든 분수는 글자 하나(HELD)로 바꿔 두고 나머지 글을 평소처럼 처리한 뒤 되돌림
+const HELD = /[\uE800-\uF7FF]/;
+const WORD = /[0-9A-Za-zα-ωΔ]/;
+const LAST_ATOM = new RegExp(`(?:${ATOM})$`);
+const NEXT_ATOM = new RegExp(ATOM, 'y');
+const PAIR = { ')': '(', '}': '{' };
+function mate(s, i, step) {   // s[i] 괄호의 짝 자리 (없으면 -1)
+  let depth = 0;
+  for (let j = i; j >= 0 && j < s.length; j += step) {
+    if (s[j] === '(' || s[j] === '{') depth += step; else if (s[j] === ')' || s[j] === '}') depth -= step;
+    if (!depth) return (step > 0 ? PAIR[s[j]] === s[i] : PAIR[s[i]] === s[j]) ? j : -1;
+  }
+  return -1;
+}
+// '/' 앞(분자) · 뒤(분모) 덩어리. big = 위 ATOM으로는 못 읽는 것. 바깥 괄호 · 중괄호는 벗김 (근호 · 함수 꼴 · ! 은 그대로)
+function before(s, slash) {
+  const e = s[slash - 1] === '!' ? slash - 2 : slash - 1;
+  if (!PAIR[s[e]]) { const m = LAST_ATOM.exec(s.slice(0, slash)); return m && { at: m.index, text: m[0], big: false }; }
+  const a = mate(s, e, -1);
+  if (a < 0 || /[\^_]/.test(s[a - 1] || '')) return null;   // 지수의 중괄호는 덩어리가 아님
+  const at = s[a - 1] === '√' ? a - 1 : a - /[A-Za-z]*$/.exec(s.slice(0, a))[0].length;
+  const whole = at === a && e === slash - 1;
+  return { at, text: whole ? s.slice(a + 1, e) : s.slice(at, slash), big: s[a] === '{' || s[a - 1] === '√' || /[(){}]/.test(s.slice(a + 1, e)) };
+}
+function after(s, from) {
+  const open = from + /^(?:√|[A-Za-z]+)?/.exec(s.slice(from))[0].length;
+  if (s[open] !== '(' && s[open] !== '{') { NEXT_ATOM.lastIndex = from; const m = NEXT_ATOM.exec(s); return m && { end: from + m[0].length, text: m[0], big: false }; }
+  const b = mate(s, open, 1);
+  if (b < 0) return null;
+  const end = s[b + 1] === '!' ? b + 2 : b + 1;
+  return { end, text: open === from && end === b + 1 ? s.slice(open + 1, b) : s.slice(from, end), big: s[open] === '{' || s[from] === '√' || /[(){}]/.test(s.slice(open + 1, b)) };
+}
+// β/(−3/4)처럼 새로 읽게 된 그리스 문자 분수 속의 괄호 분수는 안쪽도 위아래 분수로 (전부터 위아래였던 것)
+const nested = (a, b) => /[α-ορτ-ωΔ]/.test(a.text) && b.text.includes('/');
+function bigFrac(s) {
+  for (let i = s.indexOf('/'); i >= 0; i = s.indexOf('/', i + 1)) {
+    const n = before(s, i), d = n && after(s, i + 1);
+    if (!d || !(n.big || d.big || nested(n, d) || nested(d, n)) || !WORD.test(n.text) || !WORD.test(d.text)) continue;
+    const sign = /^[−-]./.test(n.text) ? 1 : 0;   // 부호는 분수선 앞
+    return { at: n.at + sign, end: d.end, num: n.text.slice(sign), den: d.text };
+  }
+  return null;
+}
+function fracWith(str, inner, held = 0) {
   const s = String(str ?? '');
+  const big = bigFrac(s);
+  if (big) {
+    const mark = String.fromCharCode(0xE800 + held);
+    const frac = `<span class="frac"><span class="fn">${fracWith(big.num, inner, held)}</span><span class="fd">${fracWith(big.den, inner, held)}</span></span>`;
+    return fracWith(s.slice(0, big.at) + mark + s.slice(big.end), inner, held + 1).replace(mark, () => frac);
+  }
   const i = s.indexOf('√(');
   const e = s.indexOf('^{');   // 분수 · 근호 지수: a^{2/3} · 2^{5√2} → 위첨자 (바깥에 있는 것부터)
   if (e >= 0 && (i < 0 || e < i)) {
     let depth = 0, j = e + 1;
     for (; j < s.length; j++) { if (s[j] === '{') depth++; else if (s[j] === '}' && --depth === 0) break; }
-    if (j < s.length) return fracWith(s.slice(0, e), inner) + `<sup class="ex">${fracWith(s.slice(e + 2, j), inner)}</sup>` + fracWith(s.slice(j + 1), inner);
+    if (j < s.length) return fracWith(s.slice(0, e), inner, held) + `<sup class="ex">${fracWith(s.slice(e + 2, j), inner, held)}</sup>` + fracWith(s.slice(j + 1), inner, held);
   }
   if (i >= 0) {   // √( … ) 짝 괄호 찾기
     let depth = 0, j = i + 1;
     for (; j < s.length; j++) { if (s[j] === '(') depth++; else if (s[j] === ')' && --depth === 0) break; }
     if (j < s.length) {
-      const body = fracWith(s.slice(i + 2, j), inner);
-      return fracWith(s.slice(0, i), inner) + radHtml(body, body.includes('class="frac"')) + fracWith(s.slice(j + 1), inner);
+      const body = fracWith(s.slice(i + 2, j), inner, held);
+      return fracWith(s.slice(0, i), inner, held) + radHtml(body, body.includes('class="frac"') || HELD.test(body)) + fracWith(s.slice(j + 1), inner, held);
     }
   }
   return fracOnly(s, (x) => radAtoms(x, inner));
@@ -59,14 +109,14 @@ function fracWith(str, inner) {
 function fracOnly(s, inner) {
   let out = '', at = 0;
   for (const m of s.matchAll(FRAC)) {
-    if (!/[0-9A-Za-zσμπ]/.test(m[1]) || !/[0-9A-Za-zσμπ]/.test(m[2])) continue;   // 숫자나 문자가 있어야 분수
+    if (!WORD.test(m[1]) || !WORD.test(m[2])) continue;   // 숫자나 문자가 있어야 분수
     const sign = /^[−-]./.test(m[1]) ? 1 : 0;   // −1/4 → 부호는 분수선 앞
     out += inner(s.slice(at, m.index + sign))
       + `<span class="frac"><span class="fn">${inner(unwrap(m[1].slice(sign)))}</span><span class="fd">${inner(unwrap(m[2]))}</span></span>`;
     at = m.index + m[0].length;
   }
   out += inner(s.slice(at));
-  return at ? stretchDelims(out) : out;
+  return at || HELD.test(out) ? stretchDelims(out) : out;
 }
 // 분수를 감싼 괄호 ( ) { } [ ] | | 는 분수 높이만큼 길게 (2026-12 사용자 요청: 괄호 안에 분수가 있으면 괄호가 위아래로 길어야)
 // HTML 태그는 건너뛰고 글자만 짝을 맞춤. 짝 안에 분수가 있을 때만 바꿈 (짝이 안 맞으면 그대로)
@@ -80,7 +130,7 @@ function stretchDelims(html) {
     const close = (top && (top.c === '|' ? c === '|' : DL_OPEN[top.c] === c));
     if (close) {
       stack.pop();
-      if (ps.slice(top.k + 1, k).some((t) => t.startsWith('<span class="frac"'))) {
+      if (ps.slice(top.k + 1, k).some((t) => t.startsWith('<span class="frac"') || (t[0] !== '<' && HELD.test(t)))) {
         ps[top.k] = `<span class="dl dl-l">${top.c}</span>`;
         ps[k] = `<span class="dl dl-r">${c}</span>`;
       }

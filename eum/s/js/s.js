@@ -1,20 +1,18 @@
-// 이음 학생 화면: 로그인 · 처음 가입 신청(선생님 승인) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
-import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=22';
+// 이음 학생 화면: 로그인 · 가입(선생님이 '가입 받기'를 연 동안) · 동의. 계정 · 저장 키는 수학 한 걸음과 따로
+import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=23';
 import { easyPinReason, esc } from '../../../js/grade.js';
 import { setupBack } from '../../../js/back.js?v=5';
-import { initSignupView, loadSignups, clearSignups } from './signup.js?v=17';
+import { initSignupView, loadSignups, clearSignups } from './signup.js?v=18';
 import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, weekday, SITES } from '../../js/schedule.js?v=4';
 
 const $ = (id) => document.getElementById(id);
-const STUDENT_KEY = isDemo ? 'math-quiz-student-demo' : 'math-quiz-student';
-const PIN_KEY = isDemo ? 'math-quiz-pin-demo' : 'math-quiz-pin';
+const STUDENT_KEY = isDemo ? 'eum-student-demo' : 'eum-student';
+const PIN_KEY = isDemo ? 'eum-pin-demo' : 'eum-pin';
 const PIN_KEEP_KEY = PIN_KEY + '-keep';
 const PIN_KEEP_DAYS = 30;
 const NO_CONSENT = '동의하지 않으면 이음을 쓸 수 없어요. 담임 선생님께 말씀해 주세요.';
-let pendingNew = false;   // 가입 신청 칸이 열림
+let pendingNew = false;   // 가입 칸(비밀번호 한 번 더)이 열림
 let manual = false;       // '가입하기'를 눌러 연 것 (학번 · 이름을 고쳐도 안 닫힘)
-const WAITING = '승인을 기다리는 중이에요. 담임 선생님이 승인하면 로그인할 수 있어요.';
-const APPLIED = '신청했어요. 담임 선생님이 승인하면 로그인할 수 있어요.';
 let who = null;   // 로그인한 학생 { no, name, pin } (일정 · 입시를 다시 읽을 때)
 let cal = { month: '', day: '', events: [], today: '' };
 let seq = 0;      // 로그아웃 뒤 늦게 온 답은 버림
@@ -36,13 +34,12 @@ function show(view) {
   for (const v of ['login', 'home', 'schedule', 'admission', 'signup']) $('view-' + v).classList.toggle('hidden', v !== view);
   window.scrollTo(0, 0);
 }
-// 가입 신청 칸 열기 · 닫기. 처음 가입 칸은 보일 때만 필수 (다 차야 버튼이 진해짐)
+// 가입 칸 열기 · 닫기. 처음 가입 칸은 보일 때만 필수 (다 차야 버튼이 진해짐)
 function setNew(on, byButton = false) {
   pendingNew = on; manual = on && byButton;
   $('new-box').classList.toggle('hidden', !on);
   $('new-note').classList.toggle('hidden', !on || byButton);
-  $('remember-row').classList.toggle('hidden', on);
-  $('btn-login').textContent = on ? '가입 신청하기' : '로그인';
+  $('btn-login').textContent = on ? '가입하기' : '로그인';
   $('btn-mode').textContent = on ? '로그인으로 돌아가기' : '처음이에요 · 가입하기';
   $('in-pin2').value = '';
   $('in-pin2').required = on;
@@ -189,28 +186,22 @@ $('form-login').addEventListener('submit', async (e) => {
   if (!/^\d{3,10}$/.test(no) || !name) { err.textContent = '학번과 이름을 넣어 주세요.'; return; }
   if (!/^\d{4}$/.test(pin)) { err.textContent = '비밀번호는 숫자 4자리예요.'; return; }
   const keep = $('in-remember').checked;
-  // 로그인 칸으로 돌려놓고 안내만 남김
-  const waiting = (msg) => { resetNew(); $('in-pin').value = ''; $('form-login').dispatchEvent(new Event('eum-hide-pw')); note.textContent = msg; };
   $('btn-login').disabled = true; $('btn-mode').disabled = true;
   try {
-    if (!pendingNew) {
-      const res = await api.studentLogin(no, name, pin);
-      if (res.status === 'wait') { waiting(WAITING); return; }
-      if (res.status === 'new') {
-        const why = easyPinReason(pin, no);
+    // 먼저 확인: 가입 기간이 아니거나 잠긴 경우는 동의를 묻기 전에 알려 줌
+    const res = await api.studentLogin(no, name, pin);
+    if (res.status === 'new') {
+      const why = easyPinReason(pin, no);
+      if (!pendingNew) {
         if (why) { err.textContent = `처음이라 비밀번호를 정해야 해요. ${why}`; $('in-pin').value = ''; $('in-pin').focus(); return; }
         setNew(true);
         $('in-pin2').focus();
         return;
       }
-    } else {
       if ($('in-pin2').value.trim() !== pin) { err.textContent = '두 비밀번호가 달라요. 다시 넣어 주세요.'; return; }
-      const why = easyPinReason(pin, no);
       if (why) { err.textContent = why; return; }
       if (!(await askConsent())) { err.textContent = NO_CONSENT; return; }
       await api.studentSignup(no, name, pin, STU_CONSENT_VER);
-      waiting(APPLIED);
-      return;
     }
     remember(no, name, pin, keep);
     if (await enter(no, name, pin)) { $('in-pin').value = ''; resetNew(); }
@@ -245,7 +236,7 @@ setupBack(() => {
 
 if (isDemo) {
   $('demo-banner').classList.remove('hidden');
-  $('demo-banner').textContent = '데모: 가짜 학생이에요. 10101 김민준 3847 (가입한 학생) · 10113 정하늘 (처음: 가입하기) · 10114 학생A 2591 (승인 대기)';
+  $('demo-banner').textContent = '데모: 가짜 학생이에요. 10101 김민준 3847 (가입한 학생) · 10113 정하늘 (처음: 가입하기)';
   $('go-math').href = '../../index.html?demo';
 }
 

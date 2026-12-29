@@ -159,4 +159,4 @@ body.todo-only { --hot: #a8432f; background: transparent; }
 .todo-only .todo-form { border-radius: 6px; background: #faf7f0; }
 .todo-only .todo-list input { accent-color: var(--navy); }
 :is(.eum-t, .eum-s, .todo-only) .xr > summary::after { border-color: #a9a294; }
-:is(.eum-t, .eum-s) :is(.rc-pick, .rc-mine, .wait-box, .new-box, .consent-text) { border-radius: 5px; }
+:is(.eum-t, .eum-s) :is(.rc-pick, .rc-mine, .join-box, .new-box, .consent-text) { border-radius: 5px; }

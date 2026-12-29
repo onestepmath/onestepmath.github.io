@@ -1,11 +1,11 @@
-// 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리
-import { api, isDemo, classCount, loadClasses } from './api.js?v=22';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=28';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=26';
-import { initSignup, clearSignup } from './signup-admin.js?v=17';
-import { startTodo, clearTodo } from './todo.js?v=17';
-import { go, setTabs, setPending, toast } from './nav.js?v=20';
-import { unsaved } from './sheet.js?v=13';
+// 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
+import { api, isDemo, classCount, loadClasses } from './api.js?v=23';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=29';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=27';
+import { initSignup, clearSignup } from './signup-admin.js?v=18';
+import { startTodo, clearTodo } from './todo.js?v=18';
+import { go, setTabs, setPending, toast } from './nav.js?v=21';
+import { unsaved } from './sheet.js?v=14';
 import { drafts } from './rows.js?v=1';
 import { esc } from '../../js/grade.js';
 
@@ -53,7 +53,6 @@ async function start() {
   $('seg-roster').classList.toggle('hidden', !roster);   // 학생 명단은 담임(자기 반) · 부장 · 관리자만
   setTabs(roster);
   if (!head) signups = [];
-  if (!roster) waiting = [];
   drawPending();
   show('main');
   startTodo(s.email, toast, () => { start().catch((e) => toast(e.message)); });
@@ -72,11 +71,9 @@ async function loadHead() {
   drawStaff();
 }
 
-// 빨간 숫자: 담임 = 학생 가입 신청, 더보기 > 설정 = 교사 신청(부장)
+// 빨간 숫자: 더보기 > 설정 = 교사 신청(부장)
 function drawPending() {
-  setPending('class', waiting.length);
   setPending('settings', signups.length);
-  $('seg-roster').textContent = waiting.length ? `학생 ${waiting.length}` : '학생';
 }
 
 function drawSignups() {
@@ -216,10 +213,10 @@ $('cls-sel').addEventListener('change', async () => {
 });
 
 // ── 학생 명단 (부장 · 관리자는 모든 반, 담임은 자기 반) ──
-let rosterBan = null, roster = [], pasted = [], waiting = [];
+let rosterBan = null, roster = [], pasted = [];
 const allBans = () => me.role !== '담임';
 async function loadRoster() {
-  loadWaiting().catch((e) => toast(e.message));
+  loadJoin().catch((e) => toast(e.message));
   const bans = allBans() ? Array.from({ length: classCount }, (_, i) => i + 1) : [me.ban];
   if (!bans.includes(rosterBan)) rosterBan = bans.includes(me.ban) ? me.ban : bans[0];
   $('ro-ban').innerHTML = bans.map((b) => `<option value="${b}"${b === rosterBan ? ' selected' : ''}>${b}반</option>`).join('');
@@ -231,65 +228,52 @@ async function loadRoster() {
   $('roster-count').textContent = `가입 ${roster.filter((r) => r.joined_at).length} / ${roster.length}명`;
   $('roster-list').innerHTML = roster.length ? roster.map((r) => `<li data-no="${esc(r.student_no)}" data-name="${esc(r.student_name)}">
     <div class="stu"><div class="who"><span class="muted small">${esc(r.student_no)}</span><b>${esc(r.student_name)}</b><span class="pill${r.joined_at ? ' good' : ''}">${r.joined_at ? '가입' : '가입 전'}</span></div>
-    <div class="row"><button type="button" data-ro="reset">암호 초기화</button><button type="button" class="danger" data-ro="remove">삭제</button></div></div>
+    <div class="row"><button type="button" data-ro="reset">비밀번호 초기화</button><button type="button" class="danger" data-ro="remove">삭제</button></div></div>
   </li>`).join('') : '<li class="muted">아직 명단이 없어요.</li>';
 }
 $('ro-ban').addEventListener('change', () => {
   rosterBan = +$('ro-ban').value;
   loadRoster().catch((e) => toast(e.message));
 });
-// ── 학생 가입 신청 (담임은 자기 반, 부장 · 관리자는 모든 반) ──
-async function loadWaiting() {
-  waiting = await api.listStudentSignups();
-  drawWaiting();
+// ── 학생 가입 받기 (관리자 · 부장 · 담임): 연 24시간 동안 학생이 직접 가입 ──
+let joinUntil = null;
+async function loadJoin() {
+  joinUntil = await api.studentSignupWindow();
+  drawJoin();
 }
-function drawWaiting() {
-  $('wait-box').classList.toggle('hidden', !waiting.length);
-  $('wait-none').parentElement.classList.toggle('hidden', !!waiting.length);
-  $('wait-count').textContent = `${waiting.length}명`;
-  $('wait-list').innerHTML = waiting.map((s) => `<li data-no="${esc(s.student_no)}" data-name="${esc(s.student_name)}">
-    <div class="stu"><div class="who"><span class="muted small">${esc(s.student_no)}</span><b>${esc(s.student_name)}</b></div>
-    <div class="row"><button type="button" class="primary" data-wait="approve">승인</button><button type="button" data-wait="reject">거절</button></div></div>
-  </li>`).join('');
-  drawPending();
+function drawJoin() {
+  const open = !!joinUntil && Date.parse(joinUntil) > Date.now();
+  const d = open ? new Date(joinUntil) : null;
+  $('join-state').textContent = open ? '가입 받는 중' : '가입 닫힘';
+  $('join-until').textContent = open
+    ? `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}까지` : '';
+  $('join-btn').textContent = open ? '닫기' : '가입 받기';
+  $('join-btn').classList.toggle('primary', !open);
+  $('join-btn').dataset.open = open ? '' : '1';
+  $('join-btn').disabled = false;
 }
-$('wait-reload').addEventListener('click', () => loadRoster().then(() => toast('새로 읽었어요.'), (e) => toast(e.message)));
-$('wait-list').addEventListener('click', async (e) => {
-  const b = e.target.closest('button[data-wait]');
-  if (!b) return;
-  const { no, name } = b.closest('li').dataset, ok = b.dataset.wait === 'approve';
-  if (!ok && !confirm(`${no} ${name} 학생의 가입 신청을 거절할까요? 신청 내용이 지워져요.`)) return;
+$('join-btn').addEventListener('click', async () => {
+  const b = $('join-btn'), open = !!b.dataset.open;
   b.disabled = true;
   try {
-    if (ok) await api.approveStudent(no); else await api.rejectStudent(no);
-    toast(ok ? '승인했어요.' : '거절했어요.');
-  } catch (err) { toast(err.message); }
-  await loadRoster().catch((x) => toast(x.message));
+    joinUntil = await api.setStudentSignup(open);
+    drawJoin();
+    toast(open ? '가입 받기를 열었어요. 24시간 뒤 저절로 닫혀요.' : '가입 받기를 닫았어요.');
+  } catch (err) { toast(err.message); b.disabled = false; }
 });
-$('wait-all').addEventListener('click', async () => {
-  const list = [...waiting];
-  if (!list.length || !confirm(`${list.length}명의 가입 신청을 모두 승인할까요?`)) return;
-  $('wait-all').disabled = true;
-  let done = 0, why = '';
-  for (const s of list) {
-    try { await api.approveStudent(s.student_no); done++; } catch (err) { why ||= `${s.student_no} ${s.student_name}: ${err.message}`; }
-  }
-  toast(why ? `${done}명 승인, ${list.length - done}명은 남았어요. ${why}` : `${done}명을 승인했어요.`);
-  await loadRoster().catch((x) => toast(x.message));
-  $('wait-all').disabled = false;
-});
+$('ro-reload').addEventListener('click', () => loadRoster().then(() => toast('새로 읽었어요.'), (e) => toast(e.message)));
 $('roster-list').addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-ro]');
   if (!b) return;
   const { no, name } = b.closest('li').dataset, reset = b.dataset.ro === 'reset';
   if (!confirm(reset
-    ? `${no} ${name} 학생의 비밀번호를 지울까요? 학생이 다시 가입 신청하고 승인을 받아야 해요. 수학 한 걸음 비밀번호도 같이 지워져요.`
-    : `${no} ${name} 학생을 이음 명단에서 지울까요? (수학 한 걸음 계정과 기록은 그대로예요)`)) return;
+    ? `${no} ${name} 학생의 비밀번호를 초기화할까요? 학생이 [처음이에요 · 가입하기]에서 새 비밀번호를 정하면 돼요. 가입 받기가 닫혀 있어도 할 수 있어요.`
+    : `${no} ${name} 학생을 이음 명단에서 지울까요? 이음 비밀번호도 같이 지워져요.`)) return;
   b.disabled = true;
   try {
     if (reset) await api.studentResetPin(no); else await api.removeRoster(no);
     await loadRoster();
-    toast(reset ? '암호를 초기화했어요.' : '삭제했어요.');
+    toast(reset ? '비밀번호를 초기화했어요.' : '삭제했어요.');
   } catch (err) { toast(err.message); b.disabled = false; }
 });
 // 붙여넣은 글 → [{no, name, ban, error}]
@@ -401,7 +385,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-logout]')) {
     const left = unsaved() + drafts();
     if (left && !confirm(`저장 안 한 글이 ${left}개 있어요. 그래도 로그아웃할까요?`)) return;
-    try { await api.signOut(); clearBoard(); clearSchedule(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; signups = []; waiting = []; $('wait-list').innerHTML = ''; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; show('login'); } catch (x) { toast(x.message); }
+    try { await api.signOut(); clearBoard(); clearSchedule(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; signups = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; show('login'); } catch (x) { toast(x.message); }
   }
 });
 

@@ -15,13 +15,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="이음 학생">
   <link rel="stylesheet" href="../../fonts/fonts.css?v=5">
-  <link rel="stylesheet" href="../css/eum.css?v=4">
+  <link rel="stylesheet" href="../css/eum.css?v=5">
   <link rel="stylesheet" href="css/s.css?v=6">
   <link rel="stylesheet" href="../css/schedule.css?v=2">
   <link rel="stylesheet" href="../css/signup.css?v=2">
   <link rel="stylesheet" href="../css/app.css?v=24">
   <link rel="stylesheet" href="../css/login.css?v=2">
-  <link rel="stylesheet" href="../css/theme.css?v=6">
+  <link rel="stylesheet" href="../css/theme.css?v=7">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-s">
@@ -39,13 +39,13 @@
     <section id="view-login" class="card auth hidden">
       <img class="emblem" src="../icons/student-192.png" alt="" width="62" height="62">
       <h1>이음 학생</h1>
-      <p class="login-sub">수학 한 걸음과 같은 비밀번호를 써요</p>
+      <p class="login-sub">학번 · 이름 · 비밀번호로 시작해요</p>
       <form id="form-login" class="fl-form" novalidate>
         <label class="fl"><svg class="fl-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.5 1.8-2.3 3.2-2.3s2.6.8 3.2 2.3M14.5 10h3.5M14.5 13.5h3.5"/></svg><input type="text" id="in-no" placeholder=" " inputmode="numeric" maxlength="10" required autocomplete="off"><span class="fl-lb">학번 (예: 10101)</span></label>
         <label class="fl"><svg class="fl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><input type="text" id="in-name" placeholder=" " maxlength="30" required autocomplete="off"><span class="fl-lb">이름</span></label>
         <label class="fl"><svg class="fl-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input type="password" id="in-pin" class="pin-input" placeholder=" " inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"><span class="fl-lb">비밀번호 (숫자 4자리)</span><button type="button" class="fl-eye" aria-label="비밀번호 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="fl-slash" d="M4 4l16 16"/></svg></button></label>
         <div id="new-box" class="new-box hidden">
-          <p id="new-note" class="hidden"><b>처음 오셨네요.</b><br><span class="small">비밀번호를 한 번 더 넣고 가입을 신청해 주세요.</span></p>
+          <p id="new-note" class="hidden"><b>처음 오셨네요.</b><br><span class="small">방금 넣은 숫자가 내 비밀번호가 돼요. 한 번 더 넣어 주세요.</span></p>
           <label class="fl"><svg class="fl-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input type="password" id="in-pin2" class="pin-input" placeholder=" " inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"><span class="fl-lb">비밀번호 한 번 더</span><button type="button" class="fl-eye" aria-label="비밀번호 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="fl-slash" d="M4 4l16 16"/></svg></button></label>
         </div>
         <label class="check" id="remember-row"><input type="checkbox" id="in-remember"> <span>이 기기에서 비밀번호 기억하기 (내 폰 · 태블릿만)</span></label>
@@ -114,7 +114,7 @@
       <h3>쓰는 곳</h3>
       <p>학년부의 공지 · 일정 · 신청 안내</p>
       <h3>보는 사람</h3>
-      <p>학년부 담임 · 부장 선생님. 수학 풀이 기록은 수학 선생님만 봐요.</p>
+      <p>학년부 담임 · 부장 선생님.</p>
       <h3>보관</h3>
       <p>이번 학년도가 끝날 때까지 보관하고 지워요.</p>
       <h3>거부할 수 있어요</h3>
@@ -125,6 +125,6 @@
   </dialog>
   <script type="module" src="../js/art.js?v=1"></script>
   <script type="module" src="../js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/s.js?v=23"></script>
+  <script type="module" src="js/s.js?v=24"></script>
 </body>
 </html>

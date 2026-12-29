@@ -1,6 +1,6 @@
 // 이음 교사 화면 이동: 아래 탭 4개 (넓은 화면은 왼쪽 메뉴). 신청 · 설정은 '더보기' 안. 뒤로 버튼은 js/back.js
 import { setupBack } from '../../js/back.js?v=5';
-import { unsaved } from './sheet.js?v=13';
+import { unsaved } from './sheet.js?v=14';
 
 const $ = (id) => document.getElementById(id);
 const PAGES = { events: '일정', class: '담임', admission: '진학', more: '더보기', mytt: '내 시간표', signup: '신청 · 제출', settings: '설정' };
@@ -36,7 +36,7 @@ export function setTabs(canClass) {
   document.querySelector('#tabs [data-page="class"]').classList.toggle('hidden', !canClass);
   if (!canClass && cur === 'class') go('events');
 }
-// 빨간 숫자: class = 학생 가입 신청(담임 탭), settings = 교사 승인 대기(더보기 탭 · 그 안의 설정)
+// 빨간 숫자: settings = 교사 승인 대기(더보기 탭 · 그 안의 설정)
 export function setPending(page, n) {
   document.querySelectorAll(`[data-dot="${page}"]`).forEach((el) => { el.textContent = n; el.classList.toggle('hidden', !n); });
 }

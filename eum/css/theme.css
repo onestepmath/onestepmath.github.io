@@ -1,0 +1,93 @@
+/* 이음 교사 화면 테마 (2026-12-29): 남색 글씨 · 각진 카드 · 남색 칸 탭 · 떠 있는 아래 메뉴 · 학교 선 그림.
+   교사 index.html 에서만, 맨 마지막에 불러온다. 되돌리려면 index.html 의 이 파일 줄과 #eum-art 를 빼면 된다 */
+:root {
+  --sky: linear-gradient(180deg, #d6e4f3 0, #e6eef7 90px, #f7f9fb 230px) top / 100% 230px no-repeat;
+  --bg: #f7f9fb; --top: #d6e4f3; --surface: #ffffff; --border: #e4e9f0; --field: #cfd8e4;
+  --text: #1f2c47; --text-2: #56627a; --accent: #2a5a9c; --accent-soft: #e3ecf7;
+  --navy: #24406b; --soft: #e3ecf7;
+  --shadow: 0 6px 16px -14px rgba(30, 50, 90, .45);
+}
+html:root, html:root:has(.auth:not(.hidden)) { background: var(--sky), var(--bg); min-height: 100%; }
+body.eum-t { --hot: #a83a4c; background: transparent; }
+
+/* 윗줄 · 학교 그림 */
+.eum-t .topbar { background: none; }
+#eum-art { height: 46px; margin-top: -14px; border-bottom: 1px solid rgba(43, 68, 112, .32); pointer-events: none; overflow-x: clip; overflow-y: visible; }
+#eum-art img { display: block; width: 375px; height: 58px; margin: 0 auto; position: relative; top: -12px; left: 50%; transform: translateX(-50%); margin-left: 0; }
+@media (min-width: 700px) { #eum-art img { width: 2400px; max-width: none; height: 86px; top: -40px; } }   /* 넓은 화면: school-wide.svg (양옆으로 이어지는 풍경) */
+.eum-t .topbar { position: relative; z-index: 1; }
+.eum-t:not(.in) #eum-art { display: none; }
+.eum-t.in main.wrap { padding-top: 0; }
+
+/* 카드 · 버튼: 각진 모서리 */
+.eum-t .card { border: 1px solid var(--border); border-radius: 6px; }
+.eum-t :is(button, input:not([type=checkbox], [type=radio]), select, textarea, .sites a, .todo-undo, .ev-day, .prev-row, .toast) { border-radius: 5px; }
+.eum-t :is(dialog, .exit-card) { border-radius: 8px; }
+.eum-t :is(.tag, .dd, .pill) { border-radius: 4px; }
+.eum-t button:hover { background: #eef3f9; }
+.eum-t button.primary, .eum-t button.primary:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+.eum-t .fab-box button { border-radius: 8px; box-shadow: 0 8px 18px -8px rgba(36, 64, 107, .7); }
+.eum-t :is(.pill:not(.bad), .tag:not(.dday), .ev-day) { background: var(--soft); color: var(--accent); }
+.eum-t .ev-row.soon .ev-day { background: var(--navy); color: #fff; }
+.eum-t .dd.hot { background: #b04a3c; color: #fff; }
+.eum-t .todo-list input[type="checkbox"] { border-color: #7f9cc2; border-radius: 4px; }
+.eum-t .toast { background: #1f2c47; color: #fff; }
+.eum-t dialog::backdrop { background: rgba(24, 36, 60, .42); }
+.eum-t :is(.prev-row:not(.bad), .sites a) { background: #fbfcfe; }
+.eum-t .demo-banner { background: #fff; }
+.eum-t .more-list > button > span { color: #93a3bb; }
+
+/* 달력 */
+.eum-t .cal-grid button { border-radius: 5px; }
+.eum-t .cal-grid button.today { box-shadow: inset 0 0 0 1px var(--accent); }
+.eum-t .cal-grid button.on { background: var(--navy); color: #fff; box-shadow: none; }
+.eum-t :is(.cal-grid, .cal-key) em { background: #4f86c9; }
+.eum-t :is(.cal-grid, .cal-key) em.uni { background: #b04a3c; }
+.eum-t .cal-grid button.on em { background: #bcd6f7; }
+.eum-t .cal-grid button.on em.uni { background: #ffb3a6; }
+.eum-t :is(#ap-line, .rows > li.ap-kind) { color: var(--accent); }
+
+/* 화면 바꾸기 탭: 고른 쪽만 남색으로 채움 */
+.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg) { gap: 6px; border: 0; }
+.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg) button { min-height: 42px; padding: 0 8px; border: 1px solid var(--field); border-radius: 5px; background: var(--surface); }
+.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg) button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+/* 거르기 */
+.eum-t :is(#adm-cats, #ap-views, #ev-seg) button { border-radius: 5px; }
+.eum-t :is(#adm-cats, #ap-views, #ev-seg) button.on { background: var(--soft); color: var(--navy); }
+
+/* 아래 메뉴 */
+.eum-t .tabbar button { color: var(--text-2); }
+.eum-t .tabbar button[aria-current="true"] { color: var(--navy); }
+.eum-t .hm-dot { background: #b8493c; }
+@media (max-width: 999px) {
+  /* 화면 아래에서 조금 띄운 카드. 떠 있는 다른 것은 --tab 위에 놓이므로 같이 올라감 */
+  .eum-t.in:not(.kb) { --tab: calc(70px + var(--safe)); }
+  .eum-t .tabbar { left: max(14px, env(safe-area-inset-left, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(10px + var(--safe)); height: 58px; padding: 0; border: 1px solid var(--border); border-radius: 9px; background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 26px -10px rgba(36, 64, 107, .45); }
+  .eum-t .tabbar button { gap: 2px; }
+  .eum-t .tabbar button[aria-current="true"]::before { content: ""; position: absolute; top: -1px; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--navy); }
+  .eum-t .tabbar .hm-dot { box-sizing: border-box; top: 5px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: .65rem; line-height: 16px; text-align: center; }
+}
+@media (min-width: 1000px) {
+  .eum-t.in main.wrap { padding-top: 16px; }
+  .eum-t .tabbar button[aria-current="true"] { background: var(--navy); color: #fff; }
+}
+
+/* 표 입력 */
+.eum-t :is(.sh-row.dirty, .sh-row.sel.dirty) { background: #fdf6e6; }
+.eum-t .sh-bar .sh-save:disabled { background: #a9b4c4; border-color: #a9b4c4; }
+
+/* 로그인 · 가입 */
+.eum-t main.wrap > .card.auth { border-radius: 10px; }
+.eum-t .auth .fl-form .fl :is(input, select) { border-color: var(--field); border-radius: 7px; background-color: #fff; color: var(--text); }
+.eum-t .auth .fl-form .fl :is(input, select):focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42, 90, 156, .13); }
+.eum-t .auth .fl-form .fl .fl-lb { color: #66728a; }
+.eum-t .auth .fl-form .fl .fl-ic, .eum-t .auth .fl-form .fl-eye svg { stroke: #8494ac; }
+.eum-t .auth .fl-form button.primary { border-radius: 7px; background: var(--navy); box-shadow: 0 3px 0 #182d4e; }
+.eum-t .auth .fl-form:invalid button.primary { background: #a9b6c8; box-shadow: 0 3px 0 #94a3b8; }
+
+/* 화면 맨 위 탭 줄(담임 · 진학): 학교 그림과 겹치지 않게 */
+.eum-t :is(#cls-seg, #adm-tabs) { margin: 10px 0 12px; padding: 0; background: none; }
+.eum-t :is(.chip[aria-pressed="true"], .seg button.on, .two-seg button.on) { background: var(--navy); border-color: var(--navy); color: #fff; }
+.eum-t #dp-cal .cal-grid :is(button.from, button.to) { background: var(--navy); color: #fff; }
+.eum-t .sh-row textarea { border-radius: 4px !important; }
+.eum-t main.wrap > .card.auth { box-shadow: 0 24px 50px -24px rgba(36, 64, 107, .45); }

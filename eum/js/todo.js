@@ -175,7 +175,7 @@ function render() {
 // 달력: 그 기간의 남은 할 일 / 그 줄. [오늘]의 큰 날짜 옆 숫자
 export const todoOpen = () => todos.filter((x) => !x.done).length;
 export const todosIn = (from, to) => todos.filter((x) => !x.done && x.due && from <= x.due && x.due <= to).sort(byDue);
-export const todoRow = (x) => row(x, true);
+export const todoRow = (x) => row(x, true, false);   // 지우기는 '내가 올린 것'에서만
 // 아직 못 읽었으면 그 안내, 읽었으면 ''
 export const todoWait = () => (loaded ? '' : failed ? '할 일을 불러오지 못했습니다. 잠시 후 다시 읽습니다.' : '불러오는 중...');
 

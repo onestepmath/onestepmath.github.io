@@ -1,6 +1,6 @@
 // 할 일만 보는 작은 창 (eum/todo/). 로그인은 이음 교사 화면과 같은 것을 씁니다.
 import { api, isDemo } from './api.js?v=25';
-import { startTodo, clearTodo } from './todo.js?v=21';
+import { startTodo, clearTodo } from './todo.js?v=22';
 import { setupBack } from '../../js/back.js?v=5';
 
 const $ = (id) => document.getElementById(id);

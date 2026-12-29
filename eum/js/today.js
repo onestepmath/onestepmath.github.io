@@ -4,7 +4,7 @@ import { api } from './api.js?v=25';
 import { go } from './nav.js?v=24';
 import { PERIODS } from './my-tt.js?v=6';
 import { loadEvening } from './evening.js?v=6';
-import { todoOpen } from './todo.js?v=21';
+import { todoOpen } from './todo.js?v=22';
 import { appRows, ownOnly } from './apps.js?v=12';
 import { weekday, parseLink, dayCount } from './schedule.js?v=4';
 

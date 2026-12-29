@@ -1,8 +1,9 @@
-// 이음 교사 화면 '담임'(종례 · 공지 · 청소 · 영상, 학생 명단은 eum.js) + 전자칠판 미리보기 · 주소 + 설정의 개인 시간표 엑셀.
+// 이음 교사 화면 '알림'(종례 · 공지 · 영상) · '담임'의 청소 (학생 명단은 eum.js, 출석은 attend.js) + 전자칠판 미리보기 · 주소 + 설정의 개인 시간표 엑셀.
 // 전자칠판은 여기저기 적은 것을 모아 보여 주는 곳이라 따로 메뉴가 없고, 테마는 칠판 화면에서 바꿉니다.
 // 원본 학년부앱 Teacher.html 의 같은 화면을 옮긴 것. 권한 확인은 서버(081)에서 다시 합니다.
 import { api, isDemo, classCount, noticeImage } from './api.js?v=26';
 import { esc } from '../../js/grade.js';
+import { cameFrom } from './nav.js?v=26';
 import { pickDays, daysText, daysNote, readDay } from './day-range.js?v=2';
 import { createSheet, watchSheet, unsaved, dayLabel, photoField } from './sheet.js?v=17';
 import { xrow, fillRows, guardForm, drafts, allowLeave } from './rows.js?v=1';
@@ -30,21 +31,21 @@ export function initBoard(staff, showToast) {
   loadList().catch(fail);
   options($('vd-ban'), bans, '모든 반');
   $('vd-card').classList.toggle('hidden', !bans.length);
-  document.querySelectorAll('#class-card [data-panel="video"] .readonly').forEach((p) => p.classList.toggle('hidden', !!bans.length));
+  document.querySelectorAll('#notice-card [data-panel="video"] .readonly').forEach((p) => p.classList.toggle('hidden', !!bans.length));
   const g = gen;
   api.expireImages().then(() => { if (g === gen) loadList().catch(fail); }).catch(() => {});   // 기간 지난 사진 정리
   options($('cl-ban'), Array.from({ length: classCount }, (_, i) => i + 1), '');
   if (!cleanSheet.dirty() && me.ban && me.ban <= classCount) $('cl-ban').value = String(me.ban);
   if (!cleanSheet.dirty()) { clBan = +$('cl-ban').value; cleanSheet.clear(); }
-  if ((tab === 'roster' || tab === 'att') && $('seg-roster').classList.contains('hidden')) tab = 'closing';
-  showTab(tab);
+  showNt(ntTab);
+  showCls(clsTab);
   initLinks();
   if (page === 'settings') loadTt().catch(fail);
 }
 export function clearBoard() {
   gen++; me = null;
   for (const id of ['vd-list', 'cl-ban', 'vd-ban', 'bl-ban', 'ln-ban']) $(id).innerHTML = '';
-  tab = 'closing'; ntKind = '종례'; nfBan = nlBan = null; nl = {};
+  ntTab = 'closing'; clsTab = 'roster'; ntKind = '종례'; nfBan = nlBan = null; nl = {};
   resetNf(); $('dlg-nf').close(); $('nl-list').innerHTML = $('nl-past').innerHTML = $('nl-ban').innerHTML = '';
   clearXl(); $('xl-link').innerHTML = '';
   cleanSheet.clear();
@@ -52,26 +53,33 @@ export function clearBoard() {
   closeBig(); clearTt();
 }
 
-// ── 작은 탭 ──
-let tab = 'closing';
+// ── 작은 탭: 알림(종례 · 공지 · 영상) · 담임(출석 · 학생 · 청소) ──
+let ntTab = 'closing', clsTab = 'roster';
 const KIND = { closing: '종례', notice: '공지' };
-function showTab(name) {
+// 고른 버튼과 그 칸만 보이게
+function pick(seg, card, name, panel = name) {
+  document.querySelectorAll(`#${card} [data-panel]`).forEach((el) => el.classList.toggle('hidden', el.dataset.panel !== panel));
+  document.querySelectorAll(`#${seg} button`).forEach((b) => { const on = b.dataset.sub === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+}
+function showNt(name) {
   if (me && KIND[name] && KIND[name] !== ntKind) {
     ntKind = KIND[name];
     clearXl(); $('xl-link').innerHTML = '';
     nl = {}; resetNf(true);
     loadList().catch(fail);
   }
-  tab = name;
-  const panel = KIND[name] ? 'notice' : name;
-  document.querySelectorAll('#class-card [data-panel]').forEach((el) => el.classList.toggle('hidden', el.dataset.panel !== panel));
-  document.querySelectorAll('#cls-seg button').forEach((b) => { const on = b.dataset.sub === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  ntTab = name;
+  pick('nt-seg', 'notice-card', name, KIND[name] ? 'notice' : name);
   if (!me) return;
   drawNf();
   if (name === 'video') loadVideos().catch(fail);
-  if (name === 'clean') { if (cleanSheet.dirty()) cleanSheet.render(); else loadCleaning().catch(fail); }
 }
-$('cls-seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) showTab(b.dataset.sub); });
+function showCls(name) {
+  clsTab = name;
+  pick('cls-seg', 'class-card', name);
+  if (me && name === 'clean') { if (cleanSheet.dirty()) cleanSheet.render(); else loadCleaning().catch(fail); }
+}
+for (const [id, show] of [['nt-seg', showNt], ['cls-seg', showCls]]) $(id).addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) show(b.dataset.sub); });
 
 // ── 종례 · 공지 (저장 모양은 '제목 | 세부 내용') ──
 let ntKind = '종례';
@@ -128,7 +136,7 @@ function drawNf() {
     $('nf-to').innerHTML = [me.ban, 0].filter((b) => nl[b]?.canEdit).map((b) => `<button type="button" class="chip" data-ban="${b}" aria-pressed="${b === nfBan}"${nfEdit ? ' disabled' : ''}>${banName(b)}</button>`).join('');
   }
   // 쓰기 버튼은 종례 · 공지에서, 올릴 수 있는 교사만
-  $('nf-open').classList.toggle('hidden', !KIND[tab] || !Object.values(nl).some((r) => r.canEdit));
+  $('nf-open').classList.toggle('hidden', !KIND[ntTab] || !Object.values(nl).some((r) => r.canEdit));
 }
 async function loadList() {
   const g = gen, seq = ++nlSeq, kind = ntKind;
@@ -192,7 +200,7 @@ $('nf-open').addEventListener('click', () => { if (!nfDraft()) fillNf(null); ope
 $('nf-close').addEventListener('click', () => $('dlg-nf').close());
 $('nf-seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-nf]'); if (b) nfTab(b.dataset.nf); });
 $('nf-cancel').addEventListener('click', () => { if (confirm('쓰던 글을 지우고 새로 쓸까요?')) { fillNf(null); $('nf-cancel').classList.add('hidden'); } });
-window.addEventListener('eum-page', (e) => { if (me && e.detail === 'class' && KIND[tab]) loadList().catch(fail); });
+window.addEventListener('eum-page', (e) => { if (me && e.detail === 'notice' && KIND[ntTab]) loadList().catch(fail); });
 const reread = () => { loadList().catch(fail); };
 $('nf-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -458,7 +466,7 @@ $('vd-form').addEventListener('submit', async (e) => {
   $('vd-send').disabled = false; $('vd-send').textContent = '보내기';
 });
 
-// ── 전자칠판: 미리보기(더보기 · 담임 · 진학) · 주소(설정) ──
+// ── 전자칠판: 미리보기(더보기 · 알림 · 담임 · 진학) · 주소(설정) ──
 const boardUrl = (ban, extra = '') => {
   const q = [ban ? 'ban=' + ban : '', isDemo ? 'demo' : '', extra].filter(Boolean).join('&');
   return new URL('../yangji/board/' + (q ? '?' + q : ''), location.href).href;
@@ -492,7 +500,7 @@ export function openBig(ban) {
   if (Math.min(screen.width, screen.height) < 600 || innerWidth < 700) {
     const n = unsaved() + drafts() + xlPicked().length;
     if (n && !confirm(`저장 안 한 글이 ${n}개 있어요. 미리보기를 열면 지워질 수 있어요. 열까요?`)) return;
-    try { sessionStorage.setItem(BACK_KEY, JSON.stringify({ page, tab })); } catch { /* '일정'으로 돌아옴 */ }
+    try { sessionStorage.setItem(BACK_KEY, JSON.stringify({ page, tab: page === 'notice' ? ntTab : clsTab, from: cameFrom() })); } catch { /* '일정'으로 돌아옴 */ }
     allowLeave();
     location.href = boardUrl(ban, 'preview=1');
     return;
@@ -506,14 +514,18 @@ export function openBig(ban) {
   overlay.lastChild.addEventListener('click', closeBig);
   document.body.appendChild(overlay);
 }
-// 미리보기에서 돌아와 화면을 새로 그릴 때 보던 화면 이름 (한 번만)
+// 미리보기에서 돌아와 화면을 새로 그릴 때 보던 화면 { page, from } (한 번만). 없으면 null
 export function backPage() {
   let was = null;
   try { was = JSON.parse(sessionStorage.getItem(BACK_KEY)); } catch { /* 처음 화면 */ }
   forgetBack();
-  if (!was || !['boss', 'class', 'admission', 'more', 'signup', 'settings', 'mytt'].includes(was.page)) return '';
-  if (was.page === 'class' && ['closing', 'notice', 'clean'].includes(was.tab)) showTab(was.tab);
-  return was.page;
+  let target = was?.page;
+  if (!['boss', 'notice', 'class', 'admission', 'more', 'signup', 'settings', 'mytt'].includes(target)) return null;
+  const inNotice = ['closing', 'notice', 'video'].includes(was.tab);
+  if (target === 'class' && inNotice) target = 'notice';   // 탭을 나누기 전에 저장한 값
+  if (target === 'notice' && inNotice) showNt(was.tab);
+  if (target === 'class' && was.tab === 'clean') showCls('clean');
+  return { page: target, from: ['events', 'boss'].includes(was.from) ? was.from : '' };
 }
 window.addEventListener('pageshow', (e) => { if (e.persisted) forgetBack(); });   // 화면이 그대로 살아 돌아옴
 

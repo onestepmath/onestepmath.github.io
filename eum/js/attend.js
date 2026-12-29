@@ -1,7 +1,7 @@
 // 담임 > 출석: 외부활동 출석부 (102). 5칸 번호판, 누르면 빈칸 → 출석 → 미출석, 길게 누르면 그 번호만 골라 사유.
 // 칸마다 바로 저장 · 아침/종례 마감 · 부장 탭에서 열면 그 반 자세히 · ⋯ 안에 새로고침과 담임 대리 지정. 이 화면은 학교 그림 · 알약 줄 없이.
 import { api } from './api.js?v=26';
-import { toast, go, openFrom, cameFrom } from './nav.js?v=25';
+import { toast, go, cameFrom } from './nav.js?v=26';
 import { weekday } from './schedule.js?v=4';
 import { esc } from '../../js/grade.js';
 
@@ -15,7 +15,7 @@ let me = null, seq = 0;
 let day = '', follow = true;      // follow: 오늘을 보고 있으면 날짜가 넘어가도 오늘
 let view = 'check', ban = 0, info = null, rows = [], closed = OPEN(), shown = '';
 let sum = { rows: [], closed: [] };
-let slot = 'am', sel = null, lastSub = 'closing', wasFull = false;
+let slot = 'am', sel = null, lastSub = 'roster', wasFull = false;
 const openBans = new Set();
 let only = 0, fromBoss = false;   // 부장 탭에서 연 반
 const pending = new Map();        // 칸마다 저장 줄 { chain, n, saved }
@@ -39,14 +39,14 @@ const noteLocked = (r) => (closed.am && closed.pm) || ((closed.am || closed.pm) 
 export function initAttend(staff) {
   if (me?.email !== staff.email) {
     seq++; day = today(); follow = true; ban = 0; view = 'check'; fromBoss = false;
-    rows = []; closed = OPEN(); shown = ''; sel = null; slot = nowSlot(); openBans.clear();
+    rows = []; closed = OPEN(); shown = ''; sel = null; slot = nowSlot(); lastSub = 'roster'; openBans.clear();
   }
   me = staff;
   wasFull = false;
   sync();
 }
 export function clearAttend() {
-  seq++; me = null; view = 'check'; fromBoss = false; info = null; rows = []; sum = { rows: [], closed: [] }; shown = ''; sel = null; pending.clear();
+  seq++; me = null; lastSub = 'roster'; view = 'check'; fromBoss = false; info = null; rows = []; sum = { rows: [], closed: [] }; shown = ''; sel = null; pending.clear();
   for (const id of ['att-grid', 'att-sum', 'att-ban', 'att-px-list', 'att-px-who', 'att-hint']) $(id).innerHTML = '';
   $('att-copytext').value = ''; $('att-wi').value = ''; $('att-copybox').classList.add('hidden');
   if ($('att-sheet').open) $('att-sheet').close();
@@ -58,12 +58,13 @@ export function openBanDetail(b, s) {
   if (!isHead()) return;
   only = b; view = 'sum'; slot = s; day = today(); follow = true;
   openBans.clear(); openBans.add(b);
-  openFrom('class', 'boss', 'boss');
+  go('class', 'boss');
   fromBoss = true;
   $('seg-att').click();
 }
-// 부장 탭에서 연 출석을 벗어나면 담임 탭은 원래대로
-function leaveBoss() {
+// 출석에서 다른 화면으로 가면 담임 탭은 원래대로 (담임 탭을 열자마자 출석이 뜨지 않게)
+function leave() {
+  commit();
   fromBoss = false; view = 'check';
   document.querySelector(`#cls-seg [data-sub="${lastSub}"]`).click();
 }
@@ -428,10 +429,8 @@ $('att-prev').addEventListener('click', () => setDay(addDays(day, -1)));
 $('att-next').addEventListener('click', () => setDay(addDays(day, 1)));
 $('att-today').addEventListener('click', () => setDay(today()));
 $('att-ban').addEventListener('change', () => { commit(); ban = +$('att-ban').value; load(); });
-window.addEventListener('eum-page', (e) => {
-  if (fromBoss && (e.detail !== 'class' || cameFrom() !== 'boss')) leaveBoss();
-});
-window.addEventListener('eum-page', (e) => { if (e.detail === 'class') setTimeout(() => { if (active() && wasFull && !typing()) load(); }); });
+// 아래 탭을 누르거나 부장 탭으로 돌아갈 때 (부장 탭에서 여는 openBanDetail 은 옮긴 뒤에 출석을 누름)
+window.addEventListener('eum-page', () => { if (!$('att').classList.contains('hidden')) leave(); });
 // 다른 앱에 갔다 오면 새로 읽음 (쓰던 사유는 먼저 저장)
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') commit(); else if (active() && !typing() && !$('att-sheet').open) load();

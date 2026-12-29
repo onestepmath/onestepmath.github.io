@@ -174,23 +174,23 @@
 .write .sh-bar .sh-save { position: static; flex: 1; width: auto; box-shadow: none; }
 #ev-cal .cal-grid button { justify-self: center; width: 46px; max-width: 100%; }
 
-/* 담임 · 진학: 위 알약 줄 + 목록 + 쓰기 창 */
+/* 알림 · 담임 · 진학: 위 알약 줄 + 목록 + 쓰기 창 */
 /* ▼ 위쪽 선택 버튼 (2026-12-29 사용자: 동그란 모양이 아래 탭과 안 어울림). 아래 탭처럼 납작 · 얇은 선 · 갈색.
    1차 = 화면 바꾸기: 밑줄 탭 / 2차 = 거르기: 옅은 베이지 칸. 새 선택 줄은 아래 목록에 id 만 더함 */
-.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) { display: flex; gap: 0; margin: 0 0 12px; border-bottom: 1px solid var(--field); overflow-x: auto; scrollbar-width: none; }
-.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) button { flex: 1 0 0; min-width: max-content; min-height: 46px; padding: 3px 8px 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--text-2); font-size: 1rem; font-weight: 500; white-space: nowrap; }
-.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) button.on { border-bottom-color: var(--text); color: var(--text); font-weight: 700; }
+.eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) { display: flex; gap: 0; margin: 0 0 12px; border-bottom: 1px solid var(--field); overflow-x: auto; scrollbar-width: none; }
+.eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) button { flex: 1 0 0; min-width: max-content; min-height: 46px; padding: 3px 8px 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--text-2); font-size: 1rem; font-weight: 500; white-space: nowrap; }
+.eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) button.on { border-bottom-color: var(--text); color: var(--text); font-weight: 700; }
 .eum-t :is(#adm-cats, #ap-views, #ev-seg) { display: flex; gap: 2px; margin: 0 0 8px; overflow-x: auto; scrollbar-width: none; }
 .eum-t :is(#adm-cats, #ap-views, #ev-seg) button { flex: none; min-height: 44px; padding: 3px 12px; border: 0; border-radius: 8px; background: none; color: var(--text-2); font-size: .95rem; font-weight: 500; white-space: nowrap; }
 .eum-t :is(#adm-cats, #ap-views, #ev-seg) button.on { background: #ece0cd; color: var(--text); font-weight: 700; }
-.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg, #adm-cats, #ap-views, #ev-seg) button:focus-visible { outline-offset: -3px; }
-.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg, #adm-cats, #ap-views, #ev-seg).hidden { display: none; }
+.eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg, #adm-cats, #ap-views, #ev-seg) button:focus-visible { outline-offset: -3px; }
+.eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg, #adm-cats, #ap-views, #ev-seg).hidden { display: none; }
 /* 폰: 분류가 넘치면 오른쪽 끝에 걸쳐 보여 밀 수 있는 것을 알게 함 */
 @media (max-width: 699px) { .eum-t #adm-cats { margin-right: -14px; } .eum-t #adm-cats button { padding: 3px 9px; } }
 @media (max-width: 380px) { .eum-t #adm-cats { gap: 0; } .eum-t #adm-cats button { padding: 3px 6px; } }
 /* 폰: 화면 맨 위 줄은 머리 바로 아래에 붙인 흰 띠 (아래 탭 줄과 짝) */
-@media (max-width: 699px) { .eum-t :is(#cls-seg, #adm-tabs) { margin: -12px -14px 12px; padding: 0 6px; background: #fff; } }
-@media (min-width: 1000px) { .eum-t :is(#cls-seg, #adm-tabs, #su-seg) { max-width: 760px; } }
+@media (max-width: 699px) { .eum-t :is(#nt-seg, #cls-seg, #adm-tabs) { margin: -12px -14px 12px; padding: 0 6px; background: #fff; } }
+@media (min-width: 1000px) { .eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #su-seg) { max-width: 760px; } }
 /* 머리 왼쪽 앱 마크 (뒤로 버튼이 보일 때는 숨김) */
 .eum-t .topbar .logo.in-only { flex: none; width: 28px; height: 28px; border-radius: 8px; }
 .eum-t #top-back:not(.hidden) ~ .logo.in-only { display: none; }
@@ -237,10 +237,23 @@
 .fold > summary::after { content: "열기"; }
 .fold[open] > summary::after { content: "닫기"; }
 
+/* 학생 명단: 두 칸(넓으면 더)으로 한 줄씩, 누르면 창(#dlg-stu) */
+#roster-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 8px; }
+#roster-list > li { min-width: 0; padding: 0; }
+.eum-t #roster-list .ro-b { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 40px; padding: 0 2px; border: 0; border-radius: 4px; background: none; box-shadow: none; text-align: left; font-weight: 400; }
+.ro-b > span { color: var(--text-2); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.ro-b > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .94rem; letter-spacing: -.03em; }
+.ro-b > i { flex: none; color: var(--text-2); font-size: .74rem; letter-spacing: -.04em; word-spacing: -.1em; font-style: normal; }
+.ro-b > i.in { color: var(--navy); font-weight: 700; }
+#roster-list > .ro-none { grid-column: 1 / -1; padding: 8px 0; }
+#dlg-stu h2 { outline: 0; font-variant-numeric: tabular-nums; }
+#dlg-stu p { margin: 0 0 6px; word-break: keep-all; }
+#dlg-stu #stu-reset { min-height: 46px; margin: 8px 0 0; }
+#dlg-stu #stu-remove { display: block; min-height: 40px; margin: 6px auto 0; }
 /* 더보기 */
 .more-list { padding-top: 4px !important; padding-bottom: 4px !important; }
 .more-list > * { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 54px; padding: 4px 2px; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; text-align: left; font-size: 1rem; }
-.more-list > :first-child { border-top: 0; }
+.more-list > :first-child, .more-list > .hidden:first-child + * { border-top: 0; }
 .more-list b { flex: 1; font-weight: 500; }
 .more-list > button > span { color: #b9a68f; font-size: 1.3rem; }
 .more-row select { width: 88px; }
@@ -281,10 +294,10 @@
   #td-top { grid-column: 1 / -1; max-width: 640px; }
   #td-todo, #td-plan { min-width: 0; }
   [data-page="more"] > .card { max-width: 760px; }
-  #class-card > [data-panel="notice"], #class-card > [data-panel="clean"], #class-card > [data-panel="roster"], #adm-page > .card, #adm-guide > .card { max-width: 760px; }
+  #notice-card > [data-panel="notice"], #class-card > [data-panel="clean"], #class-card > [data-panel="roster"], #adm-page > .card, #adm-guide > .card { max-width: 760px; }
 }
 @media (min-width: 1100px) {
-  #class-card > [data-panel="video"]:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-items: start; }
+  #notice-card > [data-panel="video"]:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-items: start; }
 
   /* 신청 · 제출: 목록 | 만들기 */
   #su-card > .seg { max-width: 420px; }
@@ -311,8 +324,6 @@
   #school-card > * { margin: 0; }
   #school-card > h2 { flex: none; }
   #school-card > .row { flex: 0 1 320px; }
-  #roster-list .who .muted { min-width: 4.5em; }
-  #roster-list .who b { min-width: 7em; }
   #staff-list summary { justify-content: flex-start; }
   #staff-list summary::after { margin-left: auto; }
   #staff-list .who b { min-width: 7em; }

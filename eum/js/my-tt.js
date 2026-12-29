@@ -1,6 +1,6 @@
 // 더보기 > 내 시간표: 월~금 × 1~7교시. 칸을 누르면 적는 창. 본인만 보고 고침(098). 위젯이 같은 자료를 읽음.
 import { api } from './api.js?v=26';
-import { toast } from './nav.js?v=25';
+import { toast } from './nav.js?v=26';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);

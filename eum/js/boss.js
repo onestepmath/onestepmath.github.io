@@ -1,8 +1,8 @@
 // 부장 탭 (부장 · 관리자): 전자칠판 전 반 · 외부활동 날의 오늘 출석 · 바로 가기 세 줄
 import { api, classCount } from './api.js?v=26';
-import { openFrom, toast } from './nav.js?v=25';
-import { ICON, SHORT, stateOf, boardData, onBoard, openBoard } from './board-state.js?v=2';
-import { openBanDetail } from './attend.js?v=4';
+import { go, toast } from './nav.js?v=26';
+import { ICON, SHORT, stateOf, boardData, onBoard, openBoard } from './board-state.js?v=3';
+import { openBanDetail } from './attend.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 // 출석 칸이 뜨는 조건: 오늘 어느 한 반이라도 아침 또는 종례에서 이 수 이상 체크(출석 · 미출석)했거나, 마감함
@@ -100,9 +100,9 @@ $('bs-att-bans').addEventListener('click', (e) => { const b = e.target.closest('
 $('bs-slot').addEventListener('click', (e) => { const b = e.target.closest('[data-slot]'); if (b) { slot = b.dataset.slot; drawAtt(); } });
 $('bs-go').addEventListener('click', (e) => {
   const to = e.target.closest('[data-to]')?.dataset.to;
-  if (to === 'wait') { openFrom('settings', 'boss'); $('signup-list').closest('section').scrollIntoView({ block: 'center' }); }
-  if (to === 'join') { openFrom('class', 'boss'); $('seg-roster').click(); }
-  if (to === 'apply') openFrom('signup', 'boss');
+  if (to === 'wait') { go('settings', 'boss'); $('signup-list').closest('section').scrollIntoView({ block: 'center' }); }
+  if (to === 'join') { go('class', 'boss'); $('seg-roster').click(); }
+  if (to === 'apply') go('signup', 'boss');
 });
 
 // waitingCount: 교사 승인 대기 수를 새로 읽어 돌려주는 함수

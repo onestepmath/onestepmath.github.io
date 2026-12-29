@@ -1,12 +1,15 @@
-// 이음 교사 화면 이동: 아래 탭 4개, 부장 · 관리자는 '부장'까지 5개 (넓은 화면은 왼쪽 메뉴). 신청 · 설정은 '더보기' 안. 뒤로 버튼은 js/back.js
+// 이음 교사 화면 이동 (넓은 화면은 왼쪽 메뉴). 아래 탭: 담임 = 일정 · 알림 · 담임 · 더보기, 부장 · 관리자는 '부장'까지, 교사 = 일정 · 진학 · 더보기.
+// 신청 · 설정과 담임 · 부장 · 관리자의 진학은 '더보기' 안. 뒤로 버튼은 js/back.js
 import { setupBack } from '../../js/back.js?v=5';
 import { unsaved } from './sheet.js?v=17';
 
 const $ = (id) => document.getElementById(id);
-const PAGES = { events: '일정', class: '담임', boss: '부장', admission: '진학', more: '더보기', mytt: '내 시간표', signup: '신청 · 제출', settings: '설정' };
+const PAGES = { events: '일정', notice: '알림', class: '담임', boss: '부장', admission: '진학', more: '더보기', mytt: '내 시간표', signup: '신청 · 제출', settings: '설정' };
 const UNDER_MORE = ['signup', 'settings', 'mytt'];
 const wide = matchMedia('(min-width: 1100px)');
-let cur = 'events', from = '', toastTimer = 0;   // from: 부장 탭에서 바로 간 화면이면 'boss' (뒤로 = 거기로)
+let cur = 'events', from = '', toastTimer = 0;   // from: 다른 탭의 바로 가기로 연 화면이면 그 탭 (뒤로 = 거기로)
+let admUnder = false;   // 진학이 '더보기' 안에 있는 사람 (담임 · 부장 · 관리자)
+const isUnder = (page) => UNDER_MORE.includes(page) || (admUnder && page === 'admission');
 
 // 창(dialog)이 열려 있으면 그 안에 띄워야 가려지지 않음
 export function toast(msg) {
@@ -20,28 +23,34 @@ export function toast(msg) {
 document.addEventListener('close', (e) => { if (e.target.contains($('toast'))) document.body.append($('toast')); }, true);
 
 export const cameFrom = () => from;
-// 다른 탭의 바로 가기로 열기. mark: 아래 탭에서 켜 둘 곳
-export function openFrom(page, back, mark) { go(page, back, mark); }
-export function go(page, back = '', mark = '') {
+// back: 다른 탭의 바로 가기로 열 때 온 탭
+export function go(page, back = '') {
+  if (page === 'admission' && !admUnder) back = '';   // 아래 탭에 있는 진학은 그 탭으로
   if (page !== cur && unsaved()) toast(`저장 안 한 줄이 ${unsaved()}개 있어요. 돌아가서 저장해 주세요.`);
   cur = page;
   from = back;
-  const under = UNDER_MORE.includes(page), tab = mark || (under ? (back || 'more') : page);
+  const under = isUnder(page), tab = back || (under ? 'more' : page);
   document.querySelectorAll('#view-main > [data-page]:not(button)').forEach((el) => el.classList.toggle('hidden', el.dataset.page !== page));
   document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.page === tab)));
-  $('top-back').classList.toggle('hidden', !under);
+  $('top-back').classList.toggle('hidden', !under && !back);
   $('top-back').setAttribute('aria-label', back ? `${PAGES[back]} 화면으로 돌아가기` : '더보기로 돌아가기');
   $('top-title').textContent = PAGES[page];
   openForms();
   window.dispatchEvent(new CustomEvent('eum-page', { detail: page }));
   window.scrollTo(0, 0);
 }
-// 담임 탭은 담임(자기 반) · 부장 · 관리자만, 부장 탭은 부장 · 관리자만
+// 알림 · 담임 탭은 담임(자기 반) · 부장 · 관리자만, 부장 탭은 부장 · 관리자만. 그 밖의 교사는 그 자리에 진학
 export function setTabs(canClass, head) {
-  document.querySelector('#tabs [data-page="boss"]').classList.toggle('hidden', !head);
-  if (!head && cur === 'boss') go('events');
-  document.querySelector('#tabs [data-page="class"]').classList.toggle('hidden', !canClass);
-  if (!canClass && cur === 'class') go('events');
+  const show = (page, on) => document.querySelector(`#tabs [data-page="${page}"]`).classList.toggle('hidden', !on);
+  show('boss', head);
+  show('notice', canClass);
+  show('class', canClass);
+  show('admission', !canClass);
+  document.querySelector('.more-list [data-page="admission"]').classList.toggle('hidden', !canClass);
+  const moved = admUnder !== canClass;
+  admUnder = canClass;
+  if ((!head && cur === 'boss') || (!canClass && (cur === 'notice' || cur === 'class'))) go('events');
+  else if (moved && cur === 'admission') go('admission');
 }
 // 빨간 숫자: boss = 교사 승인 대기(부장 탭)
 export function setPending(page, n) {
@@ -82,7 +91,7 @@ setupBack(() => {
       document.querySelector('#sc-seg [data-view="today"]').click();
       return true;
     }
-    go(from || (UNDER_MORE.includes(cur) ? 'more' : 'events'));
+    go(from || (isUnder(cur) ? 'more' : 'events'));
     return true;
   }
   if (!$('view-signup').classList.contains('hidden')) { document.querySelector('#view-signup [data-go=login]').click(); return true; }

@@ -1,16 +1,16 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
 import { api, isDemo, classCount, loadClasses } from './api.js?v=26';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=32';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=33';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=33';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=34';
 import { initSignup, clearSignup } from './signup-admin.js?v=21';
 import { startTodo, clearTodo } from './todo.js?v=23';
-import { go, setTabs, setPending, toast } from './nav.js?v=25';
+import { go, setTabs, setPending, toast } from './nav.js?v=26';
 import { unsaved } from './sheet.js?v=17';
 import { drafts } from './rows.js?v=1';
-import { initEvening, clearEvening } from './evening.js?v=7';
-import { initAttend, clearAttend } from './attend.js?v=4';
-import { initBoardState, clearBoardState } from './board-state.js?v=2';
-import { initBoss, clearBoss } from './boss.js?v=1';
+import { initEvening, clearEvening } from './evening.js?v=8';
+import { initAttend, clearAttend } from './attend.js?v=5';
+import { initBoardState, clearBoardState } from './board-state.js?v=3';
+import { initBoss, clearBoss } from './boss.js?v=2';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -53,9 +53,7 @@ async function start() {
   const head = me.role === '관리자' || me.role === '부장';
   $('head-area').classList.toggle('hidden', !head);
   $('school-card').classList.toggle('hidden', !head);
-  const roster = head || (me.role === '담임' && !!me.ban);
-  $('seg-roster').classList.toggle('hidden', !roster);   // 학생 명단은 담임(자기 반) · 부장 · 관리자만
-  $('seg-att').classList.toggle('hidden', !roster);      // 출석부도 같음
+  const roster = head || (me.role === '담임' && !!me.ban);   // 알림 · 담임 탭 (학생 명단 · 출석부)
   setTabs(roster, head);
   if (!head) signups = [];
   drawPending();
@@ -69,7 +67,7 @@ async function start() {
   if (head) initBoss(me, loadWaiting); else clearBoss();
   initSignup(me, toast);
   const back = backPage();   // 폰에서 칠판 미리보기를 보고 돌아왔으면 보던 화면으로
-  if (back) go(back);
+  if (back) go(back.page, back.from);
   if (roster) await loadRoster();
   if (head) await Promise.all([loadHead(), loadSchool()]);
 }
@@ -241,10 +239,7 @@ async function loadRoster() {
   if (ban !== rosterBan) return;   // 받는 사이에 반을 바꿈
   roster = list;
   $('roster-count').textContent = `가입 ${roster.filter((r) => r.joined_at).length} / ${roster.length}명`;
-  $('roster-list').innerHTML = roster.length ? roster.map((r) => `<li data-no="${esc(r.student_no)}" data-name="${esc(r.student_name)}">
-    <div class="stu"><div class="who"><span class="muted small">${esc(r.student_no)}</span><b>${esc(r.student_name)}</b><span class="pill${r.joined_at ? ' good' : ''}">${r.joined_at ? '가입' : '가입 전'}</span></div>
-    <div class="row"><button type="button" data-ro="reset">비밀번호 초기화</button><button type="button" class="danger" data-ro="remove">삭제</button></div></div>
-  </li>`).join('') : '<li class="muted">아직 명단이 없어요.</li>';
+  $('roster-list').innerHTML = roster.length ? roster.map((r) => `<li data-no="${esc(r.student_no)}" data-name="${esc(r.student_name)}"><button type="button" class="ro-b" aria-haspopup="dialog"><span>${esc(r.student_no)}</span><b>${esc(r.student_name)}</b><i${r.joined_at ? ' class="in"' : ''}>${r.joined_at ? '가입' : '가입 전'}</i></button></li>`).join('') : '<li class="muted ro-none">아직 명단이 없어요.</li>';
 }
 $('ro-ban').addEventListener('change', () => {
   rosterBan = +$('ro-ban').value;
@@ -261,7 +256,7 @@ function drawJoin() {
   const d = open ? new Date(joinUntil) : null;
   $('join-state').textContent = open ? '전체 반 가입 받는 중' : '가입 닫힘';
   $('join-until').textContent = open
-    ? `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}까지` : '';
+    ? `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}까지` : '열면 24시간 동안 학생이 직접 가입';
   $('join-btn').textContent = open ? '닫기' : '전체 반 가입 받기';
   $('join-btn').classList.toggle('primary', !open);
   $('join-btn').dataset.open = open ? '' : '1';
@@ -277,20 +272,38 @@ $('join-btn').addEventListener('click', async () => {
   } catch (err) { toast(err.message); b.disabled = false; }
 });
 $('ro-reload').addEventListener('click', () => loadRoster().then(() => toast('새로 읽었어요.'), (e) => toast(e.message)));
-$('roster-list').addEventListener('click', async (e) => {
-  const b = e.target.closest('button[data-ro]');
-  if (!b) return;
-  const { no, name } = b.closest('li').dataset, reset = b.dataset.ro === 'reset';
-  if (!confirm(reset
-    ? `${no} ${name} 학생의 비밀번호를 초기화할까요? 학생이 [처음이에요 · 가입하기]에서 새 비밀번호를 정하면 돼요. 가입 받기가 닫혀 있어도 할 수 있어요.`
+// 학생을 누르면 뜨는 창: 비밀번호 초기화 · 명단에서 삭제
+let stu = null;
+$('roster-list').addEventListener('click', (e) => {
+  const li = e.target.closest('.ro-b')?.closest('li');
+  stu = li && roster.find((r) => r.student_no === li.dataset.no);
+  if (!stu) return;
+  const d = stu.joined_at ? new Date(stu.joined_at) : null;
+  $('stu-title').textContent = `${stu.student_no} ${stu.student_name}`;
+  $('stu-state').textContent = d ? `${d.getMonth() + 1}/${d.getDate()} 가입` : '아직 가입 전';
+  $('stu-tip').textContent = d
+    ? "초기화하면 학생이 [처음이에요 · 가입하기]에서 새 비밀번호를 정해요. 가입 받기가 닫혀 있어도 돼요."
+    : '가입하지 않아서 초기화할 비밀번호가 없어요.';
+  $('stu-reset').classList.toggle('hidden', !d);
+  $('stu-reset').disabled = $('stu-remove').disabled = false;
+  $('dlg-stu').showModal();
+});
+$('stu-close').addEventListener('click', () => $('dlg-stu').close());
+$('dlg-stu').addEventListener('click', (e) => { if (e.target === $('dlg-stu')) $('dlg-stu').close(); });
+async function stuDo(reset) {
+  const { student_no: no, student_name: name } = stu;
+  if (!confirm(reset ? `${no} ${name} 학생의 비밀번호를 초기화할까요?`
     : `${no} ${name} 학생을 이음 명단에서 지울까요? 이음 비밀번호도 같이 지워져요.`)) return;
-  b.disabled = true;
+  $('stu-reset').disabled = $('stu-remove').disabled = true;
   try {
     if (reset) await api.studentResetPin(no); else await api.removeRoster(no);
-    await loadRoster();
+    $('dlg-stu').close();
     toast(reset ? '비밀번호를 초기화했어요.' : '삭제했어요.');
-  } catch (err) { toast(err.message); b.disabled = false; }
-});
+    await loadRoster();
+  } catch (err) { toast(err.message); $('stu-reset').disabled = $('stu-remove').disabled = false; }
+}
+$('stu-reset').addEventListener('click', () => stuDo(true));
+$('stu-remove').addEventListener('click', () => stuDo(false));
 // 붙여넣은 글 → [{no, name, ban, error}]
 function parseRoster(text) {
   const seen = new Set();

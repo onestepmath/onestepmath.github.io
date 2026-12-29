@@ -1,5 +1,6 @@
 // 이음 데이터 계층: Supabase(실제) 또는 데모(localStorage). 두 쪽은 같은 함수 목록.
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../js/config.js?v=32';
+import { offName } from './holidays.js?v=1';
 
 const demoByUrl = (() => { const q = new URLSearchParams(location.search).get('demo'); return q !== null && q !== '0'; })();
 export const isDemo = !SUPABASE_URL || !SUPABASE_ANON_KEY || demoByUrl;
@@ -239,6 +240,8 @@ const supabaseApi = {
   async setTodoDone(no, done) { await rpc('eum_todo_check', { p_no: no, p_done: done }); },
   async deleteTodo(no) { await rpc('eum_todo_delete', { p_no: no }); },
   async todoStatus(no) { return await rpc('eum_todo_status', { p_no: no }); },
+  async listEvening() { return await rpc('eum_evening_list'); },
+  async saveEvening(days, slots, kind, memo) { await rpc('eum_evening_save', { p_days: days, p_slots: slots, p_kind: kind, p_memo: memo }); },
   async listMyTt() { return await rpc('eum_my_tt_list'); },
   async saveMyTt(dow, period, subject, room) { await rpc('eum_my_tt_save', { p_dow: dow, p_period: period, p_subject: subject, p_room: room }); },
 };
@@ -1187,6 +1190,36 @@ const demoApi = {
     if (r.closed || (r.date && r.date < kstDay())) return { ok: false, closed: true, message: '마감된 모집입니다.' };
     db.applies = db.applies.filter((a) => !(a.rid === id && isOwnApply(a, no, name))); save(db);
     return { ok: true };
+  },
+  // ── 방과후 일정 (101 과 같은 규칙: 본인 것만) ──
+  async listEvening() {
+    const db = await loadBoard(), me = staffMe(db);
+    db.evening ||= [];
+    db.eveningSeeded ||= [];
+    if (!db.eveningSeeded.includes(me.email)) {
+      // 예시: 오늘부터의 평일 몇 칸 + 쉬는 날 하루
+      const week = [];
+      for (let d = kstDay(); week.length < 10; d = new Date(Date.parse(d) + 86400000).toISOString().slice(0, 10)) {
+        if (new Date(Date.parse(d)).getUTCDay() % 6 && !offName(d, [])) week.push(d);
+      }
+      for (const [i, list, kind, memo] of [[0, [1, 2], '방과후', '(예시) 2학년 보충'], [1, [1, 2, 3], '초근', ''], [3, [3], '출장', '(예시) 교육청'], [4, [1], '기타', '']]) {
+        for (const slot of list) db.evening.push({ owner: me.email, day: week[i], slot, kind, memo });
+      }
+      if (!db.events.some((x) => x.id === 'demo-off')) db.events.push({ id: 'demo-off', date: week[6], end: week[6], ban: 0, category: '학사', text: '(예시) 재량휴업일', author: me.name, at: Date.now() });
+      db.eveningSeeded.push(me.email);
+      save(db);
+    }
+    return db.evening.filter((x) => x.owner === me.email).map(({ owner, ...x }) => x);
+  },
+  async saveEvening(days, slots, kind, memo) {
+    const db = await loadBoard(), me = staffMe(db), note = cleanLine(memo);
+    if (!days.length || days.length > 62) throw new Error('날짜는 한 번에 62일까지 고를 수 있어요.');
+    if (!slots.length || slots.some((s) => ![1, 2, 3].includes(s))) throw new Error('타임을 골라 주세요.');
+    if (kind && !['방과후', '초근', '출장', '기타'].includes(kind)) throw new Error('종류를 골라 주세요.');
+    if (note.length > 30) throw new Error('메모는 30자까지 적을 수 있어요.');
+    db.evening = (db.evening || []).filter((x) => !(x.owner === me.email && days.includes(x.day) && slots.includes(x.slot)));
+    if (kind) for (const day of days) for (const slot of slots) db.evening.push({ owner: me.email, day, slot, kind, memo: note });
+    save(db);
   },
   // ── 내 시간표 (098 과 같은 규칙: 본인 것만) ──
   async listMyTt() {

@@ -21,10 +21,11 @@
   <link rel="stylesheet" href="css/signup.css?v=2">
   <link rel="stylesheet" href="css/todo.css?v=6">
   <link rel="stylesheet" href="css/sheet.css?v=7">
-  <link rel="stylesheet" href="css/app.css?v=24">
+  <link rel="stylesheet" href="css/app.css?v=25">
   <link rel="stylesheet" href="css/my-tt.css?v=1">
+  <link rel="stylesheet" href="css/evening.css?v=1">
   <link rel="stylesheet" href="css/login.css?v=2">
-  <link rel="stylesheet" href="css/theme.css?v=7">
+  <link rel="stylesheet" href="css/theme.css?v=8">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-t">
@@ -165,6 +166,18 @@
           <ul id="roster-list" class="list"></ul>
         </div>
       </div>
+      <div class="seg two-seg" id="sc-seg" data-page="events"><button type="button" data-view="school" class="on" aria-pressed="true">학교 일정</button><button type="button" data-view="evening" aria-pressed="false">방과후</button></div>
+      <div id="evg-page" data-page="events">
+        <section class="card">
+          <div class="cal-top"><h2 id="evg-title"></h2><span><button type="button" class="mv" data-move="-1" aria-label="이전 달">‹</button><button type="button" class="mv" data-move="1" aria-label="다음 달">›</button></span></div>
+          <p class="evg-key"><span><i class="k-a"></i>방과후</span><span><i class="k-b"></i>초근</span><span><i class="k-c"></i>출장</span><span><i class="k-d"></i>기타</span><span><i class="k-free"></i>모두 빔</span><span><i class="k-rest"></i>쉬는 날</span></p>
+          <p class="muted small" id="evg-state" role="status"></p>
+          <div id="evg-grid"></div>
+          <p class="muted small">날짜를 눌러 고르고(여러 날 가능) [입력하기]. 칸 안의 세 줄은 위부터 1 · 2 · 3타임.</p>
+        </section>
+        <section class="card"><h2>비어 있는 날</h2><div id="evg-free"></div></section>
+      </div>
+      <div class="fab-box" data-page="events" id="evg-fab"><div id="evg-pick" class="hidden"><button type="button" id="evg-unpick">선택 해제</button><button type="button" class="primary" id="evg-open">입력하기</button></div></div>
       <div data-page="events" id="events-page">
         <section class="card" id="cal-card"><div id="ev-cal"></div><button type="button" class="wide hidden" id="ap-line"></button></section>
         <div id="ev-side">
@@ -438,6 +451,17 @@
       <button type="button" class="primary wide hidden" id="ax-save"></button>
     </div>
   </dialog>
+  <dialog id="dlg-evg" class="write" aria-labelledby="evg-head">
+    <div class="card-head"><h2 id="evg-head" tabindex="-1" autofocus></h2><button type="button" class="link" id="evg-close">닫기</button></div>
+    <p class="muted small" id="evg-days"></p>
+    <ul id="evg-now"></ul>
+    <form id="evg-form" novalidate>
+      <div id="evg-kinds" role="group" aria-label="종류"><button type="button" data-kind="방과후">방과후</button><button type="button" data-kind="초근">초근</button><button type="button" data-kind="출장">출장</button><button type="button" data-kind="기타">기타</button></div>
+      <div id="evg-slots" role="group" aria-label="타임"><button type="button" data-slot="1">1타임<small>18:40</small></button><button type="button" data-slot="2">2타임<small>19:40</small></button><button type="button" data-slot="3">3타임<small>20:40</small></button><button type="button" data-slot="all">모두</button></div>
+      <input type="text" id="evg-memo" maxlength="30" autocomplete="off" aria-label="메모" placeholder="메모 (안 써도 돼요)">
+      <div class="evg-acts"><button type="button" id="evg-del">비우기</button><button type="submit" class="primary" id="evg-save">저장</button></div>
+    </form>
+  </dialog>
   <dialog id="dlg-add" class="write" aria-label="추가">
     <div class="card-head"><h2 id="add-title" tabindex="-1" autofocus>추가</h2><button type="button" class="link" id="add-close">닫기</button></div>
     <div class="seg two-seg" id="add-seg"><button type="button" data-add="todo">할 일</button><button type="button" data-add="event">학교 일정</button></div>
@@ -509,7 +533,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=39"></script>
-  <script type="module" src="js/my-tt.js?v=3"></script>
+  <script type="module" src="js/eum.js?v=40"></script>
+  <script type="module" src="js/my-tt.js?v=4"></script>
 </body>
 </html>

@@ -47,9 +47,9 @@ body.eum-t { --hot: #a8432f; background: transparent; }
 .eum-t :is(#ap-line, .rows > li.ap-kind) { color: var(--accent); }
 
 /* 화면 바꾸기 탭: 고른 쪽만 남색으로 채움 */
-.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg) { gap: 6px; border: 0; }
-.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg) button { min-height: 42px; padding: 0 8px; border: 1px solid var(--field); border-radius: 5px; background: var(--surface); }
-.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg) button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) { gap: 6px; border: 0; }
+.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) button { min-height: 42px; padding: 0 8px; border: 1px solid var(--field); border-radius: 5px; background: var(--surface); }
+.eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 /* 거르기 */
 .eum-t :is(#adm-cats, #ap-views, #ev-seg) button { border-radius: 5px; }
 .eum-t :is(#adm-cats, #ap-views, #ev-seg) button.on { background: var(--soft); color: var(--navy); }

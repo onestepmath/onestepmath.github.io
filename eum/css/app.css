@@ -190,7 +190,7 @@
 @media (max-width: 380px) { .eum-t #adm-cats { gap: 0; } .eum-t #adm-cats button { padding: 3px 6px; } }
 /* 폰: 화면 맨 위 줄은 머리 바로 아래에 붙인 흰 띠 (아래 탭 줄과 짝) */
 @media (max-width: 699px) { .eum-t :is(#nt-seg, #cls-seg, #adm-tabs) { margin: -12px -14px 12px; padding: 0 6px; background: #fff; } }
-@media (min-width: 1000px) { .eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #su-seg) { max-width: 760px; } }
+@media (min-width: 1000px) { .eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #su-seg, #sc-seg) { max-width: 760px; } }
 /* 머리 왼쪽 앱 마크 (뒤로 버튼이 보일 때는 숨김) */
 .eum-t .topbar .logo.in-only { flex: none; width: 28px; height: 28px; border-radius: 8px; }
 .eum-t #top-back:not(.hidden) ~ .logo.in-only { display: none; }

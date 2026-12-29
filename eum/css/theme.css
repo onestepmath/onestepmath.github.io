@@ -84,8 +84,9 @@ body.eum-t { --hot: #a8432f; background: transparent; }
 :is(.eum-t, .eum-s, .todo-only) .auth .fl-form:invalid button.primary { background: #b9b3a6; box-shadow: 0 3px 0 #a39c8d; }
 
 /* 화면 맨 위 탭 줄(알림 · 담임 · 진학): 학교 그림과 겹치지 않게 */
-.eum-t :is(#nt-seg, #cls-seg, #adm-tabs) { margin: 10px 0 12px; padding: 0; background: none; }
+.eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #sc-seg) { margin: 10px 0 12px; padding: 0; background: none; }
 @media (max-width: 999px) { .eum-t #view-main > [data-page="more"] > .card:first-child { margin-top: 10px; } }
+@media (min-width: 1000px) { .eum-t #view-main > #sc-seg { margin-left: 214px; } }
 :is(.eum-t, .eum-s, .todo-only) :is(.chip[aria-pressed="true"], .seg button.on, .two-seg button.on) { background: var(--navy); border-color: var(--navy); color: #fff; }
 :is(.eum-t, .eum-s, .todo-only) #dp-cal .cal-grid :is(button.from, button.to) { background: var(--navy); color: #fff; }
 :is(.eum-t, .eum-s, .todo-only) .sh-row textarea { border-radius: 4px !important; }

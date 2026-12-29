@@ -25,7 +25,8 @@
   <link rel="stylesheet" href="css/my-tt.css?v=1">
   <link rel="stylesheet" href="css/evening.css?v=2">
   <link rel="stylesheet" href="css/login.css?v=2">
-  <link rel="stylesheet" href="css/theme.css?v=8">
+  <link rel="stylesheet" href="css/attend.css?v=3">
+  <link rel="stylesheet" href="css/theme.css?v=9">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-t">
@@ -99,6 +100,7 @@
           <button type="button" data-sub="notice">공지</button>
           <button type="button" data-sub="clean">청소</button>
           <button type="button" data-sub="video">영상</button>
+          <button type="button" data-sub="att" id="seg-att">출석</button>
           <button type="button" data-sub="roster" id="seg-roster">학생</button>
         </div>
 
@@ -143,6 +145,48 @@
               <button type="submit" id="vd-send" class="primary wide">보내기</button>
             </form>
           </section>
+        </div>
+
+        <div data-panel="att" class="hidden" id="att">
+          <header class="att-head">
+            <button type="button" class="att-ic" id="att-back" aria-label="뒤로">‹</button>
+            <div class="att-date"><button type="button" id="att-prev" aria-label="전날">‹</button><label><span id="att-day"></span><input type="date" id="att-date" aria-label="날짜"></label><button type="button" id="att-next" aria-label="다음 날">›</button></div>
+            <select id="att-ban" aria-label="반"></select>
+            <button type="button" class="att-ic" id="att-more" aria-label="더보기">⋯</button>
+          </header>
+          <p class="att-msg" id="att-state" role="status"></p>
+          <p class="att-msg" id="att-hint"></p>
+          <p class="att-msg hidden" id="att-notoday">오늘이 아닌 날이에요 <button type="button" id="att-today">오늘로</button></p>
+          <div id="att-slot"><button type="button" data-slot="am"></button><button type="button" data-slot="pm"></button></div>
+          <div id="att-check">
+            <div class="att-grid" id="att-grid"></div>
+            <div id="att-foot" class="hidden">
+              <section class="att-now" aria-label="사유">
+                <div class="att-who"><b id="att-wn"></b><span id="att-ws"></span><span class="att-tip">길게 누르면 사유만</span></div>
+                <input type="text" id="att-wi" maxlength="100" autocomplete="off" enterkeyhint="done" aria-label="사유">
+                <div id="att-q"><button type="button">병원</button><button type="button">지각</button><button type="button">조퇴</button><button type="button">가정 사정</button></div>
+              </section>
+              <div class="att-act"><button type="button" id="att-fill">빈칸 모두 미출석</button><button type="button" id="att-copy"></button></div>
+              <div id="att-copybox" class="hidden"><textarea id="att-copytext" rows="2" readonly aria-label="복사할 글"></textarea></div>
+              <button type="button" id="att-close"></button>
+              <div class="att-closed hidden" id="att-closed"><span></span><button type="button" id="att-reopen">마감 풀기</button></div>
+            </div>
+          </div>
+          <div id="att-sum" class="hidden"></div>
+          <dialog id="att-sheet" aria-label="출석 더보기">
+            <h2>출석 더보기</h2>
+            <button type="button" id="att-reload">새로고침</button>
+            <details id="att-px" class="hidden"><summary><span id="att-px-title">대리 지정</span> <em id="att-px-count" class="pill hidden"></em></summary>
+              <p class="muted small">내가 없을 때 다른 담임 선생님이 이 반 출석을 대신 체크합니다. 정한 기간 동안, 그 기간의 날짜만 볼 수 있어요.</p>
+              <form id="att-px-form" novalidate>
+                <label class="field"><span>대리할 선생님</span><select id="att-px-who"></select></label>
+                <div class="two"><label class="field"><span>시작일</span><input type="date" id="att-px-from"></label><label class="field"><span>끝나는 날</span><input type="date" id="att-px-to"></label></div>
+                <button type="submit" class="primary wide" id="att-px-add">지정하기</button>
+              </form>
+              <ul id="att-px-list"></ul>
+            </details>
+            <button type="button" data-close>닫기</button>
+          </dialog>
         </div>
 
         <div data-panel="roster" class="card hidden">
@@ -533,7 +577,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=41"></script>
-  <script type="module" src="js/my-tt.js?v=4"></script>
+  <script type="module" src="js/eum.js?v=44"></script>
+  <script type="module" src="js/my-tt.js?v=5"></script>
 </body>
 </html>

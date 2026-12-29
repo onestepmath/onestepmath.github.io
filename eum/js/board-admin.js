@@ -1,10 +1,10 @@
 // 이음 교사 화면 '담임'(종례 · 공지 · 청소 · 영상, 학생 명단은 eum.js) + 전자칠판 미리보기 · 주소 + 설정의 개인 시간표 엑셀.
 // 전자칠판은 여기저기 적은 것을 모아 보여 주는 곳이라 따로 메뉴가 없고, 테마는 칠판 화면에서 바꿉니다.
 // 원본 학년부앱 Teacher.html 의 같은 화면을 옮긴 것. 권한 확인은 서버(081)에서 다시 합니다.
-import { api, isDemo, classCount, noticeImage } from './api.js?v=24';
+import { api, isDemo, classCount, noticeImage } from './api.js?v=25';
 import { esc } from '../../js/grade.js';
 import { pickDays, daysText, daysNote, readDay } from './day-range.js?v=2';
-import { createSheet, watchSheet, unsaved, dayLabel, photoField } from './sheet.js?v=15';
+import { createSheet, watchSheet, unsaved, dayLabel, photoField } from './sheet.js?v=16';
 import { xrow, fillRows, guardForm, drafts, allowLeave } from './rows.js?v=1';
 import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, noticePick, noticeTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=7';
 
@@ -36,7 +36,7 @@ export function initBoard(staff, showToast) {
   options($('cl-ban'), Array.from({ length: classCount }, (_, i) => i + 1), '');
   if (!cleanSheet.dirty() && me.ban && me.ban <= classCount) $('cl-ban').value = String(me.ban);
   if (!cleanSheet.dirty()) { clBan = +$('cl-ban').value; cleanSheet.clear(); }
-  if (tab === 'roster' && $('seg-roster').classList.contains('hidden')) tab = 'closing';
+  if ((tab === 'roster' || tab === 'att') && $('seg-roster').classList.contains('hidden')) tab = 'closing';
   showTab(tab);
   initLinks();
   if (page === 'settings') loadTt().catch(fail);

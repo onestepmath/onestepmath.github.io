@@ -176,6 +176,18 @@ const supabaseApi = {
   async studentSignupWindow() { return await rpc('eum_student_signup_window'); },
   async setStudentSignup(open) { return await rpc('eum_set_student_signup', { p_open: open }); },
   async studentResetPin(no) { await rpc('eum_student_reset_pin', { p_no: no }); },
+  // ── 외부활동 출석부 (102) ──
+  async attBans(day) { return rpc('eum_att_bans', { p_day: day }); },
+  async attGet(day, ban) { return rpc('eum_att_get', { p_day: day, p_ban: ban }); },
+  async attMark(day, no, slot, val) { await rpc('eum_att_mark', { p_day: day, p_no: no, p_slot: slot, p_val: val }); },
+  async attNote(day, no, note) { await rpc('eum_att_note', { p_day: day, p_no: no, p_note: note }); },
+  async attClose(day, ban, slot) { await rpc('eum_att_close', { p_day: day, p_ban: ban, p_slot: slot }); },
+  async attReopen(day, ban, slot) { await rpc('eum_att_reopen', { p_day: day, p_ban: ban, p_slot: slot }); },
+  async attFill(day, ban, slot) { return rpc('eum_att_fill', { p_day: day, p_ban: ban, p_slot: slot }); },
+  async attSummary(day) { return rpc('eum_att_summary', { p_day: day }); },
+  async attProxyList(ban) { return rpc('eum_att_proxy_list', { p_ban: ban }); },
+  async attProxyAdd(ban, teacher, from, to) { await rpc('eum_att_proxy_add', { p_ban: ban, p_email: teacher, p_from: from, p_to: to }); },
+  async attProxyRemove(id) { await rpc('eum_att_proxy_remove', { p_id: id }); },
   // ── 전자칠판 (081) ──
   // 칠판(로그인 없음): 교사 로그인과 섞이지 않게 anon 키로만 부름
   async board(ban, ver) { return anonRpc('eum_board', { p_ban: ban, p_ver: ver || null }); },
@@ -358,7 +370,7 @@ async function hash(pw) {
 async function load() {
   try { const db = JSON.parse(localStorage.getItem(KEY)); if (db?.staff && db.roster) return db; } catch { /* 새로 만듦 */ }
   const h = await hash(SEED_PW);
-  const staff = [['관리자', '관리자', null], ['김부장', '부장', null], ['이담임', '담임', 3], ['박선생', '교사', null]]
+  const staff = [['관리자', '관리자', null], ['김부장', '부장', null], ['이담임', '담임', 3], ['정담임', '담임', 5], ['박선생', '교사', null]]
     .map(([name, role, ban]) => ({ email: loginEmail(name), name, role, ban, active: true, jinhak: name === '박선생', math: name === '관리자' }));
   const db = {
     staff, me: null,
@@ -545,7 +557,122 @@ function sheetTarget(list, x, conflicts) {
   return { old };
 }
 
+// 출석부 데모 (SQL 102 와 같은 규칙)
+const DEMO_NAMES = '김하늘 이도윤 박서연 최민준 정지우 강예은 조현우 윤서아 장우진 임수빈 한지호 오채원 서준혁 신다은 권태윤 황보예린 안시우 송하린 류건우 홍지민 전유나 고은찬 문소율 양재현 손아린 배도현 백나연 허승민 남궁가온누리 유은서'.split(' ');
+const attShut = (db, day, ban, slot) => db.attClose.some((c) => c.day === day && c.ban === ban && c.slot === slot);
+function seedAttend(db) {
+  if (db.att) return false;
+  db.att = []; db.attProxy = []; db.attClose = [];
+  const today = kstDay();
+  for (const ban of [1, 2, 3, 5]) {
+    for (let n = 1; n <= (ban === 3 || ban === 5 ? 30 : 14); n++) {
+      const no = `1${String(ban).padStart(2, '0')}${String(n).padStart(2, '0')}`;
+      if (!db.roster.some((r) => r.student_no === no)) db.roster.push({ student_no: no, student_name: DEMO_NAMES[n - 1], ban, joined_at: null });
+    }
+  }
+  const put = (no, am, pm, note = '') => db.att.push({ day: today, no, am, pm, note });
+  for (let n = 1; n <= 14; n++) {
+    const no = String(n).padStart(2, '0');
+    put('101' + no, n === 4 ? 'x' : 'o', '', n === 4 ? '(예시) 병원 진료' : '');
+    if (n <= 9 && n !== 7) put('105' + no, n === 2 || n === 5 ? 'x' : 'o', '', n === 5 ? '(예시) 가정 사정' : '');
+  }
+  put('10512', '', '', '(예시) 늦게 옴');
+  return true;
+}
+async function loadAtt() {
+  const db = await load(), me = staffMe(db);
+  if (seedAttend(db)) save(db);
+  db.attClose ||= [];
+  return { db, me };
+}
+function attCan(db, ban, day) {
+  if (!inRange(db, ban, 1) || !day) return false;
+  const me = staffMe(db), t = kstDay();
+  return canEdit(db, ban) || (me.role === '담임' && db.attProxy.some((x) => x.ban === ban && x.email === me.email
+    && x.from <= day && day <= x.to && x.from <= t && t <= x.to));
+}
+function attRow(db, day, r) {
+  const a = db.att.find((x) => x.day === day && x.no === r.student_no);
+  return { no: r.student_no, name: r.student_name, am: a?.am || '', pm: a?.pm || '', note: a?.note || '' };
+}
+function attPut(db, day, no, patch) {
+  const r = db.roster.find((x) => x.student_no === no);
+  if (!attCan(db, r?.ban, day)) throw new Error('이 반의 그 날짜 출석은 체크할 수 없어요.');
+  let a = db.att.find((x) => x.day === day && x.no === no);
+  const am = attShut(db, day, r.ban, 'am'), pm = attShut(db, day, r.ban, 'pm');
+  if (('am' in patch && am) || ('pm' in patch && pm)) throw new Error('마감된 칸이에요. [마감 풀기] 뒤에 바꿀 수 있어요.');
+  if ('note' in patch && patch.note !== (a?.note || '') && ((am && pm) || ((am || pm) && a?.note))) throw new Error('마감돼서 적힌 사유는 바꿀 수 없어요.');
+  if (!a) db.att.push(a = { day, no, am: '', pm: '', note: '' });
+  Object.assign(a, patch); save(db);
+}
+const byNo = (a, b) => a.student_no.localeCompare(b.student_no);
+
 const demoApi = {
+  async attBans(day) {
+    const { db, me } = await loadAtt(), t = kstDay();
+    if (!['관리자', '부장', '담임'].includes(me.role)) throw new Error('담임 · 부장 선생님만 볼 수 있어요.');
+    return { bans: Array.from({ length: classesOf(db) }, (_, i) => i + 1).filter((b) => attCan(db, b, day)),
+      proxies: me.role === '담임' ? db.attProxy.filter((x) => x.email === me.email && x.from <= t && t <= x.to).map(({ ban, from, to }) => ({ ban, from, to })) : [] };
+  },
+  async attGet(day, ban) {
+    const { db } = await loadAtt();
+    if (!attCan(db, ban, day)) throw new Error('이 반의 그 날짜 출석은 볼 수 없어요.');
+    return { rows: db.roster.filter((r) => r.ban === ban).sort(byNo).map((r) => attRow(db, day, r)), closed: { am: attShut(db, day, ban, 'am'), pm: attShut(db, day, ban, 'pm') } };
+  },
+  async attMark(day, no, slot, val) { const { db } = await loadAtt(); attPut(db, day, no, { [slot]: val }); },
+  async attNote(day, no, note) { const { db } = await loadAtt(); attPut(db, day, no, { note: cleanLine(note) }); },
+  async attFill(day, ban, slot) {
+    const { db } = await loadAtt();
+    if (!attCan(db, ban, day)) throw new Error('이 반의 그 날짜 출석은 체크할 수 없어요.');
+    if (attShut(db, day, ban, slot)) throw new Error('마감된 칸이에요. [마감 풀기] 뒤에 바꿀 수 있어요.');
+    const left = db.roster.filter((r) => r.ban === ban && !attRow(db, day, r)[slot]);
+    for (const r of left) attPut(db, day, r.student_no, { [slot]: 'x' });
+    return left.length;
+  },
+  async attClose(day, ban, slot) {
+    const { db } = await loadAtt();
+    if (!attCan(db, ban, day)) throw new Error('이 반의 그 날짜 출석은 마감할 수 없어요.');
+    const mine = db.roster.filter((r) => r.ban === ban), left = mine.filter((r) => !attRow(db, day, r)[slot]).length;
+    if (!mine.length) throw new Error('명단이 없어요.');
+    if (left) throw new Error(`남은 ${left}명을 먼저 확인해 주세요`);
+    if (!attShut(db, day, ban, slot)) db.attClose.push({ day, ban, slot });
+    save(db);
+  },
+  async attReopen(day, ban, slot) {
+    const { db } = await loadAtt();
+    if (!attCan(db, ban, day)) throw new Error('이 반의 그 날짜 출석은 바꿀 수 없어요.');
+    db.attClose = db.attClose.filter((c) => !(c.day === day && c.ban === ban && c.slot === slot)); save(db);
+  },
+  async attSummary(day) {
+    const { db, me } = await loadAtt();
+    if (!['관리자', '부장'].includes(me.role)) throw new Error('부장 선생님만 볼 수 있어요.');
+    return { rows: db.roster.filter((r) => r.ban <= classesOf(db)).sort((a, b) => a.ban - b.ban || byNo(a, b)).map((r) => ({ ban: r.ban, ...attRow(db, day, r) })),
+      closed: db.attClose.filter((c) => c.day === day).map(({ ban, slot }) => ({ ban, slot })) };
+  },
+  async attProxyList(ban) {
+    const { db } = await loadAtt();
+    if (!inRange(db, ban, 1) || !canEdit(db, ban)) throw new Error('이 반의 대리를 정할 수 없어요.');
+    return {
+      teachers: db.staff.filter((s) => s.active && s.role === '담임' && s.ban <= classesOf(db) && s.ban !== ban).map(({ email, name, ban: b }) => ({ email, name, ban: b })),
+      list: db.attProxy.filter((x) => x.ban === ban && x.to >= kstDay()).sort((a, b) => a.from.localeCompare(b.from))
+        .map((x) => ({ id: x.id, name: db.staff.find((s) => s.email === x.email)?.name, from: x.from, to: x.to })).filter((x) => x.name),
+    };
+  },
+  async attProxyAdd(ban, teacher, from, to) {
+    const { db } = await loadAtt();
+    if (!inRange(db, ban, 1) || !canEdit(db, ban)) throw new Error('이 반의 대리를 정할 수 없어요.');
+    if (!db.staff.some((s) => s.email === teacher && s.active && s.role === '담임' && s.ban !== ban)) throw new Error('다른 반 담임 선생님을 골라 주세요.');
+    if (!from || !to || from > to) throw new Error('시작일과 끝나는 날을 확인해 주세요.');
+    if (to < kstDay()) throw new Error('끝나는 날이 이미 지났어요.');
+    if (Date.parse(to) - Date.parse(from) > 60 * 86400000) throw new Error('한 번에 61일까지 맡길 수 있어요.');
+    db.attProxy = db.attProxy.filter((x) => !(x.ban === ban && x.email === teacher && x.from === from && x.to === to));
+    db.attProxy.push({ id: stamp(), ban, email: teacher, from, to }); save(db);
+  },
+  async attProxyRemove(id) {
+    const { db } = await loadAtt(), x = db.attProxy.find((v) => v.id === id);
+    if (!x || !canEdit(db, x.ban)) throw new Error('이 대리 지정은 취소할 수 없어요.');
+    db.attProxy = db.attProxy.filter((v) => v !== x); save(db);
+  },
   async classes() { return classesOf(await load()); },
   async setClasses(n) {
     const db = await load(), me = staffMe(db);

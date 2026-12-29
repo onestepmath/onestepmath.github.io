@@ -1,6 +1,6 @@
 // 일정 > 방과후: 저녁 1~3타임에 방과후 · 초근 · 출장 · 기타를 넣고 빈 날을 봄. 본인만 보고 고침(101).
-import { api } from './api.js?v=24';
-import { toast } from './nav.js?v=22';
+import { api } from './api.js?v=25';
+import { toast } from './nav.js?v=23';
 import { weekday } from './schedule.js?v=4';
 import { offName } from './holidays.js?v=1';
 import { esc } from '../../js/grade.js';
@@ -29,7 +29,7 @@ function monthDays() {
 function cell(d, t) {
   const off = offName(d, events), rest = !!off || isWeekend(d);
   const used = [1, 2, 3].map((s) => at(d, s));
-  const has = used.some(Boolean), free = !rest && !has && d >= t && state === 'ok';
+  const has = used.some(Boolean), free = !rest && !has && state === 'ok';
   const cls = ['evg-day', rest ? 'rest' : '', free ? 'free' : '', d < t ? 'past' : '', d === t ? 'today' : '', picked.has(d) ? 'on' : ''].filter(Boolean).join(' ');
   const bars = rest && !has ? '' : used.map((x) => (x ? `<i class="k-${KINDS[x.kind][0]}">${KINDS[x.kind][1]}</i>` : '<i></i>')).join('');
   const said = used.map((x, i) => (x ? `${i + 1}타임 ${x.kind}` : '')).filter(Boolean).join(', ');
@@ -37,16 +37,16 @@ function cell(d, t) {
     <b>${+d.slice(8)}</b>${off ? `<small>${esc(off)}</small>` : ''}<span>${bars}</span></button>`;
 }
 
-function freeList(t) {
+function freeList() {
   if (state !== 'ok') return '';
-  const days = monthDays().filter((d) => d >= t && !isWeekend(d) && !offName(d, events));
+  const days = monthDays().filter((d) => !isWeekend(d) && !offName(d, events));   // 지난 날도 포함한 그달 등교일 모두
   const all = [], some = [];
   for (const d of days) {
     const open = [1, 2, 3].filter((s) => !at(d, s));
     if (open.length === 3) all.push(d);
     else if (open.length) some.push([d, open]);
   }
-  if (!days.length) return `<p class="muted small">${monthDays().at(-1) < t ? '지난 달이에요.' : '남은 평일이 없어요.'}</p>`;
+  if (!days.length) return `<p class="muted small">이 달은 등교일이 없어요.</p>`;
   if (!all.length && !some.length) return '<p class="muted small">빈 타임이 없어요.</p>';
   return (all.length ? `<h3>세 타임 모두 빔 <em>${all.length}일</em></h3><div class="evg-free">${all.map((d) => `<button type="button" data-open="${d}">${short(d)} <small>${weekday(d)}</small></button>`).join('')}</div>` : '')
     + (some.length ? `<h3>일부만 빔 <em>${some.length}일</em></h3><ul class="evg-some">${some.map(([d, open]) => `<li><button type="button" data-open="${d}"><b>${short(d)} (${weekday(d)})</b><span>${open.join(' · ')}타임 빔</span></button></li>`).join('')}</ul>` : '');
@@ -58,7 +58,7 @@ function draw() {
   const head = '월화수목금'.split('').map((w) => `<em>${w}</em>`).join('');
   $('evg-title').textContent = `${y}년 ${m}월`;
   $('evg-grid').innerHTML = head + '<em></em>'.repeat(dow(days[0]) - 1) + days.map((d) => cell(d, t)).join('');
-  $('evg-free').innerHTML = freeList(t);
+  $('evg-free').innerHTML = freeList();
   $('evg-state').textContent = state === 'loading' ? '불러오는 중...' : '';
   $('evg-pick').classList.toggle('hidden', !picked.size);
   $('evg-open').textContent = picked.size === 1 ? `${short([...picked][0])} 입력하기` : `${picked.size}일 입력하기`;

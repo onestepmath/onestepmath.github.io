@@ -59,9 +59,8 @@ body.eum-t { --hot: #a8432f; background: transparent; }
 .eum-t .tabbar button[aria-current="true"] { color: var(--navy); }
 .eum-t .hm-dot { background: #b0412e; }
 @media (max-width: 999px) {
-  /* 화면 아래에서 조금 띄운 카드. 떠 있는 다른 것은 --tab 위에 놓이므로 같이 올라감 */
-  .eum-t.in:not(.kb) { --tab: calc(70px + var(--safe)); }
-  .eum-t .tabbar { left: max(14px, env(safe-area-inset-left, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(10px + var(--safe)); height: 58px; padding: 0; border: 1px solid var(--border); border-radius: 9px; background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 26px -10px rgba(60, 52, 38, .45); }
+  /* 아래 탭은 화면 바닥에 딱 붙임. 자리 · 높이는 app.css 의 .tabbar 그대로 */
+  .eum-t .tabbar { border-top: 1px solid var(--border); box-shadow: 0 -6px 18px -14px rgba(60, 52, 38, .45); }
   .eum-t .tabbar button { gap: 2px; }
   .eum-t .tabbar button[aria-current="true"]::before { content: ""; position: absolute; top: -1px; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--navy); }
   .eum-t .tabbar .hm-dot { box-sizing: border-box; top: 5px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: .65rem; line-height: 16px; text-align: center; }

@@ -126,7 +126,7 @@ function drawEvents() {
   // 고른 날: 학교 일정 + 할 일. 오늘이면 지난 할 일도. 다른 반 일정은 접어 둠
   const now = ev.day === t, here = ev.events.filter((x) => x.date <= ev.day && ev.day <= x.end);
   const mine = here.filter(forMe), other = here.filter((x) => !forMe(x)), jobs = todosIn(now ? '' : ev.day, ev.day);
-  $('day-title').textContent = (now ? '오늘 ' : '') + longDay(ev.day);
+  $('day-title').textContent = longDay(ev.day) + (now ? ' 오늘' : '');
   $('day-now').classList.toggle('hidden', now && from <= t && t <= to);
   $('day-events').innerHTML = mine.map((x) => eventLi(x, true)).join('');
   $('day-todos').replaceChildren(...jobs.map((x) => todoRow(x)));
@@ -139,7 +139,7 @@ function drawEvents() {
   // 탭 · 대학일정
   const a = moveDays(t, 1), b = moveDays(t, 7);
   const day = uni.filter((r) => covers(r, ev.day)), soon = uni.filter((r) => a <= r.x.date && r.x.date <= b);
-  $('ap-day-head').textContent = (now ? '오늘 ' : '') + longDay(ev.day);
+  $('ap-day-head').textContent = longDay(ev.day) + (now ? ' 오늘' : '');
   $('ap-now').classList.toggle('hidden', now && from <= t && t <= to);
   fillRows($('ap-day-list'), uniList(day));
   $('ap-empty').textContent = '해당 일정이 없습니다';

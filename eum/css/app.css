@@ -365,3 +365,5 @@
 .cal-key em { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: #b9895a; vertical-align: middle; }
 .cal-key em.uni { background: #9d2743; }
 #ap-views button { min-height: 36px; }
+/* 달력: [오늘로]는 오늘이어도 자리를 지켜 날짜를 바꿔도 글이 밀리지 않게 */
+#day-now.hidden, #ap-now.hidden { display: inline-block !important; visibility: hidden; }

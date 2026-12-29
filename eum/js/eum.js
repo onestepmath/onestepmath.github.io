@@ -1,7 +1,7 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
 import { api, isDemo, classCount, loadClasses } from './api.js?v=25';
 import { initBoard, clearBoard, backPage } from './board-admin.js?v=31';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=31';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=32';
 import { initSignup, clearSignup } from './signup-admin.js?v=20';
 import { startTodo, clearTodo } from './todo.js?v=22';
 import { go, setTabs, setPending, toast } from './nav.js?v=24';

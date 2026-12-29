@@ -111,21 +111,14 @@ function clearData() {
   $('me-name').textContent = '';
   clearSignups();
   cal = { month: '', day: '', events: [], today: '' };
-  for (const id of ['note-list', 'dday', 'next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
+  for (const id of ['note-list', 'next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
   $('dlg-photo').close(); $('photo-big').removeAttribute('src');
   $('past-box').classList.add('hidden'); $('past-box').open = false;
-  $('next-card').classList.add('hidden');
   showOpen(0);
 }
-// 맨 위 큰 D-day (가장 가까운 일정). 없으면 인사말
 const dLabel = (n) => (n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : '진행 중');
-const when = (x) => `${shortDay(x.date)}(${weekday(x.date)})${x.end > x.date ? ` ~ ${shortDay(x.end)}(${weekday(x.end)})` : ''} · ${x.ban ? x.ban + '반' : '전체'}`;
-// 다음 일정 줄 오른쪽: 하루면 요일까지, 여러 날이면 기간만 (한 줄에 들어가게)
+// 다가오는 일정 줄 오른쪽: 하루면 요일까지, 여러 날이면 기간만 (한 줄에 들어가게)
 const span = (x) => (x.ban ? x.ban + '반 · ' : '') + (x.end > x.date ? `${shortDay(x.date)} ~ ${shortDay(x.end)}` : `${shortDay(x.date)}(${weekday(x.date)})`);
-function drawDday(x, today, note = '다가오는 일정이 없어요') {
-  $('dday').innerHTML = x ? `<b class="dd-n">${dLabel(dayCount(today, x.date))}</b><span class="dd-t"><b>${esc(x.text)}</b><span>${esc(when(x))}</span></span>`
-    : `<span class="dd-t"><b>${esc(who?.name || '')}님, 반가워요</b><span>${esc(note)}</span></span>`;
-}
 // 메뉴의 빨간 숫자: 아직 신청하지 않은 모집 수
 function showOpen(n) { $('su-n').textContent = n || ''; $('su-n').classList.toggle('hidden', !n); $('su-n').closest('.hm').classList.toggle('main', !!n); }
 async function loadSchedule() {
@@ -137,13 +130,10 @@ async function loadSchedule() {
     if (s !== seq) return false;
     cal.events = res.events; cal.today = res.today; cal.month ||= res.today.slice(0, 7);
     const next = res.events.filter((x) => x.end >= res.today);
-    drawDday(next[0], res.today);
-    const rest = next.slice(1, 5);
-    $('next-card').classList.toggle('hidden', !rest.length);
-    $('next-list').innerHTML = rest.map((x) => {
+    $('next-list').innerHTML = next.slice(0, 5).map((x) => {
       const n = dayCount(res.today, x.date);
       return `<div class="nx${n <= 7 ? ' soon' : ''}"><b class="nx-d">${dLabel(n)}</b><b class="nx-t">${esc(x.text)}</b><span class="nx-w">${esc(span(x))}</span></div>`;
-    }).join('');
+    }).join('') || '<p class="muted">다가오는 일정이 없습니다.</p>';
     $('dd-row').innerHTML = next.slice(0, 3).map((x) => {
       const n = dayCount(res.today, x.date);
       return `<div class="dd${n <= 7 ? ' soon' : ''}"><b>${dLabel(n)}</b><span>${esc(x.text)}</span></div>`;
@@ -161,7 +151,7 @@ async function loadSchedule() {
   } catch (x) {
     if (s !== seq) return false;
     if (x.server) { forgetPin(); toLogin('다시 로그인해 주세요.'); return false; }
-    if (!$('dday').querySelector('.dd-n')) drawDday(null, '', '일정을 불러오지 못했어요');
+    if (!$('next-list').querySelector('.nx')) empty('next-list', '일정을 불러오지 못했어요.');
     if (!cal.today) { empty('ev-cal', '일정을 불러오지 못했어요.'); empty('adm-list', '입시 안내를 불러오지 못했어요.'); }
     return false;
   }

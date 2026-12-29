@@ -102,16 +102,8 @@ body.eum-t { --hot: #a8432f; background: transparent; }
 .eum-s .demo-banner { background: #fff; }
 .eum-s .card { padding: 13px 16px; margin-bottom: 12px; }
 .eum-s .card h2 { font-size: 1rem; letter-spacing: -.02em; margin-bottom: 6px; }
-/* 맨 위 D-day: 칸 없이 글씨만 */
-.eum-s #dday { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 12px 2px; border: 0; background: none; text-align: left; }
-.eum-s #dday:hover { background: none; }
-.eum-s #dday:empty { visibility: hidden; }
-.eum-s .dd-n { flex: none; font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; color: var(--accent); }
-.eum-s .dd-t { flex: 1; min-width: 0; }
-.eum-s .dd-t > b { display: block; font-size: 1.25rem; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
-.eum-s .dd-t > span { display: block; margin-top: 1px; font-size: .82rem; color: var(--text-2); }
 /* 메뉴 */
-.eum-s .stu-menu { margin-bottom: 12px; padding: 12px 6px 10px; border: 1px solid var(--border); border-radius: 6px; }
+.eum-s .stu-menu { margin: 12px 0; padding: 12px 6px 10px; border: 1px solid var(--border); border-radius: 6px; }
 .eum-s .hm { position: relative; gap: 6px; min-height: 0; }
 .eum-s .hm:hover { background: none; }
 .eum-s .hm .hm-ic { width: 48px; height: 48px; border-radius: 6px; background: var(--soft); color: var(--accent); }
@@ -155,10 +147,7 @@ body.eum-t { --hot: #a8432f; background: transparent; }
   .eum-s .stu-menu .hm { gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; }
   .eum-s .stu-menu .hm b { font-size: 1rem; }
   .eum-s .hm-n { top: 8px; left: 52px; }
-  .eum-s #dday { min-height: 92px; }
-  .eum-s .dd-n { font-size: 2.1rem; }
   .eum-s .home-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
-  .eum-s .home-cards > .card:first-child:has(+ .hidden) { grid-column: 1 / -1; }
 }
 @media (min-width: 1000px) {
   .eum-s:has(.topbar .out:not(.hidden)) main.wrap { max-width: 900px; }

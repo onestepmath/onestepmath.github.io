@@ -1,14 +1,16 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
-import { api, isDemo, classCount, loadClasses } from './api.js?v=25';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=31';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=32';
-import { initSignup, clearSignup } from './signup-admin.js?v=20';
-import { startTodo, clearTodo } from './todo.js?v=22';
-import { go, setTabs, setPending, toast } from './nav.js?v=24';
-import { unsaved } from './sheet.js?v=16';
+import { api, isDemo, classCount, loadClasses } from './api.js?v=26';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=32';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=33';
+import { initSignup, clearSignup } from './signup-admin.js?v=21';
+import { startTodo, clearTodo } from './todo.js?v=23';
+import { go, setTabs, setPending, toast } from './nav.js?v=25';
+import { unsaved } from './sheet.js?v=17';
 import { drafts } from './rows.js?v=1';
-import { initEvening, clearEvening } from './evening.js?v=6';
-import { initAttend, clearAttend } from './attend.js?v=3';
+import { initEvening, clearEvening } from './evening.js?v=7';
+import { initAttend, clearAttend } from './attend.js?v=4';
+import { initBoardState, clearBoardState } from './board-state.js?v=2';
+import { initBoss, clearBoss } from './boss.js?v=1';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -54,7 +56,7 @@ async function start() {
   const roster = head || (me.role === '담임' && !!me.ban);
   $('seg-roster').classList.toggle('hidden', !roster);   // 학생 명단은 담임(자기 반) · 부장 · 관리자만
   $('seg-att').classList.toggle('hidden', !roster);      // 출석부도 같음
-  setTabs(roster);
+  setTabs(roster, head);
   if (!head) signups = [];
   drawPending();
   show('main');
@@ -63,6 +65,8 @@ async function start() {
   initSchedule(me, toast);
   initEvening(me);
   if (roster) initAttend(me); else clearAttend();
+  if (me.ban || head) initBoardState(me); else clearBoardState();   // 머리의 칠판 마크 · 부장 탭
+  if (head) initBoss(me, loadWaiting); else clearBoss();
   initSignup(me, toast);
   const back = backPage();   // 폰에서 칠판 미리보기를 보고 돌아왔으면 보던 화면으로
   if (back) go(back);
@@ -76,9 +80,15 @@ async function loadHead() {
   drawStaff();
 }
 
-// 빨간 숫자: 더보기 > 설정 = 교사 신청(부장)
+// 빨간 숫자: 부장 탭 = 교사 신청(부장 · 관리자)
 function drawPending() {
-  setPending('settings', signups.length);
+  setPending('boss', signups.length);
+}
+// 부장 탭에서 새로 읽음
+async function loadWaiting() {
+  signups = await api.listSignups();
+  drawSignups();
+  return signups.length;
 }
 
 function drawSignups() {
@@ -390,7 +400,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-logout]')) {
     const left = unsaved() + drafts();
     if (left && !confirm(`저장 안 한 글이 ${left}개 있어요. 그래도 로그아웃할까요?`)) return;
-    try { await api.signOut(); clearBoard(); clearSchedule(); clearEvening(); clearAttend(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; signups = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; show('login'); } catch (x) { toast(x.message); }
+    try { await api.signOut(); clearBoard(); clearSchedule(); clearEvening(); clearAttend(); clearBoardState(); clearBoss(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; signups = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; show('login'); } catch (x) { toast(x.message); }
   }
 });
 
@@ -398,7 +408,8 @@ if (isDemo) {
   $('ro-link').href = 's/?demo';
   const b = $('demo-banner');
   b.classList.remove('hidden');
-  b.innerHTML = '데모: 이 브라우저에만 저장되는 가짜 교사예요. 이름 <b>관리자</b> · <b>김부장</b> · <b>이담임</b>(3반) · <b>정담임</b>(5반) · <b>박선생</b>(진학 담당), 암호 <b>demo1234</b> <button type="button" class="link" id="btn-reset">처음으로</button>';
+  b.innerHTML = '데모: 이 브라우저에만 저장되는 가짜 교사예요. 이름 <b>관리자</b> · <b>김부장</b> · <b>이담임</b>(3반) · <b>정담임</b>(5반) · <b>박선생</b>(진학 담당), 암호 <b>demo1234</b> <button type="button" class="link" id="btn-reset">처음으로</button> · 외부활동 출석 <button type="button" class="link" data-demo-att="1">있는 날</button> <button type="button" class="link" data-demo-att="">평소</button>';
+  b.querySelectorAll('[data-demo-att]').forEach((x) => x.addEventListener('click', async () => { await api.demoAttend(!!x.dataset.demoAtt); location.reload(); }));
   $('btn-reset').addEventListener('click', async () => { await api.resetDemo(); location.reload(); });
 }
 start().catch((e) => { show('login'); toast(e.message); });

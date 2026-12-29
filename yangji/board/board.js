@@ -1,5 +1,5 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=24';
+import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=26';
 import { U_KINDS, EXAMPLE, univPart, U_REGIONS, regionOf } from '../../eum/js/univ.js?v=3';
 import { qrSvg } from './qr.js?v=1';
 
@@ -1866,11 +1866,48 @@ function show(raw) {
   renderOverlay();
 }
 
+// 켜짐 · 전체화면 알림(103). 전체화면 = 화면이 보이고 (전체 화면 · F11 · 창이 화면을 꽉 채움)
+var checkOff = 0, sentFull = false, sentAt = 0, checkSoon = null, cameBack = false;
+function isFull() {
+  if (document.visibilityState !== 'visible') return false;
+  if (document.fullscreenElement) return true;
+  if (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches) return true;
+  return window.innerWidth >= screen.width - 1 && window.innerHeight >= screen.height - 1;
+}
+// 알리면서 받기. 받는 모양은 eum_board 와 같게. 함수가 없거나 실패하면 예전 함수로 (미리보기는 늘 예전 함수)
+function fetchBoard(mine) {
+  if (preview || Date.now() < checkOff) return api.board(mine, ver);
+  sentFull = isFull();
+  sentAt = Date.now();
+  return api.boardCheck(mine, ver, sentFull).then(function (res) {
+    if (res && res.same) return res;
+    if (res && res.data) return res.data;
+    throw new Error('check');
+  }).catch(function (err) {
+    if (err && err.status === 404) checkOff = Date.now() + 600000;   // 아직 DB 에 없음: 10분 뒤 다시
+    return api.board(mine, ver);
+  });
+}
+// 전체화면이 바뀌거나 다시 보이면 2초 뒤 한 번 (잇따른 신호는 하나로)
+function reportSoon(e) {
+  if (preview) return;
+  if (e.type === 'visibilitychange' && document.visibilityState === 'visible') cameBack = true;
+  clearTimeout(checkSoon);
+  checkSoon = setTimeout(function () {
+    var back = cameBack && Date.now() - sentAt > 10000;
+    cameBack = false;
+    if (pollTimer && (back || isFull() !== sentFull)) load();
+  }, 2000);
+}
+document.addEventListener('visibilitychange', reportSoon);
+document.addEventListener('fullscreenchange', reportSoon);
+window.addEventListener('resize', reportSoon);
+
 function load() {
   var mine = ban;
   if (!mine) return;
   if (curOv === 'clean') loadCleaning();
-  api.board(mine, ver).then(function (res) {
+  fetchBoard(mine).then(function (res) {
     if (mine !== ban) return;
     if (res && res.same) { setState(isDemo ? '데모: 가짜 자료입니다' : ''); return; }
     draw(res);

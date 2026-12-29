@@ -35,7 +35,7 @@ async function anonRpc(name, args) {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(args),
   });
-  if (!res.ok) throw new Error('불러오지 못했어요.');
+  if (!res.ok) throw Object.assign(new Error('불러오지 못했어요.'), { status: res.status });
   return res.json();
 }
 
@@ -172,6 +172,12 @@ const supabaseApi = {
     if (error) throw new Error(/row-level security/i.test(error.message) ? OTHER_BAN : error.message);
   },
   async removeRoster(no) { ok(await (await client()).from('eum_roster').delete().eq('student_no', no)); },
+  // 가입한 학생 수 (부장 · 관리자 = 모든 반. 수만 받음)
+  async joinedCount() {
+    const res = await (await client()).from('eum_roster').select('student_no', { count: 'exact', head: true }).lte('ban', classCount).not('joined_at', 'is', null);
+    ok(res);
+    return res.count || 0;
+  },
   // 학생 가입 받기 (100): 관리자 · 부장 · 담임. 닫히는 시각(닫혀 있으면 null)
   async studentSignupWindow() { return await rpc('eum_student_signup_window'); },
   async setStudentSignup(open) { return await rpc('eum_set_student_signup', { p_open: open }); },
@@ -191,6 +197,12 @@ const supabaseApi = {
   // ── 전자칠판 (081) ──
   // 칠판(로그인 없음): 교사 로그인과 섞이지 않게 anon 키로만 부름
   async board(ban, ver) { return anonRpc('eum_board', { p_ban: ban, p_ver: ver || null }); },
+  // 칠판이 켜짐 · 전체화면을 알리고, 바뀐 때만 자료를 받음 (103). { same } 또는 { sig, data }
+  async boardCheck(ban, sig, full) { return anonRpc('eum_board_check', { p_ban: ban, p_sig: sig || null, p_full: !!full }); },
+  // 교사 화면: 반마다 마지막 신호. 아직 DB 에 없으면 null → 줄을 숨김
+  async boardStates() {
+    try { return await rpc('eum_board_states'); } catch (e) { if (/eum_board_states|schema cache/i.test(e.message)) return null; throw e; }
+  },
   async boardTt(ban, num) { return anonRpc('eum_board_tt', { p_ban: ban, p_num: num }); },
   async boardClosing(ban, date) { return anonRpc('eum_board_closing', { p_ban: ban, p_date: date }); },
   // 청소 구역 (090)
@@ -563,21 +575,24 @@ const attShut = (db, day, ban, slot) => db.attClose.some((c) => c.day === day &&
 function seedAttend(db) {
   if (db.att) return false;
   db.att = []; db.attProxy = []; db.attClose = [];
-  const today = kstDay();
   for (const ban of [1, 2, 3, 5]) {
     for (let n = 1; n <= (ban === 3 || ban === 5 ? 30 : 14); n++) {
       const no = `1${String(ban).padStart(2, '0')}${String(n).padStart(2, '0')}`;
       if (!db.roster.some((r) => r.student_no === no)) db.roster.push({ student_no: no, student_name: DEMO_NAMES[n - 1], ban, joined_at: null });
     }
   }
-  const put = (no, am, pm, note = '') => db.att.push({ day: today, no, am, pm, note });
+  demoToday(db);
+  return true;
+}
+// 오늘 외부활동 출석 예시 (1반 14명 · 5반 일부)
+function demoToday(db) {
+  const today = kstDay(), put = (no, am, pm, note = '') => db.att.push({ day: today, no, am, pm, note });
   for (let n = 1; n <= 14; n++) {
     const no = String(n).padStart(2, '0');
     put('101' + no, n === 4 ? 'x' : 'o', '', n === 4 ? '(예시) 병원 진료' : '');
     if (n <= 9 && n !== 7) put('105' + no, n === 2 || n === 5 ? 'x' : 'o', '', n === 5 ? '(예시) 가정 사정' : '');
   }
   put('10512', '', '', '(예시) 늦게 옴');
-  return true;
 }
 async function loadAtt() {
   const db = await load(), me = staffMe(db);
@@ -802,6 +817,10 @@ const demoApi = {
     const db = await load();
     return canEdit(db, ban) ? db.roster.filter((r) => r.ban === ban).map((r) => ({ ...r })).sort((a, b) => a.student_no.localeCompare(b.student_no)) : [];
   },
+  async joinedCount() {
+    const db = await load();
+    return db.roster.filter((r) => r.joined_at && r.ban <= classesOf(db) && canEdit(db, r.ban)).length;
+  },
   async saveRoster(rows) {
     const db = await load();
     for (const x of rows) {
@@ -855,6 +874,31 @@ const demoApi = {
     };
     const now = await hash(JSON.stringify(out));
     return now === ver ? { same: true } : { ...out, ver: now };
+  },
+  async boardCheck(ban, sig, full) {
+    const data = await demoApi.board(ban, sig);
+    const db = await loadBoard();
+    if (inRange(db, ban, 1)) {
+      const at = new Date().toISOString();
+      db.boardSeen = { ...db.boardSeen, [ban]: { seen_at: at, full_at: full ? at : db.boardSeen?.[ban]?.full_at || null } };
+      save(db);
+    }
+    return data.same ? data : { sig: data.ver || null, data };
+  },
+  // 데모: 반마다 다른 상태로 보이게. 데모 칠판을 열면 그 반은 실제 신호로 바뀜
+  async boardStates() {
+    const db = await loadBoard();
+    if (!db.staff.some((s) => s.email === db.me && s.active)) throw new Error('이음 선생님만 볼 수 있어요.');
+    const now = Date.now(), ago = (min) => new Date(now - min * 60000).toISOString();
+    return {
+      now: ago(0),
+      bans: Array.from({ length: classesOf(db) }, (_, i) => {
+        const ban = i + 1;
+        const made = ban === 4 ? { seen_at: ago(0), full_at: ago(50) } : ban === 6 ? { seen_at: ago(95), full_at: ago(95) }
+          : ban === 10 ? { seen_at: null, full_at: null } : { seen_at: ago(0), full_at: ago(0) };
+        return { ban, ...(db.boardSeen?.[ban] || made) };
+      }),
+    };
   },
   async boardClosing(ban, date) {
     const db = await loadBoard(), today = kstDay();
@@ -1407,6 +1451,15 @@ const demoApi = {
     return todoPeople(db, t).map((s) => ({ name: s.name, done: t.checks.includes(s.email) })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   },
   async resetDemo() { localStorage.removeItem(KEY); },
+  // 데모만: 부장 탭 출석 칸이 뜨는 날(on) · 평소(off) 만들기
+  async demoAttend(on) {
+    const db = await load(), today = kstDay();
+    seedAttend(db);
+    db.att = db.att.filter((a) => a.day !== today);
+    db.attClose = (db.attClose || []).filter((c) => c.day !== today);
+    if (on) demoToday(db);
+    save(db);
+  },
 };
 
 export const api = isDemo ? demoApi : supabaseApi;

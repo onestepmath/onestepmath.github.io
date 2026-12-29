@@ -1,7 +1,7 @@
 // 지원 현황: 반마다 '누군가 지원한' 대학 · 전형 목록만 (이름 · 학과 · 인원 수는 읽지 않고, 학번은 반만 알아낸 뒤 버림, 099).
 // 담임은 자기 반 것만, 부장 · 관리자 · 진학 담당은 모든 반 것을 서버가 줌.
 // 대학별 일정과 맞춰 '일정' 탭에 알림. 학생 · 칠판 화면에는 없음.
-import { api, classCount } from './api.js?v=25';
+import { api, classCount } from './api.js?v=26';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, buildXlsx } from './xlsx.js?v=7';
 import { xrow, fillRows } from './rows.js?v=1';

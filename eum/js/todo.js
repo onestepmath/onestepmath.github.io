@@ -2,7 +2,7 @@
 // 작은 창(#todo-body: 전부 · 추가)이 같이 씀. 교사 앱에서는 입력 칸이 [+ 추가] 창(#dlg-add) 안에 있음.
 // 마감일 · 받는 사람(나/학년부/전체) · 완료 확인. 화면을 먼저 바꾸고, 저장은 한 번에 하나씩 차례로 보냅니다.
 // 누가 보고 지울 수 있는지, 글자 수 · 개수는 서버(094)에서 다시 확인.
-import { api } from './api.js?v=25';
+import { api } from './api.js?v=26';
 
 const $ = (id) => document.getElementById(id);
 const FAR_DAYS = 14;               // 작은 창: 이보다 먼 일정은 접어 둠

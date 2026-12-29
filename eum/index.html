@@ -19,14 +19,14 @@
   <link rel="stylesheet" href="css/board-admin.css?v=11">
   <link rel="stylesheet" href="css/schedule.css?v=2">
   <link rel="stylesheet" href="css/signup.css?v=2">
-  <link rel="stylesheet" href="css/todo.css?v=6">
+  <link rel="stylesheet" href="css/todo.css?v=7">
   <link rel="stylesheet" href="css/sheet.css?v=7">
-  <link rel="stylesheet" href="css/app.css?v=25">
+  <link rel="stylesheet" href="css/app.css?v=28">
   <link rel="stylesheet" href="css/my-tt.css?v=1">
-  <link rel="stylesheet" href="css/evening.css?v=2">
+  <link rel="stylesheet" href="css/evening.css?v=3">
   <link rel="stylesheet" href="css/login.css?v=2">
   <link rel="stylesheet" href="css/attend.css?v=3">
-  <link rel="stylesheet" href="css/theme.css?v=9">
+  <link rel="stylesheet" href="css/theme.css?v=10">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-t">
@@ -210,7 +210,22 @@
           <ul id="roster-list" class="list"></ul>
         </div>
       </div>
-      <div class="seg two-seg" id="sc-seg" data-page="events"><button type="button" data-view="school" class="on" aria-pressed="true">학교 일정</button><button type="button" data-view="evening" aria-pressed="false">방과후</button></div>
+      <div class="seg" id="sc-seg" data-page="events"><button type="button" data-view="today" class="on" aria-pressed="true">오늘</button><button type="button" data-view="cal" aria-pressed="false">달력</button><button type="button" data-view="evening" aria-pressed="false">방과후</button></div>
+      <div data-page="events" id="today-page">
+        <div id="td-top">
+          <p id="td-date"><b></b><span></span><em></em></p>
+          <div id="td-tt" class="hidden"><ol></ol><p></p></div>
+          <button type="button" id="td-alert" class="hidden"></button>
+        </div>
+        <section class="card" id="td-todo">
+          <div class="card-head"><h2 id="todo-title">할 일 <em id="todo-count" class="pill hidden"></em></h2><button type="button" id="todo-pop">작은 창으로 열기</button></div>
+          <div id="todo-body"></div>
+        </section>
+        <div id="td-plan">
+          <section class="card hidden" id="td-school"><div class="td-ph"><h2>학교 일정</h2><button type="button" class="link" id="td-to-cal">달력에서 보기 ›</button></div><ul></ul></section>
+          <section class="card hidden" id="td-adm"><div class="td-ph"><h2>대입</h2><button type="button" class="link" id="td-to-adm">진학에서 보기 ›</button></div><ul></ul></section>
+        </div>
+      </div>
       <div id="evg-page" data-page="events">
         <section class="card">
           <div class="cal-top"><h2 id="evg-title"></h2><span><button type="button" class="mv" data-move="-1" aria-label="이전 달">‹</button><button type="button" class="mv" data-move="1" aria-label="다음 달">›</button></span></div>
@@ -223,24 +238,17 @@
       </div>
       <div class="fab-box" data-page="events" id="evg-fab"><div id="evg-pick" class="hidden"><button type="button" id="evg-unpick">선택 해제</button><button type="button" class="primary" id="evg-open">입력하기</button></div></div>
       <div data-page="events" id="events-page">
-        <section class="card" id="cal-card"><div id="ev-cal"></div><button type="button" class="wide hidden" id="ap-line"></button></section>
+        <section class="card" id="cal-card"><div id="ev-cal"></div></section>
         <div id="ev-side">
         <div class="seg two-seg hidden" id="ev-tabs"><button type="button" data-tab="school"></button><button type="button" data-tab="uni"></button></div>
         <div id="tab-school">
         <section class="card" id="day-card">
-          <div class="card-head"><h2 id="day-title"></h2><button type="button" id="day-now" class="hidden">오늘로</button><button type="button" id="todo-pop">작은 창으로 열기</button></div>
+          <div class="card-head"><h2 id="day-title"></h2><button type="button" id="day-now" class="hidden">오늘로</button></div>
           <ul id="day-events" class="rows"></ul>
           <ul id="day-todos" class="todo-list"></ul>
           <p id="day-empty" class="muted small hidden"></p>
           <details id="day-other" class="fold hidden"><summary></summary><ul class="rows"></ul></details>
         </section>
-        <section class="card" id="next-card">
-          <h2>다가오는 7일</h2>
-          <ul id="next-list" class="todo-list mix"></ul>
-        </section>
-        <details class="card fold" id="todo-all"><summary><h2 id="todo-title">할 일 모두 · 내가 올린 것 <em id="todo-count" class="pill hidden"></em></h2></summary>
-          <div id="todo-body"></div>
-        </details>
         </div>
         <div id="tab-uni" class="hidden">
         <section class="card" id="ap-day"><div class="card-head"><h2 id="ap-day-head"></h2><button type="button" id="ap-now" class="hidden">오늘로</button></div><ul id="ap-day-list" class="rows"></ul><p id="ap-empty" class="muted small hidden"></p></section>
@@ -577,7 +585,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=44"></script>
-  <script type="module" src="js/my-tt.js?v=5"></script>
+  <script type="module" src="js/eum.js?v=45"></script>
+  <script type="module" src="js/my-tt.js?v=6"></script>
 </body>
 </html>

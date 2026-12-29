@@ -1,11 +1,12 @@
-// 이음 교사의 '할 일'. 교사 앱의 '일정'(#todo-body: 접힌 '할 일 모두', 그날 것 · 다가오는 7일은 schedule-admin.js),
+// 이음 교사의 '할 일'. 교사 앱 [오늘]의 할 일 카드(#todo-body: 오늘 · 이번 주 · 그다음, [달력]의 그날 것은 schedule-admin.js),
 // 작은 창(#todo-body: 전부 · 추가)이 같이 씀. 교사 앱에서는 입력 칸이 [+ 추가] 창(#dlg-add) 안에 있음.
 // 마감일 · 받는 사람(나/학년부/전체) · 완료 확인. 화면을 먼저 바꾸고, 저장은 한 번에 하나씩 차례로 보냅니다.
 // 누가 보고 지울 수 있는지, 글자 수 · 개수는 서버(094)에서 다시 확인.
 import { api } from './api.js?v=25';
 
 const $ = (id) => document.getElementById(id);
-const FAR_DAYS = 14;               // 이보다 먼 일정은 접어 둠
+const FAR_DAYS = 14;               // 작은 창: 이보다 먼 일정은 접어 둠
+const NEXT_SHOW = 5;               // 교사 앱: '그다음'은 이만큼만 보이고 [더 보기]
 
 $('todo-body').innerHTML = `
   <form id="todo-form" class="todo-form hidden" novalidate>
@@ -74,7 +75,7 @@ function button(className, text, run) {
 
 // check: 체크 칸을 두는 줄 ('내가 올린 것' 목록은 끝낸 뒤에도 남으므로 칸 없이). manage: 올린 사람의 지우기 · 완료 확인
 function row(x, check, manage = true) {
-  const li = el('li'), line = el('div', 'todo-line'), label = el('label'), main = el('span', 'todo-main');
+  const li = el('li', x.mine ? 'mine' : ''), line = el('div', 'todo-line'), label = el('label'), main = el('span', 'todo-main');
   if (check) {
     const box = el('input');
     box.type = 'checkbox';
@@ -122,9 +123,9 @@ function statusBox(list) {
   return box;
 }
 
-function fold(btn, list, items, open, title, check) {
+function fold(btn, list, items, open, title, check, label) {
   $(btn).classList.toggle('hidden', !items.length);
-  $(btn).textContent = `${title} ${items.length}개 ${open ? '접기' : '보기'}`;
+  $(btn).textContent = label || `${title} ${items.length}개 ${open ? '접기' : '보기'}`;
   $(btn).setAttribute('aria-expanded', open);
   $(list).classList.toggle('hidden', !open || !items.length);
   $(list).replaceChildren(...(open ? items.map((x) => row(x, check)) : []));
@@ -134,23 +135,47 @@ function drawUndo(box) {
   box.classList.toggle('hidden', !last);
   box.querySelector('span').textContent = last ? '끝냄: ' + last.text : '';
 }
-function render() {
-  const open = todos.filter((x) => !x.done).sort(byDue);
+// 교사 앱 [오늘]: 오늘(지난 것 포함) · 이번 주(일요일까지) · 그다음
+const weekLeft = () => (7 - weekday(today())) % 7;
+function drawApp(open) {
+  const group = (x) => { const n = x.due ? daysLeft(x.due) : Infinity; return n <= 0 ? '오늘' : n <= weekLeft() ? '이번 주' : '그다음'; };
+  const main = [], rest = [];
+  let last = '', after = 0;
+  for (const x of open) {
+    const g = group(x);
+    if (g === '그다음' && ++after > NEXT_SHOW) { rest.push(x); continue; }
+    if (g !== last) main.push(el('li', 'todo-sec', last = g));
+    main.push(row(x, true, false));
+  }
+  $('todo-list').replaceChildren(...main);
+  fold('todo-later-btn', 'todo-later', rest, laterOpen, '', true, laterOpen ? '접기' : `${rest.length}개 더 보기`);
+  $('todo-later').replaceChildren(...(laterOpen ? rest.map((x) => row(x, true, false)) : []));
+  // 지우기 · 완료 확인은 여기서
+  fold('todo-mine-btn', 'todo-mine', todos.filter((x) => x.mine && !(x.done && x.to === '나')).sort(byDue), mineOpen, '내가 올린 것 · 지우기', false);
+  $('todo-empty').textContent = todoWait() || '남은 할 일이 없습니다';
+  $('todo-empty').classList.toggle('hidden', !!open.length);
+}
+function drawWindow(open) {
   const far = (x) => !!x.due && daysLeft(x.due) > FAR_DAYS;
   const near = open.filter((x) => !far(x)), later = open.filter(far);
   $('todo-list').replaceChildren(...near.map((x) => row(x, true)));
   fold('todo-later-btn', 'todo-later', later, laterOpen, '2주 뒤 일정', true);
   fold('todo-mine-btn', 'todo-mine', todos.filter((x) => x.mine && x.to !== '나').sort(byDue), mineOpen, '내가 올린 것', false);
-  $('todo-count').textContent = String(open.length);
-  $('todo-count').classList.toggle('hidden', !open.length);
   $('todo-empty').textContent = todoWait() || (later.length ? '가까운 할 일은 없습니다' : '남은 할 일이 없습니다');
   $('todo-empty').classList.toggle('hidden', !!near.length);
+}
+function render() {
+  const open = todos.filter((x) => !x.done).sort(byDue);
+  (dlg ? drawApp : drawWindow)(open);
+  $('todo-count').textContent = String(open.length);
+  $('todo-count').classList.toggle('hidden', !open.length);
   drawUndo($('todo-undo'));
   if (dlg) window.dispatchEvent(new Event('eum-todos'));   // 달력 · 그날 내용을 다시 그림
 }
-// 일정 탭: 그 기간의 남은 할 일 / 그 줄 (지우기는 '할 일 모두'에서)
+// 달력: 그 기간의 남은 할 일 / 그 줄. [오늘]의 큰 날짜 옆 숫자
+export const todoOpen = () => todos.filter((x) => !x.done).length;
 export const todosIn = (from, to) => todos.filter((x) => !x.done && x.due && from <= x.due && x.due <= to).sort(byDue);
-export const todoRow = (x, manage = true) => row(x, true, manage);
+export const todoRow = (x) => row(x, true);
 // 아직 못 읽었으면 그 안내, 읽었으면 ''
 export const todoWait = () => (loaded ? '' : failed ? '할 일을 불러오지 못했습니다. 잠시 후 다시 읽습니다.' : '불러오는 중...');
 
@@ -284,7 +309,7 @@ async function runQueue() {
 function add(draft) {
   const item = { no: null, id: newId(), ...draft, mine: true, by: '', done: false, n: null, m: null };
   todos.push(item);
-  if (item.due && daysLeft(item.due) > FAR_DAYS) laterOpen = true;
+  if (item.due && daysLeft(item.due) > (dlg ? weekLeft() : FAR_DAYS)) laterOpen = true;   // 접힌 곳에 들어가지 않게
   render();
   send(async () => { item.no = (await api.addTodo(item)).no; render(); }, item, () => {
     todos = todos.filter((x) => x.id !== item.id);

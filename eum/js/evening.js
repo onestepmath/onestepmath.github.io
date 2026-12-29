@@ -1,6 +1,6 @@
 // 일정 > 방과후: 저녁 1~3타임에 방과후 · 초근 · 출장 · 기타를 넣고 빈 날을 봄. 본인만 보고 고침(101).
 import { api } from './api.js?v=25';
-import { toast } from './nav.js?v=23';
+import { toast } from './nav.js?v=24';
 import { weekday } from './schedule.js?v=4';
 import { offName } from './holidays.js?v=1';
 import { esc } from '../../js/grade.js';
@@ -64,7 +64,7 @@ function draw() {
   $('evg-open').textContent = picked.size === 1 ? `${short([...picked][0])} 입력하기` : `${picked.size}일 입력하기`;
 }
 
-async function load() {
+export async function loadEvening() {
   const s = ++seq;
   state = 'loading';
   draw();
@@ -113,22 +113,11 @@ async function put(k) {
     if (owner === me) {
       $('dlg-evg').close();
       picked.clear();
-      await load();
+      await loadEvening();
       toast(k ? '저장했어요.' : '비웠어요.');
     }
   } catch (e) { toast(e.message || '저장하지 못했어요.'); }
   busy = false; $('evg-save').disabled = $('evg-del').disabled = false;
-}
-
-// ── 학교 일정 ↔ 방과후 ──
-function view(evening) {
-  $('view-main').classList.toggle('evg-on', evening);
-  document.querySelectorAll('#sc-seg button').forEach((b) => {
-    const on = (b.dataset.view === 'evening') === evening;
-    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-  });
-  window.scrollTo(0, 0);
-  if (evening) load();
 }
 
 export function initEvening(staff) {
@@ -142,10 +131,8 @@ export function clearEvening() {
   for (const id of ['evg-grid', 'evg-free', 'evg-now']) $(id).innerHTML = '';
   $('evg-memo').value = '';
   $('dlg-evg').close();
-  view(false);
 }
 
-$('sc-seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (b) view(b.dataset.view === 'evening'); });
 $('evg-page').addEventListener('click', (e) => {
   const day = e.target.closest('button[data-day]'), open = e.target.closest('button[data-open]'), mv = e.target.closest('button[data-move]');
   if (mv) month = addDays(month + '-15', 30 * +mv.dataset.move).slice(0, 7);

@@ -101,17 +101,71 @@
 #adm-readonly { margin: 8px 0 0; }
 #day-events:not(:empty) + #day-todos:not(:empty) { margin: 0; border-top: 1px solid var(--border); }
 
+/* ── 일정 탭: [오늘] · [달력] (.cal-on) · [방과후] (.evg-on, evening.css) ── */
+.cal-on #today-page, .evg-on #today-page, #events-page { display: none; }
+.cal-on #events-page { display: block; }
+#td-date { display: flex; align-items: baseline; gap: 8px; margin: -4px 2px 6px; }
+#td-date b { font-size: 2.2rem; font-weight: 400; line-height: 1.1; letter-spacing: -.02em; }
+#td-date span { font-size: 1.1rem; }
+#td-date em { margin-left: auto; font-style: normal; font-size: .9rem; color: var(--text-2); }
+#td-tt { margin-bottom: 8px; }
+#td-tt ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
+#td-tt li { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 50px; padding-top: 4px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); line-height: 1.2; overflow: hidden; }
+#td-tt li i { font-style: normal; font-size: .66rem; color: var(--text-2); }
+#td-tt li span, #td-tt li small { max-width: 100%; overflow: hidden; white-space: nowrap; }
+#td-tt li span { font-size: .78rem; font-weight: 700; }
+#td-tt li small { font-size: .68rem; color: var(--text-2); }
+#td-tt li.done { opacity: .5; }
+#td-tt li.now { background: var(--navy); border-color: var(--navy); color: #fff; }
+#td-tt li.now :is(i, small) { color: #dbe0ee; }
+#td-tt li.next { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+#td-tt p { margin: 4px 2px 0; font-size: .84rem; color: var(--text-2); }
+.eum-t #td-alert { display: block; width: 100%; margin: 0 0 8px; padding: 7px 10px; border: 0; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: .86rem; text-align: left; line-height: 1.5; }
+#td-alert b { display: block; font-size: .82rem; }
+#td-alert span { display: flex; gap: 8px; }
+#td-alert i { flex: 0 0 34px; font-style: normal; font-weight: 700; }
+#td-alert em { flex: 1; min-width: 0; font-style: normal; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 할 일 카드: 머리(제목 · 작은 창)는 넓은 화면만 */
+#td-todo > .card-head { display: none; }
+@media (min-width: 700px) { #td-todo > .card-head { display: flex; margin-bottom: 4px; } }
+#td-todo #todo-list, #td-todo #todo-later { margin: 0; }
+#td-todo li.todo-sec { border: 0; padding: 10px 2px 0; font-size: .82rem; font-weight: 700; color: var(--text-2); }
+#td-todo li.todo-sec:first-child { padding-top: 0; }
+#td-todo :is(#todo-list, #todo-later) label { min-height: 44px; }
+#td-todo :is(#todo-list, #todo-later) li.mine .todo-meta { display: none; }
+/* 고치기 · 지우기는 줄 아래가 아니라 오른쪽 끝에 (세로가 늘지 않게) */
+:is(#day-card, #td-todo) li:has(> .row-acts) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 2px; }
+:is(#day-card, #td-todo) li:has(> .row-acts) > :first-child { flex: 1 1 0; min-width: 0; }
+:is(#day-card, #td-todo) li > .row-acts { flex: none; margin: 0; gap: 0; }
+:is(#day-card, #td-todo) li > .row-acts ~ * { flex: 1 0 100%; }
+:is(#day-card, #td-todo) li > .row-acts button { min-width: 44px; min-height: 44px; padding: 2px 6px; }
+#td-todo #todo-empty { margin: 4px 0; }
+.eum-t #td-todo .todo-fold { min-height: 44px; margin-top: 4px; }
+/* 학교 일정 · 대입 카드 */
+.td-ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -8px 0 0; }
+.eum-t .td-ph h2 { margin: 0; font-size: .9rem; color: var(--text-2); }
+.td-ph button { min-height: 44px; padding-right: 0; font-size: .85rem; white-space: nowrap; }
+#td-plan ul { list-style: none; margin: 0; padding: 0; }
+#td-plan li { border-top: 1px solid var(--border); }
+#td-plan li:first-child { border-top: 0; }
+.eum-t #td-plan li button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 3px 0; border: 0; border-radius: 0; background: none; text-align: left; }
+#td-plan button i { flex: 0 0 66px; font-style: normal; font-size: .82rem; color: var(--text-2); white-space: nowrap; }
+#td-plan button span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#td-plan button[aria-expanded="true"] span { white-space: normal; font-weight: 700; }
+#td-plan button b { flex: none; font-size: .82rem; white-space: nowrap; }
+#td-plan button b.hot { color: var(--accent); }
+#td-plan p { margin: 0 0 6px 74px; font-size: .85rem; color: var(--text-2); white-space: pre-line; overflow-wrap: anywhere; }
+#td-plan a { display: flex; align-items: center; min-height: 44px; margin-left: 74px; font-size: .9rem; color: var(--accent); }
+
 /* 달력 머리 */
 .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cal-top h2 { margin: 0; font-size: 1.02rem; }
 .cal-top button { min-height: 40px; padding: 2px 8px; border: 0; background: none; color: var(--text-2); font-size: .85rem; }
 .cal-top > span { display: flex; align-items: center; }
 .cal-top .mv { min-width: 40px; padding-bottom: 7px; font-size: 1.35rem; line-height: 1; }
-.cal-top [data-open] { padding-right: 0; color: var(--accent); white-space: nowrap; }
 #day-now { flex: none; min-height: 34px; padding: 2px 12px; font-size: .85rem; }
 #day-empty { margin: 4px 0; }
 #day-other { border-top: 1px solid var(--border); font-size: .85rem; color: var(--text-2); }
-.mix > li:has(.rw) { padding: 8px 0; }
 /* 여러 개 넣기: 창 안이라 저장 버튼을 화면 아래에 띄우지 않음 */
 .write { width: min(420px, calc(100vw - 28px)); }
 .write.many { width: min(1000px, calc(100vw - 20px)); }
@@ -220,8 +274,12 @@
   #view-main > .fab-box { right: max(28px, calc((100vw - 1400px) / 2 + 28px)); bottom: 24px; }
   #view-main > .todo-undo, #view-main:has(.fab-box:not(.hidden)) > .todo-undo { left: 50%; right: auto; bottom: 24px; width: 420px; margin: 0 0 0 -210px; }
   /* 두 칸 */
-  #events-page:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+  .cal-on #events-page:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
   #ev-side { min-width: 0; }
+  /* [오늘]: 왼쪽 할 일 / 오른쪽 학교 일정 · 대입 */
+  #view-main:not(.cal-on, .evg-on) > #today-page:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+  #td-top { grid-column: 1 / -1; max-width: 640px; }
+  #td-todo, #td-plan { min-width: 0; }
   [data-page="more"] > .card { max-width: 760px; }
   #class-card > [data-panel="notice"], #class-card > [data-panel="clean"], #class-card > [data-panel="roster"], #adm-page > .card, #adm-guide > .card { max-width: 760px; }
 }
@@ -296,7 +354,6 @@
 .ap-note { font-size: .85rem; margin: 4px 0 10px; }
 #ap-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
 #ap-map select { width: 100%; }
-#ap-line { margin-top: 8px; font-size: .9rem; color: #9d2743; }
 #ev-tabs { scroll-margin-top: 8px; margin: 0 0 10px; }
 #ev-tabs button { white-space: nowrap; min-height: 42px; }
 .rows > li.ap-kind { padding: 10px 0 0; font-size: .85rem; font-weight: 500; color: #9d2743; }

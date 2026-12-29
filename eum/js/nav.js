@@ -64,13 +64,17 @@ for (const [on, type] of [[window.visualViewport || window, 'resize'], [document
 keyboard();
 
 document.querySelectorAll('#view-main button[data-page], #top-back').forEach((b) => b.addEventListener('click', () => go(b.dataset.page)));
-// 뒤로 버튼: 열린 창(dialog 는 back.js 가 먼저 닫음) → 더보기 안의 화면은 더보기로 → 일정 → 종료 안내
+// 뒤로 버튼: 열린 창(dialog 는 back.js 가 먼저 닫음) → 더보기 안의 화면은 더보기로 → 일정 [오늘] → 종료 안내
 setupBack(() => {
   const big = document.querySelector('.preview-overlay');
   if (big) { big.remove(); return true; }
   if (!$('view-main').classList.contains('hidden')) {
     if (document.body.classList.contains('att-full')) { $('att-back').click(); return true; }   // 출석 화면: 왼쪽 위 화살표와 같게
-    if (cur === 'events') return false;
+    if (cur === 'events') {   // 달력 · 방과후에서는 [오늘]로, [오늘]에서는 종료 안내
+      if (!$('view-main').matches('.cal-on, .evg-on')) return false;
+      document.querySelector('#sc-seg [data-view="today"]').click();
+      return true;
+    }
     go(UNDER_MORE.includes(cur) ? 'more' : 'events');
     return true;
   }

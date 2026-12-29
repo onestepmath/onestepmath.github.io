@@ -3,7 +3,7 @@
 .evg-on #evg-page { display: block; }
 .evg-on #evg-pick { display: flex; }
 #evg-page.hidden, #evg-pick.hidden { display: none; }
-.evg-on #events-page, .evg-on .fab-box[data-page="events"]:not(#evg-fab) { display: none !important; }
+.evg-on .fab-box[data-page="events"]:not(#evg-fab) { display: none !important; }
 #evg-pick { gap: 8px; }
 .eum-t #evg-pick.hidden { display: none; }
 .evg-on #evg-page .card { padding-left: 8px; padding-right: 8px; }

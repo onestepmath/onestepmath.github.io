@@ -44,7 +44,7 @@ body.eum-t { --hot: #a8432f; background: transparent; }
 :is(.eum-t, .eum-s, .todo-only) :is(.cal-grid, .cal-key) em.uni { background: #b0412e; }
 :is(.eum-t, .eum-s, .todo-only) .cal-grid button.on em { background: #f3cf96; }
 :is(.eum-t, .eum-s, .todo-only) .cal-grid button.on em.uni { background: #ffb3a6; }
-.eum-t :is(#ap-line, .rows > li.ap-kind) { color: var(--accent); }
+.eum-t .rows > li.ap-kind { color: var(--accent); }
 
 /* 화면 바꾸기 탭: 고른 쪽만 남색으로 채움 */
 .eum-t :is(#cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) { gap: 6px; border: 0; }

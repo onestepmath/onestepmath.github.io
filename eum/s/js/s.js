@@ -1,9 +1,9 @@
 // 이음 학생 화면: 로그인 · 처음 가입 신청(선생님 승인) · 동의. 저장 키는 수학 한 걸음(js/student.js)과 같게 → 한 번 로그인하면 이어짐
-import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=21';
+import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=22';
 import { easyPinReason, esc } from '../../../js/grade.js';
 import { setupBack } from '../../../js/back.js?v=5';
-import { initSignupView, loadSignups, clearSignups } from './signup.js?v=15';
-import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, SITES } from '../../js/schedule.js?v=4';
+import { initSignupView, loadSignups, clearSignups } from './signup.js?v=17';
+import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, weekday, SITES } from '../../js/schedule.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const STUDENT_KEY = isDemo ? 'math-quiz-student-demo' : 'math-quiz-student';
@@ -71,32 +71,29 @@ function askConsent() {
 }
 $('cs-chk').addEventListener('change', () => { $('cs-ok').disabled = !$('cs-chk').checked; });
 
-// 오늘 공지 · 종례 (칠판과 같은 자료). "짧은 제목 | 내용"은 두 줄로
-function noticeItem(n, tag) {
+// 오늘 알림: 종례 · 반 공지 · 전체 공지 (칠판과 같은 자료)를 이름표를 달아 한 카드에. "짧은 제목 | 내용"은 두 줄로
+function noticeItem(n, tag, cls) {
   const s = String(n.t), cut = s.search(/[|｜]/);
-  const head = cut < 0 ? '' : s.slice(0, cut).trim(), rest = cut < 0 ? s : s.slice(cut + 1).trim();
+  const head = cut < 0 ? s : s.slice(0, cut).trim(), rest = cut < 0 ? '' : s.slice(cut + 1).trim();
   const img = noticeImage(n.img);
   const pic = img ? `<button type="button" class="nt-pic" data-photo aria-label="사진 크게 보기"><img src="${esc(img)}" alt="공지 사진" loading="lazy" onerror="this.parentNode.remove()"></button>` : '';
-  return `<div class="item">${tag ? `<span class="pill">${esc(tag)}</span> ` : ''}${head ? `<b>${esc(head)}</b>${rest ? '<br>' : ''}` : ''}${esc(rest)}${pic}</div>`;
+  return `<div class="nt"><span class="nt-tag ${cls}">${esc(tag)}</span><div class="nt-tx">${head ? `<b>${esc(head)}</b>` : ''}${rest ? `<span>${esc(rest)}</span>` : ''}${pic}</div></div>`;
 }
 async function loadNotices(ban) {
-  const fill = (id, list, empty, tag) => { $(id).innerHTML = list.length ? list.map((n) => noticeItem(n, tag(n))).join('') : `<p class="muted">${esc(empty)}</p>`; };
-  $('own-heading').textContent = `${ban}반 공지`;
+  const me = who;
+  let html;
   try {
     // 지금 쓰지 않는 반이면 전체 공지만 (1반 자료에서 반 것은 뺌)
     const hidden = ban > await loadClasses();
     const res = await api.board(hidden ? 1 : ban, null);
     if (!res.ok) throw new Error();
-    if (hidden) { res.notice = res.notice.filter((n) => !n.c); res.closing = res.closing.filter((n) => !n.c); }
-    fill('own-list', res.notice.filter((n) => n.c), '오늘은 반 공지가 없습니다.', () => '');
-    fill('common-list', res.notice.filter((n) => !n.c), '오늘은 전체 공지가 없습니다.', () => '');
-    fill('closing-list', res.closing, '', (n) => (n.c ? ban + '반' : ''));
-    $('closing-card').classList.toggle('hidden', !res.closing.length);
-  } catch {
-    fill('own-list', [], '공지를 불러오지 못했어요.', () => '');
-    fill('common-list', [], '공지를 불러오지 못했어요.', () => '');
-    $('closing-card').classList.add('hidden');
-  }
+    const keep = (n) => !hidden || !n.c;
+    html = res.closing.filter(keep).map((n) => noticeItem(n, '종례', 'end')).join('')
+      + res.notice.filter((n) => n.c && keep(n)).map((n) => noticeItem(n, `${ban}반`, 'own')).join('')
+      + res.notice.filter((n) => !n.c).map((n) => noticeItem(n, '전체', '')).join('')
+      || '<p class="muted">오늘은 알림이 없습니다.</p>';
+  } catch { html = '<p class="muted">공지를 불러오지 못했어요.</p>'; }
+  if (who === me) $('note-list').innerHTML = html;
 }
 
 // 작은 사진을 누르면 크게 (뒤로 버튼 · Esc · 누르기로 닫힘)
@@ -111,12 +108,26 @@ $('dlg-photo').addEventListener('click', () => $('dlg-photo').close());
 // ── 일정 · 입시 안내 ──
 function clearData() {
   seq++; who = null;
+  $('me-name').textContent = '';
   clearSignups();
   cal = { month: '', day: '', events: [], today: '' };
-  for (const id of ['own-list', 'common-list', 'closing-list', 'next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
+  for (const id of ['note-list', 'dday', 'next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
   $('dlg-photo').close(); $('photo-big').removeAttribute('src');
   $('past-box').classList.add('hidden'); $('past-box').open = false;
+  $('next-card').classList.add('hidden');
+  showOpen(0);
 }
+// 맨 위 큰 D-day (가장 가까운 일정). 없으면 인사말
+const dLabel = (n) => (n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : '진행 중');
+const when = (x) => `${shortDay(x.date)}(${weekday(x.date)})${x.end > x.date ? ` ~ ${shortDay(x.end)}(${weekday(x.end)})` : ''} · ${x.ban ? x.ban + '반' : '전체'}`;
+// 다음 일정 줄 오른쪽: 하루면 요일까지, 여러 날이면 기간만 (한 줄에 들어가게)
+const span = (x) => (x.ban ? x.ban + '반 · ' : '') + (x.end > x.date ? `${shortDay(x.date)} ~ ${shortDay(x.end)}` : `${shortDay(x.date)}(${weekday(x.date)})`);
+function drawDday(x, today, note = '다가오는 일정이 없어요') {
+  $('dday').innerHTML = x ? `<b class="dd-n">${dLabel(dayCount(today, x.date))}</b><span class="dd-t"><b>${esc(x.text)}</b><span>${esc(when(x))}</span></span>`
+    : `<span class="dd-t"><b>${esc(who?.name || '')}님, 반가워요</b><span>${esc(note)}</span></span>`;
+}
+// 메뉴의 빨간 숫자: 아직 신청하지 않은 모집 수
+function showOpen(n) { $('su-n').textContent = n || ''; $('su-n').classList.toggle('hidden', !n); $('su-n').closest('.hm').classList.toggle('main', !!n); }
 async function loadSchedule() {
   if (!who) return false;
   const s = ++seq;
@@ -126,13 +137,16 @@ async function loadSchedule() {
     if (s !== seq) return false;
     cal.events = res.events; cal.today = res.today; cal.month ||= res.today.slice(0, 7);
     const next = res.events.filter((x) => x.end >= res.today);
-    $('next-list').innerHTML = next.length ? next.slice(0, 3).map((x) => {
-      const [, m, d] = x.date.split('-').map(Number);
-      return `<div class="item"><b>${m}월 ${d}일</b> ${esc(x.text)}${x.end > x.date ? ` (${shortDay(x.end)}까지)` : ''}</div>`;
-    }).join('') : '<p class="muted">다가오는 일정이 없습니다.</p>';
+    drawDday(next[0], res.today);
+    const rest = next.slice(1, 5);
+    $('next-card').classList.toggle('hidden', !rest.length);
+    $('next-list').innerHTML = rest.map((x) => {
+      const n = dayCount(res.today, x.date);
+      return `<div class="nx${n <= 7 ? ' soon' : ''}"><b class="nx-d">${dLabel(n)}</b><b class="nx-t">${esc(x.text)}</b><span class="nx-w">${esc(span(x))}</span></div>`;
+    }).join('');
     $('dd-row').innerHTML = next.slice(0, 3).map((x) => {
       const n = dayCount(res.today, x.date);
-      return `<div class="dd${n <= 7 ? ' soon' : ''}"><b>${n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : '진행 중'}</b><span>${esc(x.text)}</span></div>`;
+      return `<div class="dd${n <= 7 ? ' soon' : ''}"><b>${dLabel(n)}</b><span>${esc(x.text)}</span></div>`;
     }).join('');
     drawCalendar($('ev-cal'), cal);
     const all = sortAdmissions(res.admissions, res.today);
@@ -147,7 +161,7 @@ async function loadSchedule() {
   } catch (x) {
     if (s !== seq) return false;
     if (x.server) { forgetPin(); toLogin('다시 로그인해 주세요.'); return false; }
-    empty('next-list', '일정을 불러오지 못했어요.');
+    if (!$('dday').querySelector('.dd-n')) drawDday(null, '', '일정을 불러오지 못했어요');
     if (!cal.today) { empty('ev-cal', '일정을 불러오지 못했어요.'); empty('adm-list', '입시 안내를 불러오지 못했어요.'); }
     return false;
   }
@@ -158,7 +172,7 @@ document.addEventListener('click', async (e) => {
   if (r) { r.disabled = true; r.textContent = '불러오는 중'; await loadSchedule(); r.disabled = false; r.textContent = '새로고침'; }
 });
 $('sites').innerHTML = SITES;
-initSignupView(() => who, () => { forgetPin(); toLogin('다시 로그인해 주세요.'); });
+initSignupView(() => who, () => { forgetPin(); toLogin('다시 로그인해 주세요.'); }, showOpen);
 
 // 확인 → (이음 동의를 아직 안 했으면 물어봄) → 첫 화면
 async function enter(no, name, pin) {
@@ -167,13 +181,13 @@ async function enter(no, name, pin) {
     if (!(await askConsent())) { forgetPin(); toLogin(NO_CONSENT); return false; }
     await api.studentConsent(no, name, pin, STU_CONSENT_VER);
   }
-  $('me-name').textContent = `${me.name} 학생`;
-  $('me-ban').textContent = `${me.ban}반`;
   clearData();
+  $('me-name').textContent = `${me.ban}반 ${me.name}`;
   who = { no, name, pin };
   show('home');
   loadNotices(me.ban);
   loadSchedule();
+  loadSignups();
   return true;
 }
 

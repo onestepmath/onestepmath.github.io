@@ -211,11 +211,11 @@ const supabaseApi = {
   async deleteEvent(id) { await rpc('eum_delete_event', { p_id: id }); },
   async addEvents(items) { return await rpc('eum_add_events', { p_items: items }); },
   async listAdmissions() { return await rpc('eum_list_admissions'); },
-  // ── 지원 현황 (097). 아직 DB 에 없으면 null → 화면에서 숨김 ──
+  // ── 지원 현황 (097 · 099). 아직 DB 에 없으면 null → 화면에서 숨김 ──
   async applyList() {
     try { return await rpc('eum_apply_list'); } catch (e) { if (/eum_apply_list|schema cache/i.test(e.message)) return null; throw e; }
   },
-  async applySave(rows) { return await rpc('eum_apply_save', { p_rows: rows.map(twoOnly) }); },
+  async applySave(rows) { return await rpc('eum_apply_save', { p_rows: rows.map(appOnly) }); },
   async applyClear() { return await rpc('eum_apply_clear'); },
   async saveAdmission(a) { await rpc('eum_save_admission', { p: a }); },
   async deleteAdmission(id, image) { await rpc('eum_delete_admission', { p_id: id }); await dropFiles([image]); },
@@ -452,9 +452,9 @@ function seedSchedule(db) {
   db.admissions.push({ id: crypto.randomUUID(), category: '설명회', title: '(예시) 학부모 대입 설명회', text: '(예시) 시청각실에서 합니다.', date: after(15), end: '', tentative: false, link: 'https://www.adiga.kr', author: boss.name, owner: boss.email, at: Date.now() });
 }
 // 서버로 보내는 것은 이 두 가지뿐 (학생 정보는 보내지 않음)
-const twoOnly = ({ univ, track }) => ({ univ, track });
+const appOnly = ({ ban, univ, track }) => ({ ban, univ, track });
 // 데모 지원 현황 (가짜)
-const DEMO_APPS = [['충남대학교', '학생부종합'], ['충남대', '학생부교과'], ['건국대', '논술우수자'], ['한밭대학교', '학생부교과'], ['우송대학교', '일반']].map(([univ, track]) => ({ univ, track }));
+const DEMO_APPS = [[3, '충남대학교', '학생부종합'], [5, '충남대', '학생부종합'], [5, '건국대', '논술우수자'], [1, '한밭대학교', '학생부교과'], [2, '우송대학교', '일반']].map(([ban, univ, track]) => ({ ban, univ, track }));
 
 // 대학별은 한도를 따로 (다른 대입 항목을 밀어내지 않게, 096 과 같게)
 const under150 = () => { const n = [0, 0]; return (x) => ++n[+(x.category === '대학별')] <= 150; };
@@ -948,21 +948,22 @@ const demoApi = {
   },
   async applyList() {
     const db = await loadBoard(), me = staffMe(db);
-    if ((db.appsSeed || 0) < 3) { db.apps = DEMO_APPS; db.appsSeed = 3; db.appsAt = kstDay(); save(db); }
-    return { grade: db.settings.grade || 3, canManage: canAddAdm(me), at: db.appsAt || '', items: db.apps.map((a) => ({ ...a })) };
+    if ((db.appsSeed || 0) < 4) { db.apps = DEMO_APPS; db.appsSeed = 4; db.appsAt = kstDay(); save(db); }
+    const all = canAddAdm(me);   // 부장 · 관리자 · 진학 담당은 모든 반, 나머지는 자기 반만
+    return { grade: db.settings.grade || 3, canManage: all, at: db.appsAt || '', items: db.apps.filter((a) => all || a.ban === me.ban).map((a) => ({ ...a })) };
   },
   async applySave(rows) {
     const db = await loadBoard(), me = staffMe(db);
     if (!canAddAdm(me)) throw new Error('진학 담당 · 부장 선생님만 할 수 있습니다.');
-    if (!rows.length || rows.length > 2000 || rows.some((a) => !cleanLine(a.univ))) throw new Error('대학 이름을 확인해 주세요.');
-    db.apps = rows.map(twoOnly); db.appsSeed = 3; db.appsAt = kstDay(); save(db);
+    if (!rows.length || rows.length > 5000 || rows.some((a) => !cleanLine(a.univ) || !(a.ban >= 1 && a.ban <= 20))) throw new Error('반 · 대학 이름을 확인해 주세요.');
+    db.apps = rows.map(appOnly); db.appsSeed = 4; db.appsAt = kstDay(); save(db);
     return { saved: db.apps.length };
   },
   async applyClear() {
     const db = await loadBoard(), me = staffMe(db);
     if (!canAddAdm(me)) throw new Error('진학 담당 · 부장 선생님만 할 수 있습니다.');
     const n = (db.apps || []).length;
-    db.apps = []; db.appsSeed = 3; save(db);
+    db.apps = []; db.appsSeed = 4; save(db);
     return n;
   },
   async saveAdmissionSheet(rows) {

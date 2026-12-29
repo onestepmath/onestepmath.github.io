@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#d6e4f3">
+  <meta name="theme-color" content="#f6f2e8">
   <title>이음</title>
   <!-- 주소가 …/ 로 끝나면 …/index.html 로 (설치한 앱 범위가 index.html 이라서) -->
   <script>if (location.pathname.endsWith('/')) history.replaceState(null, '', location.pathname + 'index.html' + location.search + location.hash);</script>
-  <link rel="manifest" href="manifest.webmanifest?v=1">
+  <link rel="manifest" href="manifest.webmanifest?v=3">
   <link rel="icon" href="icons/teacher-192.png">
   <link rel="apple-touch-icon" href="icons/teacher-192.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="css/app.css?v=24">
   <link rel="stylesheet" href="css/my-tt.css?v=1">
   <link rel="stylesheet" href="css/login.css?v=2">
-  <link rel="stylesheet" href="css/theme.css?v=1">
+  <link rel="stylesheet" href="css/theme.css?v=4">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-t">
@@ -37,7 +37,7 @@
     <h1 id="top-title" class="in-only"></h1>
     <span id="top-who" class="in-only"></span>
   </header>
-  <div id="eum-art" aria-hidden="true"><picture><source media="(min-width: 700px)" srcset="icons/school-wide.svg?v=1"><img src="icons/school-line.svg?v=1" alt=""></picture></div>
+  <div id="eum-art" aria-hidden="true"><picture><source media="(min-width: 700px)" srcset="icons/school-wide.svg?v=4"><img src="icons/school-line.svg?v=2" alt=""></picture></div>
   <main class="wrap">
     <p id="loading" class="muted center">불러오는 중…</p>
 
@@ -381,7 +381,7 @@
   </dialog>
   <dialog id="dlg-app" class="write" aria-labelledby="ap-title">
     <div class="card-head"><h2 id="ap-title" tabindex="-1" autofocus>지원 현황 올리기</h2><button type="button" class="link" id="ap-close">닫기</button></div>
-    <p class="ap-note"><b>저장하는 것: 대학 · 전형뿐</b><br>번호 · 이름 · 성적 칸은 지우고 올려 주세요. 남아 있어도 읽거나 보내지 않습니다.</p>
+    <p class="ap-note"><b>저장하는 것: 반 · 대학 · 전형뿐</b><br>담임 선생님께 자기 반 학생이 지원한 대학의 일정을 알려 줍니다. 이름 · 성적 칸은 지우고 올려 주세요. 남아 있어도 읽거나 보내지 않습니다. 반 칸이 없으면 학번에서 반만 알아냅니다.</p>
     <button type="button" class="primary wide" id="ap-pick">엑셀 고르기</button>
     <input type="file" id="ap-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
     <button type="button" class="link" id="ap-sample">예시 파일 받기</button>
@@ -509,7 +509,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/eum.js?v=36"></script>
-  <script type="module" src="js/my-tt.js?v=1"></script>
+  <script type="module" src="js/eum.js?v=37"></script>
+  <script type="module" src="js/my-tt.js?v=2"></script>
 </body>
 </html>

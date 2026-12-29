@@ -1,16 +1,16 @@
 // 이음 학생 화면 '신청 · 제출'. 원본 학년부앱 Student.html 과 같은 흐름. 학번 · 이름 · 반은 서버가 명단에서 찾습니다.
-import { api, noticeImage } from '../../js/api.js?v=21';
+import { api, noticeImage } from '../../js/api.js?v=22';
 import { esc } from '../../../js/grade.js';
 import { sortAdmissions, parseFormLink } from '../../js/schedule.js?v=4';
 
 const $ = (id) => document.getElementById(id);
-let who = () => null, relogin = () => {};
+let who = () => null, relogin = () => {}, onCount = () => {};
 let seq = 0;   // 로그아웃 뒤 늦게 온 답은 버림
 let items = [];
 const pic = (v) => (noticeImage(v) ? `<button type="button" class="nt-pic" data-photo aria-label="사진 크게 보기"><img src="${esc(noticeImage(v))}" alt="안내 사진" loading="lazy" onerror="this.parentNode.remove()"></button>` : '');
 
-export function initSignupView(getWho, onExpired) {
-  who = getWho; relogin = onExpired;
+export function initSignupView(getWho, onExpired, count) {
+  who = getWho; relogin = onExpired; onCount = count;
   tab('app');
 }
 function tab(name) {
@@ -67,6 +67,7 @@ export async function loadSignups(flash) {
       drafts[el.dataset.id] = { choice: el.querySelector('input[type="radio"]:checked')?.value, answer: el.querySelector('input[type="text"]')?.value };
     });
     items = sortAdmissions(res.recruits, res.today);
+    onCount(items.filter((x) => x.open && !x.mine).length);
     $('rc-list').innerHTML = items.length ? items.map((x, i) => card(x, i, drafts[x.id])).join('')
       : '<section class="card"><p class="muted">지금 신청할 것이 없습니다.</p></section>';
     const forms = sortAdmissions(res.forms, res.today), now = forms.filter((x) => !x.past), past = forms.filter((x) => x.past);

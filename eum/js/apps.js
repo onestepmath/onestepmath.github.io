@@ -1,6 +1,7 @@
-// 지원 현황: '누군가 지원한' 대학 · 전형 목록만 (학생 번호 · 이름 · 학과 · 인원 수는 읽지도 저장하지도 않음, 097).
+// 지원 현황: 반마다 '누군가 지원한' 대학 · 전형 목록만 (이름 · 학과 · 인원 수는 읽지 않고, 학번은 반만 알아낸 뒤 버림, 099).
+// 담임은 자기 반 것만, 부장 · 관리자 · 진학 담당은 모든 반 것을 서버가 줌.
 // 대학별 일정과 맞춰 '일정' 탭에 알림. 학생 · 칠판 화면에는 없음.
-import { api } from './api.js?v=21';
+import { api, classCount } from './api.js?v=22';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, buildXlsx } from './xlsx.js?v=7';
 import { xrow, fillRows } from './rows.js?v=1';
@@ -9,7 +10,7 @@ import { weekday, dayCount } from './schedule.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 let me = null, toast = () => {}, gen = 0;
-let data = null;            // { grade, canManage, at, items: [{univ, track}] } · 서버에 기능이 없으면 null
+let data = null;            // { grade, canManage, at, items: [{ban, univ, track}] } · 서버에 기능이 없으면 null
 let adm = [], today = '';   // 입시 안내 (schedule-admin 이 넘겨 줌)
 
 export function initApps(staff, showToast) {
@@ -43,11 +44,16 @@ export function appRows() {
     .map((x) => ({ x, list: items.filter((a) => applies(x.title, a)) })).filter((r) => r.list.length)
     .sort((a, b) => a.x.date.localeCompare(b.x.date) || a.x.title.localeCompare(b.x.title, 'ko'));
 }
+// 자기 반 것만 받는 교사인가 (알림 글에 '우리 반')
+export const ownOnly = () => !!data && !data.canManage;
+const bansOf = (list) => [...new Set(list.map((a) => a.ban).filter(Boolean))].sort((a, b) => a - b);
 export function appLi(r) {
+  const bans = bansOf(r.list), ours = bans.includes(me?.ban);
+  const who = ownOnly() ? '우리 반' : bans.map((b) => `${b}반`).join(' · ');
   const n = dayCount(today, r.x.date), end = r.x.end || r.x.date;
   const tracks = [...new Set(r.list.map((a) => a.track).filter(Boolean))];
-  return xrow({ id: r.x.id, title: r.x.title, sub: `${md(r.x.date)} · ${stateOf(r.x)}`, badge: '지원 있음', hot: n <= 0 && end >= today,
-    body: `<p class="small">지원한 학생이 있어요. 발표 · 안내 내용을 살펴봐 주세요.</p>${tracks.length ? `<p class="muted small">지원 전형: ${esc(tracks.join(', '))}</p>` : ''}${r.x.text ? `<p class="small">${esc(r.x.text)}</p>` : ''}` });
+  return xrow({ id: r.x.id, title: r.x.title, sub: `${md(r.x.date)} · ${stateOf(r.x)}${who && !ownOnly() ? ` · ${who}` : ''}`, badge: ours ? '우리 반' : '지원 있음', hot: n <= 0 && end >= today,
+    body: `<p class="small">${who ? who + '에 ' : ''}지원한 학생이 있어요. 발표 · 안내 내용을 살펴봐 주세요.</p>${tracks.length ? `<p class="muted small">지원 전형: ${esc(tracks.join(', '))}</p>` : ''}${r.x.text ? `<p class="small">${esc(r.x.text)}</p>` : ''}` });
 }
 const univCount = (items) => new Set(items.map((a) => a.univ)).size;
 function draw() {
@@ -71,8 +77,9 @@ $('ap-clear').addEventListener('click', async () => {
 });
 
 // ── 올리기 창 ──
-// [칸, 화면 이름, 머리글 후보 (앞의 것부터)]. 읽는 칸은 이 둘뿐
+// [칸, 화면 이름, 머리글 후보 (앞의 것부터)]. 읽는 칸은 이 셋뿐. 반 칸이 없으면 학번에서 반만 알아냄
 const FIELDS = [
+  ['ban', '반', [/^(반|학급|반명|학급명|소속반)$/, /^(학년반|학년\/반|학년-반)$/, /^(학번|학생번호)$/]],
   ['univ', '대학', [/^(대학명|대학교명|지원대학)/, /^(대학|대학교)$/]],
   ['track', '전형', [/^(전형명|전형명칭|세부전형)/, /^(전형|지원전형)$/, /^전형/]],
 ];
@@ -102,10 +109,16 @@ function drawMap(head, cols) {
   $('ap-map').querySelector('[data-head]').value = String(head);
   for (const s of $('ap-map').querySelectorAll('[data-col]')) s.value = cols[s.dataset.col] ?? '';
 }
+// 3 · 03 · 3반 · 3학년 5반 · 3-5 · 3-5-12 · 30512(학번) → 반. 못 읽으면 0
+function banOf(text) {
+  const s = text.replace(/\s/g, '');
+  const m = /(\d{1,2})반/.exec(s) || /^(?:0?\d)-(\d{1,2})(?:-\d{1,2})?$/.exec(s) || /^\d(\d{2})\d{2}$/.exec(s) || /^(\d{1,2})$/.exec(s);
+  return m ? +m[1] : 0;
+}
 function toRow(cells, cols) {
   const get = (k) => (cols[k] === undefined ? '' : cell(cells[cols[k]]));
-  const x = { univ: get('univ'), track: get('track') };
-  const error = x.univ.length > 40 ? '대학 이름이 너무 김' : x.track.length > 60 ? '전형 글이 너무 김' : '';
+  const x = { ban: banOf(get('ban')), univ: get('univ'), track: get('track') };
+  const error = !x.ban ? '반을 읽지 못함' : x.ban > classCount ? `${x.ban}반은 없는 반` : x.univ.length > 40 ? '대학 이름이 너무 김' : x.track.length > 60 ? '전형 글이 너무 김' : '';
   return { x, empty: !x.univ, error };
 }
 function preview() {
@@ -113,7 +126,7 @@ function preview() {
   const head = +$('ap-map').querySelector('[data-head]').value;
   const cols = {};
   for (const s of $('ap-map').querySelectorAll('[data-col]')) if (s.value !== '') cols[s.dataset.col] = +s.value;
-  const lacks = [cols.univ === undefined && '대학'].filter(Boolean);
+  const lacks = [cols.ban === undefined && '반', cols.univ === undefined && '대학'].filter(Boolean);
   $('ap-save').classList.add('hidden');
   $('ap-pre').innerHTML = '';
   if (lacks.length) { $('ap-map-box').open = true; $('ap-sum').textContent = `${lacks.join(', ')} 칸을 골라 주세요.`; return; }
@@ -125,13 +138,13 @@ function preview() {
     const key = Object.values(v.x).join('|');
     if (!seen.has(key)) { seen.add(key); rows.push(v.x); }
   }
-  rows.sort((p, q) => p.univ.localeCompare(q.univ, 'ko') || p.track.localeCompare(q.track, 'ko'));
-  $('ap-sum').textContent = `대학 ${univCount(rows)}곳 · 대학 · 전형 ${rows.length}가지${bad.length ? ` · 못 읽어 빼는 줄 ${bad.length}개` : ''}`;
+  rows.sort((p, q) => p.ban - q.ban || p.univ.localeCompare(q.univ, 'ko') || p.track.localeCompare(q.track, 'ko'));
+  $('ap-sum').textContent = `${bansOf(rows).map((b) => b + '반').join(' · ') || '읽은 반 없음'} / 대학 ${univCount(rows)}곳 · 모두 ${rows.length}가지${bad.length ? ` · 못 읽어 빼는 줄 ${bad.length}개` : ''}`;
   $('ap-pre').innerHTML = bad.slice(0, 5).map((t) => `<div class="prev-row bad"><span>${esc(t)}</span></div>`).join('')
-    + rows.slice(0, 8).map((x) => `<div class="prev-row"><b>${esc(x.univ)}</b><span>${esc(x.track)}</span></div>`).join('')
+    + rows.slice(0, 8).map((x) => `<div class="prev-row"><b>${x.ban}반 ${esc(x.univ)}</b><span>${esc(x.track)}</span></div>`).join('')
     + (rows.length > 8 ? `<p class="muted small">외 ${rows.length - 8}가지</p>` : '');
   if (!rows.length) return;
-  if (rows.length > 2000) { $('ap-sum').textContent = '한 번에 2000건까지 저장할 수 있어요.'; return; }
+  if (rows.length > 5000) { $('ap-sum').textContent = '한 번에 5000건까지 저장할 수 있어요.'; return; }
   ready = rows;
   $('ap-save').textContent = `${rows.length}가지 저장`;
   $('ap-save').classList.remove('hidden');
@@ -177,17 +190,17 @@ $('ap-save').addEventListener('click', async () => {
   try {
     const res = await api.applySave(ready);
     if (g !== gen) return;
-    toast(`대학 · 전형 ${res.saved}가지를 저장했습니다.`);
+    toast(`지원 대학 ${res.saved}가지를 저장했습니다.`);
     $('dlg-app').close();
     await load();
   } catch (e) { toast(e.message); b.disabled = false; }
 });
 // 가짜 예시 파일
 $('ap-sample').addEventListener('click', () => {
-  const list = [['충남대학교', '학생부종합'], ['건국대', '논술'], ['건국대학교(서울캠퍼스)', '학생부교과'], ['한밭대학교', '학생부종합'], ['우송대학교', '일반']];
-  const rows = [[['지원 현황 예시 (가짜)', 1]], [['대학 · 전형 칸만 읽습니다. 번호 · 이름 칸은 지우고 올려 주세요.', 2]],
-    ['대학명', '전형명'].map((h) => [h, 3]), ...list.map(([u, t]) => [[u, 4], [t, 4]])];
-  const url = URL.createObjectURL(new Blob([buildXlsx([{ name: '지원 현황', widths: [28, 18], head: 3, rows, colStyle: 9 }])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const list = [['1', '충남대학교', '학생부종합'], ['1', '한밭대학교', '학생부교과'], ['2', '건국대', '논술'], ['2', '충남대학교', '학생부종합'], ['3', '건국대학교(서울캠퍼스)', '학생부교과'], ['3', '우송대학교', '일반']];
+  const rows = [[['지원 현황 예시 (가짜)', 1]], [['반 · 대학 · 전형 칸만 읽습니다. 번호 · 이름 칸은 지우고 올려 주세요.', 2]],
+    ['반', '대학명', '전형명'].map((h) => [h, 3]), ...list.map((r) => r.map((v) => [v, 4]))];
+  const url = URL.createObjectURL(new Blob([buildXlsx([{ name: '지원 현황', widths: [8, 28, 18], head: 3, rows, colStyle: 9 }])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   const link = document.createElement('a');
   link.className = 'abtn wide'; link.textContent = '안 받아지면 여기를 누르세요'; link.href = url; link.download = '지원현황_예시.xlsx';
   $('ap-link').replaceChildren(link); link.click();

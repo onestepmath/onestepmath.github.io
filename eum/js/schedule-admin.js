@@ -1,11 +1,11 @@
 // 이음 교사 화면 '일정' · '진학'(입시 안내). 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(082)에서 다시 합니다.
-import { api, classCount, noticeImage } from './api.js?v=21';
-import { createSheet, watchSheet, photoField } from './sheet.js?v=12';
+import { api, classCount, noticeImage } from './api.js?v=22';
+import { createSheet, watchSheet, photoField } from './sheet.js?v=13';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=7';
 import { xrow, fillRows, guardForm } from './rows.js?v=1';
-import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=16';
-import { initApps, clearApps, setAppsDays, appRows, appLi, KIND_NAMES } from './apps.js?v=8';
+import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=17';
+import { initApps, clearApps, setAppsDays, appRows, appLi, ownOnly, KIND_NAMES } from './apps.js?v=9';
 import { univPart } from './univ.js?v=3';
 import { parseEventLines, parseAdmissionRows, admissionKey, sortAdmissions, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, admName, dayCount } from './schedule.js?v=4';
 
@@ -137,7 +137,7 @@ function drawEvents() {
   // 오늘 알림 줄: 어느 날 · 어느 탭을 보든 오늘 것
   const todays = uniOn(t);
   $('ap-line').classList.toggle('hidden', !todays.length);
-  $('ap-line').textContent = todays.length ? `오늘 지원 대학 일정 ${todays.length}건 · 살펴봐 주세요` : '';
+  $('ap-line').textContent = todays.length ? ownOnly() ? `오늘 우리 반 지원 대학 일정 ${todays.length}건` : `오늘 지원 대학 일정 ${todays.length}건 · 살펴봐 주세요` : '';
 
   // 다가오는 7일: 내일부터, 학교 일정과 할 일을 날짜순으로
   const a = moveDays(t, 1), b = moveDays(t, 7);

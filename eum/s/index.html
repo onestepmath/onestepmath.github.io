@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f1e9dc">
+  <meta name="theme-color" content="#f6f2e8">
   <title>이음 · 학생</title>
   <!-- 주소가 …/ 로 끝나면 …/index.html 로 (설치한 앱 범위가 index.html 이라서) -->
   <script>if (location.pathname.endsWith('/')) history.replaceState(null, '', location.pathname + 'index.html' + location.search + location.hash);</script>
-  <link rel="manifest" href="manifest.webmanifest?v=1">
+  <link rel="manifest" href="manifest.webmanifest?v=3">
   <link rel="icon" href="../icons/student-192.png">
   <link rel="apple-touch-icon" href="../icons/student-192.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,20 +16,23 @@
   <meta name="apple-mobile-web-app-title" content="이음 학생">
   <link rel="stylesheet" href="../../fonts/fonts.css?v=5">
   <link rel="stylesheet" href="../css/eum.css?v=4">
-  <link rel="stylesheet" href="css/s.css?v=5">
+  <link rel="stylesheet" href="css/s.css?v=6">
   <link rel="stylesheet" href="../css/schedule.css?v=2">
   <link rel="stylesheet" href="../css/signup.css?v=2">
   <link rel="stylesheet" href="../css/app.css?v=24">
   <link rel="stylesheet" href="../css/login.css?v=2">
+  <link rel="stylesheet" href="../css/theme.css?v=4">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-s">
   <div id="demo-banner" class="demo-banner hidden"></div>
   <header class="topbar">
     <span class="brand" id="brand-home" role="link" tabindex="0" title="처음 화면으로"><img class="logo" src="../icons/student-192.png" alt="" width="26" height="26">이음</span>
-    <span class="sub">학생용</span>
+    <span class="sub"></span>
+    <span id="me-name" class="me-name"></span>
     <button type="button" class="link out hidden" id="btn-logout">로그아웃</button>
   </header>
+  <div id="eum-art" aria-hidden="true"><picture><source media="(min-width: 700px)" srcset="../icons/school-wide.svg?v=4"><img src="../icons/school-line.svg?v=2" alt=""></picture></div>
   <main class="wrap">
     <p id="loading" class="muted center">불러오는 중…</p>
 
@@ -55,35 +58,35 @@
     </section>
 
     <div id="view-home" class="hidden">
-      <div class="hero"><div><h1 id="me-name"></h1><p id="me-ban"></p></div><svg class="hero-art" data-art="home"></svg></div>
+      <button type="button" id="dday" data-view="schedule"></button>
       <nav class="stu-menu" aria-label="메뉴">
         <button type="button" class="hm" data-view="schedule"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg></span><b>일정</b><span class="hm-desc">달력 · D-day</span></button>
         <button type="button" class="hm" data-view="admission"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c3 2.6 8 2.6 11 0v-4.5M21.500 9.5V15"/></svg></span><b>입시 안내</b><span class="hm-desc">신청 · 설명회 · 자료</span></button>
-        <button type="button" class="hm" data-view="signup"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.500" width="14" height="16" rx="3"/><path d="M9 3h6v3H9zM8.500 13l2.500 2.500 4.500-5"/></svg></span><b>신청 · 제출</b><span class="hm-desc">신청 · 설문지</span></button>
+        <button type="button" class="hm" data-view="signup"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.500" width="14" height="16" rx="3"/><path d="M9 3h6v3H9zM8.500 13l2.500 2.500 4.500-5"/></svg></span><b>신청 · 제출</b><span id="su-n" class="hm-n hidden"></span><span class="hm-desc">신청 · 설문지</span></button>
         <a id="go-math" class="hm" href="../../index.html"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c2 14 5 14 7 7 1.500-4 3-3 4.500-1s4 2 6.500-9"/><circle cx="21" cy="4" r="1"/></svg></span><b>수학 한 걸음</b><span class="hm-desc">문제 풀러 가기</span></a>
       </nav>
-      <section class="card hidden" id="closing-card"><h2>종례사항</h2><div id="closing-list"></div></section>
-      <section class="card"><h2 id="own-heading">우리 반 공지</h2><div id="own-list"></div></section>
-      <section class="card"><h2>전체 공지</h2><div id="common-list"></div></section>
-      <section class="card"><h2>다가오는 일정</h2><div id="next-list"></div></section>
+      <div class="home-cards">
+        <section class="card"><h2>오늘 알림</h2><div id="note-list"></div></section>
+        <section class="card hidden" id="next-card"><h2>다음 일정</h2><div id="next-list"></div></section>
+      </div>
     </div>
 
     <div id="view-schedule" class="hidden">
-      <div class="page-head"><button type="button" class="back-pill" data-view="home">‹ 처음 화면</button><svg class="head-art" data-art="schedule"></svg><h1>일정</h1><button type="button" class="link reload" data-reload>새로고침</button></div>
+      <div class="page-head"><button type="button" class="back-pill" data-view="home">‹ 처음 화면</button><h1>일정</h1><button type="button" class="link reload" data-reload>새로고침</button></div>
       <div id="dd-row" class="dd-row"></div>
       <section class="card"><div id="ev-cal"></div></section>
     </div>
 
     <div id="view-admission" class="hidden">
-      <div class="page-head"><button type="button" class="back-pill" data-view="home">‹ 처음 화면</button><svg class="head-art" data-art="admission"></svg><h1>입시 안내</h1><button type="button" class="link reload" data-reload>새로고침</button></div>
-      <section class="card">
+      <div class="page-head"><button type="button" class="back-pill" data-view="home">‹ 처음 화면</button><h1>입시 안내</h1><button type="button" class="link reload" data-reload>새로고침</button></div>
+      <section class="stack">
         <div id="adm-list"></div>
         <details id="past-box" class="past-box hidden"><summary id="past-summary">지난 일정</summary><div id="past-list"></div></details>
       </section>
       <section class="card"><h2>공식 사이트</h2><div id="sites"></div></section>
     </div>
     <div id="view-signup" class="hidden">
-      <div class="page-head"><button type="button" class="back-pill" data-view="home">‹ 처음 화면</button><svg class="head-art" data-art="signup"></svg><h1>신청 · 제출</h1><button type="button" class="link reload" id="su-reload">새로고침</button></div>
+      <div class="page-head"><button type="button" class="back-pill" data-view="home">‹ 처음 화면</button><h1>신청 · 제출</h1><button type="button" class="link reload" id="su-reload">새로고침</button></div>
       <div class="seg two-seg" id="su-seg">
         <button type="button" data-sub="app">앱 신청</button>
         <button type="button" data-sub="form">설문지</button>
@@ -92,7 +95,7 @@
       <div id="rc-area"><div id="rc-list"></div></div>
       <div id="fm-area" class="hidden">
         <p class="muted small">제출할 때 구글 로그인을 해 주세요. 설문지에 학번을 적어 주세요.</p>
-        <section class="card">
+        <section class="stack">
           <div id="fm-list"></div>
           <details id="fm-past-box" class="past-box hidden"><summary id="fm-past-summary">마감 지난 것</summary><div id="fm-past-list"></div></details>
         </section>
@@ -123,6 +126,6 @@
   </dialog>
   <script type="module" src="../js/art.js?v=1"></script>
   <script type="module" src="../js/auth-ui.js?v=1"></script>
-  <script type="module" src="js/s.js?v=20"></script>
+  <script type="module" src="js/s.js?v=22"></script>
 </body>
 </html>

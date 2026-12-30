@@ -173,7 +173,7 @@ html:root:has(body.eum-t) { --bg: #faf8f4; }
 .eum-t .card { border-radius: 12px; box-shadow: 0 2px 8px -6px rgba(40, 45, 70, .25); }
 .eum-t :is(button, input:not([type=checkbox], [type=radio]), select, textarea) { border-radius: 8px; }
 .eum-t :is(dialog, .exit-card) { border-radius: 14px; }
-.eum-t .fab-box button { border-radius: 999px; padding: 6px 24px; box-shadow: 0 10px 20px -8px rgba(31, 45, 80, .6); }
+.eum-t .fab-box button { border-radius: 8px; padding: 6px 24px; box-shadow: 0 10px 20px -8px rgba(31, 45, 80, .6); }
 /* 칸 탭: 회색 바탕에 고른 칸만 남색 */
 .eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) { gap: 0; padding: 3px; border: 0; border-radius: 10px; background: var(--seg); }
 .eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #ev-tabs, #su-seg, #nf-seg, #adm-seg, #add-seg, #sc-seg) button { min-height: 40px; border: 0; border-radius: 8px; background: none; color: var(--text-2); }
@@ -196,7 +196,7 @@ html:root:has(body.eum-t) { --bg: #faf8f4; }
 .eum-t #td-plan ul { margin: 0 -14px -12px; }
 .eum-t #td-plan li button { padding: 3px 12px; }
 .eum-t #td-plan button i { flex-basis: 78px; color: var(--text); }
-.eum-t #td-plan button b { min-width: 52px; padding: 2px 8px; border-radius: 999px; color: #fff; text-align: center; box-sizing: border-box; }
+.eum-t #td-plan button b { min-width: 52px; padding: 2px 8px; border-radius: 6px; color: #fff; text-align: center; box-sizing: border-box; }
 .eum-t #td-plan button b.d-hot { background: #d9443c; }
 .eum-t #td-plan button b.d-week { background: #e58a2e; }
 .eum-t #td-plan button b.d-month { background: #3f79c8; }
@@ -204,7 +204,7 @@ html:root:has(body.eum-t) { --bg: #faf8f4; }
 .eum-t #td-plan p { margin: 0 12px 6px 98px; }
 .eum-t #td-plan a { margin-left: 98px; }
 /* 진학 · 알림 목록의 D-day 알약 */
-.eum-t .rows b.dd:is(.d-hot, .d-week, .d-month, .d-far) { min-width: 52px; box-sizing: border-box; border-radius: 999px; color: #fff; text-align: center; }
+.eum-t .rows b.dd:is(.d-hot, .d-week, .d-month, .d-far) { min-width: 52px; box-sizing: border-box; border-radius: 6px; color: #fff; text-align: center; }
 .eum-t .rows b.dd.d-hot { background: #d9443c; }
 .eum-t .rows b.dd.d-week { background: #e58a2e; }
 .eum-t .rows b.dd.d-month { background: #3f79c8; }
@@ -306,7 +306,7 @@ body.eum-t, .eum-t :is(button, input, select, textarea) { font-family: "Pretenda
 .eum-t #td-plan { display: flex; flex-direction: column; }
 .eum-t #td-adm { order: -1; }
 .eum-t #td-plan button i, .eum-t .rows .xr-when { font-size: .86rem; }
-.eum-t #td-plan button b, .eum-t .rows b.dd { min-width: 56px; box-sizing: border-box; border-radius: 999px; font-size: .8rem; text-align: center; }
+.eum-t #td-plan button b, .eum-t .rows b.dd { min-width: 56px; box-sizing: border-box; border-radius: 6px; font-size: .8rem; text-align: center; }
 /* 진학 목록: 첫째 빨강 · 둘째 주황 · 셋째 파랑 · 그 뒤 회색 (수능은 빨강) */
 .eum-t #adm-list b.dd { background: #8b8fa6; color: #fff; }
 .eum-t #adm-list > li:nth-of-type(1) b.dd { background: #d9443c; }

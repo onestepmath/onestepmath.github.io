@@ -371,7 +371,6 @@ function homework() {
   return m;
 }
 let myPick = null;    // 칩을 누른 뒤 아직 확인 전인 선택 { key, set }
-let myEdit = false;   // 문제지 목록에서 [내 과목 바꾸기]를 연 상태
 let homeEdit = false; // 처음 화면 '오늘 할 일' 옆 [내 과목]으로 카드를 다시 연 상태
 const pickNow = () => (myPick?.key === myKey() ? myPick.set : new Set([...mySubjects()].filter((x) => SUBJECTS.includes(x))));
 // 과목 타일 그림 (2026-12 제미나이 디자인, viewBox 48 × 32)
@@ -402,35 +401,25 @@ function renderMyHome() {
   $('my-home-row').classList.toggle('hidden', !mine || card);
   $('my-home-row').innerHTML = mine && !card ? `내 과목 · <b>${esc(t)}</b> ›` : '';
 }
-// 문제지 목록: 지금 내 과목 + [내 과목 바꾸기]
-function renderMyRow() {
-  const mine = [...mySubjects()];
-  $('subject-hint').innerHTML = myEdit ? `<div class="card my-pick">${pickHtml(true)}</div>`
-    : `<div class="my-row"><span class="muted small">${mine.length ? `내 과목: ${mine.map(esc).join(' · ')}` : '내 과목을 아직 안 골랐어요'}</span><button type="button" class="link small" data-my-edit>${mine.length ? '내 과목 바꾸기' : '내 과목 고르기'}</button></div>`;
-}
 function onMyClick(ev) {
   if (ev.target.closest('[data-my-home]')) { homeEdit = true; myPick = null; renderMyHome(); $('my-pick').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-  const home = ev.currentTarget.id === 'my-pick';
-  const redraw = () => (home ? renderMyHome() : renderMyRow());
   const chip = ev.target.closest('[data-my]');
   if (chip) {
     const set = new Set(pickNow()), x = chip.dataset.my;
     if (set.has(x)) set.delete(x); else set.add(x);
-    myPick = { key: myKey(), set }; redraw(); return;
+    myPick = { key: myKey(), set }; renderMyHome(); return;
   }
-  if (ev.target.closest('[data-my-edit]')) { myEdit = true; myPick = null; redraw(); return; }
-  if (ev.target.closest('[data-my-cancel]')) { if (home) homeEdit = false; else myEdit = false; myPick = null; redraw(); return; }
+  if (ev.target.closest('[data-my-cancel]')) { homeEdit = false; myPick = null; renderMyHome(); return; }
   if (!ev.target.closest('[data-my-ok]')) return;
   const sel = pickNow();
   if (!sel.size) return;
   localStorage.setItem(myKey(), JSON.stringify(SUBJECTS.filter((x) => sel.has(x))));
-  if (home) homeEdit = false; else myEdit = false;
+  homeEdit = false;
   myPick = null;
-  if (home) renderHome(); else renderSetList();
+  renderHome();
 }
 $('my-pick').addEventListener('click', onMyClick);
 $('my-home-row').addEventListener('click', onMyClick);
-$('subject-hint').addEventListener('click', onMyClick);
 // 수업 중 카드 (처음 화면 · 문제지 목록 맨 위). 거르지 않고 모두, 내 과목을 위로
 function renderLive() {
   const mine = mySubjects(), rank = (s) => (mine.has(subjOf(s)) ? 0 : 1);
@@ -459,7 +448,6 @@ function renderSetList() {
   // 과목 상자 (과목이 늘어나도 되게 펼침 상자, 고른 과목은 기기에 기억). 이름이 잘리지 않게 개수는 안 붙임
   $('f-subject').innerHTML = [...(listMine ? ['mine'] : []), 'all', ...subjects].map((sub) =>
     `<option value="${esc(sub)}"${sub === sel ? ' selected' : ''}>${esc(selName(sub))}</option>`).join('');
-  renderMyRow();
   const bySubject = sets.filter((s) => sel === 'all' || (sel === 'mine' ? mine.has(subjOf(s)) : subjOf(s) === sel));
   // 종류 상자: 정해 둔 순서(KINDS) 먼저, 새로 생긴 종류는 그 뒤에
   const kinds = [...new Set([...KINDS, ...bySubject.map(kindOf)])].filter((k) => bySubject.some((s) => kindOf(s) === k));
@@ -2215,7 +2203,7 @@ const goHandler = (ev) => {
   const b = ev.target.closest('[data-go]'); if (!b) return;
   const p = new URLSearchParams(b.dataset.go), c = p.get('c');
   if (p.get('go') === 'chal') { listView = 'sets'; startChallenge(c, setCache.sets.find((s) => s.id === c)?.title || '', 'home'); }
-  else if (p.get('go') === 'retry') { listMine = true; myEdit = false; kindFilter = 'all'; doneFilter = 'now'; showSets(); }
+  else if (p.get('go') === 'retry') { listMine = true; kindFilter = 'all'; doneFilter = 'now'; showSets(); }
   else if (p.get('go') === 'series') { serUnit = c; serSubj = p.get('sj') || serSubj; showSeries(); }
   else if (p.get('go') === 'twin') startTwins();
   else if (p.get('go') === 'wrong') openGallery(c);
@@ -2239,7 +2227,7 @@ $('events').addEventListener('click', (ev) => {
   else if (ev.target.closest('.ev-h')) { box.classList.remove('wide'); evOpen = null; renderEvents(); }
 }, true);
 $('ev-body').addEventListener('click', (ev) => { if (ev.target.closest('[data-ev-more]')) { evMore = !evMore; renderEvents(); return; } const o = ev.target.closest('[data-ev-open]'); if (o) { evOpen = evOpen === o.dataset.evOpen ? null : o.dataset.evOpen; renderEvents(); return; } goHandler(ev); });
-$('hm-sets').addEventListener('click', () => { listMine = false; myEdit = false; doneFilter = 'all'; showSets(); });
+$('hm-sets').addEventListener('click', () => { listMine = false; doneFilter = 'all'; showSets(); });
 $('hm-note').addEventListener('click', () => showNotes());
 $('hm-ser').addEventListener('click', () => { serUnit = null; serSubj = null; showSeries(); });
 $('hm-rec').addEventListener('click', () => showRecord());

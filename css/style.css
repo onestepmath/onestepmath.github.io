@@ -405,7 +405,6 @@ body:has(#view-login:not(.hidden)) .topbar { display: none; }
 .chip:hover { background: #efe9dc; }
 .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fbf9f4; font-weight: 700; }
 .chip-n { font-size: .75rem; margin-left: 5px; opacity: .7; font-weight: 400; }
-.subject-hint { margin-bottom: 6px; min-height: 1.2em; }
 .subject-first { display: inline-block; font-size: .85rem; background: #fff4cf; border: 1px dashed #d9b84a; padding: 6px 10px; border-radius: 2px; }
 .subject-tag { color: var(--accent); font-weight: 600; }
 .subject-pill { border-color: var(--accent); color: var(--accent); }
@@ -2801,8 +2800,6 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 @media (max-width: 699px) {
   #view-sets .sets-hero, .sets-view .page-head { min-height: 94px; }
   #view-sets .set-filters { margin-bottom: 0; }
-  #view-sets #subject-hint:empty { display: none; }
-  #view-sets #subject-hint { margin: 10px 0 0; }
   #view-sets #set-list { margin-top: 14px; }
   #view-sets #set-list > .set-group:first-child { padding-top: 0; }
 }
@@ -2821,8 +2818,6 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
 .my-pick .my-ok { display: block; width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: #3a2f25; color: #fff; font-weight: 700; }
 .my-pick .my-ok:disabled { background: #d8cebe; }
 .my-pick .my-cancel { display: block; width: 100%; margin-top: 4px; padding: 6px 0 2px; border: 0; background: transparent; color: #8a7b6a; font-size: .8rem; }
-.my-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.my-row .link { flex: none; margin: 0 0 0 auto; }
 /* 동료 교사 '내 과목 · 대수 외 1개 ›' */
 .t-my-mini { display: block; width: auto; min-height: 0; margin: 0 0 4px auto; padding: 6px 4px; border: 0; background: none; box-shadow: none; font-size: .8rem; font-weight: 500; color: var(--text-2); }
 .t-my-mini b { color: #8a5a2b; }

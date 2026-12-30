@@ -1,6 +1,6 @@
 // 일정 > 방과후: 저녁 1~3타임에 방과후 · 초근 · 출장 · 기타를 넣고 빈 날을 봄. 본인만 보고 고침(101).
 import { api } from './api.js?v=26';
-import { toast } from './nav.js?v=27';
+import { toast } from './nav.js?v=28';
 import { weekday } from './schedule.js?v=4';
 import { offName } from './holidays.js?v=1';
 import { esc } from '../../js/grade.js';

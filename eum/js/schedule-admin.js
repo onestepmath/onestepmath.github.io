@@ -5,7 +5,7 @@ import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=7';
 import { xrow, fillRows, guardForm } from './rows.js?v=1';
 import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=23';
-import { drawToday, initToday, clearToday, showView } from './today.js?v=5';
+import { drawToday, initToday, clearToday, showView } from './today.js?v=6';
 import { initApps, clearApps, setAppsDays, appRows, appLi, KIND_NAMES } from './apps.js?v=13';
 import { univPart } from './univ.js?v=3';
 import { parseEventLines, parseAdmissionRows, admissionKey, sortAdmissions, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, admName, dayCount } from './schedule.js?v=4';

@@ -1,8 +1,8 @@
 // 부장 탭 (부장 · 관리자): 전자칠판 전 반 · 외부활동 날의 오늘 출석 · 바로 가기 세 줄
 import { api, classCount } from './api.js?v=26';
-import { go, toast } from './nav.js?v=27';
-import { ICON, SHORT, stateOf, boardData, onBoard, openBoard } from './board-state.js?v=4';
-import { openBanDetail } from './attend.js?v=6';
+import { go, toast } from './nav.js?v=28';
+import { ICON, SHORT, stateOf, boardData, onBoard, openBoard } from './board-state.js?v=5';
+import { openBanDetail } from './attend.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 // 출석 칸이 뜨는 조건: 오늘 어느 한 반이라도 아침 또는 종례에서 이 수 이상 체크(출석 · 미출석)했거나, 마감함

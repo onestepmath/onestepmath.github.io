@@ -3,6 +3,7 @@ import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { earnedBadges, renderBadges } from './badges.js?v=2';
+import { calcOn, calcOff, calcCard, openCalc, calcBack, calcClick } from './calc.js?v=1';
 import { conceptHtml } from './concept.js?v=25';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
@@ -2608,7 +2609,7 @@ const pracHas = (c) => (lastPrac || []).some((x) => x[PR.cat] === c);
 const stars = (n) => '★'.repeat(n);
 async function showPractice(cat = null) {
   $('global-error').textContent = '';
-  ps = null; cs = null;
+  ps = null; cs = null; calcOff();
   show('view-practice');
   $('pr-title').textContent = '유형별 연습';
   $('pr-sub').textContent = '유형을 고르면 한 문제씩 나와요 · 횟수 제한 없음 · 처음 낸 답이 성취도에 들어가요';
@@ -2654,6 +2655,7 @@ function pracTree(subj) {
     .map((u) => ({ ...u, cats: [...u.cats.values()].sort((a, b) => a.i - b.i || a.c.localeCompare(b.c, 'ko')).map((c) => ({ ...pracStat(c.xs), c: c.c })) }));
 }
 function renderPracList(focus = null) {
+  if (calcOn()) return;   // 목록을 받는 사이 빠른 계산으로 들어감
   const all = lastPrac || [];
   if (!all.length) { $('pr-main').innerHTML = '<div class="card"><p class="muted">아직 연습 문제가 없어요. 선생님이 넣으면 여기에 보여요.</p></div>'; return; }
   const has = new Set(all.map((x) => x[PR.subj]));
@@ -2674,7 +2676,7 @@ function renderPracList(focus = null) {
   $('pr-sub').classList.toggle('hidden', !!pracSubj);
   $('pr-foot').classList.toggle('hidden', !!pracSubj);
   if (!pracSubj) {   // 과목 고르기 (단원 문제집과 같게 모든 과목 늘 보임)
-    $('pr-main').innerHTML = `<div class="card su-list">${subjects.filter((sj) => has.has(sj)).map((sj) => {
+    $('pr-main').innerHTML = `${calcCard()}<div class="card su-list">${subjects.filter((sj) => has.has(sj)).map((sj) => {
       const tr = pracTree(sj), t = sum(tr.flatMap((x) => x.cats)), nu = tr.filter((x) => x.unit).length;
       return `<button type="button" class="su-row sj" data-pr-subj="${esc(sj)}">
         <span class="su-name"><b>${esc(sj)}</b><span class="small muted">${nu ? `단원 ${nu}개 · ` : ''}${t.n}문제 · 푼 문제 ${t.tried}</span>${t.rec ? `<span class="small su-rec">추천 유형 ${t.rec}개</span>` : ''}</span><span class="ser-ar">›</span></button>`;
@@ -2723,7 +2725,7 @@ function pracNext(cat, skip = null) {
 }
 function startPractice(cat) {
   if (!pracHas(cat)) { showPractice(); return; }
-  ps = { cat, done: 0, ok: 0, last: null }; cs = null;
+  calcOff(); ps = { cat, done: 0, ok: 0, last: null }; cs = null;
   show('view-practice');
   $('pr-title').textContent = cat;
   $('pr-back').textContent = '‹ 유형 목록'; $('pr-sub').classList.remove('hidden'); delete $('pr-sub').dataset.list; $('pr-foot').classList.add('hidden');
@@ -2808,9 +2810,16 @@ async function prSubmit(btn) {
     <div class="nt-act"><button type="button" class="soft pr-list-btn">유형 목록</button><button type="button" class="primary pr-next">다음 문제 ▶</button></div>`;
   if (locked) box.querySelector('.tw-res').scrollIntoView({ block: 'nearest' });
 }
-$('pr-back').addEventListener('click', () => { if (cs) chalBack(); else if (ps) showPractice(ps.cat); else if (!pracUp()) showHome(); });
+const calcHead = (title, back) => {
+  $('pr-title').textContent = title; $('pr-back').textContent = back;
+  $('pr-sub').classList.add('hidden'); $('pr-foot').classList.add('hidden');
+};
+const calcUp = () => { if (!calcOn()) return false; if (!calcBack()) showPractice(); return true; };
+$('pr-back').addEventListener('click', () => { if (calcUp()) return; if (cs) chalBack(); else if (ps) showPractice(ps.cat); else if (!pracUp()) showHome(); });
 $('pr-main').addEventListener('click', (ev) => {
   const t = ev.target;
+  if (calcClick(t)) return;
+  if (t.closest('[data-calc="open"]')) { openCalc(student.no, $('pr-main'), calcHead); return; }
   const ch = t.closest('.choice');
   if (ch && !ch.disabled) { ch.closest('.q-choices').querySelectorAll('.choice').forEach((y) => y.setAttribute('aria-pressed', String(y === ch))); return; }
   const sj = t.closest('[data-pr-subj]'); if (sj) { pracSubj = sj.dataset.prSubj; pracUnit = null; renderPracList(); window.scrollTo(0, 0); return; }
@@ -2835,7 +2844,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { cs.acc = chTime(); cs.t0 = null; } else if (cs.t0 == null) cs.t0 = Date.now();
 });
 async function startChallenge(setId, title, from = 'sets') {
-  ps = null;
+  calcOff(); ps = null;
   cs = { setId, title, from, list: [], done: 0, ok: 0, last: null, stage: 0 };
   show('view-practice');
   $('pr-title').textContent = title;
@@ -3141,6 +3150,7 @@ setupBack(() => {
   if (cur === 'view-wait') { $('wt-list').click(); return true; }   // 푸는 중: '목록으로 나갈까요?' 확인
   if (cur === 'view-task') { $('tk-back').click(); return true; }
   if (cur === 'view-note') { showNotes(); return true; }
+  if (cur === 'view-practice' && calcUp()) return true;
   if (cur === 'view-practice' && cs) { chalBack(); return true; }
   if (cur === 'view-practice' && ps) { showPractice(ps.cat); return true; }
   if (cur === 'view-practice' && pracUp()) return true;

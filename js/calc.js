@@ -1,0 +1,85 @@
+// 빠른 계산 (2026-12-30 사용자: 수능 문제를 풀 때 바로 나와야 하는 계산 연습): 유형별 연습 첫 화면 맨 위 칸
+// 한 판 10문제, 보기를 누르면 바로 다음 문제. 9개 이상 맞혀야 기록. 성취도 · 속도 등급 · 걸음 · 오답노트에는 안 들어감. 기록은 이 기기에만(localStorage)
+import { PACKS, makeRound } from './calc-gen.js?v=1';
+import { mathText } from './paper.js?v=30';
+
+const N = 10, NEED = 9;
+let on = false, run = null, who = '', box = null, head = null;
+const key = () => `math-quiz-calc:${who}`;
+const load = () => { try { return JSON.parse(localStorage.getItem(key())) || {}; } catch { return {}; } };
+const save = (r) => { try { localStorage.setItem(key(), JSON.stringify(r)); } catch { /* 저장 못 해도 연습은 됨 */ } };
+const secT = (ms) => { const s = Math.round(ms / 1000); return s < 60 ? `${s}초` : `${Math.floor(s / 60)}분${s % 60 ? ` ${s % 60}초` : ''}`; };
+const packOf = (id) => PACKS.find((p) => p.id === id);
+const goal = (qs) => qs.reduce((a, q) => a + q.sec, 0) * 1000;
+const mt = (s) => mathText(s.replace(/\([^()]*\)/g, (m) => m.replace(/ /g, '\u00a0')));   // 괄호 안에서 줄이 갈리지 않게
+
+export const calcOn = () => on;
+export function calcOff() { on = false; run = null; }
+// 유형별 연습 첫 화면에 넣는 칸
+export const calcCard = () => `<div class="card su-list"><button type="button" class="su-row sj" data-calc="open">
+  <span class="su-name"><b>빠른 계산</b><span class="small muted">바로 나와야 하는 계산을 ${N}문제씩 · 시간 재기</span></span><span class="ser-ar">›</span></button></div>`;
+
+// head(제목, 뒤로 글, 설명) · box = 그릴 곳
+export function openCalc(no, main, setHead) { who = no; box = main; head = setHead; on = true; list(); }
+export function calcBack() {   // true = 안에서 한 단계 뒤로, false = 빠른 계산을 나감
+  if (run) { run = null; list(); return true; }
+  on = false; return false;
+}
+function list() {
+  const rec = load();
+  head('빠른 계산', '‹ 유형별 연습', '');
+  box.innerHTML = `<div class="card su-list">${PACKS.map((p) => {
+    const r = rec[p.id];
+    return `<button type="button" class="su-row sj" data-calc="${p.id}"><span class="su-name"><b>${p.name}</b><span class="small muted">${p.sub}</span>${r?.best ? `<span class="small ca-best">최고 기록 ${secT(r.best)}</span>` : ''}</span><span class="ser-ar">›</span></button>`;
+  }).join('')}</div><p class="muted small ser-note">${N}문제 중 ${NEED}개 이상 맞혀야 기록으로 남아요. 숫자는 할 때마다 바뀌고, 성취도에는 들어가지 않아요.</p>`;
+  window.scrollTo(0, 0);
+}
+const used = () => run.acc + (run.t0 != null ? performance.now() - run.t0 : 0);
+function start(id) {
+  run = { id, qs: makeRound(id, N), i: 0, picks: [], acc: 0, t0: null, lock: false };
+  head(packOf(id).name, '‹ 그만하기', '');
+  ask();
+}
+function ask() {
+  const q = run.qs[run.i], one = q.opts.some((o) => o.length > 10);
+  box.innerHTML = `<div class="card ca-card">
+    <div class="ca-top"><span class="ca-dots" aria-hidden="true">${run.qs.map((_, k) => `<i class="${k < run.i ? (run.picks[k] === run.qs[k].a ? 'ok' : 'no') : k === run.i ? 'now' : ''}"></i>`).join('')}</span><span class="small muted">${run.i + 1} / ${N}</span></div>
+    <div class="ca-q">${q.given ? `<div class="ca-given">${mt(q.given)}</div>` : ''}${q.expr ? `<div class="ca-expr${q.expr.length > 18 ? ' long' : ''}">${mt(q.expr)}</div>` : ''}<div class="ca-ask">${mt(q.ask)}</div></div>
+    <div class="ca-opts${one ? ' one' : ''}">${q.opts.map((o, k) => `<button type="button" class="ca-opt" data-ca="${k}">${mt(o)}</button>`).join('')}</div></div>`;
+  run.lock = false;
+  run.t0 = document.hidden ? null : performance.now();
+}
+function choose(k) {
+  if (run.lock) return;
+  const mine = run, q = run.qs[run.i], ok = k === q.a;
+  run.acc = used(); run.t0 = null; run.lock = true;   // 정답을 보여 주는 동안은 시간을 안 셈
+  run.picks.push(k);
+  box.querySelectorAll('.ca-opt').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
+  setTimeout(() => { if (run !== mine || !on) return; run.i++; if (run.i < N) ask(); else finish(); }, ok ? 220 : 900);
+}
+function finish() {
+  const { id, qs, picks, acc } = run, good = picks.filter((k, i) => k === qs[i].a).length, pass = good >= NEED;
+  const rec = load(), old = rec[id]?.best || null, best = pass && (!old || acc < old);
+  if (pass) { rec[id] = { best: best ? acc : old, n: (rec[id]?.n || 0) + 1 }; save(rec); }
+  const g = goal(qs), wrong = qs.map((q, i) => ({ q, k: picks[i] })).filter((x) => x.k !== x.q.a);
+  head(packOf(id).name, '‹ 빠른 계산', '');
+  box.innerHTML = `<div class="card ca-end"><div class="ca-sum"><div><span class="small muted">맞힌 개수</span><b>${good} / ${N}</b></div><div><span class="small muted">걸린 시간</span><b>${secT(acc)}</b></div><div><span class="small muted">최고 기록</span><b>${rec[id]?.best ? secT(rec[id].best) : '-'}</b></div></div>
+    <p class="ca-msg">${!pass ? `${NEED}개 이상 맞히면 기록으로 남아요. 천천히 정확하게 한 번 더 해 봐요.` : best ? (old ? `최고 기록이에요! ${secT(old)} → ${secT(acc)}` : '첫 기록이 생겼어요!') : '기록으로 인정됐어요.'} <span class="muted small">목표 ${secT(g)}${pass && acc <= g ? ' 안에 풀었어요 ✓' : ''}</span></p>
+    <div class="note-btns"><button type="button" class="soft" data-calc="list">다른 계산</button><button type="button" class="primary" data-calc="${id}">한 판 더</button></div></div>
+    ${wrong.length ? `<div class="card"><h2 class="ca-h">틀린 문제 ${wrong.length}개</h2>${wrong.map(({ q, k }) => `<div class="ca-wr"><div>${[q.given, q.expr].filter(Boolean).map(mt).join('<br>')} <span class="muted small">${mt(q.ask)}</span></div>
+      <div class="small">내 답 <span class="ca-no">${mt(q.opts[k])}</span></div><div class="small">정답 <b>${mt(q.opts[q.a])}</b></div><div class="ca-how small">${mt(q.how)}</div></div>`).join('')}</div>` : ''}`;
+  window.scrollTo(0, 0);
+}
+// 화면을 내리면 시간을 멈춤
+document.addEventListener('visibilitychange', () => {
+  if (!run || run.lock || run.i >= N) return;
+  if (document.hidden) { run.acc = used(); run.t0 = null; } else if (run.t0 == null) run.t0 = performance.now();
+});
+// 처리했으면 true
+export function calcClick(t) {
+  if (!on) return false;
+  const o = t.closest('[data-ca]'); if (o && run) { choose(Number(o.dataset.ca)); return true; }
+  const c = t.closest('[data-calc]'); if (!c) return false;
+  if (c.dataset.calc === 'list') { run = null; list(); } else if (packOf(c.dataset.calc)) start(c.dataset.calc);
+  return true;
+}

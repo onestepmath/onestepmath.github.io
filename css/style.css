@@ -2980,3 +2980,28 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
 #note-card.nt-todo .note-hint { color: #d9cbb5; }
 #note-card.nt-todo .note-hint b { color: #f0c9a0; }
 #note-types-card button.nd-all { width: auto; min-height: 0; margin: 0; padding: 4px 0 4px 10px; border: none; background: none; box-shadow: none; color: #8a5a2b; font-size: .9rem; font-weight: 700; white-space: nowrap; }
+/* 빠른 계산 (2026-12-30) */
+.ca-best { color: #8a5a2b; font-weight: 700; }
+.ca-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ca-dots { display: flex; gap: 5px; }
+.ca-dots i { width: 9px; height: 9px; border-radius: 50%; background: #eadfcc; }
+.ca-dots i.now { background: #3a2f25; } .ca-dots i.ok { background: #8fb59a; } .ca-dots i.no { background: #c2412d; }
+.ca-q { min-height: 132px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; text-align: center; padding: 8px 0; word-break: keep-all; }
+.ca-given { font-size: 1.05rem; line-height: 1.6; }
+.ca-expr { font-size: 1.6rem; font-weight: 700; line-height: 1.5; }
+.ca-expr.long { font-size: 1.25rem; }
+.ca-ask { font-size: .95rem; color: var(--text-2); }
+.ca-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ca-opts.one { grid-template-columns: 1fr; }
+.ca-opts button.ca-opt { width: 100%; min-height: 52px; margin: 0; padding: 6px 8px; border: 1.5px solid #e4d8c4; border-radius: 12px; background: var(--surface); color: var(--text); font-size: 1.1rem; font-weight: 600; box-shadow: none; touch-action: manipulation; }
+.ca-opts button.ca-opt:disabled { opacity: 1; }
+.ca-opts button.ca-opt.ok { background: #e9f2ec; border-color: #5d9270; }
+.ca-opts button.ca-opt.no { background: #fbeae6; border-color: #c2412d; }
+.ca-sum { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.ca-sum span { display: block; } .ca-sum b { font-size: 1.25rem; }
+.ca-msg { margin: 8px 0 10px; text-align: center; word-break: keep-all; } .ca-msg .muted { display: block; }
+.ca-h { margin: 0 0 4px; font-size: 1.05rem; }
+.ca-wr { padding: 8px 0; border-top: 1px solid #efe6d8; line-height: 1.6; } .ca-wr:first-of-type { border-top: 0; }
+.ca-no { color: #c2412d; } .ca-how { color: #8a5a2b; }
+.ca-q .frac .fd { padding-top: .22em; }
+.ca-expr sup { font-size: .62em; }

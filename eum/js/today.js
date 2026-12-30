@@ -1,12 +1,12 @@
 // 일정 탭의 [오늘] 화면(바탕화면 위젯과 같은 짜임)과 [오늘 | 달력 | 방과후] 바꾸기.
 // 할 일 카드는 todo.js 가, 학교 일정 · 대입 자료는 schedule-admin.js 가 넘겨 줌.
-import { api } from './api.js?v=26';
-import { go } from './nav.js?v=28';
-import { PERIODS } from './my-tt.js?v=10';
-import { loadEvening } from './evening.js?v=10';
-import { todoOpen } from './todo.js?v=23';
-import { appRows, ownOnly } from './apps.js?v=13';
-import { weekday, parseLink, dayCount } from './schedule.js?v=4';
+import { api } from './api.js?v=27';
+import { go } from './nav.js?v=29';
+import { PERIODS } from './my-tt.js?v=11';
+import { loadEvening } from './evening.js?v=11';
+import { todoOpen } from './todo.js?v=24';
+import { appRows, ownOnly } from './apps.js?v=14';
+import { weekday, parseLink, dayCount } from './schedule.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const now = () => new Date(Date.now() + 9 * 3600000);   // 한국 시각 (getUTC* 로 읽음)

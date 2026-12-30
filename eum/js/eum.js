@@ -1,16 +1,16 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
-import { api, isDemo, classCount, loadClasses } from './api.js?v=26';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=35';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=37';
-import { initSignup, clearSignup } from './signup-admin.js?v=21';
-import { startTodo, clearTodo } from './todo.js?v=23';
-import { go, setTabs, setPending, toast } from './nav.js?v=28';
-import { unsaved } from './sheet.js?v=17';
-import { drafts } from './rows.js?v=1';
-import { initEvening, clearEvening } from './evening.js?v=10';
-import { initAttend, clearAttend } from './attend.js?v=7';
-import { initBoardState, clearBoardState } from './board-state.js?v=5';
-import { initBoss, clearBoss } from './boss.js?v=4';
+import { api, isDemo, classCount, loadClasses } from './api.js?v=27';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=36';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=38';
+import { initSignup, clearSignup } from './signup-admin.js?v=22';
+import { startTodo, clearTodo } from './todo.js?v=24';
+import { go, setTabs, setPending, toast } from './nav.js?v=29';
+import { unsaved } from './sheet.js?v=18';
+import { drafts } from './rows.js?v=2';
+import { initEvening, clearEvening } from './evening.js?v=11';
+import { initAttend, clearAttend } from './attend.js?v=8';
+import { initBoardState, clearBoardState } from './board-state.js?v=6';
+import { initBoss, clearBoss } from './boss.js?v=5';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);

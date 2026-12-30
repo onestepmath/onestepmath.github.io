@@ -1,7 +1,7 @@
 // 이음 교사 화면 이동 (넓은 화면은 왼쪽 메뉴). 아래 탭: 담임 = 일정 · 알림 · 담임 · 더보기, 부장 · 관리자는 '부장'까지, 교사 = 일정 · 진학 · 더보기.
 // 신청 · 설정과 담임 · 부장 · 관리자의 진학은 '더보기' 안. 뒤로 버튼은 js/back.js
-import { setupBack } from '../../js/back.js?v=5';
-import { unsaved } from './sheet.js?v=17';
+import { setupBack } from '../../js/back.js?v=6';
+import { unsaved } from './sheet.js?v=18';
 
 const $ = (id) => document.getElementById(id);
 const PAGES = { events: '일정', notice: '알림', class: '담임', boss: '부장', admission: '진학', more: '더보기', mytt: '내 시간표', signup: '신청 · 제출', settings: '설정' };

@@ -45,3 +45,11 @@ body.todo-only .card-head h2 { font-size: 1rem; white-space: nowrap; }
 body.todo-only .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #todo-top { flex: none; min-height: 32px; padding: 3px 12px; font-size: .8rem; white-space: nowrap; }
 body.todo-only .todo-undo { position: sticky; bottom: 6px; }
+
+/* 아래쪽 작은 줄: 내가 올린 것 · 끝낸 일 (테두리 없는 글씨 버튼) */
+.todo-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; border-top: 1px solid var(--line, #e6dccb); }
+:is(.eum-t, .todo-only) .todo-foot > .todo-fold { width: auto; min-height: 44px; margin: 0; padding: 0 4px; border: 0; background: none; box-shadow: none; color: var(--text-2); font-size: .85rem; font-weight: 400; }
+:is(.eum-t, .todo-only) .todo-foot > #todo-done-btn { margin-left: auto; }
+.todo-was .todo-text { color: var(--text-2); text-decoration: line-through; }
+.eum-t .todo-was input[type="checkbox"]:checked { display: grid; place-content: center; background: #b9a68f; border-color: #b9a68f; }
+.eum-t .todo-was input[type="checkbox"]:checked::after { content: '✓'; color: #fff; font-size: .95rem; font-weight: 700; line-height: 1; }

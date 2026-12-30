@@ -1,7 +1,7 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=26';
-import { U_KINDS, EXAMPLE, univPart, U_REGIONS, regionOf } from '../../eum/js/univ.js?v=3';
-import { qrSvg } from './qr.js?v=1';
+import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=27';
+import { U_KINDS, EXAMPLE, univPart, U_REGIONS, regionOf } from '../../eum/js/univ.js?v=4';
+import { qrSvg } from './qr.js?v=2';
 
 const THEME_ID = /^(v[1-6]|y[1-4]|y5-[a-z]+)$/, THEME_VER = 2;
 // 교사 화면의 미리보기: 받은 자료를 한 번 그리고 끝냅니다. (다시 받기 · 초침 · 배경 효과 없음 - 폰에서 깜빡임)

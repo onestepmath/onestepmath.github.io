@@ -1,9 +1,9 @@
 // 이음 학생 화면: 로그인 · 가입(선생님이 '가입 받기'를 연 동안) · 동의. 계정 · 저장 키는 수학 한 걸음과 따로
-import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=26';
+import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=27';
 import { easyPinReason, esc } from '../../../js/grade.js';
-import { setupBack } from '../../../js/back.js?v=5';
-import { initSignupView, loadSignups, clearSignups } from './signup.js?v=21';
-import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, weekday, SITES } from '../../js/schedule.js?v=4';
+import { setupBack } from '../../../js/back.js?v=6';
+import { initSignupView, loadSignups, clearSignups } from './signup.js?v=22';
+import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, weekday, SITES } from '../../js/schedule.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const STUDENT_KEY = isDemo ? 'eum-student-demo' : 'eum-student';

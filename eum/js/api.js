@@ -1,12 +1,12 @@
 // 이음 데이터 계층: Supabase(실제) 또는 데모(localStorage). 두 쪽은 같은 함수 목록.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../js/config.js?v=32';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../js/config.js?v=33';
 import { offName } from './holidays.js?v=1';
 
 const demoByUrl = (() => { const q = new URLSearchParams(location.search).get('demo'); return q !== null && q !== '0'; })();
 export const isDemo = !SUPABASE_URL || !SUPABASE_ANON_KEY || demoByUrl;
 
 import { easyPinReason } from '../../js/grade.js';
-import { EVENT_CATS, ADM_CATS, cleanLine, cleanText, parseLink, parseFormLink, isFormEditLink, FORM_LINK_MSG, dayCount, schoolYear, eventKey } from './schedule.js?v=4';
+import { EVENT_CATS, ADM_CATS, cleanLine, cleanText, parseLink, parseFormLink, isFormEditLink, FORM_LINK_MSG, dayCount, schoolYear, eventKey } from './schedule.js?v=5';
 
 // 이름 → 로그인 이메일 (js/api.js loginEmail, SQL colleague_email 과 같게)
 export function loginEmail(id) {
@@ -260,6 +260,7 @@ const supabaseApi = {
   async studentCancel(no, name, pin, id) { return stu('eum_student_cancel', { p_no: no, p_name: name, p_pin: pin, p_id: id }); },
   // ── 오늘의 할 일 (094: 마감일 · 받는 사람 · 완료 확인) ──
   async listTodos() { return await rpc('eum_todo_list'); },
+  async doneTodos() { return await rpc('eum_todo_done_list'); },
   async addTodo(t) { return await rpc('eum_todo_add', { p_text: t.text, p_id: t.id, p_due: t.due, p_to: t.to, p_track: t.track }); },
   async setTodoDone(no, done) { await rpc('eum_todo_check', { p_no: no, p_done: done }); },
   async deleteTodo(no) { await rpc('eum_todo_delete', { p_no: no }); },
@@ -1430,13 +1431,24 @@ const demoApi = {
     db.todos.push({ no: db.todoNo, owner: db.me, id, text: value, due, to, track: to !== '나' && !!track, done: false, checks: [] }); save(db);
     return { no: db.todoNo, id };
   },
+  async doneTodos() {
+    const db = await loadTodos(), me = staffMe(db), from = new Date(Date.parse(kstDay()) - 6 * 86400000).toISOString().slice(0, 10);
+    const out = [];
+    for (const t of db.todos) {
+      const mine = t.owner === me.email, by = db.staff.find((s) => s.email === t.owner && s.active);
+      const at = mine ? t.done && t.doneAt : todoTo(t.to, me.role) && t.checks.includes(me.email) && t.checkedAt?.[me.email];
+      if (!by || !at || at < from) continue;
+      out.push({ no: t.no, id: t.id, text: t.text, due: t.due, to: t.to, track: t.track, mine, by: by.name, done: true, doneAt: at, n: null, m: null });
+    }
+    return out.sort((a, b) => b.doneAt.localeCompare(a.doneAt) || b.no - a.no);
+  },
   async setTodoDone(no, done) {
     const db = await loadTodos(), me = staffMe(db), t = db.todos.find((x) => x.no === no);
     if (!t || (t.owner !== me.email && !todoTo(t.to, me.role))) throw new Error('없어진 할 일입니다.');
-    if (t.owner === me.email) t.done = done !== false;
+    if (t.owner === me.email) { t.done = done !== false; t.doneAt = kstDay(); }
     else {
       t.checks = t.checks.filter((e) => e !== me.email);
-      if (done !== false) t.checks.push(me.email);
+      if (done !== false) { t.checks.push(me.email); (t.checkedAt ||= {})[me.email] = kstDay(); }
     }
     save(db);
   },

@@ -2,7 +2,7 @@
 // 작은 창(#todo-body: 전부 · 추가)이 같이 씀. 교사 앱에서는 입력 칸이 [+ 추가] 창(#dlg-add) 안에 있음.
 // 마감일 · 받는 사람(나/학년부/전체) · 완료 확인. 화면을 먼저 바꾸고, 저장은 한 번에 하나씩 차례로 보냅니다.
 // 누가 보고 지울 수 있는지, 글자 수 · 개수는 서버(094)에서 다시 확인.
-import { api } from './api.js?v=26';
+import { api } from './api.js?v=27';
 
 const $ = (id) => document.getElementById(id);
 const FAR_DAYS = 14;               // 작은 창: 이보다 먼 일정은 접어 둠
@@ -26,8 +26,13 @@ $('todo-body').innerHTML = `
   <p id="todo-empty" class="muted small"></p>
   <button type="button" id="todo-later-btn" class="todo-fold hidden" aria-expanded="false"></button>
   <ul id="todo-later" class="todo-list hidden"></ul>
-  <button type="button" id="todo-mine-btn" class="todo-fold hidden" aria-expanded="false"></button>
+  <div class="todo-foot">
+    <button type="button" id="todo-mine-btn" class="todo-fold hidden" aria-expanded="false"></button>
+    <button type="button" id="todo-done-btn" class="todo-fold" aria-expanded="false">끝낸 일 ▾</button>
+  </div>
   <ul id="todo-mine" class="todo-list hidden"></ul>
+  <p id="todo-done-empty" class="muted small hidden"></p>
+  <ul id="todo-done" class="todo-list hidden"></ul>
   <div id="todo-undo" class="todo-undo hidden"><span></span><button type="button" id="todo-undo-btn">되돌리기</button></div>`;
 
 const dlg = $('dlg-add');             // 교사 앱의 [+ 추가] 창. 작은 창에는 없음
@@ -42,7 +47,8 @@ let todos = [], queue = [], undoList = [], undoTimer = 0;
 let seq = 0;                       // 로그아웃하면 올라가고, 늦게 온 답은 버립니다
 let version = 0;                   // 화면에서 바꿀 때마다 올라갑니다
 let busy = false, loading = false, loaded = false, failed = false, loadedAt = 0, loadedDay = '', checking = false;
-let to = '나', laterOpen = false, mineOpen = false;
+let to = '나', laterOpen = false, mineOpen = false, doneOpen = false;
+let doneList = null;               // '끝낸 일'(최근 7일). null 이면 아직 못 읽음
 const status = new Map();          // 펼친 완료 현황: no → null(읽는 중) | [{name, done}]
 
 const newId = () => crypto.randomUUID?.() || 't' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
@@ -151,7 +157,8 @@ function drawApp(open) {
   fold('todo-later-btn', 'todo-later', rest, laterOpen, '', true, laterOpen ? '접기' : `${rest.length}개 더 보기`);
   $('todo-later').replaceChildren(...(laterOpen ? rest.map((x) => row(x, true, false)) : []));
   // 지우기 · 완료 확인은 여기서
-  fold('todo-mine-btn', 'todo-mine', todos.filter((x) => x.mine && !(x.done && x.to === '나')).sort(byDue), mineOpen, '내가 올린 것 · 지우기', false);
+  const mine = todos.filter((x) => x.mine && !(x.done && x.to === '나')).sort(byDue);
+  fold('todo-mine-btn', 'todo-mine', mine, mineOpen, '', false, mineLabel(mine.length));
   $('todo-empty').textContent = todoWait() || '남은 할 일이 없습니다';
   $('todo-empty').classList.toggle('hidden', !!open.length);
 }
@@ -160,9 +167,57 @@ function drawWindow(open) {
   const near = open.filter((x) => !far(x)), later = open.filter(far);
   $('todo-list').replaceChildren(...near.map((x) => row(x, true)));
   fold('todo-later-btn', 'todo-later', later, laterOpen, '2주 뒤 일정', true);
-  fold('todo-mine-btn', 'todo-mine', todos.filter((x) => x.mine && x.to !== '나').sort(byDue), mineOpen, '내가 올린 것', false);
+  const mine = todos.filter((x) => x.mine && x.to !== '나').sort(byDue);
+  fold('todo-mine-btn', 'todo-mine', mine, mineOpen, '', false, mineLabel(mine.length));
   $('todo-empty').textContent = todoWait() || (later.length ? '가까운 할 일은 없습니다' : '남은 할 일이 없습니다');
   $('todo-empty').classList.toggle('hidden', !!near.length);
+}
+// '끝낸 일': 실수로 체크한 것을 다시 살리는 곳
+function doneRow(x) {
+  const li = row({ ...x, done: false }, false, false), box = el('input');
+  li.classList.add('todo-was');
+  if (x.doneAt) li.querySelector('.todo-meta').textContent = `${dayText(x.doneAt)} 끝냄`;
+  li.querySelector('.dd')?.remove();
+  box.type = 'checkbox';
+  box.checked = true;
+  box.addEventListener('change', () => revive(x));
+  li.querySelector('label').prepend(box);
+  return li;
+}
+const mineLabel = (n) => `내가 올린 것 ${n} ${mineOpen ? '▴' : '▾'}`;
+function drawDone() {
+  $('todo-done-btn').textContent = doneOpen ? '끝낸 일 ▴' : '끝낸 일 ▾';
+  $('todo-done-btn').setAttribute('aria-expanded', doneOpen);
+  $('todo-done').classList.toggle('hidden', !doneOpen);
+  $('todo-done').replaceChildren(...(doneOpen && doneList ? doneList.map(doneRow) : []));
+  $('todo-done-empty').textContent = doneList ? '최근 7일 동안 끝낸 일이 없습니다' : '불러오는 중...';
+  $('todo-done-empty').classList.toggle('hidden', !doneOpen || !!doneList?.length);
+}
+async function loadDone() {
+  const s = seq, v = version;
+  try {
+    const list = await api.doneTodos();
+    if (s !== seq || !doneOpen || v !== version) return;   // 그 사이 바꿨으면 저장 뒤에 다시 읽음
+    doneList = list;
+  } catch (e) {
+    if (s !== seq || !doneOpen) return;
+    doneOpen = false;
+    toast(e.message || '끝낸 일을 불러오지 못했습니다.');
+  }
+  drawDone();
+}
+function revive(item) {
+  doneList = doneList.filter((x) => x !== item);
+  undoList = undoList.filter((x) => x.no !== item.no);
+  const back = { ...item };
+  delete back.doneAt;
+  setDone(back, false);
+  render();
+  send(() => check(back, false), back, () => {
+    if (back.mine && back.to !== '나') setDone(back, true);
+    else todos = todos.filter((x) => x.no !== back.no);
+    doneList?.unshift(item);
+  });
 }
 function render() {
   const open = todos.filter((x) => !x.done).sort(byDue);
@@ -170,6 +225,7 @@ function render() {
   $('todo-count').textContent = String(open.length);
   $('todo-count').classList.toggle('hidden', !open.length);
   drawUndo($('todo-undo'));
+  drawDone();
   if (dlg) window.dispatchEvent(new Event('eum-todos'));   // 달력 · 그날 내용을 다시 그림
 }
 // 달력: 그 기간의 남은 할 일 / 그 줄. [오늘]의 큰 날짜 옆 숫자
@@ -215,7 +271,8 @@ export function clearTodo() {
   seq++; owner = null;
   clearTimeout(undoTimer);
   todos = []; queue = []; undoList = []; status.clear();
-  busy = loading = loaded = failed = laterOpen = mineOpen = false;
+  busy = loading = loaded = failed = laterOpen = mineOpen = doneOpen = false;
+  doneList = null;
   openForm(false); resetForm();
   render();
 }
@@ -244,6 +301,7 @@ async function load() {
   // 그 사이 화면에서 바꾼 것이 있으면 다시 읽습니다.
   if (v !== version) return load();
   loadedAt = Date.now();
+  if (doneOpen) loadDone();
   const same = loaded && loadedDay === today() && JSON.stringify(items) === JSON.stringify(todos);
   loaded = true; loadedDay = today();
   for (const no of status.keys()) loadStatus(no);
@@ -331,7 +389,7 @@ function setDone(item, done) {
 function finish(item) {
   undoList.push(item);
   clearTimeout(undoTimer);
-  undoTimer = setTimeout(() => { undoList = []; render(); }, 6000);
+  undoTimer = setTimeout(() => { undoList = []; render(); }, 10000);
   setDone(item, true);
   render();
   send(() => check(item, true), item, () => {
@@ -381,6 +439,11 @@ $('todo-form').addEventListener('submit', (e) => {
 $('todo-later-btn').addEventListener('click', () => { laterOpen = !laterOpen; render(); });
 $('todo-mine-btn').addEventListener('click', () => { mineOpen = !mineOpen; render(); });
 $('todo-undo-btn').addEventListener('click', undo);
+$('todo-done-btn').addEventListener('click', () => {
+  doneOpen = !doneOpen;
+  if (doneOpen) { doneList = null; loadDone(); }
+  drawDone();
+});
 setTo('나');
 
 // 창으로 돌아왔을 때와 60초마다 다시 읽습니다.

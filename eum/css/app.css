@@ -85,7 +85,7 @@ html[data-slide="prev"]::view-transition-new(page) { animation-name: page-in-lef
 .fab-box button { min-height: 46px; padding: 6px 20px; font-size: 1rem; box-shadow: 0 8px 18px -8px rgba(60, 40, 20, .6); }
 .kb .fab-box { display: none; }
 .eum-t .todo-undo { position: fixed; left: 14px; right: 14px; bottom: calc(var(--tab) + 10px); z-index: 43; margin: 0; }
-#view-main:has(.fab-box:not(.hidden)) .todo-undo { right: 126px; }
+#view-main:has(.fab-box:not(.hidden)) .todo-undo { bottom: calc(var(--tab) + 76px); }   /* [+ 추가] 위로 */
 
 .eum-t .card > h2, .eum-t .card-head h2 { font-size: 1.02rem; }
 .eum-t .card { padding: 12px 14px; }

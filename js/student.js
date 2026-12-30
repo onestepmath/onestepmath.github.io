@@ -3,7 +3,7 @@ import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { earnedBadges, renderBadges } from './badges.js?v=2';
-import { calcOn, calcOff, calcCard, openCalc, calcBack, calcClick } from './calc.js?v=2';
+import { calcOn, calcOff, calcCard, openCalc, calcBack, calcClick } from './calc.js?v=3';
 import { conceptHtml } from './concept.js?v=25';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';

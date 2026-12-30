@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="366" viewBox="0 0 360 366">
+<rect x="0" y="0" width="360" height="366" fill="#fff"/>
+<path d="M8 330L344 330" fill="none" stroke="#222" stroke-width="1.5"/>
+<path d="M36 360L36 14" fill="none" stroke="#222" stroke-width="1.5"/>
+<path d="M350 330l-10 -4v8zM36 6l-4 10h8z" fill="#222"/>
+<text x="344" y="320" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke" font-style="italic">x</text>
+<text x="50" y="24" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke" font-style="italic">y</text>
+<text x="22" y="355" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">O</text>
+<path d="M45.5 330L321 51.6" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M36 147.6L332.4 297.4" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M55 320.4L55 157.2" fill="none" stroke="#d9614f" stroke-width="2.6"/>
+<circle cx="55" cy="320.4" r="4.5" fill="#222"/>
+<circle cx="55" cy="157.2" r="4.5" fill="#222"/>
+<path d="M302 70.8L302 282" fill="none" stroke="#d9614f" stroke-width="2.6"/>
+<circle cx="302" cy="70.8" r="4.5" fill="#222"/>
+<circle cx="302" cy="282" r="4.5" fill="#222"/>
+<text x="85.4" y="325.2" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke">P₁</text>
+<text x="61" y="149.2" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke">Q₁</text>
+<text x="287" y="76.8" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="5" paint-order="stroke">P₁₄</text>
+<text x="310" y="262.8" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke">Q₁₄</text>
+<text x="55" y="358" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="302" y="358" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">14</text>
+<path d="M302 282L302 330" fill="none" stroke="#888" stroke-width="1.4" stroke-dasharray="5 5"/>
+<text x="241.2" y="109.2" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="5" paint-order="stroke" font-style="italic">y = 2x − 1</text>
+<text x="138.6" y="305" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke" font-style="italic">y = −x + 19</text>
+</svg>

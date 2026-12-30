@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="306" viewBox="0 0 360 306">
+<rect x="0" y="0" width="360" height="306" fill="#fff"/>
+<path d="M146,44L70,270L290,270L214,44Z" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M135.4 75.6L224.6 75.6" fill="none" stroke="#222" stroke-width="2"/>
+<path d="M124.7 107.3L235.3 107.3" fill="none" stroke="#222" stroke-width="2"/>
+<path d="M82.2 233.8L277.8 233.8" fill="none" stroke="#222" stroke-width="2"/>
+<text x="138" y="38" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="5" paint-order="stroke">A</text>
+<text x="222" y="38" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke">D</text>
+<text x="66" y="298" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">B</text>
+<text x="294" y="298" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">C</text>
+<text x="180" y="34" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">6</text>
+<text x="180" y="298" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">30</text>
+<text x="127.4" y="81.6" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="5" paint-order="stroke">A₁</text>
+<text x="232.6" y="81.6" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke">D₁</text>
+<text x="116.7" y="119.3" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="5" paint-order="stroke">A₂</text>
+<text x="243.3" y="119.3" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke">D₂</text>
+<text x="74.2" y="235.8" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="5" paint-order="stroke">Aₙ₋₁</text>
+<text x="285.8" y="235.8" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke">Dₙ₋₁</text>
+<text x="180" y="178" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">⋮</text>
+</svg>

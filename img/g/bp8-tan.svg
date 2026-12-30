@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="340" viewBox="0 0 360 340">
+<rect x="0" y="0" width="360" height="340" fill="#fff"/>
+<path d="M215 290L295 290L295 21.7L215 111.1Z" fill="#f4ead9"/>
+<path d="M15 290L345 290" fill="none" stroke="#222" stroke-width="1.5"/>
+<path d="M55 335L55 20" fill="none" stroke="#222" stroke-width="1.5"/>
+<path d="M295 290A240 240 0 0 0 55 50" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M55 290L295 21.7" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M215 111.1L215 290" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M295 310L295 5.7" fill="none" stroke="#222" stroke-width="2.4"/>
+<circle cx="215" cy="111.1" r="4.5" fill="#222"/>
+<circle cx="295" cy="21.7" r="4.5" fill="#222"/>
+<circle cx="295" cy="290" r="4.5" fill="#222"/>
+<text x="47" y="318" font-size="27" font-family="serif" text-anchor="end">O</text>
+<text x="215" y="318" font-size="27" font-family="serif" text-anchor="middle">H</text>
+<text x="303" y="318" font-size="27" font-family="serif" text-anchor="start">A</text>
+<text x="212" y="96.1" font-size="27" font-family="serif" text-anchor="middle">P</text>
+<text x="307" y="29.7" font-size="27" font-family="serif" text-anchor="start">T</text>
+<text x="344" y="280" font-size="27" font-family="serif" text-anchor="end" font-style="italic">x</text>
+<text x="45" y="30" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y</text>
+</svg>

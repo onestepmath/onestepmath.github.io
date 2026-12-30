@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="285" viewBox="0 0 360 285">
+<rect x="0" y="0" width="360" height="285" fill="#fff"/>
+<path d="M180 226.6A100 100 0 0 0 180 53.4A100 100 0 0 0 180 226.6Z" fill="#f4ead9"/>
+<circle cx="130" cy="140" r="100" fill="none" stroke="#222" stroke-width="2.4"/>
+<circle cx="230" cy="140" r="100" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M130 140L230 140" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<circle cx="130" cy="140" r="4.5" fill="#222"/>
+<circle cx="230" cy="140" r="4.5" fill="#222"/>
+<text x="126" y="170" font-size="27" font-family="serif" text-anchor="end">O</text>
+<text x="234" y="170" font-size="27" font-family="serif" text-anchor="start">O′</text>
+<text x="180" y="130" font-size="27" font-family="serif" text-anchor="middle">6</text>
+</svg>

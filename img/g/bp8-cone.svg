@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="345" viewBox="0 0 360 345">
+<rect x="0" y="0" width="360" height="345" fill="#fff"/>
+<path d="M180 35L80 285" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M180 35L280 285" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M80 285A100 34 0 0 0 280 285" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M80 285A100 34 0 0 1 280 285" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M80 285Q175 275 227 153" fill="none" stroke="#c0392b" stroke-width="2.6"/>
+<path d="M227 153Q180 140 130 160" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-dasharray="7 5"/>
+<path d="M180 35L180 285" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M180 285L280 285" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="6 5"/>
+<circle cx="80" cy="285" r="4.5" fill="#222"/>
+<circle cx="130" cy="160" r="4.5" fill="#222"/>
+<text x="180" y="26" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="68" y="293" font-size="27" font-family="serif" text-anchor="end">A</text>
+<text x="118" y="166" font-size="27" font-family="serif" text-anchor="end">B</text>
+<text x="250" y="130" font-size="27" font-family="serif" text-anchor="start">12</text>
+<text x="230" y="308" font-size="27" font-family="serif" text-anchor="middle">3</text>
+</svg>

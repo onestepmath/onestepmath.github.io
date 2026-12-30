@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="235" viewBox="0 0 360 235">
+<rect x="0" y="0" width="360" height="235" fill="#fff"/>
+<path d="M320 185A140 140 0 0 0 40 185" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M40 185L320 185" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M40 185L219.2 50.6" fill="none" stroke="#222" stroke-width="2.4"/>
+<path d="M219.2 50.6L320 185" fill="none" stroke="#222" stroke-width="2.4"/>
+<circle cx="180" cy="185" r="4.5" fill="#222"/>
+<text x="32" y="194" font-size="27" font-family="serif" text-anchor="end">A</text>
+<text x="328" y="194" font-size="27" font-family="serif" text-anchor="start">B</text>
+<text x="225.2" y="40.6" font-size="27" font-family="serif" text-anchor="start">C</text>
+<text x="180" y="218" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="255.6" y="137.8" font-size="27" font-family="serif" text-anchor="end">3</text>
+<text x="102" y="178" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">α</text>
+<text x="276" y="178" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">β</text>
+</svg>

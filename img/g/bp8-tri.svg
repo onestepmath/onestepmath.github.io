@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="325" viewBox="0 0 360 325">
+<rect x="0" y="0" width="360" height="325" fill="#fff"/>
+<path d="M180 45L40 287.5L320 287.5Z" fill="#f4ead9" stroke="#222" stroke-width="2.4"/>
+<path d="M180 45L110 166.2A140 140 0 0 0 250 166.2Z" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<path d="M40 287.5L180 287.5A140 140 0 0 0 110 166.2Z" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<path d="M320 287.5L250 166.2A140 140 0 0 0 180 287.5Z" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<text x="180" y="33" font-size="27" font-family="serif" text-anchor="middle">A</text>
+<text x="32" y="305.5" font-size="27" font-family="serif" text-anchor="end">B</text>
+<text x="328" y="305.5" font-size="27" font-family="serif" text-anchor="start">C</text>
+<text x="180" y="317.5" font-size="27" font-family="serif" text-anchor="middle">4</text>
+</svg>

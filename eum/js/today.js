@@ -5,7 +5,7 @@ import { go } from './nav.js?v=30';
 import { PERIODS } from './my-tt.js?v=12';
 import { loadEvening } from './evening.js?v=12';
 import { todoOpen } from './todo.js?v=24';
-import { appRows, ownOnly } from './apps.js?v=17';
+import { appRows, ownOnly } from './apps.js?v=18';
 import { weekday, parseLink, dayCount } from './schedule.js?v=5';
 
 const $ = (id) => document.getElementById(id);
@@ -93,7 +93,7 @@ function planRows(card, kind, items) {
     b.dataset.key = key;
     b.setAttribute('aria-expanded', String(open));
     const tone = /수능|수학능력/.test(x.name) ? 'd-hot' : ['d-hot', 'd-week', 'd-month'][i] || 'd-far';
-    b.append(make('i', (x.going ? '~' : '') + `${x.day.slice(5, 7)}.${x.day.slice(8)} (${weekday(x.day)})`), make('span', x.name), make('b', n ? `D-${n}` : x.going ? '오늘까지' : '오늘', tone));
+    b.append(make('i', `${x.day.slice(5, 7)}.${x.day.slice(8)} (${weekday(x.day)})`, x.going ? 'tl' : ''), make('span', x.name), make('b', n ? `D-${n}` : x.going ? '오늘까지' : '오늘', tone));
     li.append(b);
     if (!open) return li;
     const range = x.end && x.end !== x.date ? `${short(x.date)} ~ ${short(x.end)}` : short(x.date);

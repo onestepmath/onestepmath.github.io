@@ -6,7 +6,7 @@ import { esc } from '../../js/grade.js';
 import { cameFrom } from './nav.js?v=30';
 import { pickDays, daysText, daysNote, readDay } from './day-range.js?v=3';
 import { createSheet, watchSheet, unsaved, dayLabel, photoField } from './sheet.js?v=19';
-import { xrow, fillRows, guardForm, drafts, allowLeave } from './rows.js?v=5';
+import { xrow, fillRows, guardForm, drafts, allowLeave } from './rows.js?v=6';
 import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, noticePick, noticeTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=8';
 
 const $ = (id) => document.getElementById(id);

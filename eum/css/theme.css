@@ -393,3 +393,6 @@ body.eum-t.att-full .topbar { display: flex !important; }
 
 /* 숫자는 모두 같은 가로 폭(11 = 00) - 날짜 · 요일이 세로로 맞는다. font: 줄임 속성이 되돌리므로 !important */
 *, *::before, *::after { font-variant-numeric: tabular-nums !important; }
+/* 진행 중인 일정의 물결표는 왼쪽 밖에 걸어 둠 - 날짜 · 요일 세로줄이 밀리지 않게 */
+.eum-t #td-plan button i.tl, .eum-t .rows .xr-when.tl { position: relative; }
+.eum-t #td-plan button i.tl::before, .eum-t .rows .xr-when.tl::before { content: "~"; position: absolute; right: 100%; }

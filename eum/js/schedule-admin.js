@@ -3,10 +3,10 @@ import { api, classCount, noticeImage } from './api.js?v=27';
 import { createSheet, watchSheet, photoField } from './sheet.js?v=19';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=8';
-import { xrow, fillRows, guardForm } from './rows.js?v=5';
+import { xrow, fillRows, guardForm } from './rows.js?v=6';
 import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=24';
-import { drawToday, initToday, clearToday, showView } from './today.js?v=12';
-import { initApps, clearApps, setAppsDays, appRows, appLi, KIND_NAMES } from './apps.js?v=17';
+import { drawToday, initToday, clearToday, showView } from './today.js?v=13';
+import { initApps, clearApps, setAppsDays, appRows, appLi, KIND_NAMES } from './apps.js?v=18';
 import { univPart } from './univ.js?v=4';
 import { parseEventLines, parseAdmissionRows, admissionKey, sortAdmissions, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, admName, dayCount } from './schedule.js?v=5';
 

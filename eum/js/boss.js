@@ -1,7 +1,7 @@
 // 부장 탭 (부장 · 관리자): 전자칠판 전 반 · 외부활동 날의 오늘 출석 · 바로 가기 세 줄
 import { api, classCount } from './api.js?v=27';
 import { go, toast } from './nav.js?v=30';
-import { SHORT, stateOf, boardData, onBoard, openBoard } from './board-state.js?v=10';
+import { SHORT, stateOf, boardData, onBoard, openBoard } from './board-state.js?v=11';
 import { openBanDetail } from './attend.js?v=11';
 
 const $ = (id) => document.getElementById(id);

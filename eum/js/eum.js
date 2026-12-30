@@ -1,16 +1,16 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
 import { api, isDemo, classCount, loadClasses } from './api.js?v=27';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=40';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=43';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=41';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=44';
 import { initSignup, clearSignup } from './signup-admin.js?v=23';
 import { startTodo, clearTodo } from './todo.js?v=24';
 import { go, setTabs, setPending, toast } from './nav.js?v=30';
 import { unsaved } from './sheet.js?v=19';
-import { drafts } from './rows.js?v=5';
+import { drafts } from './rows.js?v=6';
 import { initEvening, clearEvening } from './evening.js?v=12';
 import { initAttend, clearAttend } from './attend.js?v=11';
-import { initBoardState, clearBoardState } from './board-state.js?v=10';
-import { initBoss, clearBoss } from './boss.js?v=10';
+import { initBoardState, clearBoardState } from './board-state.js?v=11';
+import { initBoss, clearBoss } from './boss.js?v=11';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);

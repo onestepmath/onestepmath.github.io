@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="320" viewBox="0 0 360 320">
+<rect x="0" y="0" width="360" height="320" fill="#fff"/>
+<path d="M8 262.7H346M64.1 314V12" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M352 262.7l-10 -4v8zM64.1 6l-4 10h8z" fill="#222"/>
+<text x="348" y="252.7" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="52.099999999999994" y="24" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y</text>
+<polyline points="42.1,42.4 174.5,262.7 306.9,42.4" fill="none" stroke="#222" stroke-width="2.6"/>
+<circle cx="64.1" cy="79.1" r="4.5" fill="#222"/>
+<circle cx="174.5" cy="262.7" r="4.5" fill="#222"/>
+<text x="51.1" y="288.7" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">O</text>
+<text x="174.5" y="290.7" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">2</text>
+<text x="52.1" y="88.1" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="5" paint-order="stroke">4</text>
+<text x="276.9" y="48.4" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="5" paint-order="stroke" font-style="italic">y = |2x − 4|</text>
+</svg>

@@ -1,5 +1,5 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
-import { initAttend, clearAttend } from './attend.js?v=17';
+import { initAttend, clearAttend } from './attend.js?v=18';
 import { initProxy, clearProxy } from './proxy.js?v=5';
 import { api, isDemo, classCount, loadClasses } from './api.js?v=28';
 import { initBoard, clearBoard, backPage } from './board-admin.js?v=45';
@@ -11,7 +11,7 @@ import { unsaved } from './sheet.js?v=21';
 import { drafts } from './rows.js?v=6';
 import { initEvening, clearEvening } from './evening.js?v=16';
 import { initBoardState, clearBoardState } from './board-state.js?v=15';
-import { initBoss, clearBoss } from './boss.js?v=17';
+import { initBoss, clearBoss } from './boss.js?v=18';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);

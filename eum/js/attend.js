@@ -75,7 +75,7 @@ function sync() {
   const on = active();
   document.body.classList.toggle('att-full', on);
   document.body.classList.toggle('att-boss', on && fromBoss);
-  if (on && !wasFull) { window.scrollTo(0, 0); load(); }
+  if (on && !wasFull) { if (fromBoss) window.scrollTo(0, 0); load(); }
   wasFull = on;
 }
 const watch = new MutationObserver(sync);

@@ -13,6 +13,7 @@ const OPEN = () => ({ am: false, pm: false });
 
 let me = null, seq = 0;
 let day = '', follow = true;      // follow: 오늘을 보고 있으면 날짜가 넘어가도 오늘
+let week = [];                    // 주간 출석부: 체크한 날만 [{ day, rows }]
 let view = 'check', ban = 0, info = null, rows = [], closed = OPEN(), shown = '';
 let sum = { rows: [], closed: [] };
 let slot = 'am', sel = null, lastSub = 'roster', wasFull = false;
@@ -22,6 +23,7 @@ const pending = new Map();        // 칸마다 저장 줄 { chain, n, saved }
 
 const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
+const weekOf = (d) => { const m = addDays(d, -((new Date(d).getUTCDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => addDays(m, i)); };   // 월~일
 const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
 const longDay = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${weekday(d)})`;
 const isHead = () => !!me && ['관리자', '부장'].includes(me.role);
@@ -46,8 +48,8 @@ export function initAttend(staff) {
   sync();
 }
 export function clearAttend() {
-  seq++; me = null; lastSub = 'roster'; view = 'check'; fromBoss = false; info = null; rows = []; sum = { rows: [], closed: [] }; shown = ''; sel = null; pending.clear();
-  for (const id of ['att-grid', 'att-sum', 'att-ban', 'att-hint']) $(id).innerHTML = '';
+  seq++; me = null; lastSub = 'roster'; view = 'check'; fromBoss = false; info = null; rows = []; week = []; sum = { rows: [], closed: [] }; shown = ''; sel = null; pending.clear();
+  for (const id of ['att-grid', 'att-sum', 'att-week', 'att-ban', 'att-hint']) $(id).innerHTML = '';
   $('att-copytext').value = ''; $('att-wi').value = ''; $('att-copybox').classList.add('hidden');
   sync();
 }
@@ -82,19 +84,26 @@ $('cls-seg').addEventListener('click', (e) => { const b = e.target.closest('butt
 
 async function load() {
   if (!me) return;
-  const g = ++seq, sumView = view === 'sum';
+  const g = ++seq, sumView = view === 'sum', weekView = view === 'week';
   if (follow) day = today();
+  const days = weekOf(day), here = weekView ? days.includes(today()) : day === today();
   $('att-date').value = day;
-  $('att-day').textContent = longDay(day);
-  $('att-notoday').classList.toggle('hidden', day === today());
-  $('att-check').classList.toggle('hidden', sumView);
+  $('att-day').textContent = weekView ? `${md(days[0])} ~ ${md(days[6])}` : longDay(day);
+  $('att-notoday').classList.toggle('hidden', here);
+  $('att-notoday').querySelector('span').textContent = weekView ? '이번 주가 아니에요' : '오늘이 아닌 날이에요';
+  $('att-today').textContent = weekView ? '이번 주로' : '오늘로';
+  $('att-check').classList.toggle('hidden', view !== 'check');
+  $('att-week').classList.toggle('hidden', !weekView);
+  $('att-slot').classList.toggle('hidden', weekView);
+  $('att-mode').classList.toggle('hidden', sumView);
+  $('att-mode').textContent = weekView ? '하루 보기' : '주간 보기';
   $('att-sum').classList.toggle('hidden', !sumView);
   $('att-ban').classList.toggle('hidden', sumView);
   $('att-hint').classList.toggle('hidden', sumView);
   $('att-copybox').classList.add('hidden');
   if (shown !== `${view}|${day}|${ban}`) {   // 다른 날 · 다른 반: 예전 것을 지움
-    rows = []; closed = OPEN(); sel = null; sum = { rows: [], closed: [] };
-    $('att-grid').innerHTML = ''; $('att-sum').innerHTML = ''; draw();
+    rows = []; week = []; closed = OPEN(); sel = null; sum = { rows: [], closed: [] };
+    $('att-week').innerHTML = ''; $('att-grid').innerHTML = ''; $('att-sum').innerHTML = ''; draw();
   }
   $('att-state').textContent = '불러오는 중…';
   try {
@@ -110,9 +119,19 @@ async function load() {
       if (g !== seq) return;
       info = got;
       if (!info.bans.includes(ban)) ban = info.bans.includes(me.ban) ? me.ban : info.bans[0] || 0;
-      $('att-ban').innerHTML = info.bans.map((b) => `<option value="${b}"${b === ban ? ' selected' : ''}>${b}반${info.proxies.some((p) => p.ban === b) && b !== me.ban ? ' (대리)' : ''}</option>`).join('');
+      $('att-ban').innerHTML = info.bans.map((b) => `<option value="${b}"${b === ban ? ' selected' : ''}>${b}반</option>`).join('');
       $('att-ban').disabled = info.bans.length < 2;
       $('att-hint').textContent = info.proxies.map((p) => `대리로 맡은 반: ${p.ban}반 (${md(p.from)}~${md(p.to)} 날짜만)`).join(' · ');
+      if (weekView) {
+        // 대리는 맡은 날짜만 볼 수 있음: 못 보는 날은 빼고 보여 줌
+        const got7 = ban ? await Promise.all(days.map((d) => api.attGet(d, ban).then((x) => ({ day: d, rows: x.rows }), (e) => { if (e.message.includes('볼 수 없어요')) return null; throw e; }))) : [];
+        if (g !== seq) return;
+        week = got7.filter((x) => x && x.rows.some((r) => r.am || r.pm));
+        shown = `week|${day}|${ban}`;
+        draw(); drawWeek();
+        $('att-state').textContent = '';
+        return;
+      }
       const data = ban ? await api.attGet(day, ban) : { rows: [], closed: OPEN() };
       if (g !== seq) return;
       shown = `check|${day}|${ban}`;
@@ -121,7 +140,7 @@ async function load() {
     $('att-state').textContent = '';
   } catch (e) {
     if (g !== seq) return;
-    $('att-state').textContent = '불러오지 못했어요. ⋯ 에서 새로고침을 눌러 주세요.';
+    $('att-state').textContent = '불러오지 못했어요. 다른 탭에 갔다가 다시 와 주세요.';
     toast(e.message);
   }
 }
@@ -141,6 +160,7 @@ function buildGrid() {
 }
 function draw() {
   drawTabs();
+  if (view === 'week') return;
   if (view === 'sum') { drawSum(); return; }
   [...$('att-grid').querySelectorAll('.att-c')].forEach((b) => {
     const r = rowOf(b.dataset.no);
@@ -163,19 +183,50 @@ function draw() {
   $('att-closed').querySelector('span').textContent = `${SLOT[slot]} 마감됨`;
 }
 function drawTabs() {
-  const sumView = view === 'sum';
-  const list = sumView ? sum.rows : rows;
-  $('att-slot').querySelectorAll('button').forEach((b) => {
-    const s = b.dataset.slot, n = (v) => list.filter((r) => r[s] === v).length;
-    b.classList.toggle('on', s === slot);
-    b.setAttribute('aria-pressed', String(s === slot));
-    b.innerHTML = `<b>${SLOT[s]}</b>${!sumView && closed[s] ? '<em>마감</em>' : ''}`;
-  });
+  $('att-slot').textContent = SLOT[slot];
+  $('att-slot').className = `${slot}${view === 'week' ? ' hidden' : ''}`;
+  $('att-slot').setAttribute('aria-label', `${SLOT[slot]} (누르면 ${SLOT[slot === 'am' ? 'pm' : 'am']})`);
+  const wk = view === 'week';
+  $('att-prev').setAttribute('aria-label', wk ? '지난주' : slot === 'pm' ? '조회' : '전날 종례');
+  $('att-next').setAttribute('aria-label', wk ? '다음 주' : slot === 'am' ? '종례' : '다음 날 조회');
+  if (wk) { $('att-stat').innerHTML = '<small>출석 체크한 날만 나와요</small>'; return; }
+  const list = view === 'sum' ? sum.rows : rows;
   const c = (v) => list.filter((r) => r[slot] === v).length;
-  $('att-stat').innerHTML = `<p><span class="left">남음 ${c('')}</span><span class="o">출석 ${c('o')}</span><span class="x">미출석 ${c('x')}</span></p><small>출석 ${c('o')} · 미출석 ${c('x')} · 미체크 ${c('')}</small>`;
-  $('att-slot').querySelectorAll('button').forEach(() => {
-  });
+  $('att-stat').innerHTML = `<p><span class="left">남음 ${c('')}</span><span class="o">출석 ${c('o')}</span><span class="x">미출석 ${c('x')}</span></p>`;
 }
+// ── 주간 출석부: 번호 · 이름 · 체크한 날. 조회와 종례를 합쳐 한 낱말로 ──
+const DAYMARK = { oo: ['출석', 'ok'], xo: ['지각', 'late'], ox: ['조퇴', 'early'], xx: ['결석', 'out'] };
+function dayMark(r) {
+  if (r.am && r.pm) return DAYMARK[r.am + r.pm];
+  if (!r.am && !r.pm) return ['', ''];
+  return [`${r.am ? SLOT.am : SLOT.pm} ${(r.am || r.pm) === 'o' ? '○' : '×'}`, 'half'];   // 한쪽만 체크함: 아직 정하지 않음
+}
+function drawWeek() {
+  if (!week.length) { $('att-week').innerHTML = `<p>${ban ? '이 주에는 출석 체크한 날이 없어요.' : '볼 수 있는 반이 없어요.'}</p>`; return; }
+  const by = week.map((w) => new Map(w.rows.map((r) => [r.no, r])));
+  $('att-week').innerHTML = `<table><thead><tr><th>번호</th><th>이름</th>${week.map((w) => `<th><button type="button" data-day="${w.day}" aria-label="${longDay(w.day)} 하루 보기">${weekday(w.day)}<small>${md(w.day)}</small></button></th>`).join('')}</tr></thead>
+    <tbody>${week[0].rows.map((s) => `<tr><td>${esc(numOf(s.no))}</td><th scope="row">${esc(s.name)}</th>${by.map((m, i) => {
+    const r = m.get(s.no), [t, c] = r ? dayMark(r) : ['', ''];
+    return `<td class="${c}${r?.note ? ' n' : ''}"${t || r?.note ? ` data-i="${i}" data-no="${esc(s.no)}"` : ''}>${t ? `<button type="button">${t}</button>` : r?.note ? '<button type="button" aria-label="비고 보기"></button>' : ''}</td>`;
+  }).join('')}</tr>`).join('')}</tbody></table>
+    <p class="att-key">조회 × 종례 ○ 지각 · 조회 ○ 종례 × 조퇴 · 둘 다 × 결석<br>칸을 누르면 비고가 보여요. 빨간 점은 비고가 적힌 칸이에요.</p>`;
+}
+$('att-week').addEventListener('click', (e) => {
+  const d = e.target.closest('[data-day]'), n = e.target.closest('td[data-i]');
+  if (d) { view = 'check'; setDay(d.dataset.day); window.scrollTo(0, 0); } else if (n) {
+    // 누른 학생 바로 아래에 한 줄 펼침. 같은 칸을 다시 누르면 접음
+    const again = n.classList.contains('sel');
+    $('att-week').querySelector('.att-more')?.remove();
+    $('att-week').querySelector('td.sel')?.classList.remove('sel');
+    if (again) return;
+    const w = week[+n.dataset.i], r = w.rows.find((x) => x.no === n.dataset.no);
+    const m = (v) => ({ o: '○', x: '×' }[v] || '확인 전');
+    n.classList.add('sel');
+    n.parentElement.insertAdjacentHTML('afterend', `<tr class="att-more"><td colspan="${week.length + 2}"><b>${longDay(w.day)} ${esc(numOf(r.no))}번 ${esc(r.name)}</b> 조회 ${m(r.am)} · 종례 ${m(r.pm)}<p>비고: ${r.note ? esc(r.note) : '없음'}</p></td></tr>`);
+  }
+});
+$('att-mode').addEventListener('click', () => { commit(); view = view === 'week' ? 'check' : 'week'; load(); window.scrollTo(0, 0); });
+
 function drawNote() {
   const r = rowOf(sel), i = $('att-wi');
   $('att-wn').textContent = r ? `${numOf(r.no)}번 ${r.name}` : '사유';
@@ -245,13 +296,19 @@ $('att-q').addEventListener('click', (e) => {
   store(r.no, 'note', r.note === b.textContent ? '' : b.textContent);
 });
 
-$('att-slot').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-slot]');
-  if (!b || b.dataset.slot === slot) return;
-  commit(); slot = b.dataset.slot;
+function setSlot(v) {
+  commit(); slot = v;
   $('att-copybox').classList.add('hidden');
   draw();
-});
+}
+$('att-slot').addEventListener('click', () => setSlot(slot === 'am' ? 'pm' : 'am'));
+// 화살표: 조회 → 종례 → 다음 날 조회. 주간 보기에서는 한 주씩
+function step(n) {
+  if (view === 'week') return setDay(addDays(day, 7 * n));
+  if (slot === (n > 0 ? 'am' : 'pm')) return setSlot(n > 0 ? 'pm' : 'am');
+  commit(); slot = n > 0 ? 'am' : 'pm';
+  setDay(addDays(day, n));
+}
 
 // 빈칸 모두 미출석 (사유가 있어도 빈칸이면 바꿈). 서버는 그때 빈칸인 칸만 바꿈
 $('att-fill').addEventListener('click', async () => {
@@ -358,7 +415,6 @@ $('att-sum').addEventListener('click', (e) => {
   drawSum();
 });
 
-// ── ⋯ : 새로고침 · 담임 대리 지정 ──
 // ── 왼쪽 위 화살표 · 날짜 · 반 ──
 $('att-back').addEventListener('click', () => {
   commit();
@@ -375,9 +431,9 @@ function setDay(d) {
 }
 $('att-date').addEventListener('change', () => setDay($('att-date').value));
 $('att-date').addEventListener('click', (e) => { try { e.target.showPicker(); } catch { /* 지원 안 하면 기본 동작 */ } });
-$('att-prev').addEventListener('click', () => setDay(addDays(day, -1)));
-$('att-next').addEventListener('click', () => setDay(addDays(day, 1)));
-$('att-today').addEventListener('click', () => setDay(today()));
+$('att-prev').addEventListener('click', () => step(-1));
+$('att-next').addEventListener('click', () => step(1));
+$('att-today').addEventListener('click', () => { commit(); slot = nowSlot(); setDay(today()); });
 $('att-ban').addEventListener('change', () => { commit(); ban = +$('att-ban').value; load(); });
 // 아래 탭을 누르거나 부장 탭으로 돌아갈 때 (부장 탭에서 여는 openBanDetail 은 옮긴 뒤에 출석을 누름)
 window.addEventListener('eum-page', () => { if (!$('att').classList.contains('hidden')) leave(); });

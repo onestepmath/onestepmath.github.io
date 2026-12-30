@@ -26,16 +26,6 @@ body.att-full .toast:not(dialog .toast) { top: calc(48px + env(safe-area-inset-t
 #att p.att-msg:empty, #att p.att-msg.hidden { display: none; }
 #att .att-msg button { padding: 2px 6px; text-decoration: underline; color: var(--brick); }
 
-/* 조회 · 종례 탭: 폭을 반씩 */
-#att-slot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 10px; border-bottom: 1px solid var(--rule); }
-#att #att-slot button { display: block; position: relative; padding: 3px 4px 8px; border-radius: 0; text-align: center; color: var(--mute); }
-#att-slot b { font-size: 1rem; }
-#att-slot em { margin-left: 3px; font-style: normal; font-size: .8rem; font-weight: 700; }
-#att-slot small { display: block; font-size: .72rem; white-space: nowrap; }
-#att #att-slot button.on { color: var(--ink); }
-#att-slot button.on em { color: var(--brick); }
-#att-slot button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--nv); }
-
 .att-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule2); border-radius: 4px; overflow: hidden; }
 .att-grid:empty { display: none; }
 .att-grid > p { grid-column: 1 / -1; padding: 16px; background: var(--paper); }

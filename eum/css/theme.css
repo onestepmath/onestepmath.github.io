@@ -169,7 +169,7 @@ html:root:has(body.eum-t) { --bg: #faf8f4; }
 .eum-t.in .topbar { border-bottom: 1px solid var(--border); margin-bottom: 0; }
 .eum-t.in main.wrap { padding-top: 12px; }
 .eum-t #top-title { font-size: 1.15rem; }
-.eum-t #top-who:not(:empty) { flex: 0 1 auto; border: 1px solid var(--field); border-radius: 999px; background: #fff; color: var(--text); padding: 3px 11px; font-size: .8rem; }
+.eum-t #top-who:not(:empty) { flex: 0 1 auto; border: 1px solid var(--field); border-radius: 8px; background: #fff; color: var(--text); padding: 3px 11px; font-size: .8rem; }
 .eum-t .card { border-radius: 12px; box-shadow: 0 2px 8px -6px rgba(40, 45, 70, .25); }
 .eum-t :is(button, input:not([type=checkbox], [type=radio]), select, textarea) { border-radius: 8px; }
 .eum-t :is(dialog, .exit-card) { border-radius: 14px; }
@@ -181,7 +181,7 @@ html:root:has(body.eum-t) { --bg: #faf8f4; }
 .eum-t :is(#nt-seg, #cls-seg, #adm-tabs, #sc-seg) { margin: 0 0 12px; }
 /* 거르기: 둥근 알약 */
 .eum-t :is(#adm-cats, #ap-views, #ev-seg) { gap: 6px; }
-.eum-t :is(#adm-cats, #ap-views, #ev-seg) button { min-height: 38px; border: 1px solid var(--field); border-radius: 999px; background: #fff; }
+.eum-t :is(#adm-cats, #ap-views, #ev-seg) button { min-height: 38px; border: 1px solid var(--field); border-radius: 8px; background: #fff; }
 .eum-t :is(#adm-cats, #ap-views, #ev-seg) button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 /* 오늘: 날짜 카드 */
 .eum-t #td-date { display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 6px; margin: 0 0 10px; padding: 13px 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px -6px rgba(40, 45, 70, .25); }
@@ -270,11 +270,6 @@ body.eum-t, .eum-t :is(button, input, select, textarea) { font-family: "Pretenda
 .eum-t #bs-go > h2 { margin: -2px -14px 0; }
 /* 출석: 둥근 칸, 회색 바탕 조회 · 종례 */
 .eum-t #att { --nv: var(--navy); --paper: #fff; --rule: var(--border); --rule2: var(--field); }
-.eum-t #att-slot { gap: 0; padding: 3px; border: 0; border-radius: 10px; background: var(--seg); }
-.eum-t #att #att-slot button { border-radius: 8px; padding: 5px 4px; }
-.eum-t #att #att-slot button.on { background: var(--navy); color: #fff; }
-.eum-t #att-slot button.on em { color: #ffd2c8; }
-.eum-t #att-slot button.on::after { display: none; }
 .eum-t .att-grid { gap: 6px; border: 0; border-radius: 0; background: none; overflow: visible; }
 .eum-t #att .att-grid .att-c { height: 50px; border: 1px solid var(--field); border-radius: 8px; }
 .eum-t #att .att-grid .att-c.o { border-color: var(--navy); }
@@ -330,15 +325,11 @@ body.eum-t.in.att-full main.wrap { padding-top: 6px; }
 .eum-t .att-date label { font-size: 1.05rem; }
 .eum-t #att select#att-ban { border: 1px solid var(--field); border-radius: 8px; padding: 0 8px; min-height: 34px; background-color: #fff; }
 .eum-t .att-box { margin: 8px 0 10px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
-.eum-t .att-box #att-slot { margin: 0; }
-.eum-t #att #att-slot button { min-height: 36px; padding: 6px; }
-.eum-t #att-slot em { margin-left: 5px; font-size: .72rem; }
 .eum-t #att-stat p { display: flex; justify-content: center; gap: 8px; margin: 9px 0 2px; }
-.eum-t #att-stat span { padding: 2px 12px; border-radius: 999px; font-size: .86rem; font-weight: 700; }
+.eum-t #att-stat span { padding: 2px 12px; border-radius: 6px; font-size: .86rem; font-weight: 700; }
 .eum-t #att-stat .left { background: #fbe1de; color: #b02f25; }
 .eum-t #att-stat .o { background: var(--navy); color: #fff; }
 .eum-t #att-stat .x { background: #d9443c; color: #fff; }
-.eum-t #att-stat small { display: block; text-align: center; font-size: .74rem; color: var(--text-2); }
 .eum-t #att .att-grid .att-c { height: 52px; gap: 4px; }
 .eum-t .att-c i { font-size: .76rem; color: var(--ink); }
 .eum-t .att-c.o i { color: #fff; }
@@ -348,7 +339,7 @@ body.eum-t.in.att-full main.wrap { padding-top: 6px; }
 .eum-t #att input#att-wi { border: 1px solid var(--field); background: #fff; }
 .eum-t #att input#att-wi:disabled { background: #f6f4f0; }
 .eum-t #att-q { display: flex; gap: 6px; flex-wrap: wrap; }
-.eum-t #att #att-q button { height: 30px; padding: 0 10px; border: 1px solid var(--field); border-radius: 999px; background: #fff; color: var(--navy); }
+.eum-t #att #att-q button { height: 30px; padding: 0 10px; border: 1px solid var(--field); border-radius: 8px; background: #fff; color: var(--navy); }
 .eum-t #att #att-q button.sel { background: var(--navy); color: #fff; }
 .eum-t .att-act { grid-template-columns: 1fr 1fr; }
 .eum-t #att button#att-fill { border: 1.5px solid #d9443c; background: #fff; color: #b02f25; }
@@ -381,7 +372,6 @@ body.eum-t.att-full .topbar { display: flex !important; }
 .eum-t .att-grid { gap: 5px; }
 .eum-t .att-head { height: 38px; }
 .eum-t .att-box { margin: 4px 0 7px; padding: 6px; }
-.eum-t #att #att-slot button { min-height: 32px; padding: 4px; }
 .eum-t #att-stat p { margin: 6px 0 0; }
 .eum-t .att-now { margin-top: 7px; padding: 7px 9px; gap: 5px; }
 .eum-t #att input#att-wi { height: 34px; }
@@ -409,6 +399,45 @@ body.eum-t.att-full .topbar { display: flex !important; }
 /* 출석 전체를 학생 탭처럼 흰 상자 하나에. 맨 위 칸이 날짜 · 반 (2026-12-30 사용자 시안 확정) */
 .eum-t #att { padding: 4px 10px 10px; border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(31, 45, 80, .06); }
 .eum-t #att .att-head { height: 48px; margin: 0 -10px; padding: 0 10px; border-bottom: 1px solid var(--border); }
-.eum-t #att select#att-ban { right: 10px; }
 .eum-t #att .att-box { margin: 8px 0; padding: 0; border: 0; }
 .eum-t #att .att-now { margin-top: 8px; }
+
+/* 각진 모양 통일: 버튼 8px, 작은 표시 6px (동그란 점 · 아이콘은 그대로) */
+:where(.eum-t) :where(button) { border-radius: 8px; }
+.eum-t :is(.pill, .tag, .dd) { border-radius: 6px; }
+.eum-t :is(.seg button, .abtn, .ev-title button, .page-head .back-pill) { border-radius: 8px; }
+
+/* 출석 윗줄: 날짜 옆에 조회 · 종례 (화살표로 조회 → 종례 → 다음 날), 반 칸은 두 자릿수에 맞는 폭 (2026-12-30 사용자) */
+.eum-t #att .att-head .att-date button { width: 30px; }
+.eum-t #att .att-head .att-date label { padding: 8px 2px; }
+.eum-t #att .att-head .att-date button#att-slot { width: 42px; height: 28px; margin-left: 5px; border: 1.5px solid var(--navy); border-radius: 6px; background: #fff; color: var(--navy); font-size: .86rem; font-weight: 700; }
+.eum-t #att .att-head .att-date button#att-slot.pm { background: var(--navy); color: #fff; }
+.eum-t #att select#att-ban, .eum-t #att select#att-ban:disabled { -webkit-appearance: none; appearance: none; right: 8px; width: 54px; padding: 0 14px 0 6px; font-size: .9rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%235f6675' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") right 5px center / 8px no-repeat; }
+.eum-t #att select#att-ban:disabled { width: 46px; padding: 0; text-align: center; text-align-last: center; background-image: none; }
+.eum-t #att .att-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.eum-t #att #att-stat p { margin: 0; gap: 6px; }
+.eum-t #att #att-stat span { padding: 3px 9px; }
+.eum-t #att #att-stat small { font-size: .82rem; color: var(--text-2); }
+.eum-t #att button#att-mode { flex: none; height: 32px; padding: 0 10px; border: 1px solid var(--field); border-radius: 8px; background: #fff; color: var(--navy); font-size: .84rem; font-weight: 700; }
+/* 주간 출석부 */
+#att-week > p { padding: 14px 2px; }
+#att-week table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .86rem; }
+#att-week :is(th, td) { height: 32px; padding: 0 2px; border: 1px solid var(--border); text-align: center; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#att-week thead th { height: 42px; background: var(--seg); font-weight: 700; }
+#att-week thead th:nth-child(1) { width: 36px; font-size: .78rem; }
+#att-week thead th:nth-child(2) { width: 66px; }
+#att #att-week thead button { width: 100%; height: 42px; font-weight: 700; }
+#att-week thead small { display: block; font-size: .72rem; font-weight: 600; color: var(--text-2); }
+#att-week td.ok { color: var(--text-2); font-weight: 400; }
+#att-week td.late { background: #fdf0dc; color: #8f5200; font-weight: 700; }
+#att-week td.early { background: #e6eefb; color: #27549b; font-weight: 700; }
+#att-week td.out { background: #fdeceb; color: #b02f25; font-weight: 700; }
+#att-week td.half { color: var(--text-2); font-size: .76rem; font-weight: 400; }
+#att-week td.n { position: relative; cursor: pointer; }
+#att-week td.n::after { content: ""; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: #d9443c; }
+#att #att-week p.att-key { padding: 8px 2px 0; font-size: .78rem; color: var(--text-2); }
+.eum-t.in .topbar #top-who:not(:empty):not(#x) { padding: 3px 10px; }   /* 칠판 그림이 있으면 오른쪽 여백을 없애던 규칙보다 앞섬 */
+#att #att-week td > button { width: 100%; height: 31px; color: inherit; font: inherit; }
+#att-week td.sel { box-shadow: inset 0 0 0 2px var(--navy); }
+#att-week .att-more td { height: auto; padding: 8px 10px; background: #f7f5f0; text-align: left; white-space: normal; overflow-wrap: anywhere; font-weight: 400; }
+#att #att-week .att-more p { margin-top: 3px; font-size: .95rem; font-weight: 700; }

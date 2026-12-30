@@ -25,9 +25,9 @@
   <link rel="stylesheet" href="css/my-tt.css?v=1">
   <link rel="stylesheet" href="css/evening.css?v=3">
   <link rel="stylesheet" href="css/login.css?v=2">
-  <link rel="stylesheet" href="css/attend.css?v=6">
+  <link rel="stylesheet" href="css/attend.css?v=7">
   <link rel="stylesheet" href="css/board-state.css?v=1">
-  <link rel="stylesheet" href="css/theme.css?v=30">
+  <link rel="stylesheet" href="css/theme.css?v=32">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-t">
@@ -145,13 +145,13 @@
         <div data-panel="att" class="hidden" id="att">
           <header class="att-head">
             <button type="button" class="att-ic" id="att-back" aria-label="뒤로">‹</button>
-            <div class="att-date"><button type="button" id="att-prev" aria-label="전날">‹</button><label><span id="att-day"></span><input type="date" id="att-date" aria-label="날짜"></label><button type="button" id="att-next" aria-label="다음 날">›</button></div>
+            <div class="att-date"><button type="button" id="att-prev" aria-label="전날">‹</button><label><span id="att-day"></span><input type="date" id="att-date" aria-label="날짜"></label><button type="button" id="att-slot"></button><button type="button" id="att-next" aria-label="다음 날">›</button></div>
             <select id="att-ban" aria-label="반"></select>
           </header>
           <p class="att-msg" id="att-state" role="status"></p>
           <p class="att-msg" id="att-hint"></p>
-          <p class="att-msg hidden" id="att-notoday">오늘이 아닌 날이에요 <button type="button" id="att-today">오늘로</button></p>
-          <div class="att-box"><div id="att-slot"><button type="button" data-slot="am"></button><button type="button" data-slot="pm"></button></div><div id="att-stat"></div></div>
+          <p class="att-msg hidden" id="att-notoday"><span></span> <button type="button" id="att-today">오늘로</button></p>
+          <div class="att-box"><div id="att-stat"></div><button type="button" id="att-mode"></button></div>
           <div id="att-check">
             <div class="att-grid" id="att-grid"></div>
             <div id="att-foot" class="hidden">
@@ -166,6 +166,7 @@
               <div class="att-closed hidden" id="att-closed"><span></span><button type="button" id="att-reopen">마감 풀기</button></div>
             </div>
           </div>
+          <div id="att-week" class="hidden"></div>
           <div id="att-sum" class="hidden"></div>
         </div>
 
@@ -626,7 +627,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=2"></script>
-  <script type="module" src="js/eum.js?v=66"></script>
+  <script type="module" src="js/eum.js?v=67"></script>
   <script type="module" src="js/my-tt.js?v=16"></script>
 </body>
 </html>

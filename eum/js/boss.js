@@ -2,7 +2,7 @@
 import { api, classCount } from './api.js?v=28';
 import { go, toast } from './nav.js?v=34';
 import { SHORT, stateOf, boardData, onBoard, openBoard } from './board-state.js?v=15';
-import { openBanDetail } from './attend.js?v=16';
+import { openBanDetail } from './attend.js?v=17';
 
 const $ = (id) => document.getElementById(id);
 // 출석 칸이 뜨는 조건: 오늘 어느 한 반이라도 조회 또는 종례에서 이 수 이상 체크(출석 · 미출석)했거나, 마감함

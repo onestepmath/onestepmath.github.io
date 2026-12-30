@@ -2087,11 +2087,38 @@ $('exam-btn').addEventListener('click', function () {
   examFrame.allow = 'fullscreen; screen-wake-lock';
   examFrame.src = 'suneung/';
   document.body.appendChild(examFrame);
+  fitExam();
 });
+// 미리보기에서는 교실 칠판(1920×1080)에서 보이는 그대로를 줄여 한 화면에 (폰 크기로 다시 늘어놓지 않음)
+var examBack = null;
+function fitExam() {
+  if (!preview || !examFrame) return;
+  var w = window.innerWidth, h = window.innerHeight, s = Math.min(w / 1920, h / 1080), top = (h - 1080 * s) / 2, st = examFrame.style;
+  st.width = '1920px'; st.height = '1080px';
+  st.left = (w - 1920 * s) / 2 + 'px'; st.top = top + 'px'; st.right = st.bottom = 'auto';
+  st.transformOrigin = '0 0'; st.transform = 'scale(' + s + ')';
+  st.boxShadow = '0 0 0 9000px #1e1812';
+  // 폰을 세우면 화면 속 버튼이 너무 작아 아래 빈 곳에 큰 버튼을 하나 더 둠
+  if (!examBack) {
+    examBack = makeEl('button');
+    examBack.type = 'button';
+    examBack.textContent = '칠판으로 돌아가기';
+    examBack.style.cssText = 'position:fixed;z-index:201;left:50%;transform:translateX(-50%);min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#fff;color:#3a2f25;font:700 16px Pretendard,sans-serif;white-space:nowrap';
+    examBack.addEventListener('click', closeExam);
+    document.body.appendChild(examBack);
+  }
+  examBack.style.top = (top + 1080 * s + 20) + 'px';
+  examBack.hidden = top < 70;
+}
+function closeExam() {
+  if (examFrame) examFrame.remove();
+  if (examBack) examBack.remove();
+  examFrame = examBack = null;
+}
+window.addEventListener('resize', fitExam);
 window.addEventListener('message', function (e) {
   if (!examFrame || e.origin !== location.origin || e.source !== examFrame.contentWindow || e.data !== 'suneung-close') return;
-  examFrame.remove();
-  examFrame = null;
+  closeExam();
 });
 
 // 화면 켜짐 유지: 칠판이 보이는 동안 화면이 저절로 꺼지지 않게 (전체 화면 포함)

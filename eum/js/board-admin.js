@@ -3,7 +3,7 @@
 // 원본 학년부앱 Teacher.html 의 같은 화면을 옮긴 것. 권한 확인은 서버(081)에서 다시 합니다.
 import { api, isDemo, classCount, noticeImage } from './api.js?v=26';
 import { esc } from '../../js/grade.js';
-import { cameFrom } from './nav.js?v=26';
+import { cameFrom } from './nav.js?v=27';
 import { pickDays, daysText, daysNote, readDay } from './day-range.js?v=2';
 import { createSheet, watchSheet, unsaved, dayLabel, photoField } from './sheet.js?v=17';
 import { xrow, fillRows, guardForm, drafts, allowLeave } from './rows.js?v=1';

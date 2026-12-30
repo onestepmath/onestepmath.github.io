@@ -1,9 +1,9 @@
 // 일정 탭의 [오늘] 화면(바탕화면 위젯과 같은 짜임)과 [오늘 | 달력 | 방과후] 바꾸기.
 // 할 일 카드는 todo.js 가, 학교 일정 · 대입 자료는 schedule-admin.js 가 넘겨 줌.
 import { api } from './api.js?v=26';
-import { go } from './nav.js?v=26';
-import { PERIODS } from './my-tt.js?v=8';
-import { loadEvening } from './evening.js?v=8';
+import { go } from './nav.js?v=27';
+import { PERIODS } from './my-tt.js?v=9';
+import { loadEvening } from './evening.js?v=9';
 import { todoOpen } from './todo.js?v=23';
 import { appRows, ownOnly } from './apps.js?v=13';
 import { weekday, parseLink, dayCount } from './schedule.js?v=4';

@@ -11,6 +11,24 @@ let cur = 'events', from = '', toastTimer = 0;   // from: 다른 탭의 바로 �
 let admUnder = false;   // 진학이 '더보기' 안에 있는 사람 (담임 · 부장 · 관리자)
 const isUnder = (page) => UNDER_MORE.includes(page) || (admUnder && page === 'admission');
 
+// 화면이 바뀔 때 가운데 내용만 옆에서 밀려 들어옴: 오른쪽 탭으로 가면 오른쪽에서, 왼쪽이면 왼쪽에서.
+// 더보기 안의 화면은 더보기보다 오른쪽으로 침. '움직임 줄이기'를 켠 폰에서는 안 움직임
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let sliding = [];
+const place = () => [...document.querySelectorAll('#tabs button')].findIndex((b) => b.getAttribute('aria-current') === 'true') + (isUnder(cur) ? 0.5 : 0);
+function slide(dir) {
+  sliding.forEach((a) => a.cancel());
+  sliding = [];
+  const root = document.documentElement;
+  root.style.overflowX = '';
+  if (!dir || still.matches || $('view-main').classList.contains('hidden')) return;
+  root.style.overflowX = 'clip';   // 밀려 들어오는 동안 가로 스크롤이 생기지 않게
+  sliding = [...document.querySelectorAll('#view-main > [data-page]:not(button):not(.hidden)')].map((el) =>
+    el.animate([{ transform: `translateX(${dir * 56}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22, .8, .36, 1)' }));
+  const mine = sliding;
+  Promise.allSettled(mine.map((a) => a.finished)).then(() => { if (mine === sliding) root.style.overflowX = ''; });
+}
+
 // 창(dialog)이 열려 있으면 그 안에 띄워야 가려지지 않음
 export function toast(msg) {
   const t = $('toast');
@@ -27,6 +45,7 @@ export const cameFrom = () => from;
 export function go(page, back = '') {
   if (page === 'admission' && !admUnder) back = '';   // 아래 탭에 있는 진학은 그 탭으로
   if (page !== cur && unsaved()) toast(`저장 안 한 줄이 ${unsaved()}개 있어요. 돌아가서 저장해 주세요.`);
+  const moved = page !== cur, was = place();
   cur = page;
   from = back;
   const under = isUnder(page), tab = back || (under ? 'more' : page);
@@ -38,6 +57,7 @@ export function go(page, back = '') {
   openForms();
   window.dispatchEvent(new CustomEvent('eum-page', { detail: page }));
   window.scrollTo(0, 0);
+  if (moved) slide(Math.sign(place() - was));
 }
 // 알림 · 담임 탭은 담임(자기 반) · 부장 · 관리자만, 부장 탭은 부장 · 관리자만. 그 밖의 교사는 그 자리에 진학
 export function setTabs(canClass, head) {

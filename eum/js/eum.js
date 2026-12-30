@@ -1,16 +1,16 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
 import { api, isDemo, classCount, loadClasses } from './api.js?v=26';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=33';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=34';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=34';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=35';
 import { initSignup, clearSignup } from './signup-admin.js?v=21';
 import { startTodo, clearTodo } from './todo.js?v=23';
-import { go, setTabs, setPending, toast } from './nav.js?v=26';
+import { go, setTabs, setPending, toast } from './nav.js?v=27';
 import { unsaved } from './sheet.js?v=17';
 import { drafts } from './rows.js?v=1';
-import { initEvening, clearEvening } from './evening.js?v=8';
-import { initAttend, clearAttend } from './attend.js?v=5';
-import { initBoardState, clearBoardState } from './board-state.js?v=3';
-import { initBoss, clearBoss } from './boss.js?v=2';
+import { initEvening, clearEvening } from './evening.js?v=9';
+import { initAttend, clearAttend } from './attend.js?v=6';
+import { initBoardState, clearBoardState } from './board-state.js?v=4';
+import { initBoss, clearBoss } from './boss.js?v=3';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);

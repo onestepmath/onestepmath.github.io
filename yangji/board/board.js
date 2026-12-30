@@ -2080,7 +2080,7 @@ if (preview && window.top === window) {
 // 수능 시험장 모드: 새 주소로 넘어가지 않고 칠판 위에 덮어 띄웁니다(전체 화면이 풀리지 않게).
 var examFrame = null;
 $('exam-btn').addEventListener('click', function () {
-  if (preview || examFrame) return;
+  if (examFrame) return;   // 교사 화면의 미리보기에서도 열림
   examFrame = makeEl('iframe');
   examFrame.id = 'examFrame';
   examFrame.title = '수능 시험장 모드';

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="260" viewBox="0 0 360 260">
+<rect x="0" y="0" width="360" height="260" fill="#fff"/>
+<polygon points="51.1,200.7 271.1,200.7 51.1,90.1" fill="#dbe7f7" stroke="#3f6fb5" stroke-width="2"/>
+<path d="M8 200.7H346M51.1 254V12" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M352 200.7l-10 -4v8zM51.1 6l-4 10h8z" fill="#222"/>
+<text x="348" y="190.7" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="61.1" y="22" font-size="27" font-family="serif" font-style="italic">y</text>
+<path d="M51.1 90.1L271.1 200.7" fill="none" stroke="#3f6fb5" stroke-width="2.6"/>
+<text x="277.1" y="229.7" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke" font-style="italic">2n</text>
+<text x="43.1" y="102.1" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="5" paint-order="stroke" font-style="italic">n</text>
+<text x="38.1" y="226.7" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">O</text>
+<text x="126.6" y="112" font-size="27" font-family="serif" text-anchor="start" stroke="#fff" stroke-width="5" paint-order="stroke" font-style="italic">x + 2y = 2n</text>
+</svg>

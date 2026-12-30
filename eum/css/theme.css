@@ -284,8 +284,6 @@ body.eum-t, .eum-t :is(button, input, select, textarea) { font-family: "Pretenda
 .eum-t #att :is(.att-act button, button#att-close, #att-q button, input#att-wi) { border-radius: 8px; }
 
 /* ════ 시안 그대로 (2026-12-30 사용자: 올린 그림과 똑같이) ════ */
-.eum-t .topbar .logo.in-only { display: none; }
-.eum-t:has(#tabs [data-page="events"][aria-current="true"]) .topbar .logo.in-only, .eum-t.att-full .topbar .logo.in-only { display: block; }
 .eum-t .fab-box button { font-weight: 700; }
 .eum-t .card-head h2, .eum-t .card > h2, .eum-t .td-ph h2 { color: var(--text); }
 .eum-t .card-head .link, .eum-t .td-ph .link { color: var(--navy); font-size: .84rem; }

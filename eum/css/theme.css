@@ -291,7 +291,7 @@ body.eum-t, .eum-t :is(button, input, select, textarea) { font-family: "Pretenda
 .eum-t .card-head .link, .eum-t .td-ph .link { color: var(--navy); font-size: .84rem; }
 /* 일정: 날짜 카드와 할 일은 한 장, 대입이 학교 일정보다 위 */
 @media (max-width: 999px) {
-  .eum-t #today-page:not(.hidden) { display: flex; flex-direction: column; }
+  .eum-t #view-main:not(.cal-on, .evg-on) > #today-page:not(.hidden) { display: flex; flex-direction: column; }
   .eum-t #td-top { display: contents; }
   .eum-t #td-date { order: 1; }
   .eum-t #td-todo { order: 2; }
@@ -329,7 +329,6 @@ body.eum-t.in.att-full main.wrap { padding-top: 6px; }
 .eum-t #att { max-width: 440px; }
 .eum-t .att-head { height: 42px; gap: 6px; }
 .eum-t #att #att-back { display: none; }
-.eum-t #att #att-more { order: -1; color: #8a8478; }
 .eum-t .att-date label { font-size: 1.05rem; }
 .eum-t #att select#att-ban { border: 1px solid var(--field); border-radius: 8px; padding: 0 8px; min-height: 34px; background-color: #fff; }
 .eum-t .att-box { margin: 8px 0 10px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
@@ -396,3 +395,16 @@ body.eum-t.att-full .topbar { display: flex !important; }
 /* 진행 중인 일정의 물결표는 왼쪽 밖에 걸어 둠 - 날짜 · 요일 세로줄이 밀리지 않게 */
 .eum-t #td-plan button i.tl, .eum-t .rows .xr-when.tl { position: relative; }
 .eum-t #td-plan button i.tl::before, .eum-t .rows .xr-when.tl::before { content: "~"; position: absolute; right: 100%; }
+
+/* 출석 윗줄: 날짜는 정 가운데, 반 고르기는 오른쪽 끝 */
+.eum-t #att .att-head { position: relative; justify-content: center; }
+.eum-t #att .att-head .att-date { flex: 1; justify-content: center; }
+.eum-t #att select#att-ban { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+/* 더보기 > 대리 지정 */
+#px-page .card > p { margin: 0 0 12px; }
+#px-page .px-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+#px-page #px-add { margin-top: 6px; }
+#px-list { list-style: none; margin: 0; padding: 0; }
+#px-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
+#px-list li:first-child { border-top: 0; }
+#px-list button { flex: none; min-height: 40px; }

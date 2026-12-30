@@ -63,6 +63,8 @@
 html[data-slide] #view-main { view-transition-name: page; }
 html[data-slide] #tabs { view-transition-name: tabs; }
 html[data-slide] :is(#add-open, #nf-open, #adm-open) { view-transition-name: fab; }
+html[data-sub-slide] :is(#sc-seg, #nt-seg, #cls-seg) { view-transition-name: subtabs; }   /* 윗줄 탭을 누를 때 그 줄은 제자리 */
+html[data-sub-slide] #ev-tabs { view-transition-name: evtabs; }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(page) { animation: none; }
 ::view-transition-old(page), ::view-transition-new(page) { mix-blend-mode: normal; animation: .3s cubic-bezier(.3, .7, .2, 1) both; }

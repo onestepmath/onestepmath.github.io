@@ -426,6 +426,7 @@ function canEdit(db, ban) {
   return !!me && (['관리자', '부장'].includes(me.role) || (me.role === '담임' && me.ban === ban && ban <= classesOf(db)));
 }
 const classesOf = (db) => db.classes || 10;
+const isHeadMe = (db) => db.staff.some((s) => s.email === db.me && s.active && ['관리자', '부장'].includes(s.role));
 const inRange = (db, ban, from = 0) => ban >= from && ban <= classesOf(db);
 function checkBan(db, ban, msg = '대상 반을 다시 선택해 주세요.') { if (!inRange(db, ban)) throw new Error(msg); }
 const deny = (msg) => { throw Object.assign(new Error(msg), { server: true }); };
@@ -667,7 +668,7 @@ const demoApi = {
   },
   async attProxyList(ban) {
     const { db } = await loadAtt();
-    if (!inRange(db, ban, 1) || !canEdit(db, ban)) throw new Error('이 반의 대리를 정할 수 없어요.');
+    if (!inRange(db, ban, 1) || !isHeadMe(db)) throw new Error('대리 지정은 부장 선생님만 할 수 있어요.');
     return {
       teachers: db.staff.filter((s) => s.active && s.role === '담임' && s.ban <= classesOf(db) && s.ban !== ban).map(({ email, name, ban: b }) => ({ email, name, ban: b })),
       list: db.attProxy.filter((x) => x.ban === ban && x.to >= kstDay()).sort((a, b) => a.from.localeCompare(b.from))
@@ -676,7 +677,7 @@ const demoApi = {
   },
   async attProxyAdd(ban, teacher, from, to) {
     const { db } = await loadAtt();
-    if (!inRange(db, ban, 1) || !canEdit(db, ban)) throw new Error('이 반의 대리를 정할 수 없어요.');
+    if (!inRange(db, ban, 1) || !isHeadMe(db)) throw new Error('대리 지정은 부장 선생님만 할 수 있어요.');
     if (!db.staff.some((s) => s.email === teacher && s.active && s.role === '담임' && s.ban !== ban)) throw new Error('다른 반 담임 선생님을 골라 주세요.');
     if (!from || !to || from > to) throw new Error('시작일과 끝나는 날을 확인해 주세요.');
     if (to < kstDay()) throw new Error('끝나는 날이 이미 지났어요.');
@@ -686,7 +687,7 @@ const demoApi = {
   },
   async attProxyRemove(id) {
     const { db } = await loadAtt(), x = db.attProxy.find((v) => v.id === id);
-    if (!x || !canEdit(db, x.ban)) throw new Error('이 대리 지정은 취소할 수 없어요.');
+    if (!x || !isHeadMe(db)) throw new Error('이 대리 지정은 취소할 수 없어요.');
     db.attProxy = db.attProxy.filter((v) => v !== x); save(db);
   },
   async classes() { return classesOf(await load()); },

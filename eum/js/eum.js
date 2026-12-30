@@ -1,16 +1,17 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
-import { api, isDemo, classCount, loadClasses } from './api.js?v=27';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=41';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=44';
-import { initSignup, clearSignup } from './signup-admin.js?v=23';
-import { startTodo, clearTodo } from './todo.js?v=24';
-import { go, setTabs, setPending, toast } from './nav.js?v=30';
-import { unsaved } from './sheet.js?v=19';
+import { initAttend, clearAttend } from './attend.js?v=16';
+import { initProxy, clearProxy } from './proxy.js?v=5';
+import { api, isDemo, classCount, loadClasses } from './api.js?v=28';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=45';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=48';
+import { initSignup, clearSignup } from './signup-admin.js?v=25';
+import { startTodo, clearTodo } from './todo.js?v=25';
+import { go, setTabs, setPending, toast } from './nav.js?v=34';
+import { unsaved } from './sheet.js?v=21';
 import { drafts } from './rows.js?v=6';
-import { initEvening, clearEvening } from './evening.js?v=12';
-import { initAttend, clearAttend } from './attend.js?v=11';
-import { initBoardState, clearBoardState } from './board-state.js?v=11';
-import { initBoss, clearBoss } from './boss.js?v=11';
+import { initEvening, clearEvening } from './evening.js?v=16';
+import { initBoardState, clearBoardState } from './board-state.js?v=15';
+import { initBoss, clearBoss } from './boss.js?v=16';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -63,6 +64,7 @@ async function start() {
   initSchedule(me, toast);
   initEvening(me);
   if (roster) initAttend(me); else clearAttend();
+  if (head) initProxy(me); else clearProxy();
   if (me.ban || head) initBoardState(me); else clearBoardState();   // 머리의 칠판 마크 · 부장 탭
   if (head) initBoss(me, loadWaiting); else clearBoss();
   initSignup(me, toast);
@@ -413,7 +415,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-logout]')) {
     const left = unsaved() + drafts();
     if (left && !confirm(`저장 안 한 글이 ${left}개 있어요. 그래도 로그아웃할까요?`)) return;
-    try { await api.signOut(); clearBoard(); clearSchedule(); clearEvening(); clearAttend(); clearBoardState(); clearBoss(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; signups = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; show('login'); } catch (x) { toast(x.message); }
+    try { await api.signOut(); clearBoard(); clearSchedule(); clearEvening(); clearAttend(); clearProxy(); clearBoardState(); clearBoss(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; signups = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; show('login'); } catch (x) { toast(x.message); }
   }
 });
 

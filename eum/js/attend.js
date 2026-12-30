@@ -1,7 +1,7 @@
 // 담임 > 출석: 외부활동 출석부 (102). 5칸 번호판, 누르면 빈칸 → 출석 → 미출석, 길게 누르면 그 번호만 골라 사유.
 // 칸마다 바로 저장 · 조회/종례 마감 · 부장 탭에서 열면 그 반 자세히 · ⋯ 안에 새로고침과 담임 대리 지정. 이 화면은 학교 그림 · 알약 줄 없이.
-import { api } from './api.js?v=27';
-import { toast, go, cameFrom } from './nav.js?v=30';
+import { api } from './api.js?v=28';
+import { toast, go, cameFrom } from './nav.js?v=34';
 import { weekday } from './schedule.js?v=5';
 import { esc } from '../../js/grade.js';
 
@@ -25,7 +25,6 @@ const addDays = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().s
 const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
 const longDay = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${weekday(d)})`;
 const isHead = () => !!me && ['관리자', '부장'].includes(me.role);
-const canProxy = (b) => isHead() || (!!me && me.ban === b);
 // 학번 5자리(30815 = 8반 15번)의 끝 두 자리가 번호
 const numOf = (no) => (/^\d{5}$/.test(no) ? Number(no.slice(3)) : no);
 const active = () => !!me && !$('view-main').classList.contains('hidden') && !$('class-card').classList.contains('hidden') && !$('att').classList.contains('hidden');
@@ -48,9 +47,8 @@ export function initAttend(staff) {
 }
 export function clearAttend() {
   seq++; me = null; lastSub = 'roster'; view = 'check'; fromBoss = false; info = null; rows = []; sum = { rows: [], closed: [] }; shown = ''; sel = null; pending.clear();
-  for (const id of ['att-grid', 'att-sum', 'att-ban', 'att-px-list', 'att-px-who', 'att-hint']) $(id).innerHTML = '';
+  for (const id of ['att-grid', 'att-sum', 'att-ban', 'att-hint']) $(id).innerHTML = '';
   $('att-copytext').value = ''; $('att-wi').value = ''; $('att-copybox').classList.add('hidden');
-  if ($('att-sheet').open) $('att-sheet').close();
   sync();
 }
 
@@ -70,10 +68,11 @@ function leave() {
   document.querySelector(`#cls-seg [data-sub="${lastSub}"]`).click();
 }
 
-// 출석 화면일 때만 윗줄 · 학교 그림 · 알약 줄을 숨김. 새로 들어오면 읽음
+// 출석 화면일 때만 학교 그림을 숨기고 화면을 좁게 씀. 새로 들어오면 읽음
 function sync() {
   const on = active();
   document.body.classList.toggle('att-full', on);
+  document.body.classList.toggle('att-boss', on && fromBoss);
   if (on && !wasFull) { window.scrollTo(0, 0); load(); }
   wasFull = on;
 }
@@ -360,60 +359,6 @@ $('att-sum').addEventListener('click', (e) => {
 });
 
 // ── ⋯ : 새로고침 · 담임 대리 지정 ──
-$('att-more').addEventListener('click', () => {
-  commit();
-  $('att-px').classList.add('hidden');
-  $('att-px').open = false;
-  $('att-sheet').showModal();
-  drawProxy(seq);
-});
-$('att-sheet').addEventListener('click', (e) => { if (e.target === $('att-sheet') || e.target.closest('[data-close]')) $('att-sheet').close(); });
-$('att-reload').addEventListener('click', async () => { $('att-sheet').close(); await load(); if (!$('att-state').textContent) toast('새로고침했어요.'); });
-
-async function drawProxy(g) {
-  const b = ban;
-  const can = view === 'check' && !!b && canProxy(b);
-  $('att-px').classList.toggle('hidden', !can);
-  if (!can) return;
-  try {
-    const { teachers, list } = await api.attProxyList(b);
-    if (g !== seq || b !== ban) return;
-    $('att-px-title').textContent = `${b}반 대리 지정`;
-    $('att-px-count').textContent = list.length ? `${list.length}명` : '';
-    $('att-px-count').classList.toggle('hidden', !list.length);
-    const prev = $('att-px-who').value;
-    $('att-px-who').innerHTML = '<option value="">담임 선생님 고르기</option>' + teachers.map((t) => `<option value="${esc(t.email)}">${esc(t.name)} (${t.ban}반)</option>`).join('');
-    $('att-px-who').value = teachers.some((t) => t.email === prev) ? prev : '';
-    if (!$('att-px-from').value || $('att-px-from').value < today()) $('att-px-from').value = $('att-px-to').value = today();
-    $('att-px-list').innerHTML = list.map((p) => `<li data-id="${p.id}" data-name="${esc(p.name)}"><span><b>${esc(p.name)}</b> ${md(p.from)}${p.to !== p.from ? `~${md(p.to)}` : ''}</span><button type="button" class="danger">취소</button></li>`).join('')
-      || '<li class="muted">지정한 선생님이 없어요.</li>';
-  } catch (e) { if (g === seq) toast(e.message); }
-}
-$('att-px-from').addEventListener('change', () => { if ($('att-px-to').value < $('att-px-from').value) $('att-px-to').value = $('att-px-from').value; });
-$('att-px-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const who = $('att-px-who').value, a = $('att-px-from').value, z = $('att-px-to').value;
-  if (!who) return toast('대리할 담임 선생님을 골라 주세요.');
-  if (!a || !z) return toast('시작일과 끝나는 날을 골라 주세요.');
-  $('att-px-add').disabled = true;
-  try {
-    await api.attProxyAdd(ban, who, a, z);
-    $('att-px-who').value = '';
-    await drawProxy(seq);
-    toast('대리를 지정했어요.');
-  } catch (x) { toast(x.message); }
-  $('att-px-add').disabled = false;
-});
-$('att-px-list').addEventListener('click', async (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const li = b.closest('li');
-  if (!confirm(`${li.dataset.name} 선생님의 대리 지정을 취소할까요?`)) return;
-  b.disabled = true;
-  try { await api.attProxyRemove(+li.dataset.id); await drawProxy(seq); toast('취소했어요.'); }
-  catch (x) { toast(x.message); b.disabled = false; }
-});
-
 // ── 왼쪽 위 화살표 · 날짜 · 반 ──
 $('att-back').addEventListener('click', () => {
   commit();
@@ -438,5 +383,5 @@ $('att-ban').addEventListener('change', () => { commit(); ban = +$('att-ban').va
 window.addEventListener('eum-page', () => { if (!$('att').classList.contains('hidden')) leave(); });
 // 다른 앱에 갔다 오면 새로 읽음 (쓰던 사유는 먼저 저장)
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') commit(); else if (active() && !typing() && !$('att-sheet').open) load();
+  if (document.visibilityState === 'hidden') commit(); else if (active() && !typing()) load();
 });

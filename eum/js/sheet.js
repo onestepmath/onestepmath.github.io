@@ -1,5 +1,5 @@
 // 이음 교사 화면 '표 입력' (종례 · 공지 · 일정 · 입시 안내가 함께 씀): 줄 입력 · Enter · Tab · 붙여넣기 · 사진 · 바뀐 줄만 저장
-import { noticeImage } from './api.js?v=27';
+import { noticeImage } from './api.js?v=28';
 import { esc } from '../../js/grade.js';
 import { weekday, schoolYear } from './schedule.js?v=5';
 
@@ -124,7 +124,7 @@ export function createSheet(opts) {
     }
     if (c.type === 'check') return `<input type="checkbox" ${at}${v ? ' checked' : ''}>`;
     if (c.type === 'date') return `<input type="date" ${at} value="${esc(v || '')}">`;
-    const ph = r.editable && isBlank(r) && c === textCol() ? (phone() ? '쓰고 Enter' : '여기에 이어서 쓰기') : (r.editable && c.ph && !isBlank(r) ? c.ph : '');
+    const ph = r.editable && isBlank(r) && c.blankPh ? c.blankPh : r.editable && isBlank(r) && c === textCol() ? (phone() ? '쓰고 Enter' : '여기에 이어서 쓰기') : (r.editable && c.ph && !isBlank(r) ? c.ph : '');
     return `<textarea rows="1" ${at}${c.max ? ` maxlength="${c.max}"` : ''} placeholder="${esc(ph)}"${c.type === 'url' ? ' inputmode="url" spellcheck="false" autocapitalize="none"' : ''}>${esc(v || '')}</textarea>`;
   }
   function photoCell(r) {

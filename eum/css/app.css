@@ -177,7 +177,10 @@ html[data-slide="prev"]::view-transition-new(page) { animation-name: page-in-lef
 .cal-top h2 { margin: 0; font-size: 1.02rem; }
 .cal-top button { min-height: 40px; padding: 2px 8px; border: 0; background: none; color: var(--text-2); font-size: .85rem; }
 .cal-top > span { display: flex; align-items: center; }
-.cal-top .mv { min-width: 40px; padding-bottom: 7px; font-size: 1.35rem; line-height: 1; }
+.cal-top .mv { min-width: 44px; padding-bottom: 7px; font-size: 1.6rem; line-height: 1; }
+/* 월 이동: ‹ 2026년 11월 › (화살표를 제목 양옆에, 달이 바뀌어도 자리 고정) */
+.cal-top:has(> .mv) { justify-content: center; }
+.cal-top:has(> .mv) h2 { min-width: 8.5em; text-align: center; }
 #day-now { flex: none; min-height: 34px; padding: 2px 12px; font-size: .85rem; }
 #day-empty { margin: 4px 0; }
 #day-other { border-top: 1px solid var(--border); font-size: .85rem; color: var(--text-2); }

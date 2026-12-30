@@ -121,7 +121,7 @@ function drawEvents() {
     legend ||= u;
     cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${longDay(d)}${some ? ', 일정 있음' : ''}${u ? ', 대학 일정 있음' : ''}" aria-pressed="${d === ev.day}">${+d.slice(8)}<i>${some ? '<em></em>' : ''}${u ? '<em class="uni"></em>' : ''}</i></button>`;
   }
-  $('ev-cal').innerHTML = `<div class="cal-top"><h2>${y}년 ${m}월</h2><span><button type="button" class="mv" data-move="-1" aria-label="이전 달">‹</button><button type="button" class="mv" data-move="1" aria-label="다음 달">›</button></span></div><div class="cal-grid">${cells}</div>${legend ? '<p class="cal-key"><span><em></em>학교 일정 · 할 일</span><span><em class="uni"></em>대학 일정</span></p>' : ''}`;
+  $('ev-cal').innerHTML = `<div class="cal-top"><button type="button" class="mv" data-move="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m}월</h2><button type="button" class="mv" data-move="1" aria-label="다음 달">›</button></div><div class="cal-grid">${cells}</div>${legend ? '<p class="cal-key"><span><em></em>학교 일정 · 할 일</span><span><em class="uni"></em>대학 일정</span></p>' : ''}`;
 
   // 고른 날: 학교 일정 + 할 일. 오늘이면 지난 할 일도. 다른 반 일정은 접어 둠
   const now = ev.day === t, here = ev.events.filter((x) => x.date <= ev.day && ev.day <= x.end);

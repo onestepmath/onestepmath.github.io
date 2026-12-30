@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="316" viewBox="0 0 360 316">
+<rect x="0" y="0" width="360" height="316" fill="#fff"/>
+<circle cx="180" cy="158" r="120.0" fill="none" stroke="#666" stroke-width="2"/>
+<path d="M135 46.7L76.1 218L283.9 218Z" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M127.19623416817501 69.39584188440783A24 24 0 0 0 150.74488557972737 64.81349160380994" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<text x="144.2" y="108.9" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">60°</text>
+<text x="135" y="37.7" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="62.1" y="243" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+<text x="297.9" y="243" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C</text>
+<g class="ms" aria-label="2√3"><text x="157.3" y="256" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">2</text><text x="186.5" y="256" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">3</text><path d="M171.6 247.9L174.6 246L178.9 257.1L184.9 232.8L201.6 232.8" fill="none" stroke="#fff" stroke-width="5.7" stroke-linecap="round" stroke-linejoin="round"/><text x="157.3" y="256" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="#000">2</text><text x="186.5" y="256" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="#000">3</text><path d="M171.6 247.9L174.6 246L178.9 257.1L184.9 232.8L201.6 232.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

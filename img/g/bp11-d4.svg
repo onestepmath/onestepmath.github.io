@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="300" viewBox="0 0 360 300">
+<rect x="0" y="0" width="360" height="300" fill="#fff"/>
+<path d="M107.5 262.1L325 204.1" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M35 38L107.5 262.1" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M35 38L325 204.1" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M35 204.1L107.5 262.1" stroke="#222" stroke-width="2" fill="none" stroke-dasharray="7 5"/>
+<path d="M35 204.1L325 204.1" stroke="#222" stroke-width="2" fill="none" stroke-dasharray="7 5"/>
+<path d="M35 38L35 204.1" stroke="#222" stroke-width="2" fill="none" stroke-dasharray="7 5"/>
+<path d="M90.32088619225334 248.3567089538027A22 22 0 0 1 100.72820240886986 241.168140135555" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<path d="M286.8191964010209 182.23161559382612A44 44 0 0 0 281 204.1" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<path d="M52.17911380774666 217.84329104619732A22 22 0 0 0 57 204.1" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<text x="67.4" y="272.5" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">60°</text>
+<text x="255.3" y="202.6" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">30°</text>
+<text x="18" y="213.1" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">Q</text>
+<text x="107.5" y="291.1" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="342" y="213.1" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+<text x="35" y="29" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P</text>
+<text x="221.3" y="261" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">14</text>
+</svg>

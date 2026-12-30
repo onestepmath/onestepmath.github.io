@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="313" viewBox="0 0 360 313">
+<rect x="0" y="0" width="360" height="313" fill="#fff"/>
+<circle cx="141.8" cy="173.3" r="101.8" fill="none" stroke="#666" stroke-width="2"/>
+<circle cx="277.6" cy="173.3" r="33.9" fill="none" stroke="#666" stroke-width="2"/>
+<circle cx="269.1" cy="88.9" r="50.9" fill="none" stroke="#666" stroke-width="2"/>
+<path d="M141.8 173.3L277.6 173.3L269.1 88.9Z" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M243.6 173.3L226.7 117.1" stroke="#222" stroke-width="2.4" fill="none"/>
+<circle cx="141.8" cy="173.3" r="4.5" fill="#222"/>
+<circle cx="277.6" cy="173.3" r="4.5" fill="#222"/>
+<circle cx="269.1" cy="88.9" r="4.5" fill="#222"/>
+<circle cx="243.6" cy="173.3" r="4.5" fill="#222"/>
+<circle cx="226.7" cy="117.1" r="4.5" fill="#222"/>
+<text x="119.8" y="184.3" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">O₁</text>
+<text x="293.6" y="202.3" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">O₂</text>
+<text x="277.1" y="79.9" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">O₃</text>
+<text x="227.6" y="204.3" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P</text>
+<text x="204.7" y="120.1" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">Q</text>
+</svg>

@@ -408,3 +408,9 @@ body.eum-t.att-full .topbar { display: flex !important; }
 #px-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
 #px-list li:first-child { border-top: 0; }
 #px-list button { flex: none; min-height: 40px; }
+/* 출석 전체를 학생 탭처럼 흰 상자 하나에. 맨 위 칸이 날짜 · 반 (2026-12-30 사용자 시안 확정) */
+.eum-t #att { padding: 4px 10px 10px; border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(31, 45, 80, .06); }
+.eum-t #att .att-head { height: 48px; margin: 0 -10px; padding: 0 10px; border-bottom: 1px solid var(--border); }
+.eum-t #att select#att-ban { right: 10px; }
+.eum-t #att .att-box { margin: 8px 0; padding: 0; border: 0; }
+.eum-t #att .att-now { margin-top: 8px; }

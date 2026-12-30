@@ -1,11 +1,11 @@
 // 일정 탭의 [오늘] 화면(바탕화면 위젯과 같은 짜임)과 [오늘 | 달력 | 방과후] 바꾸기.
 // 할 일 카드는 todo.js 가, 학교 일정 · 대입 자료는 schedule-admin.js 가 넘겨 줌.
 import { api } from './api.js?v=27';
-import { go } from './nav.js?v=29';
-import { PERIODS } from './my-tt.js?v=11';
-import { loadEvening } from './evening.js?v=11';
+import { go } from './nav.js?v=30';
+import { PERIODS } from './my-tt.js?v=12';
+import { loadEvening } from './evening.js?v=12';
 import { todoOpen } from './todo.js?v=24';
-import { appRows, ownOnly } from './apps.js?v=14';
+import { appRows, ownOnly } from './apps.js?v=17';
 import { weekday, parseLink, dayCount } from './schedule.js?v=5';
 
 const $ = (id) => document.getElementById(id);
@@ -35,10 +35,10 @@ $('sc-seg').addEventListener('click', (e) => { const b = e.target.closest('butto
 // ── 큰 날짜 · 오늘 시간표 ──
 function drawTop() {
   const d = now(), [date, wd, count] = $('td-date').children;
-  date.textContent = `${d.getUTCMonth() + 1}.${d.getUTCDate()}`;
+  date.textContent = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`;
   wd.textContent = weekday(kst()) + '요일';
   const n = todoOpen();
-  count.textContent = n ? `할 일 ${n}개` : '';
+  count.textContent = n ? `남은 할 일 ${n}개` : '오늘 남은 할 일이 없습니다';
   drawTt();
 }
 function drawTt() {
@@ -83,16 +83,17 @@ function near(items) {
   const t = kst();
   return items.filter((x) => x.date && (x.end || x.date) >= t)
     .map((x) => { const going = x.date < t; return { ...x, going, day: going ? x.end : x.date }; })
-    .sort((a, b) => a.day.localeCompare(b.day)).slice(0, 3);
+    .sort((a, b) => a.day.localeCompare(b.day));
 }
 function planRows(card, kind, items) {
   const t = kst();
   $(card).classList.toggle('hidden', !items.length);
-  $(card).querySelector('ul').replaceChildren(...items.map((x) => {
+  $(card).querySelector('ul').replaceChildren(...items.slice(0, kind === 'a' ? 5 : 3).map((x, i) => {
     const n = dayCount(t, x.day), key = kind + x.id, open = key === openKey, li = make('li', ''), b = btn();
     b.dataset.key = key;
     b.setAttribute('aria-expanded', String(open));
-    b.append(make('i', (x.going ? '~' : '') + short(x.day)), make('span', x.name), make('b', n ? `D-${n}` : x.going ? '오늘까지' : '오늘', n <= 1 ? 'hot' : ''));
+    const tone = /수능|수학능력/.test(x.name) ? 'd-hot' : ['d-hot', 'd-week', 'd-month'][i] || 'd-far';
+    b.append(make('i', (x.going ? '~' : '') + `${x.day.slice(5, 7)}.${x.day.slice(8)} (${weekday(x.day)})`), make('span', x.name), make('b', n ? `D-${n}` : x.going ? '오늘까지' : '오늘', tone));
     li.append(b);
     if (!open) return li;
     const range = x.end && x.end !== x.date ? `${short(x.date)} ~ ${short(x.end)}` : short(x.date);

@@ -2,7 +2,7 @@
 import { esc } from '../../js/grade.js';
 
 // body · acts 는 이미 esc 를 거친 HTML
-export const xrow = ({ id, title, sub, badge, hot, body, acts }) => `<li data-id="${esc(id)}"><details class="xr"><summary><span class="rw"><span><b>${esc(title)}</b><i>${esc(sub)}</i></span>${badge
+export const xrow = ({ id, title, sub, when, badge, hot, body, acts }) => `<li data-id="${esc(id)}"><details class="xr"><summary><span class="rw">${when === undefined ? '' : `<em class="xr-when">${esc(when)}</em>`}<span><b>${esc(title)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</span>${badge
   ? `<b class="dd${hot ? ' hot' : ''}">${esc(badge)}</b>` : ''}</span></summary><div class="xr-in">${body || ''}${acts ? `<div class="row-acts">${acts}</div>` : ''}</div></details></li>`;
 // 다시 그려도 펼쳐 둔 줄은 그대로
 export function fillRows(ul, html) {

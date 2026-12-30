@@ -1,12 +1,12 @@
 // 담임 > 출석: 외부활동 출석부 (102). 5칸 번호판, 누르면 빈칸 → 출석 → 미출석, 길게 누르면 그 번호만 골라 사유.
-// 칸마다 바로 저장 · 아침/종례 마감 · 부장 탭에서 열면 그 반 자세히 · ⋯ 안에 새로고침과 담임 대리 지정. 이 화면은 학교 그림 · 알약 줄 없이.
+// 칸마다 바로 저장 · 조회/종례 마감 · 부장 탭에서 열면 그 반 자세히 · ⋯ 안에 새로고침과 담임 대리 지정. 이 화면은 학교 그림 · 알약 줄 없이.
 import { api } from './api.js?v=27';
-import { toast, go, cameFrom } from './nav.js?v=29';
+import { toast, go, cameFrom } from './nav.js?v=30';
 import { weekday } from './schedule.js?v=5';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
-const SLOT = { am: '아침', pm: '종례' };
+const SLOT = { am: '조회', pm: '종례' };
 const MARK = { '': '', o: '출석', x: '미출석' };
 const NEXT = { '': 'o', o: 'x', x: '' };
 const OPEN = () => ({ am: false, pm: false });
@@ -23,6 +23,7 @@ const pending = new Map();        // 칸마다 저장 줄 { chain, n, saved }
 const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
 const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+const longDay = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${weekday(d)})`;
 const isHead = () => !!me && ['관리자', '부장'].includes(me.role);
 const canProxy = (b) => isHead() || (!!me && me.ban === b);
 // 학번 5자리(30815 = 8반 15번)의 끝 두 자리가 번호
@@ -33,7 +34,7 @@ const typing = () => document.activeElement === $('att-wi');
 const commit = () => { if (typing()) $('att-wi').blur(); };
 const nowSlot = () => (new Date(Date.now() + 9 * 3600000).getUTCHours() < 12 ? 'am' : 'pm');
 const rowOf = (no) => rows.find((r) => r.no === no);
-// 사유는 아침 · 종례가 같이 씀: 하나라도 마감이면 적힌 것은 못 바꾸고, 둘 다 마감이면 모두 잠금
+// 사유는 조회 · 종례가 같이 씀: 하나라도 마감이면 적힌 것은 못 바꾸고, 둘 다 마감이면 모두 잠금
 const noteLocked = (r) => (closed.am && closed.pm) || ((closed.am || closed.pm) && !!r.note);
 
 export function initAttend(staff) {
@@ -85,7 +86,7 @@ async function load() {
   const g = ++seq, sumView = view === 'sum';
   if (follow) day = today();
   $('att-date').value = day;
-  $('att-day').textContent = `${md(day)} (${weekday(day)})`;
+  $('att-day').textContent = longDay(day);
   $('att-notoday').classList.toggle('hidden', day === today());
   $('att-check').classList.toggle('hidden', sumView);
   $('att-sum').classList.toggle('hidden', !sumView);
@@ -147,7 +148,7 @@ function draw() {
     if (!r) return;
     const v = r[slot];
     b.className = `att-c ${v || 'e'}${r.note ? ' n' : ''}${r.no === sel ? ' sel' : ''}`;
-    b.querySelector('i').textContent = v ? MARK[v] : r.name;
+    b.querySelector('i').textContent = v === 'o' ? MARK.o : r.name;
     b.setAttribute('aria-label', `${numOf(r.no)}번 ${r.name} ${SLOT[slot]} ${MARK[v] || '확인 전'}${r.note ? ', 사유 있음' : ''}`);
   });
   $('att-grid').classList.toggle('shut', closed[slot]);
@@ -157,7 +158,7 @@ function draw() {
   $('att-fill').disabled = !left || closed[slot];
   $('att-copy').textContent = `${SLOT[slot]} 빈칸 번호 복사`;
   $('att-close').classList.toggle('hidden', closed[slot]);
-  $('att-close').textContent = `${SLOT[slot]} 마감`;
+  $('att-close').textContent = `${SLOT[slot]} 마감하기`;
   $('att-close').setAttribute('aria-disabled', String(!!left));   // 눌러는 지고 안내를 띄움
   $('att-closed').classList.toggle('hidden', !closed[slot]);
   $('att-closed').querySelector('span').textContent = `${SLOT[slot]} 마감됨`;
@@ -169,7 +170,11 @@ function drawTabs() {
     const s = b.dataset.slot, n = (v) => list.filter((r) => r[s] === v).length;
     b.classList.toggle('on', s === slot);
     b.setAttribute('aria-pressed', String(s === slot));
-    b.innerHTML = `<span><b>${SLOT[s]}</b> <em>${!sumView && closed[s] ? '마감됨' : `남음 ${n('')}`}</em></span><small>출석 ${n('o')} · 미출석 ${n('x')}</small>`;
+    b.innerHTML = `<b>${SLOT[s]}</b>${!sumView && closed[s] ? '<em>마감</em>' : ''}`;
+  });
+  const c = (v) => list.filter((r) => r[slot] === v).length;
+  $('att-stat').innerHTML = `<p><span class="left">남음 ${c('')}</span><span class="o">출석 ${c('o')}</span><span class="x">미출석 ${c('x')}</span></p><small>출석 ${c('o')} · 미출석 ${c('x')} · 미체크 ${c('')}</small>`;
+  $('att-slot').querySelectorAll('button').forEach(() => {
   });
 }
 function drawNote() {

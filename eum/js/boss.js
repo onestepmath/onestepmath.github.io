@@ -1,13 +1,13 @@
 // 부장 탭 (부장 · 관리자): 전자칠판 전 반 · 외부활동 날의 오늘 출석 · 바로 가기 세 줄
 import { api, classCount } from './api.js?v=27';
-import { go, toast } from './nav.js?v=29';
-import { ICON, SHORT, stateOf, boardData, onBoard, openBoard } from './board-state.js?v=6';
-import { openBanDetail } from './attend.js?v=8';
+import { go, toast } from './nav.js?v=30';
+import { SHORT, stateOf, boardData, onBoard, openBoard } from './board-state.js?v=10';
+import { openBanDetail } from './attend.js?v=11';
 
 const $ = (id) => document.getElementById(id);
-// 출석 칸이 뜨는 조건: 오늘 어느 한 반이라도 아침 또는 종례에서 이 수 이상 체크(출석 · 미출석)했거나, 마감함
+// 출석 칸이 뜨는 조건: 오늘 어느 한 반이라도 조회 또는 종례에서 이 수 이상 체크(출석 · 미출석)했거나, 마감함
 const ATT_MIN = 10;
-const SLOT = { am: '아침', pm: '종례' };
+const SLOT = { am: '조회', pm: '종례' };
 let me = null, page = '', timer = null, seq = 0, attSeq = 0, waiting = async () => 0;
 let att = null, slot = 'am';
 
@@ -22,8 +22,8 @@ function drawBoard() {
   $('bs-board').classList.toggle('hidden', !list.length);
   const n = (...kinds) => list.filter((x) => kinds.includes(x.s.kind)).length;
   $('bs-sum').innerHTML = !list.length ? '' : data.failed ? '확인하지 못했어요'
-    : `전체 <b>${n('full')}</b> · 창 <b>${n('on')}</b> · 꺼짐 <b>${n('off', 'rest')}</b>`;
-  $('bs-bans').innerHTML = list.map(({ ban, s }) => `<button type="button" class="bs-t ${s.kind}" data-ban="${ban}" aria-label="${ban}반 칠판 ${s.label}"><b>${ban}반</b>${ICON[s.kind]}<span>${SHORT[s.kind]}</span></button>`).join('');
+    : `전체 ${list.length}개 반 · 접속 <b>${n('full', 'on')}</b> · 미접속 <b>${n('off', 'rest')}</b>`;
+  $('bs-bans').innerHTML = list.map(({ ban, s }) => `<button type="button" class="bs-t ${s.kind}" data-ban="${ban}" aria-label="${ban}반 칠판 ${s.label}"><b>${ban}반</b><span><i aria-hidden="true"></i>${{ full: '접속', on: '창', off: '미접속', rest: '미접속' }[s.kind] || SHORT[s.kind]}</span></button>`).join('');
 }
 
 // 조건이 안 차면 칸 자체를 안 보임 (실수로 몇 개 누른 것으로는 안 뜸)

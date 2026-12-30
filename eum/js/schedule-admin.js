@@ -1,12 +1,12 @@
 // 이음 교사 화면 '일정' · '진학'(입시 안내). 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(082)에서 다시 합니다.
 import { api, classCount, noticeImage } from './api.js?v=27';
-import { createSheet, watchSheet, photoField } from './sheet.js?v=18';
+import { createSheet, watchSheet, photoField } from './sheet.js?v=19';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=8';
-import { xrow, fillRows, guardForm } from './rows.js?v=2';
+import { xrow, fillRows, guardForm } from './rows.js?v=5';
 import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=24';
-import { drawToday, initToday, clearToday, showView } from './today.js?v=7';
-import { initApps, clearApps, setAppsDays, appRows, appLi, KIND_NAMES } from './apps.js?v=14';
+import { drawToday, initToday, clearToday, showView } from './today.js?v=12';
+import { initApps, clearApps, setAppsDays, appRows, appLi, KIND_NAMES } from './apps.js?v=17';
 import { univPart } from './univ.js?v=4';
 import { parseEventLines, parseAdmissionRows, admissionKey, sortAdmissions, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, admName, dayCount } from './schedule.js?v=5';
 
@@ -349,9 +349,11 @@ function drawAdmissions() {
   const far = (x) => (Math.abs(x.dday) > 180 ? x.date.slice(0, 4) + '.' : '');   // 먼 날짜는 연도도 (내년 1월과 그다음 해 1월 구별)
   const li = (x) => {
     const pic = noticeImage(x.image), when = !x.date ? '' : x.end && x.end !== x.date ? `${far(x)}${dot(x.date)} ~ ${dot(x.end)}` : `${far(x)}${dot(x.date)} (${weekday(x.date)})`;
-    return xrow({ id: x.id, title: x.title, sub: [all || !when ? (x.category === '대학별' ? '대학별' : admName(x.category)) : '', when, x.tentative ? '날짜 예정' : ''].filter(Boolean).join(' · '),
-      badge: !x.date ? '' : x.past ? '지남' : x.ongoing ? '진행 중' : x.dday === 0 ? '오늘' : 'D-' + x.dday, hot: x.ongoing || (!x.past && x.date && x.dday <= 1),
-      body: `${x.text ? `<p class="pre">${esc(x.text)}</p>` : ''}${parseLink(x.link) ? `<a class="adm-link" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">링크 열기</a>` : ''}${pic
+    const first = x.ongoing ? x.end : x.date, col = first ? `${x.ongoing ? '~' : ''}${first.slice(5, 7)}.${first.slice(8)} (${weekday(first)})` : '';
+    const info = [x.category === '대학별' ? '대학별' : admName(x.category), when, x.tentative ? '날짜 예정' : ''].filter(Boolean).join(' · ');
+    return xrow({ id: x.id, title: x.title, when: col,
+      badge: !x.date ? '' : x.past ? '지남' : x.ongoing ? '진행 중' : x.dday === 0 ? '오늘' : 'D-' + x.dday, hot: !x.past && /수능|수학능력/.test(x.title),
+      body: `<p class="muted small">${esc(info)}</p>${x.text ? `<p class="pre">${esc(x.text)}</p>` : ''}${parseLink(x.link) ? `<a class="adm-link" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">링크 열기</a>` : ''}${pic
         ? `<img class="xr-pic" src="${esc(pic)}" alt="안내 사진" loading="lazy" onerror="this.remove()">` : ''}<p class="muted small">올린 사람: ${esc(x.author || '')}</p>`,
       acts: x.canEdit ? '<button type="button" data-adm="edit">고치기</button><button type="button" data-adm="del">지우기</button>' : '' });
   };

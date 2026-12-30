@@ -25,9 +25,9 @@
   <link rel="stylesheet" href="css/my-tt.css?v=1">
   <link rel="stylesheet" href="css/evening.css?v=3">
   <link rel="stylesheet" href="css/login.css?v=2">
-  <link rel="stylesheet" href="css/attend.css?v=3">
+  <link rel="stylesheet" href="css/attend.css?v=4">
   <link rel="stylesheet" href="css/board-state.css?v=1">
-  <link rel="stylesheet" href="css/theme.css?v=12">
+  <link rel="stylesheet" href="css/theme.css?v=23">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="eum-t">
@@ -152,7 +152,7 @@
           <p class="att-msg" id="att-state" role="status"></p>
           <p class="att-msg" id="att-hint"></p>
           <p class="att-msg hidden" id="att-notoday">오늘이 아닌 날이에요 <button type="button" id="att-today">오늘로</button></p>
-          <div id="att-slot"><button type="button" data-slot="am"></button><button type="button" data-slot="pm"></button></div>
+          <div class="att-box"><div id="att-slot"><button type="button" data-slot="am"></button><button type="button" data-slot="pm"></button></div><div id="att-stat"></div></div>
           <div id="att-check">
             <div class="att-grid" id="att-grid"></div>
             <div id="att-foot" class="hidden">
@@ -205,30 +205,32 @@
         </div>
 
         <div data-panel="clean" class="card hidden">
-          <div class="card-head"><h2>청소 구역</h2><button type="button" class="link" id="cl-preview">칠판 미리보기</button></div>
+          <div class="card-head"><h2>청소 구역 배정</h2><button type="button" class="link" id="cl-preview">칠판 미리보기 ›</button></div>
           <div class="sh-bar">
             <select id="cl-ban" aria-label="반"></select>
             <button type="button" class="link grow" id="cl-reload">새로고침</button>
-            <button type="button" class="primary sh-save" id="cl-save" disabled>저장</button>
+            <button type="button" class="primary sh-save" id="cl-save" disabled>청소 구역 저장하기</button>
           </div>
           <p class="muted small hidden" id="cl-readonly">읽기만 할 수 있습니다.</p>
           <div id="cl-sheet"></div>
+          <button type="button" id="cl-add">+ 구역 추가하기</button>
           <p class="muted small sh-keys">Enter 다음 줄 · Tab 옆 칸 · 엑셀에서 '구역 · 담당' 두 칸을 복사해 Ctrl+V</p>
           <p class="muted small sh-warn">칠판은 누구나 볼 수 있으니 이름 대신 번호를 적어 주세요. 바꿀 때까지 그대로 남습니다.</p>
         </div>
       </div>
       <div class="hidden" data-page="boss" id="boss-page">
         <section class="card hidden" id="bs-board">
-          <div class="bs-hd"><h2>전자칠판</h2><span id="bs-sum"></span></div>
+          <div class="bs-hd"><h2>전자칠판 상태 모니터링</h2><span id="bs-sum"></span></div>
           <div class="bs-grid" id="bs-bans"></div>
         </section>
         <section class="card hidden" id="bs-att">
-          <div class="bs-hd"><h2>오늘 출석 <small>숫자 = 미출석 (합 <b id="bs-x"></b>)</small></h2><span id="bs-slot"><button type="button" data-slot="am">아침</button><button type="button" data-slot="pm">종례</button></span></div>
+          <div class="bs-hd"><h2>오늘 출석 <small>숫자 = 미출석 (합 <b id="bs-x"></b>)</small></h2><span id="bs-slot"><button type="button" data-slot="am">조회</button><button type="button" data-slot="pm">종례</button></span></div>
           <div class="bs-grid" id="bs-att-bans"></div>
         </section>
         <section class="card" id="bs-go">
+          <h2>행정 및 관리</h2>
           <button type="button" data-to="wait"><b>교사 가입 승인</b><span id="bs-wait"></span><i aria-hidden="true">›</i></button>
-          <button type="button" data-to="join"><b>학생 가입</b><span id="bs-join"></span><i aria-hidden="true">›</i></button>
+          <button type="button" data-to="join"><b>학생 가입 관리</b><span id="bs-join"></span><i aria-hidden="true">›</i></button>
           <button type="button" data-to="apply"><b>신청 받는 중</b><span id="bs-apply"></span><i aria-hidden="true">›</i></button>
         </section>
       </div>
@@ -245,7 +247,7 @@
         </section>
         <div id="td-plan">
           <section class="card hidden" id="td-school"><div class="td-ph"><h2>학교 일정</h2><button type="button" class="link" id="td-to-cal">달력에서 보기 ›</button></div><ul></ul></section>
-          <section class="card hidden" id="td-adm"><div class="td-ph"><h2>대입</h2><button type="button" class="link" id="td-to-adm">진학에서 보기 ›</button></div><ul></ul></section>
+          <section class="card hidden" id="td-adm"><div class="td-ph"><h2>대입 일정</h2><button type="button" class="link" id="td-to-adm">진학에서 보기 ›</button></div><ul></ul></section>
         </div>
       </div>
       <div id="evg-page" data-page="events">
@@ -295,14 +297,14 @@
         <section class="card hidden" id="ap-admin">
           <h2>지원 대학 알림</h2>
           <p class="muted small" id="ap-status"></p>
-          <div class="nf-btns"><button type="button" id="ap-clear" class="hidden">모두 지우기</button><button type="button" id="ap-open">지원 현황 올리기</button></div>
+          <div class="nf-btns"><button type="button" id="ap-open">+ 지원 현황 올리기</button><button type="button" id="ap-clear" class="link hidden">모두 지우기</button></div>
           <details class="fold hidden" id="ap-miss"><summary></summary><p class="small" id="ap-miss-list"></p></details>
-          <p class="muted small">지원한 대학의 발표 · 면접일이 되면 일정과 위젯에 알려 줍니다. 대학별 일정이 있어야 알릴 수 있어요. 지원 내용은 학생 · 칠판에 안 보입니다.</p>
+          <p class="muted small">지원 대학 발표 · 면접일을 일정과 위젯으로 알립니다.</p>
         </section>
         <div id="adm-guide">
         <div class="chips" id="adm-cats"></div>
         <section class="card" id="adm-box">
-          <div class="card-head"><h2 id="adm-head">진행 · 예정</h2><button type="button" class="link" id="adm-preview">칠판 미리보기</button></div>
+          <div class="card-head"><h2 id="adm-head">진행 · 예정</h2><button type="button" class="link" id="adm-preview">칠판 미리보기 ›</button></div>
           <ul id="adm-list" class="rows"></ul>
           <button type="button" id="adm-past-btn" class="todo-fold hidden" aria-expanded="false"></button>
           <ul id="adm-past" class="rows hidden"></ul>
@@ -622,7 +624,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=2"></script>
-  <script type="module" src="js/eum.js?v=53"></script>
-  <script type="module" src="js/my-tt.js?v=11"></script>
+  <script type="module" src="js/eum.js?v=59"></script>
+  <script type="module" src="js/my-tt.js?v=12"></script>
 </body>
 </html>

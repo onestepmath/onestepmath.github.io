@@ -4,7 +4,7 @@
 import { api, classCount } from './api.js?v=27';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, buildXlsx } from './xlsx.js?v=8';
-import { xrow, fillRows } from './rows.js?v=2';
+import { xrow, fillRows } from './rows.js?v=5';
 import { unmatched, applies, univPart } from './univ.js?v=4';
 import { weekday, dayCount } from './schedule.js?v=5';
 

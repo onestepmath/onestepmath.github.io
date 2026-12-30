@@ -94,7 +94,7 @@ export function createSheet(opts) {
 
   function updateCount() {
     const n = count();
-    saveBtn.textContent = saving ? '저장하는 중...' : n ? `저장 · 바뀐 줄 ${n}개` : '저장';
+    saveBtn.textContent = saving ? '저장하는 중...' : n ? `${opts.saveLabel || '저장'} · 바뀐 줄 ${n}개` : opts.saveLabel || '저장';
     saveBtn.disabled = saving || !n;
   }
   function addRow(group, data) {

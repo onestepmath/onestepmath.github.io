@@ -25,7 +25,7 @@ body.att-full .toast:not(dialog .toast) { top: calc(48px + env(safe-area-inset-t
 #att p.att-msg:empty, #att p.att-msg.hidden { display: none; }
 #att .att-msg button { padding: 2px 6px; text-decoration: underline; color: var(--brick); }
 
-/* 아침 · 종례 탭: 폭을 반씩 */
+/* 조회 · 종례 탭: 폭을 반씩 */
 #att-slot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 10px; border-bottom: 1px solid var(--rule); }
 #att #att-slot button { display: block; position: relative; padding: 3px 4px 8px; border-radius: 0; text-align: center; color: var(--mute); }
 #att-slot b { font-size: 1rem; }

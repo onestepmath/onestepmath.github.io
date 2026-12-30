@@ -3,10 +3,10 @@
 // 원본 학년부앱 Teacher.html 의 같은 화면을 옮긴 것. 권한 확인은 서버(081)에서 다시 합니다.
 import { api, isDemo, classCount, noticeImage } from './api.js?v=27';
 import { esc } from '../../js/grade.js';
-import { cameFrom } from './nav.js?v=29';
+import { cameFrom } from './nav.js?v=30';
 import { pickDays, daysText, daysNote, readDay } from './day-range.js?v=3';
-import { createSheet, watchSheet, unsaved, dayLabel, photoField } from './sheet.js?v=18';
-import { xrow, fillRows, guardForm, drafts, allowLeave } from './rows.js?v=2';
+import { createSheet, watchSheet, unsaved, dayLabel, photoField } from './sheet.js?v=19';
+import { xrow, fillRows, guardForm, drafts, allowLeave } from './rows.js?v=5';
 import { xlsxFileProblem, readXlsxSheets, pickTimetable, findStudentNo, timetableTemplate, noticePick, noticeTemplate, XLSX_BYTES_MAX } from './xlsx.js?v=8';
 
 const $ = (id) => document.getElementById(id);
@@ -382,10 +382,10 @@ $('xl-save').addEventListener('click', async () => {
 // ── 청소 구역: 반마다 '구역 | 담당' 목록 하나 (날짜 · 사진 없음) ──
 let clBan = 0, clSeq = 0, clCanEdit = false;
 const cleanSheet = watchSheet(createSheet({
-  root: $('cl-sheet'), saveBtn: $('cl-save'), variant: 'clean', savedNote: ' 칠판의 청소 구역 버튼에서 볼 수 있어요.',
+  root: $('cl-sheet'), saveBtn: $('cl-save'), variant: 'clean', saveLabel: '청소 구역 저장하기', savedNote: ' 칠판의 청소 구역 버튼에서 볼 수 있어요.',
   toast: (m) => toast(m),
-  cols: [{ key: 'area', label: '구역', type: 'line', max: 30, main: true },
-    { key: 'who', label: '담당', head: '담당 (번호: 1, 5, 12번)', type: 'line', max: 60, ph: '1, 5, 12번' }],
+  cols: [{ key: 'area', label: '구역', head: '구역명', type: 'line', max: 30, main: true },
+    { key: 'who', label: '담당', head: '담당 학생 (번호)', type: 'line', max: 60, ph: '1, 5, 12번' }],
   blank: () => ({ area: '', who: '' }),
   isEmpty: (d) => !d.area.trim() && !d.who.trim(),
   validate: (d) => (d.area.trim() ? '' : '구역 이름을 적어 주세요.'),
@@ -404,6 +404,7 @@ async function loadCleaning(carry) {
   $('cl-readonly').textContent = res.items.length || res.canEdit ? '읽기만 할 수 있습니다.' : '아직 등록된 청소 구역이 없어요. 읽기만 할 수 있습니다.';
   $('cl-readonly').classList.toggle('hidden', res.canEdit);
   $('cl-save').classList.toggle('hidden', !res.canEdit);
+  $('cl-add').classList.toggle('hidden', !res.canEdit);
   cleanSheet.load(res.items.map((c) => ({ id: c.id, ver: c.ver, editable: res.canEdit, group: 'all', data: { area: c.area, who: c.who } })), carry);
 }
 const discardClean = () => !cleanSheet.dirty() || confirm(`저장 안 한 줄이 ${cleanSheet.dirty()}개 있어요. 버릴까요?`);
@@ -414,6 +415,7 @@ $('cl-ban').addEventListener('change', () => {
   loadCleaning().catch(fail);
 });
 $('cl-reload').addEventListener('click', () => { if (discardClean()) loadCleaning().catch(fail); });
+$('cl-add').addEventListener('click', () => $('cl-sheet').querySelector('.sh-row.blank textarea')?.focus());
 $('cl-preview').addEventListener('click', () => openBig(clBan || me?.ban || 1));
 
 // ── 영상 ──

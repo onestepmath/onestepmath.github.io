@@ -1,34 +1,49 @@
 // 빠른 계산 (2026-12-30 사용자: 수능 문제를 풀 때 바로 나와야 하는 계산 연습): 유형별 연습 첫 화면 맨 위 칸
 // 한 판 10문제, 보기를 누르면 바로 다음 문제. 9개 이상 맞혀야 기록. 성취도 · 속도 등급 · 걸음 · 오답노트에는 안 들어감. 기록은 이 기기에만(localStorage)
-import { PACKS, makeRound } from './calc-gen.js?v=1';
+import { UNITS, PACKS, makeRound } from './calc-gen.js?v=2';
 import { mathText } from './paper.js?v=30';
 
 const N = 10, NEED = 9;
-let on = false, run = null, who = '', box = null, head = null;
+let on = false, run = null, unit = null, who = '', box = null, head = null;
 const key = () => `math-quiz-calc:${who}`;
 const load = () => { try { return JSON.parse(localStorage.getItem(key())) || {}; } catch { return {}; } };
 const save = (r) => { try { localStorage.setItem(key(), JSON.stringify(r)); } catch { /* 저장 못 해도 연습은 됨 */ } };
 const secT = (ms) => { const s = Math.round(ms / 1000); return s < 60 ? `${s}초` : `${Math.floor(s / 60)}분${s % 60 ? ` ${s % 60}초` : ''}`; };
 const packOf = (id) => PACKS.find((p) => p.id === id);
 const goal = (qs) => qs.reduce((a, q) => a + q.sec, 0) * 1000;
-const mt = (s) => mathText(s.replace(/\([^()]*\)/g, (m) => m.replace(/ /g, '\u00a0')));   // 괄호 안에서 줄이 갈리지 않게
+const FN = /^(log|sin|cos|tan|lim)$/;
+const mt = (s) => mathText(s.replace(/\([^()]*\)/g, (m) => m.replace(/ /g, '\u00a0')))   // 괄호 안에서 줄이 갈리지 않게
+  .replace(/<span class="up">([a-z]+)<\/span>/g, (m, w) => (FN.test(w) ? m : `<i>${w}</i>`))   // xy · abc · dx 도 기울임
+  .replace(/<span class="up">lim<\/span><sub class="ix">(.*?)<\/sub>/g, '<span class="ca-lim"><span class="up">lim</span><span class="ca-lo">$1</span></span>')
+  .replace(/∫<sub class="ix">(.*?)<\/sub><sup class="ex">(.*?)<\/sup>/g, '<span class="ca-int"><span class="ca-is">∫</span><span class="ca-ie"><span>$2</span><span>$1</span></span></span>');
 
 export const calcOn = () => on;
-export function calcOff() { on = false; run = null; }
+export function calcOff() { on = false; run = null; unit = null; }
 // 유형별 연습 첫 화면에 넣는 칸
 export const calcCard = () => `<div class="card su-list"><button type="button" class="su-row sj" data-calc="open">
   <span class="su-name"><b>빠른 계산</b><span class="small muted">바로 나와야 하는 계산을 ${N}문제씩 · 시간 재기</span></span><span class="ser-ar">›</span></button></div>`;
 
 // head(제목, 뒤로 글, 설명) · box = 그릴 곳
-export function openCalc(no, main, setHead) { who = no; box = main; head = setHead; on = true; list(); }
+export function openCalc(no, main, setHead) { who = no; box = main; head = setHead; on = true; unit = null; home(); }
 export function calcBack() {   // true = 안에서 한 단계 뒤로, false = 빠른 계산을 나감
   if (run) { run = null; list(); return true; }
+  if (unit) { unit = null; home(); return true; }
   on = false; return false;
+}
+// 단원 고르기
+function home() {
+  const rec = load();
+  head('빠른 계산', '‹ 유형별 연습', '');
+  box.innerHTML = [...new Set(UNITS.map((u) => u.subj))].map((sj) => `<div class="card su-list ca-units"><h2 class="ca-subj">${sj}</h2>${UNITS.filter((u) => u.subj === sj).map((u) => {
+    const n = u.packs.filter((id) => rec[id]?.best).length;
+    return `<button type="button" class="su-row sj" data-calc="u:${u.id}"><span class="su-name"><b>${u.name}</b><span class="small muted">${u.packs.map((id) => packOf(id).name).join(' · ')}</span></span>${n ? `<span class="small ca-best">${n}/${u.packs.length}</span>` : ''}<span class="ser-ar">›</span></button>`;
+  }).join('')}</div>`).join('');
+  window.scrollTo(0, 0);
 }
 function list() {
   const rec = load();
-  head('빠른 계산', '‹ 유형별 연습', '');
-  box.innerHTML = `<div class="card su-list">${PACKS.map((p) => {
+  head(unit.name, '‹ 빠른 계산', '');
+  box.innerHTML = `<div class="card su-list">${unit.packs.map(packOf).map((p) => {
     const r = rec[p.id];
     return `<button type="button" class="su-row sj" data-calc="${p.id}"><span class="su-name"><b>${p.name}</b><span class="small muted">${p.sub}</span>${r?.best ? `<span class="small ca-best">최고 기록 ${secT(r.best)}</span>` : ''}</span><span class="ser-ar">›</span></button>`;
   }).join('')}</div><p class="muted small ser-note">${N}문제 중 ${NEED}개 이상 맞혀야 기록으로 남아요. 숫자는 할 때마다 바뀌고, 성취도에는 들어가지 않아요.</p>`;
@@ -41,11 +56,11 @@ function start(id) {
   ask();
 }
 function ask() {
-  const q = run.qs[run.i], one = q.opts.some((o) => o.length > 10);
+  const q = run.qs[run.i], one = q.opts.some((o) => o.replace(/[{}^]/g, '').length > 10), len = q.expr.replace(/[{}^_]/g, '').length;
   box.innerHTML = `<div class="card ca-card">
     <div class="ca-top"><span class="ca-dots" aria-hidden="true">${run.qs.map((_, k) => `<i class="${k < run.i ? (run.picks[k] === run.qs[k].a ? 'ok' : 'no') : k === run.i ? 'now' : ''}"></i>`).join('')}</span><span class="small muted">${run.i + 1} / ${N}</span></div>
-    <div class="ca-q">${q.given ? `<div class="ca-given">${mt(q.given)}</div>` : ''}${q.expr ? `<div class="ca-expr${q.expr.length > 18 ? ' long' : ''}">${mt(q.expr)}</div>` : ''}<div class="ca-ask">${mt(q.ask)}</div></div>
-    <div class="ca-opts${one ? ' one' : ''}">${q.opts.map((o, k) => `<button type="button" class="ca-opt" data-ca="${k}">${mt(o)}</button>`).join('')}</div></div>`;
+    <div class="ca-q paper-text">${q.given ? `<div class="ca-given">${mt(q.given)}</div>` : ''}${q.expr ? `<div class="ca-expr${len > 34 ? ' long xl' : len > 18 ? ' long' : ''}">${mt(q.expr)}</div>` : ''}<div class="ca-ask">${mt(q.ask)}</div></div>
+    <div class="ca-opts${one ? ' one' : ''}">${q.opts.map((o, k) => `<button type="button" class="ca-opt paper-text" data-ca="${k}">${mt(o)}</button>`).join('')}</div></div>`;
   run.lock = false;
   run.t0 = document.hidden ? null : performance.now();
 }
@@ -62,11 +77,11 @@ function finish() {
   const rec = load(), old = rec[id]?.best || null, best = pass && (!old || acc < old);
   if (pass) { rec[id] = { best: best ? acc : old, n: (rec[id]?.n || 0) + 1 }; save(rec); }
   const g = goal(qs), wrong = qs.map((q, i) => ({ q, k: picks[i] })).filter((x) => x.k !== x.q.a);
-  head(packOf(id).name, '‹ 빠른 계산', '');
+  head(packOf(id).name, `‹ ${unit.name}`, '');
   box.innerHTML = `<div class="card ca-end"><div class="ca-sum"><div><span class="small muted">맞힌 개수</span><b>${good} / ${N}</b></div><div><span class="small muted">걸린 시간</span><b>${secT(acc)}</b></div><div><span class="small muted">최고 기록</span><b>${rec[id]?.best ? secT(rec[id].best) : '-'}</b></div></div>
     <p class="ca-msg">${!pass ? `${NEED}개 이상 맞히면 기록으로 남아요. 천천히 정확하게 한 번 더 해 봐요.` : best ? (old ? `최고 기록이에요! ${secT(old)} → ${secT(acc)}` : '첫 기록이 생겼어요!') : '기록으로 인정됐어요.'} <span class="muted small">목표 ${secT(g)}${pass && acc <= g ? ' 안에 풀었어요 ✓' : ''}</span></p>
     <div class="note-btns"><button type="button" class="soft" data-calc="list">다른 계산</button><button type="button" class="primary" data-calc="${id}">한 판 더</button></div></div>
-    ${wrong.length ? `<div class="card"><h2 class="ca-h">틀린 문제 ${wrong.length}개</h2>${wrong.map(({ q, k }) => `<div class="ca-wr"><div>${[q.given, q.expr].filter(Boolean).map(mt).join('<br>')} <span class="muted small">${mt(q.ask)}</span></div>
+    ${wrong.length ? `<div class="card"><h2 class="ca-h">틀린 문제 ${wrong.length}개</h2>${wrong.map(({ q, k }) => `<div class="ca-wr paper-text"><div>${[q.given, q.expr].filter(Boolean).map(mt).join('<br>')} <span class="muted small">${mt(q.ask)}</span></div>
       <div class="small">내 답 <span class="ca-no">${mt(q.opts[k])}</span></div><div class="small">정답 <b>${mt(q.opts[q.a])}</b></div><div class="ca-how small">${mt(q.how)}</div></div>`).join('')}</div>` : ''}`;
   window.scrollTo(0, 0);
 }
@@ -80,6 +95,7 @@ export function calcClick(t) {
   if (!on) return false;
   const o = t.closest('[data-ca]'); if (o && run) { choose(Number(o.dataset.ca)); return true; }
   const c = t.closest('[data-calc]'); if (!c) return false;
-  if (c.dataset.calc === 'list') { run = null; list(); } else if (packOf(c.dataset.calc)) start(c.dataset.calc);
+  if (c.dataset.calc.startsWith('u:')) { unit = UNITS.find((u) => u.id === c.dataset.calc.slice(2)); list(); }
+  else if (c.dataset.calc === 'list') { run = null; list(); } else if (packOf(c.dataset.calc)) start(c.dataset.calc);
   return true;
 }

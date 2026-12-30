@@ -3005,3 +3005,10 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
 .ca-no { color: #c2412d; } .ca-how { color: #8a5a2b; }
 .ca-q .frac .fd { padding-top: .22em; }
 .ca-expr sup { font-size: .62em; }
+.ca-q.paper-text, .ca-opt.paper-text, .ca-wr.paper-text { padding-left: 0; padding-right: 0; }
+.ca-expr { font-weight: 500; }
+.ca-opts button.ca-opt.paper-text { font-family: "STIX Two Text", "Noto Serif KR", "Times New Roman", serif; font-size: 1.2rem; font-weight: 500; line-height: 1.5; }
+.ca-expr.xl { font-size: 1.12rem; }
+.ca-units { margin-bottom: 10px; } .ca-subj { margin: 0; padding: 4px 0 6px; font-size: .9rem; color: var(--text-2); }
+.ca-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin-right: 0; } .ca-lim .ca-lo { font-size: .66em; white-space: nowrap; }
+.ca-int { display: inline-flex; align-items: center; vertical-align: middle; margin-right: 0; line-height: 1; } .ca-int .ca-is { font-size: 1.75em; line-height: 1; } .ca-int .ca-ie { margin-left: -.5em; display: flex; flex-direction: column; justify-content: space-between; height: 2.9em; font-size: .62em; line-height: 1.1; text-align: left; }

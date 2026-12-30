@@ -2040,7 +2040,6 @@ div.ser-head { cursor: default; }
 .ser-tag { font-size: .72rem; padding: 1px 8px; border-radius: 999px; font-weight: 600; }
 .ser-tag.rec { background: #8a5a2b; color: #fff; }
 .ser-tag.pass { background: #e3efe6; color: #2f6b42; }
-.ser-step.is-rec .ser-name b { color: #8a5a2b; }
 .ser-why { margin: 0 2px 6px; color: #8a5a2b; }
 .ser-sets { margin: 0 0 10px; }
 .ser-foot { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #e6dccb; }

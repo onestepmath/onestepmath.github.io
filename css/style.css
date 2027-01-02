@@ -3004,7 +3004,7 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
 .ca-expr.xl { font-size: 1.12rem; }
 .ca-units { margin-bottom: 10px; } .ca-subj { margin: 0; padding: 4px 0 6px; font-size: .9rem; color: var(--text-2); }
 .ca-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin-right: 0; } .ca-lim .ca-lo { font-size: .66em; white-space: nowrap; }
-.ca-int { display: inline-flex; align-items: center; vertical-align: middle; margin-right: 0; line-height: 1; } .ca-int .ca-is { font-size: 1.75em; line-height: 1; } .ca-int .ca-ie { margin-left: -.5em; display: flex; flex-direction: column; justify-content: space-between; height: 2.9em; font-size: .62em; line-height: 1.1; text-align: left; }
+.ca-int { display: inline-flex; align-items: center; vertical-align: middle; line-height: 1; text-indent: 0; margin-right: .12em; } .ca-int .ca-is { height: 1.95em; width: .766em; flex: none; } .ca-int .ca-ie { margin-left: .12em; display: flex; flex-direction: column; justify-content: space-between; height: 3.3em; font-size: .62em; line-height: 1.1; text-align: left; white-space: nowrap; } .ca-int .ca-ie > span:last-child { margin-left: -.5em; } .ca-int.br .ca-ie > span:last-child { margin-left: 0; } .ca-int.no { margin-right: 0; }
 .ca-play .card { margin-bottom: 10px; } .ca-play .ca-q { min-height: 104px; }
 .ca-pad.card { padding: 0; overflow: hidden; } .ca-pad .pad-wrap { flex: none; height: 220px; } .ca-pad .pad-canvas { display: block; touch-action: none; }
 .ca-ptop { display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 16px; border-bottom: 1px solid #efe6d8; } .ca-ptop > span { flex: 1; }

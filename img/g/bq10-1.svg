@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="365" viewBox="0 0 360 365">
+<rect x="0" y="0" width="360" height="365" fill="#fff"/>
+<path d="M5.2 200H344.1M178 362V17.8" stroke="#222" stroke-width="1.6" fill="none"/>
+<path d="M352.1 200l-10 -5v10zM178 9.8l-5 10h10z" fill="#222"/>
+<polyline points="313,200 312.3,185.9 310,171.9 306.4,158.3 301.3,145.1 294.9,132.5 287.2,120.6 278.3,109.7 268.3,99.7 257.4,90.8 245.5,83.1 232.9,76.7 219.7,71.6 206.1,68 192.1,65.7 178,65 163.9,65.7 149.9,68 136.3,71.6 123.1,76.7 110.5,83.1 98.6,90.8 87.7,99.7 77.7,109.7 68.8,120.6 61.1,132.5 54.7,145.1 49.6,158.3 46,171.9 43.7,185.9 43,200 43.7,214.1 46,228.1 49.6,241.7 54.7,254.9 61.1,267.5 68.8,279.4 77.7,290.3 87.7,300.3 98.6,309.2 110.5,316.9 123.1,323.3 136.3,328.4 149.9,332 163.9,334.3 178,335 192.1,334.3 206.1,332 219.7,328.4 232.9,323.3 245.5,316.9 257.4,309.2 268.3,300.3 278.3,290.3 287.2,279.4 294.9,267.5 301.3,254.9 306.4,241.7 310,228.1 312.3,214.1 313,200" fill="none" stroke="#222" stroke-width="2.4"/>
+<polyline points="178,200 302.6,148.1" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="178,200 97,92" fill="none" stroke="#222" stroke-width="2"/>
+<line x1="302.6" y1="148.1" x2="302.6" y2="200" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="97" y1="92" x2="178" y2="92" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<circle cx="302.6" cy="148.1" r="5" fill="#222"/>
+<circle cx="97" cy="92" r="5" fill="#222"/>
+<text x="318.6" y="142.1" font-size="27" font-family="serif" text-anchor="middle">P</text>
+<text x="83" y="82" font-size="27" font-family="serif" text-anchor="middle">Q</text>
+<g class="ms" aria-label="12/13"><text x="268.2" y="225.5" font-size="24.8" textLength="24.8" lengthAdjust="spacingAndGlyphs" fill="#000">12</text><text x="268.2" y="251.8" font-size="24.8" textLength="24.8" lengthAdjust="spacingAndGlyphs" fill="#000">13</text><path d="M266.3 230.4L294.9 230.4" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="ms" aria-label="4/5"><text x="153.8" y="118.5" font-size="24.8" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">4</text><text x="153.8" y="144.8" font-size="24.8" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">5</text><path d="M151.9 123.4L168.1 123.4" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="160" y="227" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="346.1" y="230" font-size="27" font-family="serif" text-anchor="middle"><tspan font-style="italic">x</tspan></text>
+<text x="196" y="19.8" font-size="27" font-family="serif" text-anchor="middle"><tspan font-style="italic">y</tspan></text>
+</svg>

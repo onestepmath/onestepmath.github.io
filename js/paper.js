@@ -182,8 +182,15 @@ const withSub = (str, run) => {
     return `<span class="sig"><span class="sig-hi">${run(v.hi)}</span><span class="sig-s">Σ</span><span class="sig-lo">${run(v.lo)}</span></span>`;
   });
 };
+// 정적분 ∫_{0}^{1} · 경곗값 [F(x)]_{0}^{1} 은 아래끝 · 위끝을 위아래로 (2027-01 미적분Ⅱ)
+const LIMITS = /(∫|\]|<span class="dl dl-r">\]<\/span>)<sub class="ix">((?:(?!<\/?su[bp]\b).)*)<\/sub><sup class="ex">((?:(?!<\/?su[bp]\b).|<sup>[^<]*<\/sup>)*)<\/sup>/g;
+// ∫는 글꼴마다 모양 · 폭이 달라서 그림으로 (어느 기기에서나 같게)
+const INT = '<svg class="ca-is" viewBox="0 0 11 28" role="img" aria-label="적분"><path d="M9.6 4.1C9.5 1.9 7.2 1.3 6.5 4.6C5.8 8.2 5.4 19.6 4.6 23.4C3.9 26.7 1.5 26.1 1.4 23.9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><path d="M6.15 8C5.9 12 5.5 17 4.95 20.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="9.3" cy="4" r="1.15" fill="currentColor"/><circle cx="1.7" cy="24" r="1.15" fill="currentColor"/></svg>';
+const intLimits = (h) => (h.includes('∫') ? h.replace(/ (?=<i>d[xytu]<\/i>)/g, '\u00a0') : h).replace(LIMITS, (_, c, lo, hi) => (c === '∫'
+  ? `<span class="ca-int">${INT}<span class="ca-ie"><span>${hi}</span><span>${lo}</span></span></span>`
+  : `${c}<span class="ca-int br"><span class="ca-ie"><span>${hi}</span><span>${lo}</span></span></span>`)).replace(/∫/g, `<span class="ca-int no">${INT}</span>`);
 // 시험지 글씨(문자 기울임 · 첨자) + 분수
-export const mathText = (str) => glueDelims(withSub(str, (s) => fracWith(s, plainMath)));
+export const mathText = (str) => glueDelims(intLimits(withSub(str, (s) => fracWith(s, plainMath))));
 // 분수만 (교사 화면 · 답 표시처럼 보통 글씨인 곳)
 export const fracText = (str) => glueDelims(withSub(str, (s) => fracWith(s, esc)));
 // 해설 · 힌트: 한 줄씩. '@g …' 줄은 그래프 (js/graph.js)
@@ -203,7 +210,7 @@ function plainMath(str) {
     const prev = parts[k - 1] ?? '', next = parts[k + 1] ?? '';
     const afterSub = k >= 2 && prev === '' && SUB_RE.test(parts[k - 2] || '');
     const letters = t.replace(/[\u0304\u0302]/g, '');
-    const upright = letters.length > 1                                   // log, sin, cm …
+    const upright = (letters.length > 1 && !/^d[xytu]$/.test(letters))   // log, sin, cm … (dx · dy · dt · du는 기울임)
       || (/^[CHP]$/.test(letters) && afterSub)                           // ₙCᵣ, ₙHᵣ, ₙPᵣ
       || (/^[PEV]$/.test(letters) && next.startsWith('('));              // P(A), E(X), V(X)
     // X̄ · x̄: 글꼴의 윗줄(U+0304)은 짧아서 글자 폭만큼 선을 따로 그림 (2026-12 사용자: X 위 바가 너무 짧음)

@@ -1,13 +1,13 @@
-import { api, isDemo, demoByUrl } from './api.js?v=86';
-import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=30';
+import { api, isDemo, demoByUrl } from './api.js?v=87';
+import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=31';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { earnedBadges, renderBadges } from './badges.js?v=2';
-import { calcOn, calcOff, calcCard, openCalc, calcBack, calcClick } from './calc.js?v=4';
-import { conceptHtml } from './concept.js?v=26';
+import { calcOn, calcOff, calcCard, openCalc, calcBack, calcClick } from './calc.js?v=5';
+import { conceptHtml } from './concept.js?v=27';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
-import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=39';
+import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=40';
 
 const $ = (id) => document.getElementById(id);
 // 데모(?demo)는 다른 이름으로 저장 → 실제 로그인 정보와 섞이지 않음

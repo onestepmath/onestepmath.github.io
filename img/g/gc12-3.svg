@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="214" viewBox="0 0 240 214">
+<rect width="240" height="214" fill="#fff"/>
+<circle cx="82" cy="106" r="52" fill="none" stroke="#777" stroke-width="2.4"/>
+<path d="M200 14L200 200" stroke="#222" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+<path d="M30 106L82 106" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M82 106L200 106" stroke="#2f6296" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M187 106l0 -13l13 0" stroke="#c0392b" stroke-width="2.6" fill="#c0392b" fill-opacity=".2"/>
+<circle cx="82" cy="106" r="4.5" fill="#222"/>
+<circle cx="30" cy="106" r="4.5" fill="#c0392b"/>
+<circle cx="134" cy="106" r="4.5" fill="#c0392b"/>
+<text x="56" y="96.8" font-size="26" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">r</tspan></text>
+<text x="166" y="96.8" font-size="26" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">d</tspan></text>
+<text x="16" y="114.8" font-size="26" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">P</text>
+</svg>

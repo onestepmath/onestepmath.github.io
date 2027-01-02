@@ -3013,3 +3013,6 @@ html[data-app=student] .climb-svg .cl-stops text { font-size: 11px; fill: #7d6c5
 @media (min-width: 700px) { .ca-play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: start; } }
 @media (max-width: 699px) { .ca-play .ca-opts.four { grid-template-columns: repeat(4, 1fr); gap: 6px; } }
 .ca-next { margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #f1e4cf; color: #8a5a2b; font-size: .74rem; font-weight: 700; } .ca-msg .ca-best { display: block; }
+/* 유형별 연습의 개념 카드: 그림이 있으면 넓은 화면에서 조금 넓게 */
+#pr-main .concept-card { max-width: 46em; }
+@media (max-width: 699px) { #pr-main .concept-card .cc-body { font-size: 15px; gap: 5px; } #pr-main .concept-card .cc-pt { line-height: 1.45; } }

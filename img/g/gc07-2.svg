@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="214" viewBox="0 0 240 214">
+<rect width="240" height="214" fill="#fff"/>
+<path d="M120,36L39.2,151.4L120,122Z" fill="#c0392b" fill-opacity=".10"/>
+<path d="M120,36L194.5,165L120,122Z" fill="#2f6296" fill-opacity=".10"/>
+<circle cx="120" cy="122" r="86" fill="none" stroke="#777" stroke-width="2.4"/>
+<path d="M120 36L100.5 63.9A34 34 0 0 0 120 70Z" fill="#c0392b" fill-opacity=".28" stroke="#c0392b" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M39.2 151.4L56.4 126.8A30 30 0 0 1 67.4 141.2Z" fill="#c0392b" fill-opacity=".28" stroke="#c0392b" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M120 122L97.4 130.2A24 24 0 0 0 120 146Z" fill="#c0392b" fill-opacity=".28" stroke="#c0392b" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M120 36L120 70A34 34 0 0 0 137 65.4Z" fill="#2f6296" fill-opacity=".28" stroke="#2f6296" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M194.5 165L179.5 139A30 30 0 0 0 168.5 150Z" fill="#2f6296" fill-opacity=".28" stroke="#2f6296" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M120 122L120 146A24 24 0 0 0 140.8 134Z" fill="#2f6296" fill-opacity=".28" stroke="#2f6296" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M120 36L39.2 151.4" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M120 36L194.5 165" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M120 122L39.2 151.4" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M120 122L194.5 165" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M120 36L120 208" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray="6 5"/>
+<path d="M127 73.8L113 73.8" stroke="#222" stroke-width="2.6"/>
+<path d="M72.4 131.9L77.1 145" stroke="#222" stroke-width="2.6"/>
+<path d="M158.2 152.1L165.2 140" stroke="#222" stroke-width="2.6"/>
+<circle cx="120" cy="122" r="4.5" fill="#222"/>
+<text x="105" y="91.5" font-size="23" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">a</tspan></text>
+<text x="75.7" y="131.2" font-size="23" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">a</tspan></text>
+<text x="94.8" y="166.2" font-size="24" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke">2<tspan font-style="italic">a</tspan></text>
+<text x="134" y="96" font-size="23" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">b</tspan></text>
+<text x="161.2" y="139.2" font-size="22" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">b</tspan></text>
+<text x="143" y="170" font-size="24" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke">2<tspan font-style="italic">b</tspan></text>
+<text x="120" y="26.5" font-size="28" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">P</text>
+<text x="21.3" y="167.4" font-size="28" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">A</text>
+<text x="210.9" y="184" font-size="28" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">B</text>
+</svg>

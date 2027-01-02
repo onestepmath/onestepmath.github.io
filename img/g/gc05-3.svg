@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="214" viewBox="0 0 240 214">
+<rect width="240" height="214" fill="#fff"/>
+<path d="M92 18L18 186L222 186Z" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="105.6" cy="128.9" r="57.1" fill="none" stroke="#2f6296" stroke-width="3"/>
+<path d="M105.6 128.9L53.3 105.9" stroke="#c0392b" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M105.6 128.9L105.6 186" stroke="#c0392b" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M105.6 128.9L150.8 93.9" stroke="#c0392b" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M63.4 110.3l4.4 -10.1l-10.1 -4.4" stroke="#c0392b" stroke-width="2.6" fill="#c0392b" fill-opacity=".2"/>
+<path d="M105.6 175l11 0l0 11" stroke="#c0392b" stroke-width="2.6" fill="#c0392b" fill-opacity=".2"/>
+<path d="M142.1 100.7l-6.7 -8.7l8.7 -6.7" stroke="#c0392b" stroke-width="2.6" fill="#c0392b" fill-opacity=".2"/>
+<circle cx="105.6" cy="128.9" r="4.5" fill="#222"/>
+<text x="102.6" y="117.7" font-size="26" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">I</text>
+<text x="119.6" y="165.7" font-size="26" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">r</tspan></text>
+</svg>

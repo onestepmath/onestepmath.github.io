@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="214" viewBox="0 0 240 214">
+<rect width="240" height="214" fill="#fff"/>
+<path d="M22 172L148.8 9.7" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M22 172L226 172" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M22 172L182 94" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="6 5"/>
+<path d="M182 94L120.5 45.9" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M182 94L182 172" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M130.7 53.9l-8 10.2l-10.2 -8" stroke="#c0392b" stroke-width="2.6" fill="#c0392b" fill-opacity=".2"/>
+<path d="M182 159l-13 0l0 13" stroke="#c0392b" stroke-width="2.6" fill="#c0392b" fill-opacity=".2"/>
+<path d="M156.2 63.6L146.3 76.3" stroke="#c0392b" stroke-width="3" fill="none"/>
+<path d="M174 133L190 133" stroke="#c0392b" stroke-width="3" fill="none"/>
+<path d="M22 172L68 172A46 46 0 0 0 63.3 151.8Z" fill="#3d7a4f" fill-opacity=".28" stroke="#3d7a4f" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M22 172L70.5 148.3A54 54 0 0 0 55.2 129.4Z" fill="#3d7a4f" fill-opacity=".28" stroke="#3d7a4f" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="182" cy="94" r="4.5" fill="#222"/>
+<text x="199" y="98.8" font-size="26" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">P</text>
+</svg>

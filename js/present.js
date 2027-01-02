@@ -10,7 +10,7 @@ import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=38';
 import { esc, CHOICE_MARKS } from './grade.js';
 import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=30';
 import { Ink, inkTool, setInkWidth, INK_COLORS } from './ink.js?v=2';
-import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=25';
+import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=26';
 import { drawWorkThumb } from './pad.js?v=3';
 
 const $ = (id) => document.getElementById(id);

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="214" viewBox="0 0 240 214">
+<rect width="240" height="214" fill="#fff"/>
+<path d="M84.7 69.3L18 165L84.7 165Z" fill="#c0392b" fill-opacity="0.16" stroke="none"/>
+<path d="M84.7 69.3L84.7 165L222 165Z" fill="#2f6296" fill-opacity="0.16" stroke="none"/>
+<path d="M84.7 69.3L18 165L222 165Z" fill="none" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+<path d="M76.1 81.6l12.3 8.6l8.6 -12.3" stroke="#c0392b" stroke-width="2.6" fill="#c0392b" fill-opacity=".2"/>
+<path d="M84.7 69.3L84.7 165" stroke="#3d7a4f" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M84.7 150l15 0l0 15" stroke="#c0392b" stroke-width="2.6" fill="#c0392b" fill-opacity=".2"/>
+<text x="51.4" y="190.8" font-size="26" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">p</tspan></text>
+<text x="153.4" y="190.8" font-size="26" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">q</tspan></text>
+<text x="101.7" y="123.8" font-size="26" font-family="serif" text-anchor="middle" fill="#3d7a4f" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">h</tspan></text>
+</svg>

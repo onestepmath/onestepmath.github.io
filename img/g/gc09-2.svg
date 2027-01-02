@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="214" viewBox="0 0 240 214">
+<rect width="240" height="214" fill="#fff"/>
+<circle cx="150" cy="106" r="72" fill="none" stroke="#777" stroke-width="2.4"/>
+<path d="M18 128L191.4 47.1" stroke="#c0392b" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+<path d="M18 128L200.9 157" stroke="#2f6296" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+<circle cx="18" cy="128" r="4.5" fill="#222"/>
+<text x="16" y="158.8" font-size="26" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">P</text>
+<text x="72.3" y="91.4" font-size="25" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">A</text>
+<text x="200.7" y="42.5" font-size="25" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">B</text>
+<text x="79.9" y="166.3" font-size="25" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">C</text>
+<text x="212.2" y="176.8" font-size="25" font-family="serif" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke">D</text>
+</svg>

@@ -4,7 +4,7 @@ import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?
 import { setupBack } from './back.js?v=5';
 import { earnedBadges, renderBadges } from './badges.js?v=2';
 import { calcOn, calcOff, calcCard, openCalc, calcBack, calcClick } from './calc.js?v=4';
-import { conceptHtml } from './concept.js?v=25';
+import { conceptHtml } from './concept.js?v=26';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
 import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=38';
@@ -2762,6 +2762,11 @@ function lockSolvePad(main) {
   right.classList.toggle('empty', prPad.isEmpty());
   return true;
 }
+// 유형별 연습의 개념 카드: 도형 복습은 그 유형을 처음 풀 때 문제 앞에 한 번, 카드가 있는 유형은 문제 아래 [개념 보기]로 언제든
+function prConceptCard() {
+  $('pr-main').innerHTML = `<div class="concept-card"><div class="cc-h">개념 정리</div><div class="cc-t">${esc(ps.cat)}</div>
+    ${conceptHtml(ps.cc)}<button type="button" class="cc-go" data-pr-go>문제 풀기 ›</button></div>`;
+}
 async function prShow() {
   const x = pracNext(ps.cat, ps.last);
   const xs = (lastPrac || []).filter((y) => y[PR.cat] === ps.cat), tried = xs.filter((y) => y[PR.n]).length;
@@ -2770,6 +2775,12 @@ async function prShow() {
   window.scrollTo(0, 0);
   let q;
   const mine = ps;
+  if (ps.cc === undefined) {
+    const cc = (await fetchConcepts([{ category: ps.cat }]))?.get(ps.cat) || '';
+    if (ps !== mine) return;
+    ps.cc = cc;
+    if (cc && !tried && x[PR.subj] === GEO_SUBJ) { prConceptCard(); return; }
+  }
   try { q = await api.getPracticeProblem(student.no, student.name, student.pin, x[PR.id]); if (ps !== mine) return; }
   catch (e) { if (ps !== mine) return; $('pr-main').innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`; return; }
   Object.assign(ps, { q, x, res: null, hint: 0, acc: 0, t0: document.hidden ? null : Date.now() });
@@ -2784,9 +2795,9 @@ async function prShow() {
 // 연습 힌트: 심화와 같은 모양, 답을 내면 사라짐 (해설이 나오므로)
 function prHint() {
   const box = $('pr-hint'); if (!box) return;
-  const hs = ps?.q?.hints || [], n = ps?.hint || 0;
-  box.innerHTML = ps?.res || !hs.length ? '' : hs.slice(0, n).map((h, k) => `<div class="hint-card"><div class="hint-h">힌트 ${k + 1}</div><div class="paper-text">${expHtml(h)}</div></div>`).join('')
-    + (n < hs.length ? `<button type="button" class="hint-btn soft" data-pr-hint="${n + 1}">${n ? '힌트 하나 더 보기' : '막혔어요 · 힌트 보기'} (${n + 1}/${hs.length})</button>` : '');
+  const hs = ps?.q?.hints || [], n = ps?.hint || 0, open = box.querySelector('.cc-mini')?.open;
+  box.innerHTML = (ps?.cc ? `<details class="cc-mini"${open ? ' open' : ''}><summary>개념 보기 · ${esc(ps.cat)}</summary>${conceptHtml(ps.cc)}</details>` : '') + (ps?.res || !hs.length ? '' : hs.slice(0, n).map((h, k) => `<div class="hint-card"><div class="hint-h">힌트 ${k + 1}</div><div class="paper-text">${expHtml(h)}</div></div>`).join('')
+    + (n < hs.length ? `<button type="button" class="hint-btn soft" data-pr-hint="${n + 1}">${n ? '힌트 하나 더 보기' : '막혔어요 · 힌트 보기'} (${n + 1}/${hs.length})</button>` : ''));
 }
 async function prSubmit(btn) {
   const q = ps.q, box = $('pr-main');
@@ -2829,6 +2840,7 @@ $('pr-main').addEventListener('click', (ev) => {
   const r = t.closest('[data-pr-cat]'); if (r) { startPractice(r.dataset.prCat); return; }
   if (t.closest('.pr-submit')) { prSubmit(t.closest('.pr-submit')); return; }
   if (t.closest('.pr-next')) { prShow(); return; }
+  if (t.closest('[data-pr-go]') && ps) { prShow(); return; }
   const ph = t.closest('[data-pr-hint]'); if (ph && ps?.q) { ps.hint = Number(ph.dataset.prHint); prHint(); return; }
   if (t.closest('.pr-list-btn')) showPractice(ps?.cat);
   if (t.closest('.ch-submit')) { chSubmit(t.closest('.ch-submit')); return; }

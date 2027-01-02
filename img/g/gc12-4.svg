@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="214" viewBox="0 0 240 214">
+<rect width="240" height="214" fill="#fff"/>
+<path d="M10 180L226 180" stroke="#888" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M34 204L34 16" stroke="#888" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M232 180l-9 -5v10Z M34 10l-5 9h10Z" fill="#888" stroke="none"/>
+<circle cx="138" cy="100" r="66" fill="none" stroke="#777" stroke-width="2.4"/>
+<path d="M138 100L138 180" stroke="#2f6296" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="6 5"/>
+<path d="M138 100L34 100" stroke="#2f6296" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="6 5"/>
+<path d="M138 100L192.1 62.1" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="138" cy="100" r="4.5" fill="#222"/>
+<text x="138" y="206.8" font-size="26" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">p</tspan></text>
+<text x="18" y="108.8" font-size="26" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">q</tspan></text>
+<text x="158" y="78.8" font-size="26" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">r</tspan></text>
+</svg>

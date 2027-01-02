@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="214" viewBox="0 0 240 214">
+<rect width="240" height="214" fill="#fff"/>
+<circle cx="105.5" cy="127.2" r="56.8" fill="none" stroke="#777" stroke-width="2.4"/>
+<path d="M92 18L53.6 104.1" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M92 18L150.1 92.2" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M18 184L53.6 104.1" stroke="#2f6296" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M18 184L105.5 184" stroke="#2f6296" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M222 184L105.5 184" stroke="#3d7a4f" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M222 184L150.1 92.2" stroke="#3d7a4f" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="53.6" cy="104.1" r="4.5" fill="#222"/>
+<circle cx="105.5" cy="184" r="4.5" fill="#222"/>
+<circle cx="150.1" cy="92.2" r="4.5" fill="#222"/>
+<text x="57.3" y="63" font-size="26" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">x</tspan></text>
+<text x="134.5" y="53.5" font-size="26" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">x</tspan></text>
+<text x="20.3" y="146" font-size="26" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">y</tspan></text>
+<text x="61.7" y="209.8" font-size="26" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">y</tspan></text>
+<text x="163.7" y="209.8" font-size="26" font-family="serif" text-anchor="middle" fill="#3d7a4f" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">z</tspan></text>
+<text x="199.5" y="136.5" font-size="26" font-family="serif" text-anchor="middle" fill="#3d7a4f" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">z</tspan></text>
+</svg>

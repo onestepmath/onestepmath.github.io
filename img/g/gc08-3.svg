@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="214" viewBox="0 0 240 214">
+<rect width="240" height="214" fill="#fff"/>
+<circle cx="120" cy="108" r="84" fill="none" stroke="#777" stroke-width="2.4"/>
+<path d="M91.3 29.1L41.1 136.7L148.7 186.9L202.7 122.6Z" fill="none" stroke="#999" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M120 108L41.1 136.7" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M120 108L202.7 122.6" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M91.3 29.1L80.3 52.6A26 26 0 0 0 111.2 45.8Z" fill="#c0392b" fill-opacity=".28" stroke="#c0392b" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M148.7 186.9L125.2 175.9A26 26 0 0 1 165.4 167Z" fill="#2f6296" fill-opacity=".28" stroke="#2f6296" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M120 108L101.2 114.8A20 20 0 0 0 126.8 126.8Z" fill="#c0392b" fill-opacity=".28" stroke="#c0392b" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M120 108L126.8 126.8A20 20 0 0 0 139.7 111.5Z" fill="#c0392b" fill-opacity=".28" stroke="#c0392b" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M120 108L101.2 114.8A20 20 0 0 1 113.2 89.2Z" fill="#2f6296" fill-opacity=".28" stroke="#2f6296" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M120 108L113.2 89.2A20 20 0 0 1 139.7 111.5Z" fill="#2f6296" fill-opacity=".28" stroke="#2f6296" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="120" cy="108" r="4.5" fill="#222"/>
+<text x="100.4" y="78.2" font-size="24" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">a</tspan></text>
+<text x="139.6" y="154.1" font-size="24" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke"><tspan font-style="italic">b</tspan></text>
+<text x="92" y="147.8" font-size="23" font-family="serif" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" paint-order="stroke">2<tspan font-style="italic">a</tspan></text>
+<text x="146" y="85.8" font-size="23" font-family="serif" text-anchor="middle" fill="#2f6296" stroke="#fff" stroke-width="5" paint-order="stroke">2<tspan font-style="italic">b</tspan></text>
+</svg>

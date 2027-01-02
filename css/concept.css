@@ -23,3 +23,11 @@
 .cc-ex { margin-top: 2px; padding-top: 8px; border-top: 1px dashed #e0d3bf; line-height: 1.6; }
 .cc-ex-t { display: inline-block; margin-right: .5em; padding: 0 .55em; border-radius: 999px; border: 1px solid #c9b394; color: #8a5a2b; font-size: .78em; font-weight: 700; vertical-align: .08em; }
 .cc-body .nw { white-space: nowrap; }
+/* 도형 복습: 그림 줄 (2장씩, 넓은 화면은 한 줄에) */
+.cc-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.cc-figs.n1 { grid-template-columns: minmax(0, 300px); justify-content: center; }
+.cc-figs figure { margin: 0; text-align: center; min-width: 0; }
+.cc-figs img { width: 100%; max-width: 210px; height: auto; display: block; margin: 0 auto; }
+.cc-figs figcaption { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-size: .82rem; font-weight: 700; color: #3a2f25; margin-top: 1px; word-break: keep-all; }
+@media (min-width: 700px) { .cc-figs.n3 { grid-template-columns: repeat(3, 1fr); } .cc-figs.n4 { grid-template-columns: repeat(4, 1fr); } }
+.cc-figs img { mix-blend-mode: multiply; }

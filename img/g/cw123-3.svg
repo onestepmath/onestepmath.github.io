@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="470" viewBox="0 0 360 470">
+<rect x="0" y="0" width="360" height="470" fill="#fff"/>
+<path d="M40 430H334M40 430V27.9" stroke="#222" stroke-width="1.6" fill="none"/><path d="M342 430l-10 -5v10zM40 19.9l-5 10h10z" fill="#222"/><text x="340" y="457" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="28" y="29.9" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y</text>
+<line x1="40" y1="430" x2="273.3" y2="301.7" stroke="#222" stroke-width="2"/>
+<line x1="40" y1="430" x2="212.7" y2="50.1" stroke="#222" stroke-width="2"/>
+<line x1="189.3" y1="430" x2="189.3" y2="60.4" stroke="#222" stroke-width="1.6"/>
+<circle cx="189.3" cy="327.3" r="5" fill="#222"/>
+<circle cx="189.3" cy="276" r="5" fill="#222"/>
+<circle cx="189.3" cy="224.7" r="5" fill="#222"/>
+<circle cx="189.3" cy="173.3" r="5" fill="#222"/>
+<circle cx="189.3" cy="122" r="5" fill="#222"/>
+<text x="26" y="457" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="189.3" y="460" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x = t</text>
+<text x="273.3" y="287.7" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">y = x</text>
+<text x="225.3" y="65.5" font-size="27" font-family="serif" text-anchor="start" font-style="italic">y = 4x</text>
+</svg>

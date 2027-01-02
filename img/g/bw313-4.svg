@@ -9,5 +9,5 @@
 <circle cx="217.53" cy="90.5" r="5" fill="#222"/>
 <text x="211.53" y="76.5" font-size="27" font-family="serif" text-anchor="end">P</text>
 <text x="26.91" y="231.5" font-size="27" font-family="serif" text-anchor="middle">O</text>
-<g class="ms" aria-label="y = √x"><text x="251.2" y="125" font-size="27" font-style="italic" textLength="37" lengthAdjust="spacingAndGlyphs" fill="#000">y =</text><text x="310.5" y="125" font-size="27" font-style="italic" textLength="12" lengthAdjust="spacingAndGlyphs" fill="#000">x</text><path d="M295.7 116.9L298.6 115L303 126.1L308.9 101.8L324.1 101.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="ms" font-family="serif" aria-label="y = √x"><text x="251.2" y="125" font-size="27" font-style="italic" textLength="37" lengthAdjust="spacingAndGlyphs" fill="#000">y =</text><text x="310.5" y="125" font-size="27" font-style="italic" textLength="12" lengthAdjust="spacingAndGlyphs" fill="#000">x</text><path d="M295.7 116.9L298.6 115L303 126.1L308.9 101.8L324.1 101.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>

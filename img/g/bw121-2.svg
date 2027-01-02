@@ -10,5 +10,5 @@
 <text x="250" y="197.5" font-size="27" font-family="serif" text-anchor="middle">R<tspan dy="7" font-size="19">2</tspan></text>
 <text x="215" y="98.5" font-size="27" font-family="serif" text-anchor="middle">R<tspan dy="7" font-size="19">3</tspan></text>
 <text x="30" y="148" font-size="27" font-family="serif" text-anchor="end">4</text>
-<g class="ms" aria-label="4√2"><text x="157.3" y="270" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="#000">4</text><text x="186.5" y="270" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="#000">2</text><path d="M171.6 261.9L174.6 260L178.9 271.1L184.9 246.8L201.6 246.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="ms" font-family="serif" aria-label="4√2"><text x="157.3" y="270" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="#000">4</text><text x="186.5" y="270" font-size="27" textLength="13.5" lengthAdjust="spacingAndGlyphs" fill="#000">2</text><path d="M171.6 261.9L174.6 260L178.9 271.1L184.9 246.8L201.6 246.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>

@@ -10,5 +10,5 @@
 <circle cx="107.81" cy="198.28" r="5" fill="#222"/>
 <text x="119.81" y="188.28" font-size="27" font-family="serif" text-anchor="start">P</text>
 <text x="23.95" y="272.55" font-size="27" font-family="serif" text-anchor="middle">O</text>
-<g class="ms" aria-label="y = 4/x"><text x="148.8" y="85" font-size="27" font-style="italic" textLength="37" lengthAdjust="spacingAndGlyphs" fill="#000">y =</text><text x="196" y="72.5" font-size="24.8" font-style="italic" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">4</text><text x="196.7" y="98.8" font-size="24.8" font-style="italic" textLength="11" lengthAdjust="spacingAndGlyphs" fill="#000">x</text><path d="M194.1 77.5L210.3 77.5" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="ms" font-family="serif" aria-label="y = 4/x"><text x="148.8" y="85" font-size="27" font-style="italic" textLength="37" lengthAdjust="spacingAndGlyphs" fill="#000">y =</text><text x="196" y="72.5" font-size="24.8" font-style="italic" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">4</text><text x="196.7" y="98.8" font-size="24.8" font-style="italic" textLength="11" lengthAdjust="spacingAndGlyphs" fill="#000">x</text><path d="M194.1 77.5L210.3 77.5" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>

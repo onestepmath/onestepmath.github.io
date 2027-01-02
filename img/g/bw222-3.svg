@@ -9,7 +9,7 @@
 <circle cx="188.6" cy="147.8" r="4.5" fill="#222"/>
 <text x="62.7" y="317.3" font-size="27" font-family="serif" text-anchor="middle">O</text>
 <text x="188.6" y="127.8" font-size="27" font-family="serif" text-anchor="middle">P</text>
-<g class="ms" aria-label="π/2"><text x="294.2" y="309.8" font-size="24.8" textLength="12.5" lengthAdjust="spacingAndGlyphs" fill="#000">π</text><text x="294.3" y="336.1" font-size="24.8" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">2</text><path d="M292.3 314.7L308.7 314.7" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="ms" font-family="serif" aria-label="π/2"><text x="294.2" y="309.8" font-size="24.8" textLength="12.5" lengthAdjust="spacingAndGlyphs" fill="#000">π</text><text x="294.3" y="336.1" font-size="24.8" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">2</text><path d="M292.3 314.7L308.7 314.7" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
 <text x="356" y="82.8" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y = a sin x</text>
 <text x="96.4" y="46.8" font-size="27" font-family="serif" text-anchor="start" font-style="italic">y = a cos x</text>
 </svg>

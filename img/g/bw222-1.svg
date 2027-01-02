@@ -10,5 +10,5 @@
 <text x="159.9" y="207.5" font-size="27" font-family="serif" text-anchor="middle">O</text>
 <text x="260.9" y="75.2" font-size="27" font-family="serif" text-anchor="start">P</text>
 <text x="114.1" y="58.6" font-size="27" font-family="serif" text-anchor="end">Q</text>
-<g class="ms" aria-label="π/3"><text x="179" y="119.2" font-size="24.8" textLength="12.5" lengthAdjust="spacingAndGlyphs" fill="#000">π</text><text x="179.1" y="145.5" font-size="24.8" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">3</text><path d="M177.1 124.1L193.5 124.1" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="ms" font-family="serif" aria-label="π/3"><text x="179" y="119.2" font-size="24.8" textLength="12.5" lengthAdjust="spacingAndGlyphs" fill="#000">π</text><text x="179.1" y="145.5" font-size="24.8" textLength="12.4" lengthAdjust="spacingAndGlyphs" fill="#000">3</text><path d="M177.1 124.1L193.5 124.1" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>

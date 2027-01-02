@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="330" viewBox="0 0 360 330">
+<rect x="0" y="0" width="360" height="330" fill="#fff"/>
+<path d="M8 236.83H346M100.2 324V14" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M354 236.83l-11 -5v10zM100.2 6l-5 11h10z" fill="#222"/>
+<text x="346" y="224.83" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text>
+<text x="112.2" y="27" font-size="27" font-family="serif" font-style="italic">y</text>
+<line x1="58.57" y1="40.24" x2="294.49" y2="297.32" stroke="#222" stroke-width="2.6"/>
+<circle cx="100.2" cy="85.61" r="5" fill="#222"/>
+<circle cx="238.98" cy="236.83" r="5" fill="#222"/>
+<text x="90.2" y="107.61" font-size="27" font-family="serif" text-anchor="end">4</text>
+<text x="228.98" y="266.83" font-size="27" font-family="serif" text-anchor="end">2</text>
+<text x="86.2" y="262.83" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="252.86" y="108.29" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">y = f(x)</text>
+</svg>

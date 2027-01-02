@@ -194,6 +194,20 @@ const supabaseApi = {
   async attProxyList(ban) { return rpc('eum_att_proxy_list', { p_ban: ban }); },
   async attProxyAdd(ban, teacher, from, to) { await rpc('eum_att_proxy_add', { p_ban: ban, p_email: teacher, p_from: from, p_to: to }); },
   async attProxyRemove(id) { await rpc('eum_att_proxy_remove', { p_id: id }); },
+  // ── 상담 예약 (106) ──
+  async counselList(ban) { return rpc('eum_counsel_list', { p_ban: ban }); },
+  async counselOpen(ban, o) { return rpc('eum_counsel_open', { p_ban: ban, p_from: o.from || null, p_to: o.to || null, p_dows: o.dows, p_start: o.start, p_end: o.end, p_minutes: o.minutes }); },
+  async counselAssign(id, no, move) { await rpc('eum_counsel_assign', { p_id: id, p_no: no, p_move: move }); },
+  async counselRelease(id, no) { await rpc('eum_counsel_release', { p_id: id, p_no: no }); },
+  async counselRemove(id) { await rpc('eum_counsel_remove', { p_id: id }); },
+  async counselClear(ban, from, to) { return rpc('eum_counsel_clear', { p_ban: ban, p_from: from, p_to: to }); },
+  async counselToday() { return rpc('eum_counsel_today'); },
+  async studentCounsel(no, name, pin) { return stu('eum_student_counsel', { p_no: no, p_name: name, p_pin: pin }); },
+  async studentCounselBook(no, name, pin, id) { return stu('eum_student_counsel_book', { p_no: no, p_name: name, p_pin: pin, p_id: id }); },
+  async studentCounselCancel(no, name, pin) { return stu('eum_student_counsel_cancel', { p_no: no, p_name: name, p_pin: pin }); },
+  // 칠판(로그인 없음): 빈 시간 보기 · 학번으로 신청
+  async boardCounsel(ban) { return anonRpc('eum_board_counsel', { p_ban: ban }); },
+  async boardCounselBook(ban, no, id) { return anonRpc('eum_board_counsel_book', { p_ban: ban, p_no: no, p_id: id }); },
   // ── 전자칠판 (081) ──
   // 칠판(로그인 없음): 교사 로그인과 섞이지 않게 anon 키로만 부름
   async board(ban, ver) { return anonRpc('eum_board', { p_ban: ban, p_ver: ver || null }); },
@@ -624,7 +638,178 @@ function attPut(db, day, no, patch) {
 }
 const byNo = (a, b) => a.student_no.localeCompare(b.student_no);
 
+// 상담 예약 데모 (SQL 106 과 같은 규칙)
+const kstNow = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+const minOf = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+const timeOf = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const cnsAhead = (s) => `${s.day} ${timeOf(s.start)}` > kstNow();
+const cnsOrder = (a, b) => a.day.localeCompare(b.day) || a.start - b.start;
+const cnsOut = (s) => ({ id: s.id, day: s.day, time: timeOf(s.start), minutes: s.minutes });
+const cnsAdd = (db, ban, day, start, minutes, no = null) => db.counsel.push({ id: (db.counselNo = (db.counselNo || 0) + 1), ban, day, start, minutes, no, byTeacher: false });
+// 상담 자동 공지 (SQL eum_counsel_notice 와 같게): 반마다 하나, 남은 시간이 없으면 지움
+function cnsNotice(db, ban, fresh) {
+  const old = db.notices.find((n) => n.ban === ban && n.auto === 'counsel');
+  if (!old && !fresh) return;
+  db.notices = db.notices.filter((n) => n !== old);
+  const days = db.counsel.filter((s) => s.ban === ban && !s.no && cnsAhead(s)).map((s) => s.day).sort();
+  if (!days.length) return;
+  const from = days[0], to = days[days.length - 1], md = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  const me = db.staff.find((s) => s.email === db.me);
+  db.notices.push({ id: crypto.randomUUID(), ban, kind: '공지', text: `상담 신청 받아요 | ${md(from)}${to > from ? '~' + md(to) : ''} · 칠판의 [상담 신청] 또는 이음 앱에서`,
+    start: fresh ? kstDay() : old.start < to ? old.start : to, end: to, author: me?.name || '', owner: me?.email || '', auto: 'counsel', u: stamp() });
+}
+function seedCounsel(db) {
+  if (db.counsel) return false;
+  db.counsel = [];
+  const days = [kstDay()];
+  for (let d = kstDay(); days.length < 5;) {
+    d = new Date(Date.parse(d) + 86400000).toISOString().slice(0, 10);
+    if (new Date(d).getUTCDay() % 6) days.push(d);
+  }
+  for (const ban of [1, 3]) days.forEach((day) => [960, 980, 1000].forEach((m) => cnsAdd(db, ban, day, m, 20)));
+  // 가짜 예약: 10101 · 10301 은 직접 신청해 볼 수 있게 비워 둠
+  const book = (ban, i, m, no) => { db.counsel.find((s) => s.ban === ban && s.day === days[i] && s.start === m).no = no; };
+  book(3, 0, 960, '10313'); book(3, 1, 980, '10314'); book(1, 1, 960, '10113');
+  for (const ban of [1, 3]) cnsNotice(db, ban, true);
+  return true;
+}
+async function loadCounselDemo() {
+  const db = await loadBoard();
+  const fresh = seedCounsel(db);
+  // 명단에서 빠진 학생의 예약은 비움 (서버의 명단 트리거와 같게)
+  for (const s of db.counsel) if (s.no && !db.roster.some((r) => r.student_no === s.no && (r.ban === s.ban || !cnsAhead(s)))) { s.no = null; s.byTeacher = false; }
+  if (fresh) save(db);
+  return db;
+}
+function cnsCan(db, ban) {
+  const me = db.staff.find((s) => s.email === db.me && s.active);
+  return !!me && ['관리자', '부장', '담임'].includes(me.role) && inRange(db, ban, 1) && canEdit(db, ban);
+}
+async function cnsTeacher(id, msg = '이 상담 시간은 바꿀 수 없어요. 새로고침해 주세요.') {
+  const db = await loadCounselDemo(), s = db.counsel.find((x) => x.id === id);
+  if (!s || !cnsCan(db, s.ban)) throw new Error(msg);
+  return { db, s };
+}
+async function cnsStudent(no, name, pin) {
+  const db = await loadCounselDemo(), r = stuMe(db, no, name, pin);
+  const ban = inRange(db, r.ban, 1) ? r.ban : null;
+  const mine = () => db.counsel.filter((s) => s.no === no && cnsAhead(s)).sort(cnsOrder);
+  return { db, ban, mine };
+}
+const cnsFree = (list) => list.forEach((s) => { s.no = null; s.byTeacher = false; });
+
 const demoApi = {
+  async counselList(ban) {
+    const db = await loadCounselDemo();
+    if (!cnsCan(db, ban)) throw new Error('이 반의 상담은 볼 수 없어요.');
+    return {
+      now: kstNow(),
+      slots: db.counsel.filter((s) => s.ban === ban && s.day >= kstDay()).sort(cnsOrder)
+        .map((s) => ({ ...cnsOut(s), no: s.no, name: db.roster.find((r) => r.student_no === s.no)?.student_name || null, by_teacher: s.byTeacher })),
+      students: db.roster.filter((r) => r.ban === ban).sort(byNo).map((r) => ({ no: r.student_no, name: r.student_name })),
+    };
+  },
+  async counselOpen(ban, o) {
+    const db = await loadCounselDemo(), time = /^([01]\d|2[0-3]):[0-5]\d$/;
+    if (!cnsCan(db, ban)) throw new Error('이 반의 상담 시간은 열 수 없어요.');
+    if (!o.from || !o.to || o.from > o.to) throw new Error('시작일과 끝나는 날을 확인해 주세요.');
+    if (o.from < kstDay()) throw new Error('오늘부터 열 수 있어요.');
+    if (Date.parse(o.to) - Date.parse(o.from) > 92 * 86400000) throw new Error('한 번에 석 달까지 열 수 있어요.');
+    if (!o.dows.length) throw new Error('요일을 골라 주세요.');
+    if (!time.test(o.start) || !time.test(o.end)) throw new Error('시작 시각과 끝 시각을 넣어 주세요.');
+    if (!Number.isInteger(o.minutes) || o.minutes < 5 || o.minutes > 120) throw new Error('한 명당 시간은 5~120분이에요.');
+    const a = minOf(o.start), z = minOf(o.end);
+    if (a + o.minutes > z) throw new Error('시작 · 끝 시각 사이에 한 명이 들어갈 수 없어요.');
+    let n = 0;
+    for (let d = o.from; d <= o.to; d = new Date(Date.parse(d) + 86400000).toISOString().slice(0, 10)) {
+      if (!o.dows.includes(new Date(d).getUTCDay())) continue;
+      for (let t = a; t + o.minutes <= z; t += o.minutes) {
+        if (!cnsAhead({ day: d, start: t }) || db.counsel.some((s) => s.ban === ban && s.day === d && s.start < t + o.minutes && t < s.start + s.minutes)) continue;
+        cnsAdd(db, ban, d, t, o.minutes);
+        if (++n > 600) throw new Error('한 번에 600칸까지 열 수 있어요. 기간을 나눠 주세요.');
+      }
+    }
+    cnsNotice(db, ban, true);
+    save(db);
+    return n;
+  },
+  async counselAssign(id, no, move) {
+    const { db, s } = await cnsTeacher(id);
+    if (s.no) throw new Error('이미 예약된 시간이에요. 새로고침해 주세요.');
+    if (!cnsAhead(s)) throw new Error('지난 시간이에요.');
+    if (!db.roster.some((r) => r.student_no === no && r.ban === s.ban)) throw new Error('우리 반 학생을 골라 주세요.');
+    const old = db.counsel.filter((x) => x.no === no && cnsAhead(x));
+    if (old.length && !move) throw new Error('이 학생은 이미 예약이 있어요. 새로고침해 주세요.');
+    cnsFree(old);
+    s.no = no; s.byTeacher = true; save(db);
+  },
+  async counselRelease(id, no) {
+    const { db, s } = await cnsTeacher(id);
+    if (s.no !== no) throw new Error('그 사이에 예약이 바뀌었어요. 새로고침해 주세요.');
+    cnsFree([s]); save(db);
+  },
+  async counselRemove(id) {
+    const { db, s } = await cnsTeacher(id, '이 상담 시간은 지울 수 없어요. 새로고침해 주세요.');
+    if (s.no) throw new Error('그 사이에 예약된 시간이에요. 새로고침해 주세요.');
+    db.counsel = db.counsel.filter((x) => x !== s); cnsNotice(db, s.ban, false); save(db);
+  },
+  async counselClear(ban, from, to) {
+    const db = await loadCounselDemo();
+    if (!cnsCan(db, ban)) throw new Error('이 반의 상담 시간은 지울 수 없어요.');
+    if (!from || !to || from > to) throw new Error('시작일과 끝나는 날을 확인해 주세요.');
+    const gone = (s) => s.ban === ban && !s.no && s.day >= kstDay() && s.day >= from && s.day <= to;
+    const n = db.counsel.filter(gone).length;
+    db.counsel = db.counsel.filter((s) => !gone(s)); cnsNotice(db, ban, false); save(db);
+    return n;
+  },
+  async counselToday() {
+    const db = await loadCounselDemo(), me = staffMe(db);
+    if (!cnsCan(db, me.ban)) return [];
+    return db.counsel.filter((s) => s.ban === me.ban && s.day === kstDay() && s.no).sort(cnsOrder)
+      .map((s) => ({ time: timeOf(s.start), no: s.no, name: db.roster.find((r) => r.student_no === s.no)?.student_name || '' }));
+  },
+  async studentCounsel(no, name, pin) {
+    const { db, ban, mine } = await cnsStudent(no, name, pin), m = mine().find((s) => s.ban === ban);
+    return {
+      slots: db.counsel.filter((s) => s.ban === ban && !s.no && cnsAhead(s)).sort(cnsOrder).map(cnsOut),
+      mine: m ? { ...cnsOut(m), by_teacher: m.byTeacher } : null,
+    };
+  },
+  async studentCounselBook(no, name, pin, id) {
+    const { db, ban, mine } = await cnsStudent(no, name, pin);
+    const no_ = (message) => ({ ok: false, message });
+    if (!ban) return no_('지금은 신청할 수 없어요.');
+    if (mine().some((s) => s.byTeacher)) return no_('선생님이 정한 시간이 있어요. 바꾸려면 담임 선생님께 말씀해 주세요.');
+    const s = db.counsel.find((x) => x.id === id && x.ban === ban);
+    if (!s || !cnsAhead(s)) return no_('신청할 수 없는 시간이에요. 다른 시간을 골라 주세요.');
+    if (s.no === no) return { ok: true };
+    if (s.no) return no_('방금 다른 친구가 신청했어요. 다른 시간을 골라 주세요.');
+    cnsFree(mine());
+    s.no = no; save(db);
+    return { ok: true };
+  },
+  async studentCounselCancel(no, name, pin) {
+    const { db, mine } = await cnsStudent(no, name, pin);
+    if (mine().some((s) => s.byTeacher)) return { ok: false, message: '선생님이 정한 시간은 취소할 수 없어요. 담임 선생님께 말씀해 주세요.' };
+    cnsFree(mine()); save(db);
+    return { ok: true };
+  },
+  async boardCounsel(ban) {
+    const db = await loadCounselDemo();
+    if (!inRange(db, ban, 1)) return { ok: false, message: '지금 쓰지 않는 반이에요. 반을 다시 골라 주세요.' };
+    return { ok: true, slots: db.counsel.filter((s) => s.ban === ban && !s.no && cnsAhead(s)).sort(cnsOrder).map(cnsOut) };
+  },
+  async boardCounselBook(ban, no, id) {
+    const db = await loadCounselDemo(), no_ = (message, retry) => ({ ok: false, message, ...(retry ? { retry } : {}) });
+    if (!inRange(db, ban, 1)) return no_('지금 쓰지 않는 반이에요. 반을 다시 골라 주세요.');
+    if (!db.roster.some((r) => r.student_no === no && r.ban === ban)) return no_('우리 반 학번이 아니에요. 학번 5자리를 확인해 주세요.');
+    const s = db.counsel.find((x) => x.id === id && x.ban === ban);
+    if (!s || !cnsAhead(s)) return no_('신청할 수 없는 시간이에요. 다른 시간을 골라 주세요.', true);
+    if (s.no) return no_('방금 다른 친구가 신청했어요. 다른 시간을 골라 주세요.', true);
+    if (db.counsel.some((s) => s.no === no && cnsAhead(s))) return no_('이미 신청한 상담이 있어요. 확인 · 변경은 이음 앱이나 담임 선생님께');
+    s.no = no; s.byTeacher = false; save(db);
+    return { ok: true };
+  },
   async attBans(day) {
     const { db, me } = await loadAtt(), t = kstDay();
     if (!['관리자', '부장', '담임'].includes(me.role)) throw new Error('담임 · 부장 선생님만 볼 수 있어요.');
@@ -855,7 +1040,7 @@ const demoApi = {
   },
   // ── 전자칠판 (081 과 같은 규칙) ──
   async board(ban, ver) {
-    const db = await loadBoard();
+    const db = await loadCounselDemo();
     if (!inRange(db, ban, 1)) return { ok: false, badBan: true, message: '지금 쓰지 않는 반이에요. 반을 다시 골라 주세요.' };
     const today = kstDay();
     const order = (a, b) => (a.ban !== 0) - (b.ban !== 0) || a.start.localeCompare(b.start) || (a.pos || 0) - (b.pos || 0);
@@ -950,7 +1135,7 @@ const demoApi = {
     return { ok: true, n: num, d: mine.d, t: note };
   },
   async sheetNotices(ban, kind) {
-    const db = await loadBoard(), me = staffMe(db), today = kstDay();
+    const db = await loadCounselDemo(), me = staffMe(db), today = kstDay();
     checkBan(db, ban);
     if (!['관리자', '부장'].includes(me.role) && ban !== 0 && ban !== me.ban) throw new Error('이 반의 안내는 볼 수 없어요.');
     const from = new Date(Date.parse(today) - 60 * 86400000).toISOString().slice(0, 10);
@@ -980,8 +1165,10 @@ const demoApi = {
       if (text.length < 1 || text.length > 500) throw new Error('안내 내용은 1자 이상 500자 이하로 입력해 주세요.');
       const next = { text, start: x.start, end: x.end, keep: x.keep || '1w', u: stamp() };
       if (x.photo !== undefined) next.image = x.photo ? await dataUrl(x.photo) : '';
-      if (t.old) Object.assign(t.old, next);
-      else {
+      if (t.old) {
+        if (t.old.auto && (t.old.text !== next.text || t.old.start !== next.start || t.old.end !== next.end || (next.image && next.image !== t.old.image))) next.auto = '';   // 고치면 선생님 글
+        Object.assign(t.old, next);
+      } else {
         const pos = Math.max(0, ...db.notices.filter((n) => n.ban === ban && n.kind === kind && n.start === x.start).map((n) => n.pos || 0)) + 1;
         db.notices.push({ id: crypto.randomUUID(), ban, kind, author: me.name, owner: me.email, image: '', pos, ...next });
       }

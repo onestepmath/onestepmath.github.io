@@ -257,7 +257,7 @@ body[data-focus=on] #tiles-school{grid-column:2;grid-row:1}body[data-focus=on] #
 html,body{font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
 #stage{position:fixed;left:0;top:0;transform-origin:0 0;z-index:1}
 #stage .board{width:100%;height:100%;grid-template-rows:minmax(0,1fr)}
-#state{position:absolute;right:760px;bottom:2px;font-size:18px;font-weight:700;color:var(--coral);pointer-events:none;z-index:2}
+#state{position:absolute;left:220px;bottom:2px;font-size:18px;font-weight:700;color:var(--coral);pointer-events:none;z-index:2}
 body.live .exam-head{padding-right:176px}
 .right-col,.bottom-row,.card{min-height:0}
 .right-col{grid-template-columns:minmax(0,1fr)}
@@ -315,16 +315,17 @@ body[data-focus=school] #tiles-school{grid-column:2;grid-row:1}body[data-focus=s
 .off-list .tt-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .off-list .tt-t{font-size:36px!important}
 /* 개인 시간표: 칠판 바로 앞에서 보는 작은 카드. 오른쪽 아래 버튼 자리에서 열립니다 */
-.card.closing,.card.meal{margin-bottom:46px}
+.bottom-row .card{margin-bottom:46px}
 /* 아래 버튼 두 개와 시간표 카드: 크게 보기 창과 같은 바탕 · 제목 · 닫기 */
-#tt-btn,#exam-btn,#clean-btn{position:absolute;bottom:10px;width:250px;height:54px;border:2px solid color-mix(in srgb,var(--coral) 34%,transparent);border-radius:999px;background:var(--win-bg);box-shadow:0 8px 22px rgba(40,30,60,.16);color:var(--coral);font-family:inherit;font-size:24px;font-weight:800;white-space:nowrap;cursor:pointer}
+#tt-btn,#exam-btn,#clean-btn,#cs-btn{position:absolute;bottom:10px;width:250px;height:54px;border:2px solid color-mix(in srgb,var(--coral) 34%,transparent);border-radius:999px;background:var(--win-bg);box-shadow:0 8px 22px rgba(40,30,60,.16);color:var(--coral);font-family:inherit;font-size:24px;font-weight:800;white-space:nowrap;cursor:pointer}
 #tt-btn{right:34px}
 #exam-btn{right:298px}
 /* 아래 두 버튼: 글씨만. 위 칸들처럼 위 · 왼쪽 선으로 영역을 나눔 (자리와 선 값은 board.js) */
-#tt-btn,#exam-btn,#clean-btn{box-sizing:border-box;border:0;border-radius:0;background:transparent;box-shadow:none}
-#tt-btn::before,#exam-btn::before,#clean-btn::before{content:"";position:absolute;box-sizing:border-box;left:-10px;right:0;top:var(--ln-y,-6px);bottom:14px;border-top:var(--ln-top,0);border-left:var(--ln-left,0);pointer-events:none}
+#tt-btn,#exam-btn,#clean-btn,#cs-btn{box-sizing:border-box;border:0;border-radius:0;background:transparent;box-shadow:none}
+#tt-btn::before,#exam-btn::before,#clean-btn::before,#cs-btn::before{content:"";position:absolute;box-sizing:border-box;left:-10px;right:0;top:var(--ln-y,-6px);bottom:14px;border-top:var(--ln-top,0);border-left:var(--ln-left,0);pointer-events:none}
 #exam-btn::before{right:10px}
 #clean-btn::before{right:20px}
+#cs-btn::before{left:0}
 /* 전체 화면: 오른쪽 위에 눈에 띄지 않게 */
 #top-btns{position:absolute;top:6px;right:10px;z-index:3;display:flex}
 body.preview #top-btns{display:none}
@@ -355,8 +356,8 @@ body.preview #top-btns{display:none}
 #tt-day.today{color:var(--coral)}
 .tt-b{height:52px;padding:0 13px;border:1.5px solid color-mix(in srgb,var(--brown) 40%,transparent);border-radius:999px;background:transparent;color:var(--ink);font-family:inherit;font-size:19px;font-weight:800;white-space:nowrap;cursor:pointer}
 #tt-nav .tt-b{width:52px;padding:0;font-size:22px;line-height:1}
-#tt-btn:active,#exam-btn:active,#clean-btn:active,.tt-b:active,.pn-btn:active{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
-#tt-btn:focus-visible,#exam-btn:focus-visible,#clean-btn:focus-visible,.tt-b:focus-visible,.pn-btn:focus-visible{outline:3px solid #f2b950;outline-offset:1px}
+#tt-btn:active,#exam-btn:active,#clean-btn:active,#cs-btn:active,.tt-b:active,.pn-btn:active{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
+#tt-btn:focus-visible,#exam-btn:focus-visible,#clean-btn:focus-visible,#cs-btn:focus-visible,.tt-b:focus-visible,.pn-btn:focus-visible{outline:3px solid #f2b950;outline-offset:1px}
 #tt-body{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
 #tt-panel{width:620px}
 #tt-panel.pick{width:720px;max-height:820px}
@@ -391,6 +392,25 @@ body.preview #top-btns{display:none}
 .pt-row.blue b,.pt-row.blue span{color:var(--blue)}
 .pt-note{max-height:100px;overflow:hidden;padding:8px 4px 0;border-top:1px solid color-mix(in srgb,var(--brown) 24%,transparent);font-size:16px;font-weight:700;line-height:1.35;color:var(--brown);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 .pt-empty{padding:26px 8px;font-size:21px;font-weight:700;color:var(--brown);text-align:center;word-break:keep-all}
+
+/* 상담 신청: 개인 시간표 카드를 같이 씀. 칠판에서 손가락으로 누르는 큰 칸 (board.js renderCounsel) */
+#tt-panel.pick.cn{width:620px;max-height:940px}
+#tt-panel.cn #tt-title{font-size:32px}
+.cs-msg{flex:none;padding:10px 4px 14px;font-size:28px;font-weight:800;line-height:1.4;text-align:center;word-break:keep-all}
+.cs-msg.big{padding:34px 4px 24px;font-size:38px}
+.cs-msg.warn{color:var(--coral)}
+.cs-no{flex:none;height:84px;margin-bottom:12px;border-bottom:3px solid color-mix(in srgb,var(--brown) 40%,transparent);font-size:58px;font-weight:900;line-height:80px;letter-spacing:.22em;text-align:center;font-variant-numeric:tabular-nums}
+.cs-pad{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:98px;gap:10px}
+#tt-panel .cs-pad .pn-btn{font-size:42px}
+#tt-panel .cs-pad .pn-btn.word{font-size:30px}
+.cs-days{min-height:0;overflow-y:auto}
+.cs-days h3{margin:6px 0 10px;font-size:27px;font-weight:800;color:var(--brown)}
+.cs-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:84px;gap:10px;margin-bottom:14px}
+#tt-panel .cs-times .pn-btn{font-size:34px}
+.cs-two{flex:none;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:98px;gap:10px}
+#tt-panel .cs-two .pn-btn{font-size:32px}
+#tt-panel .pn-btn.go{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}
+#tt-panel .pn-btn:disabled{opacity:.35;cursor:default}
 
 /* 청소 구역 창: 시간표처럼 네모. 줄마다 '구역 | 담당' */
 .cln-list{list-style:none;flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:80px;overflow:auto;font-size:44px}

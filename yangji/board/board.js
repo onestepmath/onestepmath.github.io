@@ -1,5 +1,5 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=27';
+import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=33';
 import { U_KINDS, EXAMPLE, univPart, U_REGIONS, regionOf } from '../../eum/js/univ.js?v=4';
 import { qrSvg } from './qr.js?v=2';
 
@@ -952,6 +952,7 @@ function pickTtBan(b) {
 // 오늘 요일 (월 0 ~ 금 4). 주말이면 -1
 function todayIndex() { var d = getNow().getDay() - 1; return d >= 0 && d < 5 ? d : -1; }
 function openTimetable() {
+  leaveCounsel();
   ttOpen = true;
   // 열 때마다 이 칠판 반부터, 받아 둔 다른 반 것은 버립니다
   ttBan = ban;
@@ -969,6 +970,7 @@ function closeTimetable() {
   clearTimeout(ttTimer);
   ttOpen = false;
   ttNum = 0;
+  leaveCounsel();
   $('tt-panel').hidden = true;
   clearEl($('tt-body'));
   unwatchBack();
@@ -1005,7 +1007,7 @@ function ttRow(p, text) {
 }
 // 오른쪽 아래 작은 카드에 그립니다. 카드가 덮는 만큼만 가립니다.
 function renderTt() {
-  if (!ttOpen) return;
+  if (!ttOpen || cs) return;
   var list0 = numsOf(ttBan), key = ttBan + '-' + ttNum;
   if (!list0.wait && list0.nums.indexOf(ttNum) < 0) ttNum = 0;
   var me = ttNum ? tt.mine[key] || null : null;
@@ -1061,6 +1063,142 @@ function banButton(b) {
   el.addEventListener('click', function () { pickTtBan(b); });
   return el;
 }
+// ---------- 상담 신청 ----------
+// 개인 시간표 카드를 같이 씁니다 (같은 모양 · 30초 뒤 닫힘 · 뒤로). 빈 시간만 받고, 학번은 신청할 때만 보냅니다.
+var cs = null;   // 열려 있을 때만: { step: 'no' | 'slot' | 'ask' | 'done' | 'fail', no, slots, slot, msg, retry, busy }
+function leaveCounsel() {
+  cs = null;
+  $('tt-panel').classList.remove('cn');
+  $('tt-back').textContent = '반·번호';
+}
+function openCounsel() {
+  closeTimetable();
+  ttOpen = true;
+  cs = { step: 'no', no: '', slots: null, slot: null, msg: '', retry: false, busy: false };
+  $('tt-panel').classList.add('pick', 'cn');
+  $('tt-panel').hidden = false;
+  $('tt-nav').hidden = true;
+  renderCounsel();
+  armTt();
+  watchBack();
+}
+function slotText(x) { var d = parseD(x.day); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ') ' + x.time; }
+function loadSlots() {
+  var box = cs;
+  box.slots = null;
+  box.step = 'slot';
+  renderCounsel();
+  function done(res) {
+    if (box !== cs) return;
+    box.slots = res && res.ok ? res.slots || [] : false;
+    if (box.step === 'slot') renderCounsel();
+  }
+  api.boardCounsel(ban).then(done, function () { done(null); });
+}
+function bookSlot() {
+  var box = cs;
+  if (box.busy) return;
+  if (preview && !isDemo) { box.step = 'fail'; box.retry = false; box.msg = '미리보기에서는 신청되지 않아요.'; renderCounsel(); return; }
+  box.busy = true;
+  renderCounsel();
+  function done(res) {
+    if (box !== cs) return;   // 그 사이에 닫힘
+    box.busy = false;
+    box.step = res && res.ok ? 'done' : 'fail';
+    box.retry = !!(res && res.retry);
+    box.msg = res && res.message ? res.message : '저장하지 못했어요. 잠시 뒤 다시 하거나 담임 선생님께 말씀해 주세요.';
+    renderCounsel();
+    clearTimeout(ttTimer);
+    ttTimer = setTimeout(closeTimetable, res && res.ok ? 4000 : TT_CLOSE_MS);
+  }
+  api.boardCounselBook(ban, box.no, box.slot.id).then(done, function () { done(null); });
+}
+function csButton(text, cls, fn) {
+  var b = makeEl('button', 'pn-btn' + (cls ? ' ' + cls : ''), text);
+  b.type = 'button';
+  b.addEventListener('click', fn);
+  return b;
+}
+function renderCounsel() {
+  var body = $('tt-body');
+  clearEl(body);
+  $('tt-title').textContent = '상담 신청';
+  $('tt-back').textContent = '뒤로';
+  $('tt-back').hidden = cs.step !== 'slot' && cs.step !== 'ask';
+  if (cs.step === 'no') {
+    body.appendChild(makeEl('p', 'cs-msg', '학번 5자리를 눌러 주세요'));
+    var shown = makeEl('div', 'cs-no', cs.no);
+    shown.setAttribute('role', 'status');
+    var pad = makeEl('div', 'cs-pad');
+    var next = csButton('다음', 'word go', loadSlots);
+    var press = function (v) {
+      cs.no = v;
+      shown.textContent = v;
+      next.disabled = v.length !== 5;
+    };
+    for (var i = 1; i <= 9; i++) (function (d) { pad.appendChild(csButton(d, '', function () { if (cs.no.length < 5) press(cs.no + d); })); })(String(i));
+    pad.appendChild(csButton('지우기', 'word', function () { press(cs.no.slice(0, -1)); }));
+    pad.appendChild(csButton('0', '', function () { if (cs.no.length < 5) press(cs.no + '0'); }));
+    pad.appendChild(next);
+    next.disabled = cs.no.length !== 5;
+    body.appendChild(shown);
+    body.appendChild(pad);
+    return;
+  }
+  if (cs.step === 'slot') {
+    if (!cs.slots || !cs.slots.length) {
+      body.appendChild(makeEl('p', 'pt-empty', cs.slots === null ? '불러오는 중입니다' : cs.slots ? '지금 신청할 수 있는 시간이 없어요' : '불러오지 못했어요. 닫고 다시 눌러 주세요'));
+      return;
+    }
+    body.appendChild(makeEl('p', 'cs-msg', cs.no + ' · 원하는 시간을 눌러 주세요'));
+    var days = makeEl('div', 'cs-days'), grid = null, day = '';
+    cs.slots.forEach(function (x) {
+      if (x.day !== day) {
+        day = x.day;
+        days.appendChild(makeEl('h3', '', slotText(x).slice(0, -x.time.length - 1)));
+        grid = makeEl('div', 'cs-times');
+        days.appendChild(grid);
+      }
+      grid.appendChild(csButton(x.time, '', function () { cs.slot = x; cs.step = 'ask'; renderCounsel(); }));
+    });
+    days.addEventListener('scroll', armTt);
+    body.appendChild(days);
+    return;
+  }
+  if (cs.step === 'ask') {
+    body.appendChild(makeEl('p', 'cs-msg big', slotText(cs.slot)));
+    body.appendChild(makeEl('p', 'cs-msg', '학번 ' + cs.no + ' · 이 시간에 상담을 신청할까요?'));
+    var two = makeEl('div', 'cs-two');
+    two.appendChild(csButton('아니요', '', stepBack));
+    var yes = csButton(cs.busy ? '신청하는 중' : '신청하기', 'go', bookSlot);
+    yes.disabled = cs.busy;
+    two.appendChild(yes);
+    body.appendChild(two);
+    return;
+  }
+  if (cs.step === 'done') {
+    body.appendChild(makeEl('p', 'cs-msg big', '신청했어요'));
+    body.appendChild(makeEl('p', 'cs-msg', slotText(cs.slot)));
+    return;
+  }
+  body.appendChild(makeEl('p', 'cs-msg big warn', cs.msg));
+  var one = makeEl('div', 'cs-two');
+  one.appendChild(csButton(cs.retry ? '다른 시간 고르기' : '학번 다시 누르기', '', function () {
+    if (cs.retry) { loadSlots(); return; }
+    cs.no = ''; cs.step = 'no'; renderCounsel();
+  }));
+  one.appendChild(csButton('닫기', 'go', closeTimetable));
+  body.appendChild(one);
+}
+// 상담 신청의 뒤로: 확인 → 시간 → 학번 → 닫기
+function backCounsel() {
+  if (cs.step === 'ask' && !cs.busy) cs.step = 'slot';
+  else if (cs.step === 'slot') cs.step = 'no';
+  else { closeTimetable(); return; }
+  renderCounsel();
+  armTt();
+}
+
 // 뒤로: 시간표 → 번호 고르기 → 칠판. 뒤로 버튼이 있는 기기에서는 감시자(CloseWatcher)가 받습니다. (교사 · 학생 화면과 같은 방식)
 var ttWatcher = null;
 function stepBack() {
@@ -1069,6 +1207,7 @@ function stepBack() {
   if (!$('theme-panel').hidden) { closeThemes(); return; }
   if (curOv === 'univ' && uId) { backToList(); return; }
   if (curOv || !ttOpen) { stepClose(); return; }
+  if (cs) { backCounsel(); return; }
   if (!ttNum) { closeTimetable(); return; }
   ttNum = 0;
   renderTt();
@@ -1655,10 +1794,16 @@ function placeButtons() {
     b.style.setProperty('--ln-top', line('Top'));
     b.style.setProperty('--ln-left', line('Left'));
   });
+  // 상담 신청: 공지사항 칸 아래 (위 선만)
+  var note = document.querySelector('.card[data-ov="notice"]').getBoundingClientRect(), cb = $('cs-btn');
+  cb.style.left = ((note.left - sr.left) / s) + 'px';
+  cb.style.width = (note.width / s) + 'px';
+  cb.style.setProperty('--ln-y', ((r.bottom - sr.top) / s - cb.offsetTop + 10) + 'px');
+  cb.style.setProperty('--ln-top', line('Top'));
 }
 if (window.ResizeObserver) {
   var btnWatch = new ResizeObserver(placeButtons);
-  ['.card.meal', '.card.closing'].forEach(function (q) { var el = document.querySelector(q); if (el) btnWatch.observe(el); });
+  ['.card.meal', '.card.closing', '.card[data-ov="notice"]'].forEach(function (q) { var el = document.querySelector(q); if (el) btnWatch.observe(el); });
 }
 window.addEventListener('resize', function () { setTimeout(placeButtons, 50); });
 
@@ -2003,7 +2148,8 @@ $('day-pick').addEventListener('click', toggleCal);
 var downOutside = false;
 $('overlay').addEventListener('pointerdown', function (e) { downOutside = e.target === e.currentTarget; });
 $('overlay').addEventListener('click', function (e) { if (downOutside && e.target === e.currentTarget) stepClose(); });
-$('tt-btn').addEventListener('click', function () { if (ttOpen) closeTimetable(); else openTimetable(); });
+$('tt-btn').addEventListener('click', function () { if (ttOpen && !cs) closeTimetable(); else openTimetable(); });
+$('cs-btn').addEventListener('click', function () { if (cs) closeTimetable(); else openCounsel(); });
 $('tt-close').addEventListener('click', closeTimetable);
 $('tt-back').addEventListener('click', stepBack);
 $('tt-prev').addEventListener('click', function () { moveDay(-1); });

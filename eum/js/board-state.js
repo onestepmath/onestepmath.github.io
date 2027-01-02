@@ -1,8 +1,8 @@
 // 전자칠판 상태 (103): 윗줄의 '우리 반 칠판' 마크와 눌렀을 때 창. 부장 탭(boss.js)의 반 창도 같이 씀.
 // 앱이 보이는 동안만 1분마다 읽음 (담당 반이 있으면 어느 탭에서든, 담당 반 없는 부장은 부장 탭에서만)
-import { api } from './api.js?v=28';
-import { toast } from './nav.js?v=34';
-import { openBig } from './board-admin.js?v=45';
+import { api } from './api.js?v=33';
+import { toast } from './nav.js?v=39';
+import { openBig } from './board-admin.js?v=50';
 
 const $ = (id) => document.getElementById(id);
 const FRESH = 3 * 60000;   // 3분 안에 온 신호만 지금 상태로

@@ -1,8 +1,9 @@
 // 이음 학생 화면: 로그인 · 가입(선생님이 '가입 받기'를 연 동안) · 동의. 계정 · 저장 키는 수학 한 걸음과 따로
-import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=27';
+import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=33';
 import { easyPinReason, esc } from '../../../js/grade.js';
 import { setupBack } from '../../../js/back.js?v=6';
-import { initSignupView, loadSignups, clearSignups } from './signup.js?v=22';
+import { initCounselView, loadCounsel, clearCounsel } from './counsel.js?v=4';
+import { initSignupView, loadSignups, clearSignups } from './signup.js?v=27';
 import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, weekday, SITES } from '../../js/schedule.js?v=5';
 
 const $ = (id) => document.getElementById(id);
@@ -31,7 +32,7 @@ function remember(no, name, pin, keep) {
 function show(view) {
   $('loading').classList.add('hidden');
   $('btn-logout').classList.toggle('hidden', view === 'login');
-  for (const v of ['login', 'home', 'schedule', 'admission', 'signup']) $('view-' + v).classList.toggle('hidden', v !== view);
+  for (const v of ['login', 'home', 'schedule', 'admission', 'signup', 'counsel']) $('view-' + v).classList.toggle('hidden', v !== view);
   window.scrollTo(0, 0);
 }
 // 가입 칸 열기 · 닫기. 처음 가입 칸은 보일 때만 필수 (다 차야 버튼이 진해짐)
@@ -107,6 +108,7 @@ function clearData() {
   seq++; who = null;
   $('me-name').textContent = '';
   clearSignups();
+  clearCounsel();
   cal = { month: '', day: '', events: [], today: '' };
   for (const id of ['note-list', 'next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
   $('dlg-photo').close(); $('photo-big').removeAttribute('src');
@@ -155,10 +157,11 @@ async function loadSchedule() {
 }
 document.addEventListener('click', async (e) => {
   const v = e.target.closest('button[data-view]'), r = e.target.closest('button[data-reload]');
-  if (v) { show(v.dataset.view); if (v.dataset.view === 'signup') loadSignups(); else if (v.dataset.view !== 'home') loadSchedule(); }
+  if (v) { show(v.dataset.view); if (v.dataset.view === 'signup') loadSignups(); else if (v.dataset.view === 'counsel') loadCounsel(); else if (v.dataset.view !== 'home') loadSchedule(); }
   if (r) { r.disabled = true; r.textContent = '불러오는 중'; await loadSchedule(); r.disabled = false; r.textContent = '새로고침'; }
 });
 $('sites').innerHTML = SITES;
+initCounselView(() => who, () => { forgetPin(); toLogin('다시 로그인해 주세요.'); });
 initSignupView(() => who, () => { forgetPin(); toLogin('다시 로그인해 주세요.'); }, showOpen);
 
 // 확인 → (이음 동의를 아직 안 했으면 물어봄) → 첫 화면

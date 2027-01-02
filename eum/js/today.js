@@ -1,11 +1,11 @@
 // 일정 탭의 [오늘] 화면(바탕화면 위젯과 같은 짜임)과 [오늘 | 달력 | 방과후] 바꾸기.
 // 할 일 카드는 todo.js 가, 학교 일정 · 대입 자료는 schedule-admin.js 가 넘겨 줌.
-import { api } from './api.js?v=28';
-import { go } from './nav.js?v=34';
-import { PERIODS } from './my-tt.js?v=16';
-import { loadEvening } from './evening.js?v=16';
-import { todoOpen } from './todo.js?v=25';
-import { appRows, ownOnly } from './apps.js?v=19';
+import { api } from './api.js?v=33';
+import { go } from './nav.js?v=39';
+import { PERIODS } from './my-tt.js?v=21';
+import { loadEvening } from './evening.js?v=21';
+import { todoOpen } from './todo.js?v=30';
+import { appRows, ownOnly } from './apps.js?v=24';
 import { weekday, parseLink, dayCount } from './schedule.js?v=5';
 
 const $ = (id) => document.getElementById(id);
@@ -57,8 +57,25 @@ function drawTt() {
   const what = (x) => [`${x.period}교시`, x.subject, x.room].filter(Boolean).join(' ');
   note.textContent = cur ? `지금 ${what(cur)} · ${PERIODS[cur.period - 1][1]}까지` : next ? `다음 ${what(next)} · ${PERIODS[next.period - 1][0]}` : '오늘 수업 끝';
 }
+// 오늘 상담 예약 한 줄 (내 담당 반). 누르면 담임 > 상담
+async function loadCounsel() {
+  const t = turn;
+  try {
+    const got = await api.counselToday();
+    if (t !== turn) return;
+    const box = $('td-counsel');
+    box.classList.toggle('hidden', !got.length);
+    box.replaceChildren(...(got.length ? [make('b', `오늘 상담 ${got.length}명 ›`),
+      make('span', got.map((x) => `${x.time} ${/^\d{5}$/.test(x.no) ? Number(x.no.slice(3)) + '번 ' : ''}${x.name}`).join(', '))] : []));
+  } catch { /* 연결이 안 되면 앞의 것 그대로 */ }
+}
+$('td-counsel').addEventListener('click', () => {
+  go('class');
+  document.querySelector('#cls-seg [data-sub="counsel"]').click();
+});
 async function loadTt() {
   if (!on) return;
+  loadCounsel();
   const t = turn;
   try {
     const got = await api.listMyTt();
@@ -133,6 +150,7 @@ export function drawToday(school, adm) {
 export function initToday() { on = true; drawTop(); loadTt(); }
 export function clearToday() {
   turn++; on = false; lessons = []; openKey = '';
+  $('td-counsel').classList.add('hidden'); $('td-counsel').replaceChildren();
   drawToday([], []);
   showView('today');
 }

@@ -1,0 +1,52 @@
+/* 이음 상담 예약 (106): 담임 > 상담, 학생 화면 > 상담, 일정 [오늘]의 한 줄. theme.css 앞에서 불러옴 */
+
+/* ── 교사 ── */
+.eum-t #cns .cns-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.eum-t #cns .cns-top h2 { margin: 0; }
+.eum-t #cns-ban { width: auto; min-height: 36px; margin: 0; }
+.eum-t #cns-sum { margin: 6px 0 0; font-size: .86rem; color: var(--text-2); }
+.eum-t #cns-box { margin-top: 8px; }
+.cns-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.cns-two input { width: 100%; min-width: 0; }
+#cns-dows { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 2px 0 10px; }
+#cns-dows label { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; margin: 0; border: 1px solid var(--field); border-radius: 8px; }
+#cns-dows input { width: auto; margin: 0; }
+#cns-pre { margin: 4px 0 8px; font-size: .84rem; color: var(--text-2); }
+#cns-wipe { margin-top: 6px; }
+.cns-dh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.eum-t .cns-dh h2 { margin: 0; }
+.cns-dh h2 small { margin-left: 4px; font-size: .76rem; color: var(--accent); }
+.cns-day ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.cns-day li { display: flex; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--border); }
+.cns-day time { flex: none; width: 46px; font-weight: 700; }
+.cns-day li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cns-day li.free span, .cns-day li.past { color: var(--text-2); }
+.cns-day em { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #f1efeb; color: var(--navy); font-style: normal; font-size: .72rem; font-weight: 700; }
+.eum-t .cns-day li button { flex: none; width: auto; min-height: 36px; margin: 0; padding: 0 12px; font-size: .84rem; }
+.cns-none { padding: 8px 2px; }
+#dlg-cns { width: min(440px, calc(100% - 24px)); box-sizing: border-box; }
+#cns-dt { margin: 0 0 8px; font-weight: 700; }
+#cns-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 55vh; overflow-y: auto; margin-bottom: 10px; }
+#cns-pick > p { grid-column: 1 / -1; }
+.eum-t #cns-pick button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 52px; margin: 0; padding: 3px; line-height: 1.25; }
+#cns-pick span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .8rem; }
+#cns-pick i { font-style: normal; font-size: .68rem; color: var(--text-2); }
+.eum-t #cns-pick button.has { background: #f6f4f0; }
+@media (min-width: 1000px) { #class-card > #cns { max-width: 760px; } }
+
+/* 일정 [오늘]의 한 줄: 지원 대학 알림과 같은 흰 카드 */
+.eum-t #td-counsel { display: block; width: 100%; min-height: 44px; margin: 0 0 10px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; color: var(--text); font-size: .9rem; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eum-t #td-counsel.hidden { display: none; }
+.eum-t #td-counsel b { margin-right: 8px; }
+@media (max-width: 999px) { .eum-t #td-counsel { order: 3; } }
+
+/* ── 학생 ── */
+.eum-s .hm b { letter-spacing: -.04em; }
+@media (max-width: 420px) { .eum-s .stu-menu .hm b { font-size: .68rem; } }
+@media (min-width: 700px) { .eum-s .stu-menu { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.eum-s #cn-msg:empty { display: none; }
+.eum-s .cn-when { margin: 0 0 4px; font-size: 1.15rem; font-weight: 700; }
+.eum-s .cn-when small { margin-left: 8px; font-size: .82rem; font-weight: 400; color: var(--text-2); }
+.eum-s #view-counsel h3 { margin: 12px 0 6px; font-size: .9rem; }
+.eum-s .cn-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.eum-s .cn-times button { min-height: 44px; margin: 0; font-weight: 700; }

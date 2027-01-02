@@ -1,11 +1,11 @@
-import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=88';
-import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=10';
+import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=89';
+import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=11';
 import { esc, imgHtml, CHOICE_MARKS } from './grade.js';
 import { resizeImage } from './image.js';
 import { drawWorkThumb } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { fracText } from './paper.js?v=33';
-import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=41';
+import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES, AFTER_KIND } from './config.js?v=42';
 
 const $ = (id) => document.getElementById(id);
 const state = { problems: [], sets: [], summary: [], tab: 'home', last: null, groups: [], groupSet: new Map() };
@@ -1202,8 +1202,8 @@ function renderSets() {
   }).join('')
     || `<li class="muted">${state.sets.length ? '조건에 맞는 문제지가 없습니다.' : '문제지가 없습니다.'}</li>`;
 }
-// 과목마다 한 줄로 접는 종류(교과서 · 학습지), 키 L|과목(학습지 — 예전 그대로) · L|교과서|과목
-const LESSON = new Set(['교과서', '학습지']);
+// 과목마다 한 줄로 접는 종류(교과서 · 학습지 · 방과후), 키 L|과목(학습지 — 예전 그대로) · L|교과서|과목 · L|방과후|과목
+const LESSON = new Set(['교과서', '학습지', AFTER_KIND]);
 const lessonKey = (kd, sj) => (kd === '학습지' ? 'L|' : `L|${kd}|`) + sj;
 // 한꺼번에 공개/비공개할 문제지: S|과목 = 그 과목 단원 문제집 · L|과목 = 그 과목 학습지 · U|과목|단원 · 과목|단원|STEP
 const bulkSets = (k) => {
@@ -2323,7 +2323,7 @@ $('dk-file').addEventListener('change', () => {
   // '6차시 …'로 시작하면 같은 'N차시'로 시작하는 학습지가 하나뿐일 때 연결 문제지로 골라 둠
   const m = t.value.match(/^(\d+)\s*차시/);
   if (m && !$('dk-set').value) {
-    const hit = state.sets.filter((x) => !x.series_step && new RegExp(`^${m[1]}\\s*차시`).test(x.title));
+    const hit = state.sets.filter((x) => !x.series_step && kindOf(x) !== AFTER_KIND && new RegExp(`^${m[1]}\\s*차시`).test(x.title));
     if (hit.length === 1) { $('dk-set').value = hit[0].id; deckExRows(); }
   }
 });
@@ -2677,7 +2677,7 @@ function drawEv() {
   // 시험 범위: 단원 · 차시 문제지 (학생 화면이 범위 유형 중 약한 것을 골라 연습으로)
   if (evf.kind === 'exam') {
     const us = (UNIT_TYPES[evf.subject] || []).map((x) => x[0]);
-    const ss = state.sets.filter((x) => !x.series_step && (x.subject || '확률과 통계') === evf.subject && LESSON.has(kindOf(x))).sort(setSort);
+    const ss = state.sets.filter((x) => !x.series_step && (x.subject || '확률과 통계') === evf.subject && LESSON.has(kindOf(x)) && kindOf(x) !== AFTER_KIND).sort(setSort);
     h += `<p class="ttc-cap">시험 범위 <span class="ev-hint">학생에게 범위 안 약한 유형을 연습으로 이어 줘요</span></p>`
       + (us.length ? `<div class="ttc-chips">${us.map((u) => chip(`data-eunit="${esc(u)}"`, u, evf.units.includes(u), ' sm')).join('')}</div>` : '')
       + (ss.length ? `<details class="ev-sets"${evf.set_ids.length ? ' open' : ''}><summary>차시로 고르기${evf.set_ids.length ? ` · ${evf.set_ids.length}개` : ''}</summary><div class="ttc-chips">${ss.map((x) => chip(`data-eset="${esc(x.id)}"`, x.title, evf.set_ids.includes(x.id), ' sm')).join('')}</div></details>` : '')

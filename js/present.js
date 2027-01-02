@@ -5,8 +5,8 @@
 // - [열기]를 누르면 바로 전체 화면(사용자 요청: 화면 가득)
 // - 연결된 문제지가 있으면 수업 모드 시작/끝(사용자 선택: 교실 컴퓨터에서도 가능) · 상태(숫자만) · 결과(문항별 정답률, 이름 없음)
 // - 선생님이 코드를 끄거나 시간이 지나면 다음 확인(5초) 때 코드 화면으로 돌아감
-import { api } from './api.js?v=88';
-import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=41';
+import { api } from './api.js?v=89';
+import { SUBJECTS, DEFAULT_THRESHOLD, AFTER_KIND } from './config.js?v=42';
 import { esc, CHOICE_MARKS } from './grade.js';
 import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=33';
 import { Ink, inkTool, setInkWidth, INK_COLORS } from './ink.js?v=2';
@@ -64,7 +64,10 @@ async function open(c, deckId = null) {
 // ── 수업 자료 고르기 (2026-12 사용자 요청)
 // 맨 윗줄 필터 [전체] + 과목(SUBJECTS는 자료가 없어도 늘 보임) + [기타](있을 때만)
 // 맨 위 '최근에 띄운 자료' = 마지막으로 띄운 자료와 같은 과목에서 과목 전체를 한 줄로(지난 것이 가운데, 옆으로 넘김), 아래는 가나다 순(숫자는 크기대로: 2차시 → 10차시)
-const subjOf = (d) => d.subject || '기타';
+// 방과후는 정규 수업과 따로 묶음 ('대수 방과후'). 교실 화면은 종류를 안 받으므로 문제지 제목('방과후 …')으로 가림
+const isAfter = (d) => (d.set_title || d.title || '').startsWith(AFTER_KIND);
+const GROUPS = [...SUBJECTS, ...SUBJECTS.map((s) => `${s} ${AFTER_KIND}`), '기타'];
+const groupOf = (d) => (!SUBJECTS.includes(d.subject) ? '기타' : isAfter(d) ? `${d.subject} ${AFTER_KIND}` : d.subject);
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'ko', { numeric: true });
 const safeImg = (u) => (u && /^(https?:\/\/|data:image\/)/i.test(u) ? `<img src="${esc(u)}" alt="" loading="lazy">` : '<span></span>');
 // 062: 슬라이드 없이 문제지만 고른 것(noslides)은 '슬라이드 없음 · 예제 N'
@@ -85,8 +88,8 @@ function showPick() {
   if (!isPhone()) $('pv-q').focus({ preventScroll: true });   // 폰은 자판이 화면을 가려서 안 함
 }
 function renderPick() {
-  const subs = ['전체', ...SUBJECTS, ...(list.some((d) => !d.subject || !SUBJECTS.includes(d.subject)) ? ['기타'] : [])];
-  const inTab = (d, t) => t === '전체' || (t === '기타' ? !SUBJECTS.includes(d.subject) : d.subject === t);
+  const subs = ['전체', ...SUBJECTS, ...(list.some((d) => groupOf(d).endsWith(AFTER_KIND)) ? [AFTER_KIND] : []), ...(list.some((d) => groupOf(d) === '기타') ? ['기타'] : [])];
+  const inTab = (d, t) => t === '전체' || (t === AFTER_KIND ? groupOf(d).endsWith(AFTER_KIND) : groupOf(d) === t);
   if (!subs.includes(tab)) tab = '전체';
   $('pv-tabs').innerHTML = subs.map((x) => {
     const n = list.filter((d) => inTab(d, x)).length;
@@ -97,8 +100,8 @@ function renderPick() {
   found = q ? shown : [];
   // 최근에 띄운 자료: 과목마다 한 줄(그 과목 전체를 가나다 순, 마지막으로 띄운 것이 가운데) — 방금 띄운 과목이 위, 30일 넘게 안 띄운 과목은 숨김
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
-  const rows = q ? [] : [...new Set(shown.map(subjOf))].map((sub) => {
-    const same = shown.filter((d) => subjOf(d) === sub);
+  const rows = q ? [] : [...new Set(shown.map(groupOf))].map((sub) => {
+    const same = shown.filter((d) => groupOf(d) === sub);
     const last = same.filter((d) => d.last_shown_at && d.last_shown_at >= since).sort((x, y) => y.last_shown_at.localeCompare(x.last_shown_at))[0];
     if (!last) return null;
     return { sub, last, near: same };
@@ -108,8 +111,8 @@ function renderPick() {
   const head = q ? `<h2>찾은 자료 <small>${shown.length}개${shown.length === 1 ? ' · Enter를 누르면 열려요' : ''}</small></h2>` : `<h2>${esc(tab)} <small>가나다 순</small></h2>`;
   let body;
   if (!shown.length) body = `<p class="pv-empty">${q ? '찾는 자료가 없어요.' : list.length ? `'${esc(tab)}' 과목 수업 자료가 아직 없어요.` : '아직 올린 수업 자료가 없어요. 선생님 화면 → 문제지 → 수업 자료에서 PDF를 올려 주세요.'}</p>`;
-  else if (tab === '전체') {
-    const cols = [...SUBJECTS, '기타'].map((sub) => [sub, shown.filter((d) => (sub === '기타' ? !SUBJECTS.includes(d.subject) : d.subject === sub))]).filter(([, l]) => l.length);
+  else if (tab === '전체' || tab === AFTER_KIND) {
+    const cols = GROUPS.map((sub) => [sub, shown.filter((d) => groupOf(d) === sub)]).filter(([, l]) => l.length);
     body = `<div class="pv-cols">${cols.map(([sub, l]) => `<div class="pv-col"><h3>${esc(sub)} <small>${l.length}</small></h3>${l.map(rowHtml).join('')}</div>`).join('')}</div>`;
   } else body = `<div class="pv-flow">${shown.map(rowHtml).join('')}</div>`;
   $('pv-grid').innerHTML = head + body;

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="340" viewBox="0 0 360 340">
+<rect x="0" y="0" width="360" height="340" fill="#fff"/>
+<path d="M8 296.12H346M47.78 334V14" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M354 296.12l-11 -5v10zM47.78 6l-5 11h10z" fill="#222"/>
+<text x="346" y="284.12" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">n</text>
+<text x="59.78" y="27" font-size="27" font-family="serif" font-style="italic"></text>
+<line x1="47.78" y1="70.24" x2="336.26" y2="70.24" stroke="#222" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="47.78" y1="220.82" x2="336.26" y2="220.82" stroke="#222" stroke-width="1.8" stroke-dasharray="7 5"/>
+<circle cx="82.12" cy="220.82" r="5" fill="#222"/>
+<circle cx="116.46" cy="145.53" r="5" fill="#222"/>
+<circle cx="150.81" cy="120.43" r="5" fill="#222"/>
+<circle cx="185.15" cy="107.88" r="5" fill="#222"/>
+<circle cx="219.49" cy="100.35" r="5" fill="#222"/>
+<circle cx="253.84" cy="95.33" r="5" fill="#222"/>
+<circle cx="288.18" cy="91.75" r="5" fill="#222"/>
+<circle cx="82.12" cy="107.88" r="5" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<circle cx="116.46" cy="164.35" r="5" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<circle cx="150.81" cy="183.18" r="5" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<circle cx="185.15" cy="192.59" r="5" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<circle cx="219.49" cy="198.24" r="5" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<circle cx="253.84" cy="202" r="5" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<circle cx="288.18" cy="204.69" r="5" fill="#fff" stroke="#222" stroke-width="2.4"/>
+<line x1="82.12" y1="296.12" x2="82.12" y2="289.34" stroke="#222" stroke-width="2.2"/>
+<line x1="116.46" y1="296.12" x2="116.46" y2="289.34" stroke="#222" stroke-width="2.2"/>
+<line x1="150.81" y1="296.12" x2="150.81" y2="289.34" stroke="#222" stroke-width="2.2"/>
+<text x="82.12" y="324.12" font-size="27" font-family="serif" text-anchor="middle">1</text>
+<text x="116.46" y="324.12" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="150.81" y="324.12" font-size="27" font-family="serif" text-anchor="middle">3</text>
+<text x="37.78" y="79.24" font-size="27" font-family="serif" text-anchor="end">6</text>
+<text x="37.78" y="229.82" font-size="27" font-family="serif" text-anchor="end">2</text>
+<text x="33.78" y="322.12" font-size="27" font-family="serif" text-anchor="middle">O</text>
+</svg>

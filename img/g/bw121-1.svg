@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+<rect x="0" y="0" width="360" height="360" fill="#fff"/>
+<path d="M40 320H334M40 320V28" stroke="#222" stroke-width="1.6" fill="none"/><path d="M342 320l-10 -5v10zM40 20l-5 10h10z" fill="#222"/><text x="340" y="347" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="28" y="30" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y</text>
+<polyline points="40,320 309.8,50.2" fill="none" stroke="#222" stroke-width="1.8"/>
+<polyline points="40,218.2 42.8,216.1 45.6,214.1 48.4,212.1 51.2,210.1 54,208.2 56.8,206.3 59.6,204.4 62.4,202.6 65.2,200.8 68,199 70.8,197.2 73.6,195.5 76.4,193.8 79.2,192.1 82,190.5 84.8,188.8 87.6,187.2 90.4,185.6 93.2,184 96,182.5 98.8,180.9 101.6,179.4 104.4,177.9 107.2,176.4 110,174.9 112.8,173.4 115.6,172 118.4,170.5 121.2,169.1 124,167.7 126.8,166.3 129.6,164.9 132.4,163.5 135.2,162.2 138,160.8 140.8,159.5 143.6,158.2 146.4,156.9 149.2,155.5 152,154.3 154.8,153 157.6,151.7 160.4,150.4 163.2,149.2 166,147.9 168.8,146.7 171.6,145.5 174.4,144.2 177.2,143 180,141.8 182.8,140.6 185.6,139.4 188.4,138.3 191.2,137.1 194,135.9 196.8,134.8 199.6,133.6 202.4,132.5 205.2,131.3 208,130.2 210.8,129.1 213.6,128 216.4,126.8 219.2,125.7 222,124.6 224.8,123.6 227.6,122.5 230.4,121.4 233.2,120.3 236,119.2 238.8,118.2 241.6,117.1 244.4,116.1 247.2,115 250,114 252.8,113 255.6,111.9 258.4,110.9 261.2,109.9 264,108.9 266.8,107.9 269.6,106.8 272.4,105.8 275.2,104.9 278,103.9 280.8,102.9 283.6,101.9 286.4,100.9 289.2,99.9 292,99 294.8,98 297.6,97 300.4,96.1 303.2,95.1 306,94.2 308.8,93.2 311.6,92.3 314.4,91.4 317.2,90.4 320,89.5" fill="none" stroke="#222" stroke-width="2.4"/>
+<polyline points="65.5,320 65.5,200.6 159.4,200.6 159.4,150.9 209.1,150.9 209.1,129.7" fill="none" stroke="#222" stroke-width="1.4"/>
+<line x1="159.4" y1="320" x2="159.4" y2="200.6" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="209.1" y1="320" x2="209.1" y2="150.9" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="26" y="344" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="65.5" y="350" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">a<tspan dy="7" font-size="19">1</tspan></text>
+<text x="159.4" y="350" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">a<tspan dy="7" font-size="19">2</tspan></text>
+<text x="215.1" y="350" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">a<tspan dy="7" font-size="19">3</tspan></text>
+<text x="301.8" y="44.2" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y = x</text>
+<text x="52.7" y="78.2" font-size="27" font-family="serif" text-anchor="start" font-style="italic">y =</text>
+<path d="M101 73l5 -3l7 12l8 -31h112" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="124" y="78" font-size="27" font-family="serif" font-style="italic" textLength="104" lengthAdjust="spacingAndGlyphs">6x + 16</text>
+</svg>

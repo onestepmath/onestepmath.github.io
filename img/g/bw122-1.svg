@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="469" viewBox="0 0 360 469">
+<rect x="0" y="0" width="360" height="469" fill="#fff"/>
+<path d="M46 423H328M46 423V33.8" stroke="#222" stroke-width="1.6" fill="none"/><path d="M336 423l-10 -5v10zM46 25.799999999999997l-5 10h10z" fill="#222"/><text x="334" y="450" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="34" y="35.8" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y</text>
+<line x1="244.5" y1="423" x2="46" y2="75.6" stroke="#222" stroke-width="2.4"/>
+<circle cx="244.5" cy="423" r="4.5" fill="#222"/>
+<circle cx="46" cy="75.6" r="4.5" fill="#222"/>
+<text x="32" y="447" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="244.5" y="455" font-size="27" font-family="serif" text-anchor="middle">A<tspan dy="7" font-size="19">n</tspan>(n, 0)</text>
+<text x="60" y="71.6" font-size="27" font-family="serif" text-anchor="start">B<tspan dy="7" font-size="19">n</tspan>(0, n + 3)</text>
+</svg>

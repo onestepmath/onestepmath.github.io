@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="340" viewBox="0 0 360 340">
+<rect x="0" y="0" width="360" height="340" fill="#fff"/>
+<circle cx="188.5" cy="175.67" r="141.67" fill="#c9c9c9" stroke="#222" stroke-width="2"/>
+<circle cx="188.5" cy="175.67" r="70.83" fill="#fff" stroke="#222" stroke-width="2"/>
+<circle cx="188.5" cy="175.67" r="35.42" fill="#c9c9c9" stroke="#222" stroke-width="2"/>
+<circle cx="188.5" cy="175.67" r="17.71" fill="#fff" stroke="#222" stroke-width="2"/>
+<circle cx="188.5" cy="175.67" r="8.85" fill="#c9c9c9" stroke="#222" stroke-width="1"/>
+<circle cx="188.5" cy="175.67" r="4.43" fill="#fff" stroke="#222" stroke-width="1"/>
+<circle cx="188.5" cy="175.67" r="2.21" fill="#c9c9c9" stroke="#222" stroke-width="1"/>
+<circle cx="188.5" cy="175.67" r="1.11" fill="#fff" stroke="#222" stroke-width="1"/>
+<line x1="188.5" y1="175.67" x2="330.17" y2="175.67" stroke="#222" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="294.75" y="166.67" font-size="27" font-family="serif" text-anchor="middle">10</text>
+<text x="68.58" y="63.75" font-size="27" font-family="serif" text-anchor="middle">C<tspan dy="6" font-size="20">1</tspan></text>
+<text x="118.75" y="113.92" font-size="27" font-family="serif" text-anchor="middle">C<tspan dy="6" font-size="20">2</tspan></text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="256" viewBox="0 0 360 256">
+<rect x="0" y="0" width="360" height="256" fill="#fff"/>
+<line x1="45.9" y1="128.1" x2="328.5" y2="28.2" stroke="#222" stroke-width="2"/>
+<line x1="45.9" y1="128.1" x2="328.5" y2="228" stroke="#222" stroke-width="2"/>
+<circle cx="245.4" cy="128.1" r="66.47" fill="#c9daf2" stroke="#222" stroke-width="1.8"/>
+<circle cx="145.7" cy="128.1" r="33.24" fill="#c9daf2" stroke="#222" stroke-width="1.8"/>
+<circle cx="95.8" cy="128.1" r="16.62" fill="#c9daf2" stroke="#222" stroke-width="1.8"/>
+<circle cx="70.9" cy="128.1" r="8.31" fill="#c9daf2" stroke="#222" stroke-width="1.8"/>
+<circle cx="58.4" cy="128.1" r="4.15" fill="#c9daf2" stroke="#222" stroke-width="1.8"/>
+<circle cx="52.2" cy="128.1" r="2.08" fill="#c9daf2" stroke="#222" stroke-width="1.8"/>
+<circle cx="223.2" cy="65.4" r="4.5" fill="#222"/>
+<text x="219.2" y="55.4" font-size="27" font-family="serif" text-anchor="end">A</text>
+<text x="35.9" y="137.1" font-size="27" font-family="serif" text-anchor="end">O</text>
+<text x="245.4" y="137.1" font-size="27" font-family="serif" text-anchor="middle">C<tspan dy="7" font-size="19">1</tspan></text>
+<text x="145.7" y="137.1" font-size="27" font-family="serif" text-anchor="middle">C<tspan dy="7" font-size="19">2</tspan></text>
+</svg>

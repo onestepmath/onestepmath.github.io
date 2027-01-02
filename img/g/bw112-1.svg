@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="210" viewBox="0 0 360 210">
+<rect x="0" y="0" width="360" height="210" fill="#fff"/>
+<polygon points="44.29,166.07 180,166.07 180,30.36 44.29,30.36" fill="#c9c9c9" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="180,166.07 247.86,166.07 247.86,98.21 180,98.21" fill="#c9c9c9" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="247.86,166.07 281.79,166.07 281.79,132.14 247.86,132.14" fill="#c9c9c9" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="281.79,166.07 298.75,166.07 298.75,149.11 281.79,149.11" fill="#c9c9c9" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="298.75,166.07 307.23,166.07 307.23,157.59 298.75,157.59" fill="#c9c9c9" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="307.23,166.07 311.47,166.07 311.47,161.83 307.23,161.83" fill="#c9c9c9" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="311.47,166.07 313.59,166.07 313.59,163.95 311.47,163.95" fill="#c9c9c9" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="112.14" y="194.07" font-size="27" font-family="serif" text-anchor="middle">4</text>
+<text x="213.93" y="194.07" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="264.82" y="194.07" font-size="27" font-family="serif" text-anchor="middle">1</text>
+</svg>

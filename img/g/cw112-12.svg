@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="359" viewBox="0 0 360 359">
+<rect x="0" y="0" width="360" height="359" fill="#fff"/>
+<path d="M32 218.1H342M138 327V20.299999999999997" stroke="#222" stroke-width="1.6" fill="none"/><path d="M350 218.1l-10 -5v10zM138 12.299999999999997l-5 10h10z" fill="#222"/><text x="348" y="245.1" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="126" y="22.299999999999997" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y</text>
+<line x1="93.9" y1="282.2" x2="93.9" y2="154" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="182.2" y1="218.1" x2="182.2" y2="90" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="138" y1="90" x2="226.4" y2="90" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="226.4" y1="218.1" x2="226.4" y2="90" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="270.6" y1="282.2" x2="270.6" y2="154" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="138" y1="154" x2="270.6" y2="154" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="138" y1="282.2" x2="270.6" y2="282.2" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="49.7" y1="218.1" x2="93.9" y2="154" stroke="#222" stroke-width="2.6"/>
+<line x1="93.9" y1="282.2" x2="182.2" y2="154" stroke="#222" stroke-width="2.6"/>
+<line x1="182.2" y1="154" x2="226.4" y2="90" stroke="#222" stroke-width="2.6"/>
+<line x1="226.4" y1="90" x2="270.6" y2="154" stroke="#222" stroke-width="2.6"/>
+<line x1="270.6" y1="282.2" x2="314.7" y2="218.1" stroke="#222" stroke-width="2.6"/>
+<circle cx="49.7" cy="218.1" r="4.5" fill="#222"/>
+<circle cx="93.9" cy="154" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+<circle cx="93.9" cy="282.2" r="4.5" fill="#222"/>
+<circle cx="182.2" cy="154" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+<circle cx="182.2" cy="90" r="4.5" fill="#222"/>
+<circle cx="270.6" cy="154" r="4.5" fill="#222"/>
+<circle cx="270.6" cy="282.2" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+<circle cx="314.7" cy="218.1" r="4.5" fill="#222"/>
+<text x="39.7" y="248.1" font-size="27" font-family="serif" text-anchor="middle">−2</text>
+<text x="76.9" y="248.1" font-size="27" font-family="serif" text-anchor="middle">−1</text>
+<text x="194.2" y="248.1" font-size="27" font-family="serif" text-anchor="middle">1</text>
+<text x="226.4" y="248.1" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="282.6" y="209.1" font-size="27" font-family="serif" text-anchor="middle">3</text>
+<text x="314.7" y="248.1" font-size="27" font-family="serif" text-anchor="middle">4</text>
+<text x="153" y="248.1" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="124" y="99" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="124" y="147" font-size="27" font-family="serif" text-anchor="middle">1</text>
+<text x="118" y="291.2" font-size="27" font-family="serif" text-anchor="middle">−1</text>
+<text x="288.2" y="54.7" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">y = f(x)</text>
+</svg>

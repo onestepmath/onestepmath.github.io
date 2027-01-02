@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="306" viewBox="0 0 360 306">
+<rect x="0" y="0" width="360" height="306" fill="#fff"/>
+<path d="M40 154.8H334M159.4 266V27.5" stroke="#222" stroke-width="1.6" fill="none"/><path d="M342 154.8l-10 -5v10zM159.4 19.5l-5 10h10z" fill="#222"/><text x="340" y="181.8" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="147.4" y="29.5" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y</text>
+<line x1="118.2" y1="154.8" x2="118.2" y2="72.5" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="159.4" y1="72.5" x2="118.2" y2="72.5" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="159.4" y1="113.6" x2="241.8" y2="113.6" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="241.8" y1="237.2" x2="241.8" y2="113.6" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="159.4" y1="237.2" x2="241.8" y2="237.2" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="52.4" y1="138.4" x2="118.2" y2="72.5" stroke="#222" stroke-width="2.6"/>
+<line x1="118.2" y1="113.6" x2="241.8" y2="237.2" stroke="#222" stroke-width="2.6"/>
+<line x1="241.8" y1="113.6" x2="303.5" y2="51.9" stroke="#222" stroke-width="2.6"/>
+<circle cx="118.2" cy="72.5" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+<circle cx="118.2" cy="113.6" r="4.5" fill="#222"/>
+<circle cx="241.8" cy="237.2" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+<circle cx="241.8" cy="113.6" r="4.5" fill="#222"/>
+<text x="114.2" y="184.8" font-size="27" font-family="serif" text-anchor="middle">−1</text>
+<text x="255.8" y="184.8" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="144.4" y="184.8" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="173.4" y="81.5" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="144.4" y="122.6" font-size="27" font-family="serif" text-anchor="middle">1</text>
+<text x="137.4" y="246.2" font-size="27" font-family="serif" text-anchor="middle">−2</text>
+<text x="89.4" y="212.5" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">y = f(x)</text>
+</svg>

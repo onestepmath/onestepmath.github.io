@@ -1,12 +1,12 @@
 // 이음 교사 화면 '일정' · '진학'(입시 안내). 원본 학년부앱 Teacher.html 의 같은 화면. 권한 확인은 서버(082)에서 다시 합니다.
-import { api, classCount, noticeImage } from './api.js?v=33';
-import { createSheet, watchSheet, photoField } from './sheet.js?v=26';
+import { api, classCount, noticeImage } from './api.js?v=34';
+import { createSheet, watchSheet, photoField } from './sheet.js?v=27';
 import { esc } from '../../js/grade.js';
 import { xlsxFileProblem, readXlsxSheets, admissionPick, admissionTemplate } from './xlsx.js?v=8';
 import { xrow, fillRows, guardForm } from './rows.js?v=6';
-import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=30';
-import { drawToday, initToday, clearToday, showView } from './today.js?v=23';
-import { initApps, clearApps, setAppsDays, appRows, appLi, KIND_NAMES } from './apps.js?v=24';
+import { todosIn, todoRow, todoWait, setTodoDay } from './todo.js?v=31';
+import { drawToday, initToday, clearToday, showView } from './today.js?v=24';
+import { initApps, clearApps, setAppsDays, appRows, appLi, KIND_NAMES } from './apps.js?v=25';
 import { univPart } from './univ.js?v=4';
 import { parseEventLines, parseAdmissionRows, admissionKey, sortAdmissions, schoolYear, weekday, parseLink, SITES, EVENT_CATS, ADM_CATS, admName, dayCount } from './schedule.js?v=5';
 

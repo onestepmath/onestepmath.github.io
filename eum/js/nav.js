@@ -1,11 +1,11 @@
 // 이음 교사 화면 이동 (넓은 화면은 왼쪽 메뉴). 아래 탭: 담임 = 일정 · 알림 · 담임 · 더보기, 부장 · 관리자는 '부장'까지, 교사 = 일정 · 진학 · 더보기.
 // 신청 · 설정과 담임 · 부장 · 관리자의 진학은 '더보기' 안. 뒤로 버튼은 js/back.js
 import { setupBack } from '../../js/back.js?v=6';
-import { unsaved } from './sheet.js?v=26';
+import { unsaved } from './sheet.js?v=27';
 
 const $ = (id) => document.getElementById(id);
-const PAGES = { events: '일정', notice: '알림', class: '담임', boss: '부장', admission: '진학', more: '더보기', mytt: '내 시간표', proxy: '대리 지정', signup: '신청 · 제출', settings: '설정' };
-const UNDER_MORE = ['signup', 'settings', 'mytt', 'proxy'];
+const PAGES = { events: '일정', notice: '알림', class: '담임', boss: '부장', admission: '진학', more: '더보기', mytt: '내 시간표', proxy: '대리 지정', club: '동아리', signup: '신청 · 제출', settings: '설정' };
+const UNDER_MORE = ['signup', 'settings', 'mytt', 'proxy', 'club'];
 const wide = matchMedia('(min-width: 1100px)');
 let cur = 'events', from = '', toastTimer = 0;   // from: 다른 탭의 바로 가기로 연 화면이면 그 탭 (뒤로 = 거기로)
 let admUnder = false;   // 진학이 '더보기' 안에 있는 사람 (담임 · 부장 · 관리자)

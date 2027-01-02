@@ -1,6 +1,6 @@
 // 담임 > 상담: 상담 시간 한꺼번에 열기 · 학생 지정 · 취소 · 빈 시간 지우기 (106). 상담 내용은 저장하지 않음
-import { api, classCount } from './api.js?v=33';
-import { toast } from './nav.js?v=39';
+import { api, classCount } from './api.js?v=34';
+import { toast } from './nav.js?v=40';
 import { weekday } from './schedule.js?v=5';
 import { esc } from '../../js/grade.js';
 

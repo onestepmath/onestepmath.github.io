@@ -1,5 +1,5 @@
 // 이음 전자칠판: 원본 학년부앱 Board.html 의 화면·동작을 그대로 옮긴 것. 자료는 eum_board 함수에서만 받습니다.
-import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=33';
+import { api, isDemo, classCount, loadClasses, noticeImage } from '../../eum/js/api.js?v=34';
 import { U_KINDS, EXAMPLE, univPart, U_REGIONS, regionOf } from '../../eum/js/univ.js?v=4';
 import { qrSvg } from './qr.js?v=2';
 

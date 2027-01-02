@@ -1,6 +1,6 @@
 // 더보기 > 대리 지정: 담임이 없을 때 다른 담임에게 그 반 출석을 맡김. 부장 · 관리자만 (모든 반)
-import { api } from './api.js?v=33';
-import { toast } from './nav.js?v=39';
+import { api } from './api.js?v=34';
+import { toast } from './nav.js?v=40';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);

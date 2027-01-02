@@ -205,6 +205,20 @@ const supabaseApi = {
   async studentCounsel(no, name, pin) { return stu('eum_student_counsel', { p_no: no, p_name: name, p_pin: pin }); },
   async studentCounselBook(no, name, pin, id) { return stu('eum_student_counsel_book', { p_no: no, p_name: name, p_pin: pin, p_id: id }); },
   async studentCounselCancel(no, name, pin) { return stu('eum_student_counsel_cancel', { p_no: no, p_name: name, p_pin: pin }); },
+  // 동아리 희망 조사 · 배정 (108)
+  async clubGet() { return rpc('eum_club_get'); },
+  async clubPickFor(o) { await rpc('eum_club_pick_for', { p_survey: o.survey, p_no: o.no, p_from: o.from, p_from_wish: o.fromWish, p_picks: o.picks, p_wish: o.wish }); },
+  async clubSurveySave(o) { await rpc('eum_club_survey_save', { p_id: o.id || null, p_base: o.base ?? null, p_title: o.title, p_fields: o.fields, p_picks: o.picks, p_due: o.due || null }); },
+  async clubState(id, base, state) { await rpc('eum_club_state', { p_id: id, p_base: base, p_state: state }); },
+  async clubSurveyDelete(id) { await rpc('eum_club_survey_delete', { p_id: id }); },
+  async clubSave(survey, base, c) { await rpc('eum_club_save', { p_survey: survey, p_base: base, p_id: c.id || null, p_name: c.name, p_field: c.field, p_cap: c.cap || null, p_teacher: c.teacher, p_place: c.place }); },
+  async clubRemove(id, base) { await rpc('eum_club_remove', { p_id: id, p_base: base }); },
+  async clubAssignSave(survey, base, members) { await rpc('eum_club_assign_save', { p_survey: survey, p_base: base, p_members: members }); },
+  async clubMove(no, club, from) { await rpc('eum_club_move', { p_no: no, p_club: club, p_from: from }); },
+  async clubImport(o) { return rpc('eum_club_import', { p_survey: o.survey, p_base: o.base, p_title: o.title, p_fields: o.fields, p_picks: o.picks, p_rows: o.rows, p_replace: o.replace, p_add: o.add }); },
+  async rosterImport(rows) { return rpc('eum_club_roster_import', { p_rows: rows }); },
+  async studentClub(no, name, pin) { return stu('eum_student_club', { p_no: no, p_name: name, p_pin: pin }); },
+  async studentClubPick(no, name, pin, survey, picks, wish) { return stu('eum_student_club_pick', { p_no: no, p_name: name, p_pin: pin, p_survey: survey, p_picks: picks, p_wish: wish }); },
   // 칠판(로그인 없음): 빈 시간 보기 · 학번으로 신청
   async boardCounsel(ban) { return anonRpc('eum_board_counsel', { p_ban: ban }); },
   async boardCounselBook(ban, no, id) { return anonRpc('eum_board_counsel_book', { p_ban: ban, p_no: no, p_id: id }); },
@@ -697,6 +711,56 @@ async function cnsStudent(no, name, pin) {
   return { db, ban, mine };
 }
 const cnsFree = (list) => list.forEach((s) => { s.no = null; s.byTeacher = false; });
+
+// 동아리 희망 조사 · 배정 데모 (SQL 108 과 같은 규칙)
+const CLUB_FIELDS = ['공학', '의생명', '자연과학', '인문', '사회', '교육', '예술', '체육'];
+const CLUB_STALE = '그 사이에 바뀌었어요. 새로고침해 주세요.';
+const clubStudents = (db) => db.roster.filter((r) => r.ban <= classesOf(db)).sort(byNo);
+function seedClub(db) {
+  if (db.club) return false;
+  if (seedAttend(db)) db.attClose ||= [];
+  const c = db.club = { no: 0, survey: null, picks: {}, clubs: [], members: {} };
+  const maker = db.staff.find((x) => x.role === '담임' && x.active)?.email || db.me;
+  c.survey = { id: ++c.no, title: '2027 동아리 희망 조사', fields: [...CLUB_FIELDS], picks: 3, due: new Date(Date.parse(kstDay()) + 7 * 86400000).toISOString().slice(0, 10), state: 'open', rev: 0,
+    created_by: maker, updated_by: maker, updated_at: new Date().toISOString() };
+  const first = [0, 0, 1, 0, 2, 4, 1, 0, 3, 6, 5, 1, 7, 2, 0, 4, 6];
+  const wishes = ['', '', '실험을 많이 하고 싶어요', '', '발표와 토론', '', '만들기', ''];
+  clubStudents(db).forEach((r, i) => {
+    if (['10101', '10113', '10114'].includes(r.student_no) || i % 11 === 7) return;
+    const a = first[(i * 7 + r.ban) % first.length];
+    c.picks[r.student_no] = { name: r.student_name, picks: [a, (a + 1 + i % 3) % 8, (a + 4 + i % 4) % 8].map((k) => CLUB_FIELDS[k]), wish: wishes[i % wishes.length], source: 'app' };
+  });
+  return true;
+}
+async function loadClub() {
+  const db = await loadBoard();
+  let changed = seedClub(db);
+  // 명단에서 빠지거나 이름이 바뀐 학생의 희망 · 배정은 지움 (서버의 명단 트리거와 같게)
+  const names = new Map(db.roster.map((r) => [r.student_no, noSpace(r.student_name)]));
+  for (const [no, p] of Object.entries(db.club.picks)) if (names.get(no) !== noSpace(p.name)) { delete db.club.picks[no]; delete db.club.members[no]; changed = true; }
+  for (const no of Object.keys(db.club.members)) if (!names.has(no)) { delete db.club.members[no]; changed = true; }
+  if (changed) save(db);
+  return db;
+}
+// 담임 · 부장 · 관리자 (SQL eum_club_can)
+function clubMe(db, msg = '담임 · 부장 선생님만 할 수 있어요.') {
+  const me = staffMe(db);
+  if (!['관리자', '부장', '담임'].includes(me.role)) throw new Error(msg);
+  return me;
+}
+async function clubStaff() {
+  const db = await loadClub();
+  return { db, me: clubMe(db), c: db.club, s: db.club.survey };
+}
+const clubTouch = (db, me) => Object.assign(db.club.survey, { rev: db.club.survey.rev + 1, updated_by: me.email, updated_at: new Date().toISOString() });
+const clubCount = (db, id, except) => clubStudents(db).filter((r) => r.student_no !== except && db.club.members[r.student_no]?.club === id).length;
+function clubPickProblem(s, picks, wish) {
+  if (picks?.length !== s.picks) return `${s.picks}지망까지 모두 골라 주세요.`;
+  if (picks.some((f) => !s.fields.includes(f))) return '분야를 다시 골라 주세요. 새로고침해 주세요.';
+  if (new Set(picks).size !== picks.length) return '같은 분야는 한 번만 골라 주세요.';
+  if (String(wish || '').trim().length > 100) return '하고 싶은 활동은 100자까지예요.';
+  return null;
+}
 
 const demoApi = {
   async counselList(ban) {
@@ -1649,6 +1713,238 @@ const demoApi = {
     const db = await loadTodos(), t = db.todos.find((x) => x.no === no && x.owner === db.me && x.track);
     if (!t) throw new Error('완료 확인을 볼 수 없는 할 일입니다.');
     return todoPeople(db, t).map((s) => ({ name: s.name, done: t.checks.includes(s.email) })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  },
+  async clubGet() {
+    const db = await loadClub(), me = clubMe(db, '담임 · 부장 선생님만 볼 수 있어요.'), c = db.club, s = c.survey;
+    const survey = s && {
+      id: s.id, title: s.title, fields: [...s.fields], picks: s.picks, due: s.due, state: s.state, rev: s.rev,
+      can_delete: isHeadMe(db) || s.created_by === me.email,
+      updated_name: db.staff.find((x) => x.email === s.updated_by)?.name || '', updated_at: s.updated_at || null,
+    };
+    return {
+      today: kstDay(),
+      classes: classesOf(db),
+      joined: clubStudents(db).filter((r) => r.joined_at).length,
+      survey: survey || null,
+      students: clubStudents(db).map((r) => {
+        const p = c.picks[r.student_no], m = c.members[r.student_no];
+        return { no: r.student_no, name: r.student_name, ban: r.ban, picks: p ? [...p.picks] : [], wish: p?.wish || '', source: p?.source || null,
+          club: m ? m.club : null, fixed: !!m?.fixed };
+      }),
+      clubs: s ? [...c.clubs].sort((a, b) => a.name.localeCompare(b.name, 'ko')).map((k) => ({ ...k, count: clubCount(db, k.id) })) : [],
+    };
+  },
+  async clubPickFor({ survey, no, from, fromWish, picks, wish }) {
+    const db = await loadClub();
+    clubMe(db);
+    const s = db.club.survey, r = clubStudents(db).find((x) => x.student_no === no);
+    if (!r) throw new Error('명단에 없는 학생이에요. 새로고침해 주세요.');
+    if (!s) throw new Error('조사가 없어요. 새로고침해 주세요.');
+    const was = db.club.picks[no];
+    if (s.id !== survey || JSON.stringify(was?.picks || []) !== JSON.stringify(from) || (was?.wish || '') !== fromWish) throw new Error(CLUB_STALE);
+    if (s.state === 'done') throw new Error('이미 확정한 조사예요. 새로고침해 주세요.');
+    const why = clubPickProblem(s, picks, wish);
+    if (why) throw new Error(why);
+    db.club.picks[no] = { name: r.student_name, picks: [...picks], wish: String(wish || '').trim(), source: 'teacher' };
+    if (s.state === 'closed') s.rev++;
+    save(db);
+  },
+  async clubSurveySave(o) {
+    const { db, me, c, s } = await clubStaff();
+    const title = String(o.title || '').trim(), fields = (o.fields || []).map((f) => String(f).trim()).filter(Boolean), picks = o.picks, due = o.due;
+    if (!title || title.length > 40) throw new Error('제목을 40자 안으로 넣어 주세요.');
+    if (fields.length < 2 || fields.length > 20) throw new Error('분야는 2~20개로 넣어 주세요.');
+    if (fields.some((f) => f.length > 20)) throw new Error('분야 이름은 20자까지예요.');
+    if (new Set(fields).size !== fields.length) throw new Error('같은 분야가 두 번 있어요.');
+    if (![1, 2, 3].includes(picks)) throw new Error('지망 수는 1~3이에요.');
+    if (picks > fields.length) throw new Error('분야가 지망 수보다 적어요.');
+    if (!due) throw new Error('마감일을 골라 주세요.');
+    if (!o.id) {
+      if (s) throw new Error('지금 조사를 지운 뒤에 새로 시작할 수 있어요.');
+      if (due < kstDay()) throw new Error('마감일은 오늘부터 고를 수 있어요.');
+      c.survey = { id: ++c.no, title, fields, picks, due, state: 'open', rev: 0, created_by: me.email, updated_by: me.email, updated_at: new Date().toISOString() };
+      c.picks = {}; c.clubs = []; c.members = {};
+    } else {
+      if (s?.id !== o.id) throw new Error('없어진 조사예요. 새로고침해 주세요.');
+      if (s.rev !== o.base) throw new Error(CLUB_STALE);
+      if (s.state === 'done') throw new Error('확정을 취소한 뒤에 고칠 수 있어요.');
+      if (due !== s.due && due < kstDay()) throw new Error('마감일은 오늘부터 고를 수 있어요.');
+      const chosen = [...new Set(Object.values(c.picks).flatMap((p) => p.picks))].filter((f) => !fields.includes(f));
+      if (chosen.length) throw new Error(`학생이 이미 고른 분야는 뺄 수 없어요: ${chosen.join(', ')}`);
+      const used = [...new Set(c.clubs.map((k) => k.field))].filter((f) => !fields.includes(f));
+      if (used.length) throw new Error(`동아리가 쓰는 분야는 뺄 수 없어요: ${used.join(', ')}`);
+      if (Object.values(c.picks).some((p) => p.picks.length > picks)) throw new Error('이미 낸 학생이 있어 지망 수를 줄일 수 없어요.');
+      Object.assign(s, { title, fields, picks, due });
+      clubTouch(db, me);
+    }
+    save(db);
+  },
+  async clubState(id, base, state) {
+    const { db, me, s } = await clubStaff();
+    if (s?.id !== id || s.rev !== base || !['open>closed', 'closed>open', 'closed>done', 'done>closed'].includes(s.state + '>' + state)) throw new Error(CLUB_STALE);
+    if (state === 'open' && s.due < kstDay()) throw new Error('마감일을 오늘 이후로 고친 뒤에 다시 받을 수 있어요.');
+    if (state === 'done' && db.club.clubs.some((c) => c.cap < clubStudents(db).filter((r) => db.club.members[r.student_no]?.club === c.id).length)) throw new Error('정원을 넘은 동아리가 있어요. 정원을 늘리거나 학생을 옮겨 주세요.');
+    s.state = state; clubTouch(db, me); save(db);
+  },
+  async clubSurveyDelete(id) {
+    const { db, me, c, s } = await clubStaff();
+    if (!isHeadMe(db) && s?.id === id && s.created_by !== me.email) throw new Error('조사를 만든 선생님과 부장 선생님만 지울 수 있어요.');
+    if (s?.id !== id) throw new Error('없어진 조사예요. 새로고침해 주세요.');
+    c.survey = null; c.picks = {}; c.clubs = []; c.members = {}; save(db);
+  },
+  async clubSave(survey, base, x) {
+    const { db, me, c, s } = await clubStaff();
+    const name = String(x.name || '').trim(), teacher = String(x.teacher || '').trim(), place = String(x.place || '').trim(), cap = x.cap;
+    if (s?.id !== survey || s.state !== 'closed') throw new Error('동아리는 마감한 뒤(확정 전)에 고칠 수 있어요. 새로고침해 주세요.');
+    if (s.rev !== base) throw new Error(CLUB_STALE);
+    if (!name || name.length > 30) throw new Error('동아리 이름을 30자 안으로 넣어 주세요.');
+    if (!s.fields.includes(x.field)) throw new Error('분야를 골라 주세요.');
+    if (!Number.isInteger(cap) || cap < 1 || cap > 100) throw new Error('정원은 1~100명이에요.');
+    if (teacher.length > 20) throw new Error('담당 선생님은 20자까지예요.');
+    if (place.length > 30) throw new Error('장소는 30자까지예요.');
+    if (c.clubs.some((k) => k.name === name && k.id !== x.id)) throw new Error('같은 이름의 동아리가 있어요.');
+    if (!x.id) {
+      if (c.clubs.length >= 100) throw new Error('동아리는 100개까지 만들 수 있어요.');
+      c.clubs.push({ id: ++c.no, name, field: x.field, cap, teacher, place });
+    } else {
+      const k = c.clubs.find((v) => v.id === x.id);
+      if (!k) throw new Error('없어진 동아리예요. 새로고침해 주세요.');
+      const n = clubCount(db, k.id);
+      if (cap < n) throw new Error(`이미 배정된 학생이 ${n}명이에요. 정원을 그보다 작게 할 수 없어요.`);
+      Object.assign(k, { name, field: x.field, cap, teacher, place });
+    }
+    clubTouch(db, me); save(db);
+  },
+  async clubRemove(id, base) {
+    const { db, me, c, s } = await clubStaff();
+    if (s?.state !== 'closed') throw new Error('동아리는 마감한 뒤(확정 전)에 지울 수 있어요. 새로고침해 주세요.');
+    if (s.rev !== base) throw new Error(CLUB_STALE);
+    if (!c.clubs.some((k) => k.id === id)) throw new Error('없어진 동아리예요. 새로고침해 주세요.');
+    c.clubs = c.clubs.filter((k) => k.id !== id);
+    for (const [no, m] of Object.entries(c.members)) if (m.club === id) delete c.members[no];
+    clubTouch(db, me); save(db);
+  },
+  async clubAssignSave(survey, base, members) {
+    const { db, me, c, s } = await clubStaff();
+    if (s?.id !== survey || s.state !== 'closed' || s.rev !== base) throw new Error(CLUB_STALE);
+    const active = new Set(clubStudents(db).map((r) => r.student_no)), nos = new Set(members.map((m) => m.no));
+    if (nos.size !== members.length) throw new Error('한 학생이 두 번 들어 있어요.');
+    if (members.some((m) => !active.has(m.no) || !c.clubs.some((k) => k.id === m.club))) throw new Error(CLUB_STALE);
+    if (c.clubs.some((k) => members.filter((m) => m.club === k.id).length > k.cap)) throw new Error('정원을 넘는 동아리가 있어요. 새로고침해 주세요.');
+    const fixed = Object.entries(c.members).filter(([no, m]) => m.fixed && active.has(no));
+    if (fixed.some(([no, m]) => !members.some((x) => x.no === no && x.club === m.club))) throw new Error(CLUB_STALE);
+    const keep = new Set(fixed.map(([no]) => no));
+    c.members = Object.fromEntries(members.map((m) => [m.no, { club: m.club, fixed: keep.has(m.no) }]));
+    clubTouch(db, me); save(db);
+  },
+  async clubMove(no, club, from) {
+    const { db, me, c, s } = await clubStaff();
+    if (s?.state !== 'closed') throw new Error('배정은 마감한 뒤(확정 전)에 고칠 수 있어요. 새로고침해 주세요.');
+    if (!clubStudents(db).some((r) => r.student_no === no)) throw new Error('명단에 없는 학생이에요. 새로고침해 주세요.');
+    if ((c.members[no]?.club ?? null) !== from) throw new Error(CLUB_STALE);
+    if (club == null) delete c.members[no];
+    else {
+      const k = c.clubs.find((v) => v.id === club);
+      if (!k) throw new Error('없어진 동아리예요. 새로고침해 주세요.');
+      if (clubCount(db, club, no) >= k.cap) throw new Error('정원이 찼어요. 정원을 먼저 늘려 주세요.');
+      c.members[no] = { club, fixed: true };
+    }
+    clubTouch(db, me); save(db);
+  },
+  async clubImport(o) {
+    const { db, me, c, s } = await clubStaff();
+    const list = o.rows;
+    if (!Array.isArray(list) || !list.length || list.length > 1000) throw new Error('한 번에 1~1000줄까지 넣을 수 있어요.');
+    let v = s;
+    if (o.survey == null) {
+      if (s) throw new Error('그 사이에 조사가 생겼어요. 새로고침해 주세요.');
+      const title = String(o.title || '').trim(), fields = (o.fields || []).map((f) => String(f).trim()).filter(Boolean);
+      if (!title || title.length > 40) throw new Error('제목을 40자 안으로 넣어 주세요.');
+      if (fields.length < 2 || fields.length > 20) throw new Error('분야는 2~20개로 넣어 주세요.');
+      if (fields.some((f) => [...f].length > 20)) throw new Error('분야 이름은 20자까지예요.');
+      if (new Set(fields).size !== fields.length) throw new Error('같은 분야가 두 번 있어요.');
+      if (![1, 2, 3].includes(o.picks) || o.picks > fields.length) throw new Error('지망 수는 1~3이에요.');
+      v = { id: c.no + 1, title, fields, picks: o.picks, due: kstDay(), state: 'closed', rev: 0, created_by: me.email };
+    } else {
+      if (s?.id !== o.survey || s.rev !== o.base) throw new Error(CLUB_STALE);
+      if (s.state === 'done') throw new Error('확정을 취소한 뒤에 올릴 수 있어요.');
+    }
+    // 하나라도 어긋나면 저장하지 않음 (서버는 전체 취소)
+    const names = new Map(db.roster.map((r) => [r.student_no, r])), seen = new Set(), add = [], put = {};
+    const out = { added: 0, replaced: 0, skipped: 0, roster_added: 0 };
+    for (const e of list) {
+      const no = String(e.no || ''), name = String(e.name || '').trim(), r = names.get(no);
+      if (!/^\d{5}$/.test(no)) throw new Error(`학번 모양이 아니에요: ${no}`);
+      if (seen.has(no)) throw new Error(`같은 학번이 두 번 있어요: ${no}`);
+      seen.add(no);
+      if (r) {
+        if (noSpace(r.student_name) !== noSpace(name)) throw new Error(`명단의 이름과 달라요: ${no}`);
+        if (r.ban > classesOf(db)) throw new Error(`쓰지 않는 반이에요: ${no}`);
+      } else {
+        if (!o.add) throw new Error(`명단에 없어요: ${no}`);
+        const ban = +no.slice(1, 3);
+        if (!inRange(db, ban, 1)) throw new Error(`쓰지 않는 반이에요: ${no}`);
+        if (!name || [...name].length > 20) throw new Error(`이름은 1~20자예요: ${no}`);
+        add.push({ student_no: no, student_name: name, ban, joined_at: null });
+      }
+      const picks = (e.picks || []).map((f) => String(f).trim()).filter(Boolean), wish = String(e.wish || '').trim();
+      if (!picks.length || picks.length > v.picks || new Set(picks).size !== picks.length) throw new Error(`지망이 비었거나 겹쳐요: ${no}`);
+      if (picks.some((f) => !v.fields.includes(f))) throw new Error(`조사에 없는 분야가 있어요: ${no}`);
+      if ([...wish].length > 100) throw new Error(`하고 싶은 활동은 100자까지예요: ${no}`);
+      const old = o.survey != null ? c.picks[no] : null;
+      if (old && !o.replace) { out.skipped++; continue; }
+      if (o.replace && (JSON.stringify(old?.picks || []) !== JSON.stringify(e.from || []) || (old?.wish || '') !== (e.from_wish || ''))) throw new Error(CLUB_STALE);
+      if (old) out.replaced++; else out.added++;
+      put[no] = { name: r ? r.student_name : name, picks, wish, source: 'form' };
+    }
+    if (o.survey == null) { c.no++; c.survey = v; c.picks = {}; c.clubs = []; c.members = {}; }
+    db.roster.push(...add);
+    out.roster_added = add.length;
+    Object.assign(c.picks, put);
+    clubTouch(db, me); save(db);
+    return out;
+  },
+  async rosterImport(rows) {
+    const db = await loadClub();
+    clubMe(db);
+    if (!Array.isArray(rows) || !rows.length || rows.length > 1000) throw new Error('한 번에 1~1000줄까지 넣을 수 있어요.');
+    const add = new Map(), differ = [];
+    let same = 0;
+    for (const e of rows) {
+      const no = String(e.no || ''), name = String(e.name || '').trim(), ban = +no.slice(1, 3);
+      if (!/^\d{5}$/.test(no)) throw new Error(`학번 모양이 아니에요: ${no}`);
+      if (!name || [...name].length > 20) throw new Error(`이름은 1~20자예요: ${no}`);
+      if (!inRange(db, ban, 1)) throw new Error(`쓰지 않는 반이에요: ${no}`);
+      if (!canEdit(db, ban)) throw new Error(`담당 반 학생만 넣을 수 있어요: ${no}`);
+      const old = db.roster.find((r) => r.student_no === no) || add.get(no);
+      if (!old) add.set(no, { student_no: no, student_name: name, ban, joined_at: null });
+      else if (noSpace(old.student_name) === noSpace(name)) same++;
+      else differ.push({ no, name, old: canEdit(db, old.ban) ? old.student_name : '' });
+    }
+    db.roster.push(...add.values());
+    save(db);
+    return { added: add.size, same, differ };
+  },
+  async studentClub(no, name, pin) {
+    const db = await loadClub(), r = stuMe(db, no, name, pin), c = db.club, s = c.survey;
+    if (!s || !r || r.ban > classesOf(db)) return { survey: null, mine: null, club: null };
+    const open = s.state === 'open' && kstDay() <= s.due, p = c.picks[no], m = c.members[no];
+    const k = s.state === 'done' && m && c.clubs.find((v) => v.id === m.club);
+    return {
+      survey: { id: s.id, title: s.title, due: s.due, state: s.state, open, ...(open ? { fields: [...s.fields], picks: s.picks } : {}) },
+      mine: p ? { picks: [...p.picks], wish: p.wish } : null,
+      club: k ? { name: k.name, field: k.field, teacher: k.teacher, place: k.place } : null,
+    };
+  },
+  async studentClubPick(no, name, pin, survey, picks, wish) {
+    const db = await loadClub(), r = stuMe(db, no, name, pin), s = db.club.survey;
+    if (!r || r.ban > classesOf(db)) return { ok: false, message: '지금은 낼 수 없어요.' };
+    if (s?.id !== survey || s.state !== 'open' || kstDay() > s.due) return { ok: false, message: '지금은 받지 않아요. 새로고침해 주세요.' };
+    const why = clubPickProblem(s, picks, wish);
+    if (why) return { ok: false, message: why };
+    db.club.picks[no] = { name: r.student_name, picks: [...picks], wish: String(wish || '').trim(), source: 'app' };
+    save(db);
+    return { ok: true };
   },
   async resetDemo() { localStorage.removeItem(KEY); },
   // 데모만: 부장 탭 출석 칸이 뜨는 날(on) · 평소(off) 만들기

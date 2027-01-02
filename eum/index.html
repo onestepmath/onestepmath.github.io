@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/attend.css?v=8">
   <link rel="stylesheet" href="css/board-state.css?v=1">
   <link rel="stylesheet" href="css/counsel.css?v=1">
+  <link rel="stylesheet" href="css/club.css?v=1">
   <link rel="stylesheet" href="css/theme.css?v=33">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
@@ -189,6 +190,12 @@
               <button type="button" class="primary wide" id="ro-save">저장</button>
             </div>
           </details>
+          <details class="paste"><summary><b>명단 엑셀로 넣기</b></summary>
+            <p class="muted small">양식에 학번과 이름을 적어 올려요. 새 학번만 더하고, 있는 학생은 바꾸거나 지우지 않아요. 앱 가입은 아니에요.</p>
+            <button type="button" class="wide" id="ro-form">양식 내려받기</button>
+            <label class="field"><span>엑셀(.xlsx) 또는 CSV 파일</span><input type="file" id="ro-file" accept=".xlsx,.csv"></label>
+            <div id="ro-xpre" role="status"></div>
+          </details>
           <ul id="roster-list" class="list"></ul>
         </div>
 
@@ -299,12 +306,18 @@
         <section class="card more-list">
           <button type="button" data-page="admission" class="hidden"><b>진학</b><span aria-hidden="true">›</span></button>
           <button type="button" data-page="signup"><b>신청 · 제출</b><span aria-hidden="true">›</span></button>
+          <button type="button" data-page="club" class="hidden"><b>동아리</b><span aria-hidden="true">›</span></button>
           <button type="button" data-page="proxy" class="hidden"><b>대리 지정</b><span aria-hidden="true">›</span></button>
           <button type="button" data-page="mytt"><b>내 시간표</b><span aria-hidden="true">›</span></button>
           <button type="button" data-page="settings"><b>설정</b><span aria-hidden="true">›</span></button>
           <div class="more-row"><b>전자칠판</b><select id="bl-ban" aria-label="반"></select><button type="button" id="bl-preview">미리보기</button></div>
           <button type="button" data-logout><b>로그아웃</b></button>
         </section>
+      </div>
+      <div class="hidden" data-page="club" id="club-page">
+        <div id="cb-top"></div>
+        <div class="seg hidden" id="cb-seg"></div>
+        <div id="cb-body"></div>
       </div>
       <div class="hidden" data-page="proxy" id="px-page">
         <section class="card">
@@ -643,6 +656,7 @@
     <div id="cns-pick"></div>
     <button type="button" class="wide" id="cns-close">닫기</button>
   </dialog>
+  <dialog id="dlg-cb" aria-labelledby="cb-dh"><h2 id="cb-dh"></h2><div id="cb-dbody"></div></dialog>
   <dialog id="dlg-stu" aria-labelledby="stu-title">
     <div class="card-head"><h2 id="stu-title" tabindex="-1" autofocus></h2><button type="button" class="link" id="stu-close">닫기</button></div>
     <p id="stu-state"></p>
@@ -659,7 +673,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="status"></div>
   <script type="module" src="js/auth-ui.js?v=2"></script>
-  <script type="module" src="js/eum.js?v=76"></script>
-  <script type="module" src="js/my-tt.js?v=21"></script>
+  <script type="module" src="js/eum.js?v=77"></script>
+  <script type="module" src="js/my-tt.js?v=22"></script>
 </body>
 </html>

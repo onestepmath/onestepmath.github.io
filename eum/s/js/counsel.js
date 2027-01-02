@@ -1,5 +1,5 @@
 // 학생 화면 > 상담: 우리 반의 빈 시간을 보고 신청 · 옮기기 · 취소 (106). 다른 학생 이름은 받지도 않음
-import { api } from '../../js/api.js?v=33';
+import { api } from '../../js/api.js?v=34';
 import { weekday } from '../../js/schedule.js?v=5';
 import { esc } from '../../../js/grade.js';
 

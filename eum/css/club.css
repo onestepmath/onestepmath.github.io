@@ -1,0 +1,97 @@
+/* 이음 동아리 희망 조사 · 배정 (108): 더보기 > 동아리, 학생 화면 > 신청 · 제출의 카드. theme.css 앞에서 불러옴 */
+
+/* ── 교사 ── */
+.eum-t #club-page { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.eum-t #club-page h2 { margin: 2px 0 6px; font-size: 1.02rem; }
+.eum-t #club-page .cb-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.eum-t .cb-line h2 { min-width: 0; }
+.cb-state { flex: none; padding: 2px 8px; border-radius: 6px; background: #f1efeb; font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.cb-state.s-open { background: #e6eefb; color: #27549b; }
+.cb-state.s-done { background: #e5f1e7; color: #2f6b3c; }
+.cb-sub { margin: 0; font-size: .86rem; color: var(--text-2); }
+.cb-num { margin: 6px 0; font-size: .95rem; }
+.cb-num b { font-size: 1.5rem; }
+.eum-t #club-page .cb-big { min-height: 48px; font-weight: 700; }
+.cb-edited { margin: 6px 0 0; font-size: .74rem; color: var(--text-2); text-align: right; }
+.cb-small { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-top: 4px; }
+.eum-t .cb-small .cb-imp { margin: 0 auto 0 0; padding: 0 10px; border-radius: 8px; font-weight: 700; }
+.cb-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.eum-t .cb-ways button { min-height: 52px; margin: 0; padding: 4px 6px; font-weight: 700; }
+.cb-ways p { margin: 6px 0 0; font-size: .78rem; color: var(--text-2); text-align: center; }
+.cb-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; margin-top: 10px; }
+.cb-cols label, .cb-cols select { min-width: 0; width: 100%; }
+#cb-file, #ro-file { max-width: 100%; }
+.cb-check { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; font-size: .9rem; }
+.eum-t .cb-check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; }
+.cb-bad { margin: 0 0 8px; padding-left: 18px; font-size: .82rem; color: var(--text-2); }
+.eum-t .cb-small button { min-height: 34px; font-size: .84rem; }
+.eum-t .cb-small .cb-del { color: var(--critical); }
+.eum-t #cb-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 0 12px; padding: 3px; border: 0; border-radius: 10px; background: var(--seg); }
+.eum-t #cb-seg button { min-height: 40px; margin: 0; border: 0; border-radius: 8px; background: none; color: var(--text-2); }
+.eum-t #cb-seg button.on { background: var(--navy); color: #fff; }
+
+.cb-bar { display: grid; grid-template-columns: minmax(0, 5.5em) minmax(0, 1fr) 3.4em; align-items: center; column-gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); }
+.cb-fn { font-size: .92rem; font-weight: 700; }
+.cb-track { height: 14px; border-radius: 3px; background: #f1efeb; overflow: hidden; }
+.cb-track i { display: block; height: 100%; background: var(--navy); }
+.cb-bar b { font-size: 1.2rem; text-align: right; }
+.cb-bar b small { margin-left: 1px; font-size: .72rem; font-weight: 400; color: var(--text-2); }
+.cb-rest { grid-column: 2 / -1; font-size: .76rem; color: var(--text-2); }
+
+.cb-fold { border-top: 1px solid var(--border); }
+.cb-fold summary { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 46px; cursor: pointer; }
+.cb-fold summary b { min-width: 0; }
+.cb-fold summary span { margin-left: auto; font-size: .88rem; color: var(--text-2); white-space: nowrap; }
+.cb-fold summary::after { content: "펼치기"; flex: none; font-size: .78rem; color: var(--text-2); }
+.cb-fold[open] summary::after { content: "닫기"; }
+.cb-miss { margin: 4px 0 8px; }
+.cb-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+.eum-t .cb-chips button { min-width: 44px; margin: 0; padding: 0 8px; font-weight: 700; }
+
+.cb-list { list-style: none; margin: 0; padding: 0; }
+.cb-list li { border-top: 1px solid var(--border); }
+.eum-t .cb-list li > button { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; width: 100%; min-height: 46px; margin: 0; padding: 5px 2px; border: 0; border-radius: 0; background: none; text-align: left; }
+.eum-t .cb-list li > button:disabled { opacity: 1; cursor: default; }
+.cb-n { flex: none; width: 2em; }
+.cb-who { flex: 1; min-width: 0; font-weight: 600; }
+.cb-who em, .cb-rank, .cb-lack, .cb-move em { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #f1efeb; color: var(--navy); font-style: normal; font-size: .72rem; font-weight: 700; }
+.cb-rank.out, .cb-lack { background: #fdeceb; color: #b02f25; }
+.cb-picks { flex: 1 1 100%; font-size: .8rem; color: var(--text-2); }
+.cb-picks:empty { display: none; }
+.cb-list .cb-n ~ .cb-picks { padding-left: calc(2em + 8px); }
+.cb-picks.none { color: #b02f25; }
+.cb-cnt { flex: none; max-width: 60%; font-weight: 700; }
+
+.cb-sum { margin: 0 0 4px; }
+.eum-t .cb-field h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 2px 0 4px; font-size: 1rem; }
+.cb-field h3 small { font-size: .82rem; font-weight: 400; color: var(--text-2); }
+.cb-field h3 .cb-lack { margin-left: 0; }
+.cb-result { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 4px; font-size: .9rem; }
+.cb-result b { font-size: 1.15rem; }
+
+#dlg-cb { width: min(440px, calc(100% - 24px)); box-sizing: border-box; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+#cb-dbody textarea { width: 100%; box-sizing: border-box; }
+.cb-note { margin: 0 0 8px; font-weight: 700; color: var(--accent); }
+.cb-wish { margin: 4px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+.cb-move { display: grid; gap: 6px; max-height: 45vh; overflow-y: auto; margin: 8px 0; }
+.eum-t .cb-move button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; margin: 0; text-align: left; }
+.cb-move span { min-width: 0; font-weight: 600; }
+.cb-move small { flex: none; color: var(--text-2); }
+
+@media (min-width: 1000px) { .eum-t #club-page { max-width: 760px; } }
+
+/* ── 학생 ── */
+.eum-s #cb-card { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.eum-s #cb-card h2 { margin: 2px 0 4px; }
+.eum-s .cb-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.eum-s .cb-fields button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; margin: 0; padding: 4px 10px; text-align: left; font-weight: 600; }
+.eum-s .cb-fields i { flex: none; width: 22px; height: 22px; border: 1px solid var(--field); border-radius: 6px; font-style: normal; font-size: .8rem; line-height: 22px; text-align: center; }
+.eum-s .cb-fields button.on { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.eum-s .cb-fields button.on i { border-color: var(--navy); background: var(--navy); color: #fff; }
+.eum-s .cb-mine { margin: 8px 0; padding: 0; list-style: none; }
+.eum-s .cb-mine li { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); }
+.eum-s .cb-mine b { flex: none; width: 3.4em; color: var(--text-2); }
+.eum-s .cb-club { margin: 6px 0 2px; font-size: 1.2rem; font-weight: 700; }
+.eum-s #cb-msg:empty { display: none; }
+.eum-s button.cb-line-note { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; text-align: left; }
+.eum-s #cb-note:not(:empty) + #note-list > p.nt-none { display: none; }

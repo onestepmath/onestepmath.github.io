@@ -1,7 +1,7 @@
 // 담임 > 출석: 외부활동 출석부 (102). 5칸 번호판, 누르면 빈칸 → 출석 → 미출석, 길게 누르면 그 번호만 골라 사유.
 // 칸마다 바로 저장 · 조회/종례 마감 · 부장 탭에서 열면 그 반 자세히 · ⋯ 안에 새로고침과 담임 대리 지정. 이 화면은 학교 그림 · 알약 줄 없이.
-import { api } from './api.js?v=33';
-import { toast, go, cameFrom } from './nav.js?v=39';
+import { api } from './api.js?v=34';
+import { toast, go, cameFrom } from './nav.js?v=40';
 import { weekday } from './schedule.js?v=5';
 import { esc } from '../../js/grade.js';
 

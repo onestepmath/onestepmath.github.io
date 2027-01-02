@@ -1,18 +1,20 @@
 // 이음: 교사 로그인 · 가입 신청 · 승인 · 교사 관리 · 학생 명단
-import { initCounsel, clearCounsel } from './counsel.js?v=7';
-import { initAttend, clearAttend } from './attend.js?v=23';
-import { initProxy, clearProxy } from './proxy.js?v=10';
-import { api, isDemo, classCount, loadClasses } from './api.js?v=33';
-import { initBoard, clearBoard, backPage } from './board-admin.js?v=50';
-import { initSchedule, clearSchedule } from './schedule-admin.js?v=54';
-import { initSignup, clearSignup } from './signup-admin.js?v=30';
-import { startTodo, clearTodo } from './todo.js?v=30';
-import { go, setTabs, setPending, toast } from './nav.js?v=39';
-import { unsaved } from './sheet.js?v=26';
+import { initCounsel, clearCounsel } from './counsel.js?v=8';
+import { initAttend, clearAttend } from './attend.js?v=24';
+import { initProxy, clearProxy } from './proxy.js?v=11';
+import { initClub, clearClub } from './club.js?v=2';
+import { initRosterImport, clearRosterImport } from './roster-import.js?v=1';
+import { api, isDemo, classCount, loadClasses } from './api.js?v=34';
+import { initBoard, clearBoard, backPage } from './board-admin.js?v=51';
+import { initSchedule, clearSchedule } from './schedule-admin.js?v=55';
+import { initSignup, clearSignup } from './signup-admin.js?v=31';
+import { startTodo, clearTodo } from './todo.js?v=31';
+import { go, setTabs, setPending, toast } from './nav.js?v=40';
+import { unsaved } from './sheet.js?v=27';
 import { drafts } from './rows.js?v=6';
-import { initEvening, clearEvening } from './evening.js?v=21';
-import { initBoardState, clearBoardState } from './board-state.js?v=20';
-import { initBoss, clearBoss } from './boss.js?v=23';
+import { initEvening, clearEvening } from './evening.js?v=22';
+import { initBoardState, clearBoardState } from './board-state.js?v=21';
+import { initBoss, clearBoss } from './boss.js?v=24';
 import { esc } from '../../js/grade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -67,6 +69,7 @@ async function start() {
   if (roster) initAttend(me); else clearAttend();
   if (roster) initCounsel(me); else clearCounsel();
   if (head) initProxy(me); else clearProxy();
+  if (roster) initClub(me); else clearClub();
   if (me.ban || head) initBoardState(me); else clearBoardState();   // 머리의 칠판 마크 · 부장 탭
   if (head) initBoss(me, loadWaiting); else clearBoss();
   initSignup(me, toast);
@@ -242,9 +245,12 @@ async function loadRoster() {
   const list = await api.listRoster(ban);
   if (ban !== rosterBan) return;   // 받는 사이에 반을 바꿈
   roster = list;
-  $('roster-count').textContent = `가입 ${roster.filter((r) => r.joined_at).length} / ${roster.length}명`;
+  const joined = roster.filter((r) => r.joined_at).length;
+  $('roster-count').textContent = joined ? `가입 ${joined} / ${roster.length}명` : `${roster.length}명`;   // 앱을 안 쓰는 반은 인원만
   $('roster-list').innerHTML = roster.length ? roster.map((r) => `<li data-no="${esc(r.student_no)}" data-name="${esc(r.student_name)}"><button type="button" class="ro-b" aria-haspopup="dialog"><span>${esc(r.student_no)}</span><b>${esc(r.student_name)}</b><i${r.joined_at ? ' class="in"' : ''}>${r.joined_at ? '가입' : '가입 전'}</i></button></li>`).join('') : '<li class="muted ro-none">아직 명단이 없어요.</li>';
 }
+initRosterImport({ me: () => me, saved: () => window.dispatchEvent(new CustomEvent('eum-roster')) });
+window.addEventListener('eum-roster', () => { if (me && (me.role !== '담임' || me.ban)) loadRoster().catch((e) => toast(e.message)); });
 $('ro-ban').addEventListener('change', () => {
   rosterBan = +$('ro-ban').value;
   loadRoster().catch((e) => toast(e.message));
@@ -417,7 +423,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-logout]')) {
     const left = unsaved() + drafts();
     if (left && !confirm(`저장 안 한 글이 ${left}개 있어요. 그래도 로그아웃할까요?`)) return;
-    try { await api.signOut(); clearBoard(); clearSchedule(); clearEvening(); clearAttend(); clearCounsel(); clearProxy(); clearBoardState(); clearBoss(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; signups = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; show('login'); } catch (x) { toast(x.message); }
+    try { await api.signOut(); clearBoard(); clearSchedule(); clearEvening(); clearAttend(); clearCounsel(); clearProxy(); clearClub(); clearRosterImport(); clearBoardState(); clearBoss(); clearSignup(); clearTodo(); me = null; openRows.clear(); rosterBan = null; pasted = []; signups = []; $('ro-text').value = ''; $('ro-pre').classList.add('hidden'); $('roster-list').innerHTML = ''; show('login'); } catch (x) { toast(x.message); }
   }
 });
 

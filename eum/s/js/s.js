@@ -1,9 +1,10 @@
 // 이음 학생 화면: 로그인 · 가입(선생님이 '가입 받기'를 연 동안) · 동의. 계정 · 저장 키는 수학 한 걸음과 따로
-import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=33';
+import { api, isDemo, STU_CONSENT_VER, loadClasses, noticeImage } from '../../js/api.js?v=34';
 import { easyPinReason, esc } from '../../../js/grade.js';
 import { setupBack } from '../../../js/back.js?v=6';
-import { initCounselView, loadCounsel, clearCounsel } from './counsel.js?v=4';
-import { initSignupView, loadSignups, clearSignups } from './signup.js?v=27';
+import { initCounselView, loadCounsel, clearCounsel } from './counsel.js?v=5';
+import { initSignupView, loadSignups, clearSignups } from './signup.js?v=28';
+import { initClubView, loadClub, clearClubView } from './club.js?v=2';
 import { drawCalendar, sortAdmissions, admissionHtml, dayCount, shortDay, weekday, SITES } from '../../js/schedule.js?v=5';
 
 const $ = (id) => document.getElementById(id);
@@ -89,7 +90,7 @@ async function loadNotices(ban) {
     html = res.closing.filter(keep).map((n) => noticeItem(n, '종례', 'end')).join('')
       + res.notice.filter((n) => n.c && keep(n)).map((n) => noticeItem(n, `${ban}반`, 'own')).join('')
       + res.notice.filter((n) => !n.c).map((n) => noticeItem(n, '전체', '')).join('')
-      || '<p class="muted">오늘은 알림이 없습니다.</p>';
+      || '<p class="muted nt-none">오늘은 알림이 없습니다.</p>';
   } catch { html = '<p class="muted">공지를 불러오지 못했어요.</p>'; }
   if (who === me) $('note-list').innerHTML = html;
 }
@@ -109,17 +110,22 @@ function clearData() {
   $('me-name').textContent = '';
   clearSignups();
   clearCounsel();
+  clearClubView();
   cal = { month: '', day: '', events: [], today: '' };
   for (const id of ['note-list', 'next-list', 'dd-row', 'ev-cal', 'adm-list', 'past-list']) $(id).innerHTML = '';
   $('dlg-photo').close(); $('photo-big').removeAttribute('src');
   $('past-box').classList.add('hidden'); $('past-box').open = false;
   showOpen(0);
+  showClub(0);
 }
 const dLabel = (n) => (n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : '진행 중');
 // 다가오는 일정 줄 오른쪽: 하루면 요일까지, 여러 날이면 기간만 (한 줄에 들어가게)
 const span = (x) => (x.ban ? x.ban + '반 · ' : '') + (x.end > x.date ? `${shortDay(x.date)} ~ ${shortDay(x.end)}` : `${shortDay(x.date)}(${weekday(x.date)})`);
-// 메뉴의 빨간 숫자: 아직 신청하지 않은 모집 수
-function showOpen(n) { $('su-n').textContent = n || ''; $('su-n').classList.toggle('hidden', !n); $('su-n').closest('.hm').classList.toggle('main', !!n); }
+// 메뉴의 빨간 숫자: 아직 신청하지 않은 모집 수 + 안 낸 동아리 희망 조사
+let openRecruits = 0, openClub = 0;
+function showOpen(n) { openRecruits = n; badge(); }
+function showClub(n) { openClub = n; badge(); }
+function badge() { const n = openRecruits + openClub; $('su-n').textContent = n || ''; $('su-n').classList.toggle('hidden', !n); $('su-n').closest('.hm').classList.toggle('main', !!n); }
 async function loadSchedule() {
   if (!who) return false;
   const s = ++seq;
@@ -157,12 +163,13 @@ async function loadSchedule() {
 }
 document.addEventListener('click', async (e) => {
   const v = e.target.closest('button[data-view]'), r = e.target.closest('button[data-reload]');
-  if (v) { show(v.dataset.view); if (v.dataset.view === 'signup') loadSignups(); else if (v.dataset.view === 'counsel') loadCounsel(); else if (v.dataset.view !== 'home') loadSchedule(); }
+  if (v) { show(v.dataset.view); if (v.dataset.view === 'signup') { loadSignups(); loadClub(); } else if (v.dataset.view === 'counsel') loadCounsel(); else if (v.dataset.view !== 'home') loadSchedule(); }
   if (r) { r.disabled = true; r.textContent = '불러오는 중'; await loadSchedule(); r.disabled = false; r.textContent = '새로고침'; }
 });
 $('sites').innerHTML = SITES;
 initCounselView(() => who, () => { forgetPin(); toLogin('다시 로그인해 주세요.'); });
 initSignupView(() => who, () => { forgetPin(); toLogin('다시 로그인해 주세요.'); }, showOpen);
+initClubView(() => who, () => { forgetPin(); toLogin('다시 로그인해 주세요.'); }, showClub);
 
 // 확인 → (이음 동의를 아직 안 했으면 물어봄) → 첫 화면
 async function enter(no, name, pin) {
@@ -178,6 +185,7 @@ async function enter(no, name, pin) {
   loadNotices(me.ban);
   loadSchedule();
   loadSignups();
+  loadClub();
   return true;
 }
 

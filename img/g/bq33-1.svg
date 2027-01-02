@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="340" viewBox="0 0 360 340">
+<rect x="0" y="0" width="360" height="340" fill="#fff"/>
+<path d="M52.0 189.6H340M52.0 332V20" stroke="#222" stroke-width="1.6" fill="none"/>
+<path d="M348 189.6l-10 -5v10zM52.0 12l-5 10h10z" fill="#222"/>
+<text x="346" y="216.6" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">t</text><text x="64" y="28" font-size="27" font-family="serif" text-anchor="start" font-style="italic">v(t)</text>
+<polyline points="52,189.6 113.4,73.1 174.7,189.6 236.1,276.9 297.5,189.6" fill="none" stroke="#222" stroke-width="2.6"/>
+<polyline points="52,73.1 113.4,73.1" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<polyline points="113.4,189.6 113.4,73.1" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<polyline points="52,276.9 236.1,276.9" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<polyline points="236.1,189.6 236.1,276.9" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<path d="M174.7 184.6v10" stroke="#222" stroke-width="1.8"/>
+<path d="M297.5 184.6v10" stroke="#222" stroke-width="1.8"/>
+<text x="38" y="215.6" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="113.4" y="217.6" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="188.7" y="180.6" font-size="27" font-family="serif" text-anchor="middle">4</text>
+<text x="236.1" y="177.6" font-size="27" font-family="serif" text-anchor="middle">6</text>
+<text x="305.5" y="217.6" font-size="27" font-family="serif" text-anchor="middle">8</text>
+<text x="42" y="82.1" font-size="27" font-family="serif" text-anchor="end">4</text>
+<text x="42" y="285.9" font-size="27" font-family="serif" text-anchor="end">−3</text>
+</svg>

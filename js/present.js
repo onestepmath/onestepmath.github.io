@@ -8,9 +8,9 @@
 import { api } from './api.js?v=87';
 import { SUBJECTS, DEFAULT_THRESHOLD } from './config.js?v=40';
 import { esc, CHOICE_MARKS } from './grade.js';
-import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=31';
+import { fracText, mathText, problemHtml, expHtml } from './paper.js?v=32';
 import { Ink, inkTool, setInkWidth, INK_COLORS } from './ink.js?v=2';
-import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=27';
+import { conceptHtml, parseLesson, lessonSteps, lessonSlideHtml } from './concept.js?v=28';
 import { drawWorkThumb } from './pad.js?v=3';
 
 const $ = (id) => document.getElementById(id);

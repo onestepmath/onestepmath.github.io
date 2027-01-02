@@ -142,9 +142,8 @@ function stretchDelims(html) {
 // 짧은 괄호 안의 띄어쓰기에서도 안 끊음. 긴 식은 띄어쓰기에서 그대로 줄바꿈 (한 덩어리가 GLUE_MAX 글자를 넘으면 묶지 않음)
 const GLUE_MAX = 16;
 const seen = (h) => h.replace(/<[^>]*>/g, '').length;
-function glueDelims(html) {
-  if (!html.includes('class="dl ')) return html;
-  const units = [];   // 맨 바깥의 글자 하나 또는 태그 덩어리 하나
+function topUnits(html) {   // 맨 바깥의 글자 하나 또는 태그 덩어리 하나
+  const units = [];
   let depth = 0;
   for (const t of html.match(/<[^>]*>|&[#\w]+;|[^<]/gu) || []) {
     if (depth) units[units.length - 1] += t; else units.push(t);
@@ -152,6 +151,32 @@ function glueDelims(html) {
       if (t[1] === '/') depth--; else if (!t.endsWith('/>') && !/^<(br|img)\b/.test(t)) depth++;
     }
   }
+  return units;
+}
+// lim 만 줄 끝에 남지 않게: 바로 뒤 식(짧으면 괄호 끝까지)과 한 줄에 묶음
+const LIM_MAX = 20;
+function glueLims(html) {
+  if (!html.includes('class="lm"')) return html;
+  const u = topUnits(html);
+  const wide = (x) => Math.max(...x.split('<span class="fd">').map(seen));   // 분수는 위 · 아래 중 긴 쪽
+  let out = '';
+  for (let i = 0; i < u.length; i++) {
+    if (!u[i].startsWith('<span class="lm"') || u[i + 1] !== '\u00a0' || !u[i + 2]) { out += u[i]; continue; }
+    let j = i + 2, w = wide(u[j]), open = u[j] === '(' ? 1 : 0;
+    while (u[j + 1] && (open > 0 || !/^[\s가-힣]/.test(u[j + 1]))) {
+      j++; w += wide(u[j]);
+      if (u[j] === '(') open++; else if (u[j] === ')') open--;
+    }
+    if (w > LIM_MAX) { j = i + 2; w = wide(u[j]); }
+    if (w > LIM_MAX + 4) { out += u[i]; continue; }
+    out += `<span class="dnw">${u.slice(i, j + 1).join('')}</span>`;
+    i = j;
+  }
+  return out;
+}
+function glueDelims(html) {
+  if (!html.includes('class="dl ')) return html;
+  const units = topUnits(html);
   const keep = new Set(), open = [];   // 짧은 괄호 안의 띄어쓰기 자리
   units.forEach((u, k) => {
     if (u.startsWith('<span class="dl dl-l">')) open.push(k);
@@ -162,23 +187,27 @@ function glueDelims(html) {
   });
   let out = '', word = '';
   const flush = () => { out += word.includes('class="dl ') && seen(word) <= GLUE_MAX ? `<span class="dnw">${word}</span>` : word; word = ''; };
-  units.forEach((u, k) => { if (u === ' ' && !keep.has(k)) { flush(); out += u; } else word += u; });
+  units.forEach((u, k) => { if ((u === '\u00a0' && (units[k - 1] || '').startsWith('<span class="lm"')) || (u === ' ' && !keep.has(k))) { flush(); out += u; } else word += u; });
   flush();
   return out;
 }
 // 로그의 밑처럼 아래 첨자 문자가 없는 것: log_{b} · log_{1/2} → 아래 첨자 (분수 처리 전에 한 글자로 빼 두었다가 되돌림)
 // Σ_{k=1}^{10} 는 교과서처럼 Σ 아래에 시작, 위에 끝
 const SIGMA = /Σ_\{([^{}]*)\}(?:\^\{([^{}]*)\})?/g;
+// 극한 lim(x → a) 은 교과서처럼 lim 아래에 x → a (2027-01 사용자 요청). lim 뒤에서는 줄이 안 갈림
+const LIM = /lim[ \u00a0\u202f]?\(([^()→]*→[^()→]*)\)(?:[ \u00a0\u202f]*(?=[^\s\u00a0\u202f,.)\]}=]))?/g;
 const withSub = (str, run) => {
   const bag = [];
   const keep = (v) => String.fromCharCode(0xE000 + bag.push(v) - 1);
   const out = run(String(str ?? '')
+    .replace(LIM, (m, x, at, all) => keep({ lim: x.trim().replace(/[ \u00a0\u202f]*→[ \u00a0\u202f]*/, '\u00a0→\u00a0') }) + (/[\s,.)\]}=]/.test(all[at + m.length] ?? ' ') ? '' : '\u00a0'))
     .replace(SIGMA, (_, lo, hi = '') => keep({ lo, hi }))
     .replace(/_\{([^{}]*)\}/g, (_, x) => keep(x)));
   if (!bag.length) return out;
   return out.replace(/[\uE000-\uF8FF]/g, (c) => {
     const v = bag[c.charCodeAt(0) - 0xE000] ?? '';
     if (typeof v === 'string') return `<sub class="ix">${run(v)}</sub>`;
+    if (v.lim) return `<span class="lm"><span class="up">lim</span><span class="lm-lo">${run(v.lim)}</span></span>`;
     return `<span class="sig"><span class="sig-hi">${run(v.hi)}</span><span class="sig-s">Σ</span><span class="sig-lo">${run(v.lo)}</span></span>`;
   });
 };
@@ -190,9 +219,9 @@ const intLimits = (h) => (h.includes('∫') ? h.replace(/ (?=<i>d[xytu]<\/i>)/g,
   ? `<span class="ca-int">${INT}<span class="ca-ie"><span>${hi}</span><span>${lo}</span></span></span>`
   : `${c}<span class="ca-int br"><span class="ca-ie"><span>${hi}</span><span>${lo}</span></span></span>`)).replace(/∫/g, `<span class="ca-int no">${INT}</span>`);
 // 시험지 글씨(문자 기울임 · 첨자) + 분수
-export const mathText = (str) => glueDelims(intLimits(withSub(str, (s) => fracWith(s, plainMath))));
+export const mathText = (str) => glueLims(glueDelims(intLimits(withSub(str, (s) => fracWith(s, plainMath)))));
 // 분수만 (교사 화면 · 답 표시처럼 보통 글씨인 곳)
-export const fracText = (str) => glueDelims(withSub(str, (s) => fracWith(s, esc)));
+export const fracText = (str) => glueLims(glueDelims(withSub(str, (s) => fracWith(s, esc))));
 // 해설 · 힌트: 한 줄씩. '@g …' 줄은 그래프 (js/graph.js)
 export const expHtml = (t) => String(t).split('\n').map((l) => (/^\s*@g\s/.test(l) ? graphSvg(l.replace(/^\s*@g\s+/, '')) : (l.trim() ? `<p>${mathText(l)}</p>` : ''))).join('');
 

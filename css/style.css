@@ -1661,6 +1661,7 @@ details.acc[hidden] { display: none; }
 .sig { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .08em; line-height: 1; text-indent: 0; }   /* 합의 기호: 위에 끝, 아래에 시작 */
 .sig > .sig-s { font-size: 1.4em; line-height: .95; }
 .sig > .sig-hi, .sig > .sig-lo { font-size: .62em; line-height: 1.1; min-height: 1.1em; white-space: nowrap; }
+.lm { display: inline-flex; flex-direction: column; align-items: center; vertical-align: baseline; line-height: 1.05; text-indent: 0; } .lm > .lm-lo { font-size: .66em; line-height: 1.15; white-space: nowrap; }   /* 극한: lim 아래에 x → a */
 .frac sup, .frac sub { line-height: 0; }
 
 /* 동료 교사(보기 권한, 029): 만들기 · 고치기 · 지우기 숨김 (서버에서도 막음) */

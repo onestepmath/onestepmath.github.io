@@ -2682,7 +2682,6 @@ main.wrap > #view-login.card { width: 100%; margin: 40px auto 0; flex: none; }
   #view-home .hm-t b { font-size: clamp(.66rem, 3.05vw, .82rem); letter-spacing: -.04em; white-space: nowrap; }
   #view-home .hm-t span, #view-home .hm-ar { display: none; }
   #view-home .hm-badge { position: absolute; top: -2px; left: calc(50% + 11px); min-width: 20px; height: 20px; padding: 0 5px; box-shadow: 0 0 0 2px var(--surface); }
-  #view-home > .home-menu.six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }   /* 방과후까지 6칸이면 두 줄 */
 }
 /* 메뉴 화면 머리 통일 (2026-12 사용자: '수업 문제지' 베이지 화면처럼, 돌아가기 버튼은 잘 보이게): 제목을 흰 카드 밖 베이지에, 그 위에 진한 알약 버튼 */
 .page-head { display: flex; flex-direction: column; align-items: flex-start; padding: 0 0 14px; }

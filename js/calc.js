@@ -23,8 +23,8 @@ const mt = (s) => mathText(s.replace(/\([^()]*\)/g, (m) => m.replace(/ /g, '\u00
 export const calcOn = () => on;
 export function calcOff() { on = false; run = null; unit = null; kind = null; }
 // 유형별 연습 첫 화면에 넣는 칸
-export const calcCard = () => `<div class="card su-list"><button type="button" class="su-row sj" data-calc="open">
-  <span class="su-name"><b>빠른 계산</b><span class="small muted">바로 나와야 하는 계산을 ${N}문제씩 · 시간 재기</span></span><span class="ser-ar">›</span></button></div>`;
+export const calcCard = (more = '') => `<div class="card su-list"><button type="button" class="su-row sj" data-calc="open">
+  <span class="su-name"><b>빠른 계산</b><span class="small muted">바로 나와야 하는 계산을 ${N}문제씩 · 시간 재기</span></span><span class="ser-ar">›</span></button>${more}</div>`;
 
 // head(제목, 뒤로 글, 설명) · box = 그릴 곳
 export function openCalc(no, main, setHead) { who = no; box = main; head = setHead; on = true; unit = null; kind = null; home(); }

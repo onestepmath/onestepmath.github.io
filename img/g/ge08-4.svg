@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="282" viewBox="0 18 360 282">
+<rect x="0" y="18" width="360" height="282" fill="#fff"/>
+<circle cx="180" cy="165" r="125" fill="none" stroke="#666" stroke-width="2"/>
+<path d="M55 165L305 165L260.3 69.2L127.2 51.7Z" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M55 165L260.3 69.2" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M87.6 149.8A36 36 0 0 1 91 165" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<path d="M117.5 66.9A18 18 0 0 0 145 54.1" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<text x="150.7" y="152.8" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">25°</text>
+<text x="142.4" y="93.3" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke"><tspan font-style="italic">x</tspan>°</text>
+<text x="40.3" y="182.5" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="321.4" y="178.4" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+<text x="272.4" y="66.2" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C</text>
+<text x="118.7" y="46" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">D</text>
+</svg>

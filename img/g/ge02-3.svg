@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="263" viewBox="0 13 360 263">
+<rect x="0" y="13" width="360" height="263" fill="#fff"/>
+<path d="M180 40L64.5 240L295.5 240Z" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="180" y="265" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">6</text>
+<text x="108.4" y="141" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">6</text>
+<text x="165.3" y="40.5" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="73" y="263.7" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+<text x="311.9" y="253.4" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C</text>
+</svg>

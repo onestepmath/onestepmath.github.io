@@ -1,13 +1,13 @@
-import { api, isDemo, demoByUrl } from './api.js?v=84';
+import { api, isDemo, demoByUrl } from './api.js?v=85';
 import { problemHtml, bodyHtml, mathText, fracText, expHtml } from './paper.js?v=30';
 import { Pad, drawWorkThumb, workIsEmpty, nextPadBg, padBgName } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { earnedBadges, renderBadges } from './badges.js?v=2';
-import { calcOn, calcOff, calcCard, openCalc, calcBack, calcClick } from './calc.js?v=3';
+import { calcOn, calcOff, calcCard, openCalc, calcBack, calcClick } from './calc.js?v=4';
 import { conceptHtml } from './concept.js?v=25';
 import { resizeImage } from './image.js?v=2';
 import { esc, imgHtml, easyPinReason, CHOICE_MARKS } from './grade.js';
-import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=37';
+import { DEFAULT_THRESHOLD, SUBJECTS, MAX_TRIES, KINDS, kindOf, RETRY_DAYS, kstDay, GRADE_CUTS, DEFAULT_TARGET_GRADE, TIME_MIN_TAKERS, timeRatio, classPoints, CONSENT_VER, addBin, wAcc, wAccParts, ACC_NAMES, setSort, SERIES, SERIES_PASS, UNIT_TYPES, unitOf, timeEst, blendTargets } from './config.js?v=38';
 
 const $ = (id) => document.getElementById(id);
 // 데모(?demo)는 다른 이름으로 저장 → 실제 로그인 정보와 섞이지 않음
@@ -2642,6 +2642,7 @@ function pracTree(subj) {
   return [...units.values()].sort((a, b) => (order.indexOf(a.unit) + 1 || 99) - (order.indexOf(b.unit) + 1 || 99))
     .map((u) => ({ ...u, cats: [...u.cats.values()].sort((a, b) => a.i - b.i || a.c.localeCompare(b.c, 'ko')).map((c) => ({ ...pracStat(c.xs), c: c.c })) }));
 }
+const GEO_SUBJ = '도형 복습';
 function renderPracList(focus = null) {
   if (calcOn()) return;   // 목록을 받는 사이 빠른 계산으로 들어감
   const all = lastPrac || [];
@@ -2658,17 +2659,20 @@ function renderPracList(focus = null) {
   let u = flat ? tree[0] : tree.find((x) => (x.unit || '') === pracUnit) || null;
   if (!u) pracUnit = null;
   $('pr-title').textContent = u && !flat ? u.unit : pracSubj || '유형별 연습';
-  $('pr-back').textContent = u && !flat ? '‹ 단원 목록' : pracSubj ? '‹ 과목' : '‹ 처음 화면';
+  $('pr-back').textContent = u && !flat ? '‹ 단원 목록' : pracSubj === GEO_SUBJ ? '‹ 유형별 연습' : pracSubj ? '‹ 과목' : '‹ 처음 화면';
   $('pr-sub').textContent = '유형을 고르면 한 문제씩 나와요 · 횟수 제한 없음 · 처음 낸 답이 성취도에 들어가요';
   $('pr-sub').dataset.list = '1';   // 폰: 목록의 설명은 아래(pr-foot)에
   $('pr-sub').classList.toggle('hidden', !!pracSubj);
   $('pr-foot').classList.toggle('hidden', !!pracSubj);
   if (!pracSubj) {   // 과목 고르기 (단원 문제집과 같게 모든 과목 늘 보임)
-    $('pr-main').innerHTML = `${calcCard()}<div class="card su-list">${subjects.filter((sj) => has.has(sj)).map((sj) => {
+    // 도형 복습은 과목이 아니라 기초 다지기 → 빠른 계산 바로 아래, 과목 목록과 떨어뜨림 (2027-01 사용자)
+    const row = (sj) => {
       const tr = pracTree(sj), t = sum(tr.flatMap((x) => x.cats)), nu = tr.filter((x) => x.unit).length;
       return `<button type="button" class="su-row sj" data-pr-subj="${esc(sj)}">
         <span class="su-name"><b>${esc(sj)}</b><span class="small muted">${nu ? `단원 ${nu}개 · ` : ''}${t.n}문제 · 푼 문제 ${t.tried}</span>${t.rec ? `<span class="small su-rec">추천 유형 ${t.rec}개</span>` : ''}</span><span class="ser-ar">›</span></button>`;
-    }).join('')}</div>`;
+    };
+    const sjs = subjects.filter((sj) => has.has(sj) && sj !== GEO_SUBJ);
+    $('pr-main').innerHTML = `${calcCard(has.has(GEO_SUBJ) ? row(GEO_SUBJ) : '')}${sjs.length ? `<div class="card su-list">${sjs.map(row).join('')}</div>` : ''}`;
     return;
   }
   if (!u) {   // 단원 목록
@@ -2768,12 +2772,21 @@ async function prShow() {
   const mine = ps;
   try { q = await api.getPracticeProblem(student.no, student.name, student.pin, x[PR.id]); if (ps !== mine) return; }
   catch (e) { if (ps !== mine) return; $('pr-main').innerHTML = `<div class="card"><p class="error">${esc(e.message)}</p></div>`; return; }
-  Object.assign(ps, { q, x, res: null, acc: 0, t0: document.hidden ? null : Date.now() });
+  Object.assign(ps, { q, x, res: null, hint: 0, acc: 0, t0: document.hidden ? null : Date.now() });
   $('pr-main').innerHTML = `<div class="card paper nt-paper"><div class="pr-split"><div class="pr-left">
     <div class="nt-tag"><span class="tw-chip ${!x[PR.n] ? 'new' : x[PR.lastOk] === false ? 'due' : 'ok'}">${!x[PR.n] ? '새 문제' : x[PR.lastOk] === false ? '다시 풀기' : `${x[PR.n] + 1}번째 풀기`}</span> <span class="muted small">${esc(ps.cat)} · ${stars(x[PR.diff])}</span></div>
     <div class="nt-q">${problemHtml(q, '', null)}</div>
+    <div id="pr-hint" class="cl-hint"></div>
     <div class="nt-act"><button type="button" class="soft pr-list-btn">유형 목록</button><button type="button" class="primary pr-submit">답 내기</button></div></div></div></div>`;
   addSolvePad($('pr-main'));
+  prHint();
+}
+// 연습 힌트: 심화와 같은 모양, 답을 내면 사라짐 (해설이 나오므로)
+function prHint() {
+  const box = $('pr-hint'); if (!box) return;
+  const hs = ps?.q?.hints || [], n = ps?.hint || 0;
+  box.innerHTML = ps?.res || !hs.length ? '' : hs.slice(0, n).map((h, k) => `<div class="hint-card"><div class="hint-h">힌트 ${k + 1}</div><div class="paper-text">${expHtml(h)}</div></div>`).join('')
+    + (n < hs.length ? `<button type="button" class="hint-btn soft" data-pr-hint="${n + 1}">${n ? '힌트 하나 더 보기' : '막혔어요 · 힌트 보기'} (${n + 1}/${hs.length})</button>` : '');
 }
 async function prSubmit(btn) {
   const q = ps.q, box = $('pr-main');
@@ -2792,6 +2805,7 @@ async function prSubmit(btn) {
   $('pr-sub').innerHTML = `푼 문제 <b>${xs.filter((y) => y[PR.n]).length}</b> / ${xs.length} · 이번에 ${ps.done}문제 중 <b>${ps.ok}개</b> 맞힘`;
   box.querySelectorAll('.nt-q button, .nt-q input').forEach((el) => { el.disabled = true; });
   const locked = lockSolvePad(box);
+  prHint();
   box.querySelector('.nt-act').outerHTML = `<div class="tw-res ${res.is_correct ? 'ok' : 'no'}">${res.is_correct ? '맞혔어요!' : '아쉬워요. 해설을 읽고 다음에 다시 나오면 풀어 봐요.'}
       <div class="small">내 답 ${fmtAnswer(q, given)} / 정답 <b>${fmtAnswer(q, res.answer)}</b> · ${fmtSec(secs)}${tgt != null ? ` <span class="muted">(${targetGrade}등급 목표 ${fmtSec(tgt)}${res.is_correct && secs > 5 && secs <= tgt ? ' 안 ✓' : ''})</span>` : ''}</div></div>
     ${res.explanation ? `<div class="exp"><div class="exp-h">해설</div><div class="paper-text exp-body">${expHtml(res.explanation)}</div></div>` : ''}
@@ -2815,6 +2829,7 @@ $('pr-main').addEventListener('click', (ev) => {
   const r = t.closest('[data-pr-cat]'); if (r) { startPractice(r.dataset.prCat); return; }
   if (t.closest('.pr-submit')) { prSubmit(t.closest('.pr-submit')); return; }
   if (t.closest('.pr-next')) { prShow(); return; }
+  const ph = t.closest('[data-pr-hint]'); if (ph && ps?.q) { ps.hint = Number(ph.dataset.prHint); prHint(); return; }
   if (t.closest('.pr-list-btn')) showPractice(ps?.cat);
   if (t.closest('.ch-submit')) { chSubmit(t.closest('.ch-submit')); return; }
   if (t.closest('.ch-next')) { chShow(); return; }

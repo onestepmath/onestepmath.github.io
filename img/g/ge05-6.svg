@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="223" viewBox="0 17 360 223">
+<rect x="0" y="17" width="360" height="223" fill="#fff"/>
+<path d="M161.6 150.4L180 205.6L318 205.6L221.4 122.8Z" fill="#f3e6d3" stroke="none"/>
+<path d="M124.8 40L42 205.6L318 205.6Z" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M124.8 40L180 205.6" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M42 205.6L221.4 122.8" stroke="#222" stroke-width="2.4" fill="none"/>
+<text x="108.4" y="44.6" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="50.5" y="229.3" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+<text x="334.4" y="219" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C</text>
+<text x="188.5" y="229.3" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">D</text>
+<text x="233.4" y="119.8" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">E</text>
+<text x="182.4" y="171.4" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">G</text>
+</svg>

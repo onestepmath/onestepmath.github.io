@@ -1,5 +1,5 @@
 // 데이터 저장소: Supabase(실제 운영) 또는 데모(브라우저 localStorage)
-import { SUPABASE_URL, SUPABASE_ANON_KEY, MAX_TRIES, RETRY_DAYS, kstDay, kindOf, GRADE_CUTS, TIME_MIN_TAKERS, TIME_EST_WEIGHT, timeEst, blendTargets, timeRatio } from './config.js?v=37';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, MAX_TRIES, RETRY_DAYS, kstDay, kindOf, GRADE_CUTS, TIME_MIN_TAKERS, TIME_EST_WEIGHT, timeEst, blendTargets, timeRatio } from './config.js?v=38';
 import { answersMatch, easyPinReason } from './grade.js';
 import { makeDemoData, seedPractice, DEMO_HINTS, DEMO_CONCEPTS } from './demo-data.js?v=11';
 import { blobToDataUrl } from './image.js';
@@ -891,7 +891,7 @@ const demoApi = {
     if ((await this.checkStudent(no, name, pin)).status !== 'ok') throw new Error('아직 등록되지 않은 학생입니다.');
     const p = load().problems.find((x) => x.id === problemId && x.practice && !x.twin_of);
     if (!p) throw new Error('지금은 풀 수 없는 연습 문제예요.');
-    return delay({ id: p.id, kind: p.kind, body: p.body, choices: p.choices, image_url: p.image_url || null, label: p.label || null, category: p.category, difficulty: p.difficulty || 2, subject: p.subject || '확률과 통계' });
+    return delay({ id: p.id, kind: p.kind, body: p.body, choices: p.choices, image_url: p.image_url || null, label: p.label || null, category: p.category, difficulty: p.difficulty || 2, subject: p.subject || '확률과 통계', hints: p.hints || [] });
   },
   async submitPractice(no, name, pin, problemId, given, seconds) {
     if ((await this.checkStudent(no, name, pin)).status !== 'ok') throw new Error('아직 등록되지 않은 학생입니다.');

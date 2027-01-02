@@ -1,11 +1,11 @@
-import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=84';
-import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=6';
+import { api, isDemo, demoByUrl, COLLEAGUE_DOMAIN } from './api.js?v=85';
+import { ACTIVITY_HEAD, activityRows, toCsv } from './report.js?v=7';
 import { esc, imgHtml, CHOICE_MARKS } from './grade.js';
 import { resizeImage } from './image.js';
 import { drawWorkThumb } from './pad.js?v=3';
 import { setupBack } from './back.js?v=5';
 import { fracText } from './paper.js?v=30';
-import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=37';
+import { DEFAULT_THRESHOLD, SUBJECTS, KINDS, kindOf, stars, DEFAULT_TARGET_GRADE, SUPABASE_URL, SUPABASE_ANON_KEY, classPoints, addBin, accBin, wAcc, ACC_NOTE, setSort, seriesLabel, UNIT_TYPES } from './config.js?v=38';
 
 const $ = (id) => document.getElementById(id);
 const state = { problems: [], sets: [], summary: [], tab: 'home', last: null, groups: [], groupSet: new Map() };
@@ -1024,7 +1024,7 @@ async function openProblemDialog(p, orig = null) {
   $('p-twin-note').classList.toggle('hidden', !orig);
   // 연습 문제 (037): 쌍둥이는 연습이 될 수 없음
   $('p-prac-box').classList.toggle('hidden', !!orig);
-  $('p-subj').innerHTML = SUBJECTS.map((x) => `<option>${esc(x)}</option>`).join('');
+  $('p-subj').innerHTML = [...SUBJECTS, '도형 복습'].map((x) => `<option>${esc(x)}</option>`).join('');
   $('p-prac').checked = !orig && !!p?.practice;
   $('p-subj').value = p?.subject || localStorage.getItem('math-quiz-teacher-prac-subj') || '확률과 통계';
   $('p-subj-wrap').classList.toggle('hidden', !$('p-prac').checked);

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="231" viewBox="0 13 360 231">
+<rect x="0" y="13" width="360" height="231" fill="#fff"/>
+<circle cx="119.1" cy="129.1" r="89.1" fill="none" stroke="#666" stroke-width="2"/>
+<path d="M119.1 129.1L156.8 48.3" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M119.1 129.1L156.8 209.9" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M330 129.1L156.8 48.3" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M330 129.1L156.8 209.9" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M151.3 60.1l11.8 5.5l5.5 -11.8" stroke="#c0392b" stroke-width="2" fill="none"/>
+<path d="M151.3 198.1l11.8 -5.5l5.5 11.8" stroke="#c0392b" stroke-width="2" fill="none"/>
+<circle cx="119.1" cy="129.1" r="4.2" fill="#222"/>
+<path d="M308.2 119A24 24 0 0 0 308.2 139.3" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<path d="M126.7 112.8A18 18 0 0 1 126.7 145.4" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<text x="280" y="138.1" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">50°</text>
+<text x="155.1" y="138.1" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke"><tspan font-style="italic">x</tspan>°</text>
+<text x="104.4" y="146.6" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">O</text>
+<text x="346.4" y="142.5" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P</text>
+<text x="161.2" y="40.9" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="165.3" y="233.6" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+</svg>

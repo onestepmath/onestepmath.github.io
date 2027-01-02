@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="266" viewBox="0 13 360 266">
+<rect x="0" y="13" width="360" height="266" fill="#fff"/>
+<path d="M35 244.7L325 244.7L153.2 40Z" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M35 244.7L205.2 101.9" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M325 244.7L107.5 119.2" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M180 244.7L205.2 101.9" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M180 244.7L107.5 119.2" stroke="#222" stroke-width="2.4" fill="none"/>
+<path d="M195.2 110.3l8.4 10l10 -8.4" stroke="#c0392b" stroke-width="2" fill="none"/>
+<path d="M101 130.4l11.3 6.5l6.5 -11.3" stroke="#c0392b" stroke-width="2" fill="none"/>
+<path d="M107.5 251.7L107.5 237.7" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<path d="M252.5 251.7L252.5 237.7" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<path d="M183.5 225A20 20 0 0 0 170 227.4" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<text x="169.9" y="196.6" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke"><tspan font-style="italic">x</tspan>°</text>
+<text x="43.5" y="268.5" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="341.4" y="258.1" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+<text x="138.5" y="40.5" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C</text>
+<text x="217.2" y="98.9" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">D</text>
+<text x="92.8" y="119.7" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">E</text>
+<text x="188.5" y="268.5" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">M</text>
+</svg>

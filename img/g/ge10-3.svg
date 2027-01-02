@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="237" viewBox="0 18 360 237">
+<rect x="0" y="18" width="360" height="237" fill="#fff"/>
+<circle cx="131.7" cy="136.7" r="96.7" fill="none" stroke="#666" stroke-width="2"/>
+<path d="M325 136.7L180 53L180 220.4Z" fill="none" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M305.9 125.7A22 22 0 0 0 305.9 147.7" stroke="#c0392b" stroke-width="2.4" fill="none"/>
+<text x="277" y="145.7" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">60°</text>
+<text x="260.5" y="90" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">8</text>
+<text x="341.4" y="150.1" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P</text>
+<text x="184.4" y="45.5" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="188.5" y="244.1" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+</svg>

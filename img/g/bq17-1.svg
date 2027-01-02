@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="600" viewBox="0 0 360 600">
+<rect x="0" y="0" width="360" height="600" fill="#fff"/>
+<path d="M60 230H328M60 238V20" stroke="#222" stroke-width="1.6" fill="none"/>
+<path d="M336 230l-10 -5v10zM60 12l-5 10h10z" fill="#222"/>
+<text x="334" y="258" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">t</text><text x="72" y="28" font-size="27" font-family="serif" text-anchor="start" font-style="italic">x</text>
+<polyline points="70,194.8 72.8,192.5 75.5,190.2 78.3,187.9 81,185.7 83.8,183.5 86.5,181.3 89.3,179.2 92,177.1 94.8,175 97.5,172.9 100.3,170.9 103,168.9 105.8,167 108.5,165.1 111.3,163.2 114,161.3 116.8,159.5 119.5,157.7 122.3,155.9 125,154.2 127.7,152.5 130.5,150.8 133.3,149.2 136,147.6 138.8,146 141.5,144.5 144.3,143 147,141.5 149.8,140.1 152.5,138.7 155.2,137.3 158,136 160.8,134.6 163.5,133.4 166.3,132.1 169,130.9 171.8,129.7 174.5,128.6 177.3,127.4 180,126.3 182.8,125.3 185.5,124.3 188.3,123.3 191,122.3 193.7,121.4 196.5,120.5 199.3,119.6 202,118.8 204.8,118 207.5,117.2 210.3,116.5 213,115.8 215.8,115.1 218.5,114.4 221.2,113.8 224,113.2 226.8,112.7 229.5,112.2 232.3,111.7 235,111.3 237.8,110.8 240.5,110.4 243.3,110.1 246,109.8 248.7,109.5 251.5,109.2 254.2,109 257,108.8 259.8,108.6 262.5,108.5 265.3,108.4 268,108.3 270.8,108.3 273.5,108.3 276.3,108.3 279,108.4 281.8,108.5 284.5,108.6 287.3,108.7 290,108.9" fill="none" stroke="#222" stroke-width="2.6"/>
+<line x1="60" y1="182.5" x2="300" y2="68.5" stroke="#222" stroke-width="1.8" stroke-dasharray="7 5"/>
+<circle cx="60" cy="182.5" r="5" fill="#222"/>
+<circle cx="260" cy="87.5" r="5" fill="#222"/>
+<circle cx="160" cy="135" r="5" fill="#222"/>
+<line x1="160" y1="230" x2="160" y2="135" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="260" y1="230" x2="260" y2="87.5" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="60" y1="87.5" x2="260" y2="87.5" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="160" y="258" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="260" y="258" font-size="27" font-family="serif" text-anchor="middle">4</text>
+<text x="48" y="191.5" font-size="27" font-family="serif" text-anchor="end">1</text>
+<text x="48" y="96.5" font-size="27" font-family="serif" text-anchor="end">3</text>
+<text x="46" y="254" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="72.5" y="66.1" font-size="27" font-family="serif" text-anchor="start">x = f(t)</text>
+<path d="M60 533.7H328M60 568V310" stroke="#222" stroke-width="1.6" fill="none"/>
+<path d="M336 533.7l-10 -5v10zM60 302l-5 10h10z" fill="#222"/>
+<text x="334" y="561.7" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">t</text><text x="72" y="318" font-size="27" font-family="serif" text-anchor="start" font-style="italic">y</text>
+<polyline points="95,361.8 97.5,365 100,368.1 102.5,371.2 105,374.3 107.5,377.4 110,380.4 112.5,383.4 115,386.4 117.5,389.3 120,392.2 122.5,395.1 125,398 127.5,400.8 130,403.6 132.5,406.4 135,409.1 137.5,411.9 140,414.6 142.5,417.2 145,419.9 147.5,422.5 150,425.1 152.5,427.6 155,430.2 157.5,432.7 160,435.1 162.5,437.6 165,440 167.5,442.4 170,444.8 172.5,447.1 175,449.4 177.5,451.7 180,454 182.5,456.2 185,458.4 187.5,460.6 190,462.7 192.5,464.9 195,467 197.5,469 200,471.1 202.5,473.1 205,475.1 207.5,477 210,479 212.5,480.9 215,482.7 217.5,484.6 220,486.4 222.5,488.2 225,490 227.5,491.7 230,493.4 232.5,495.1 235,496.8 237.5,498.4 240,500 242.5,501.6 245,503.1 247.5,504.6 250,506.1 252.5,507.6 255,509 257.5,510.4 260,511.8 262.5,513.2 265,514.5 267.5,515.8 270,517.1 272.5,518.3 275,519.5 277.5,520.7 280,521.9 282.5,523 285,524.1 287.5,525.2 290,526.3 292.5,527.3 295,528.3" fill="none" stroke="#222" stroke-width="2.6"/>
+<line x1="80" y1="356.3" x2="285" y2="558.4" stroke="#222" stroke-width="1.8" stroke-dasharray="7 5"/>
+<circle cx="110" cy="385.9" r="5" fill="#222"/>
+<circle cx="260" cy="533.7" r="5" fill="#222"/>
+<circle cx="160" cy="435.1" r="5" fill="#222"/>
+<line x1="110" y1="533.7" x2="110" y2="385.9" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="60" y1="385.9" x2="110" y2="385.9" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="160" y1="533.7" x2="160" y2="435.1" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="110" y="561.7" font-size="27" font-family="serif" text-anchor="middle">1</text>
+<text x="160" y="561.7" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="248" y="563.7" font-size="27" font-family="serif" text-anchor="middle">4</text>
+<g class="ms" aria-label="9/2"><text x="32.3" y="381" font-size="27.6" textLength="13.8" lengthAdjust="spacingAndGlyphs" fill="#000">9</text><text x="32.3" y="410.2" font-size="27.6" textLength="13.8" lengthAdjust="spacingAndGlyphs" fill="#000">2</text><path d="M30.2 386.5L48.2 386.5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="46" y="557.7" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="230" y="431.9" font-size="27" font-family="serif" text-anchor="middle">y = g(t)</text>
+</svg>

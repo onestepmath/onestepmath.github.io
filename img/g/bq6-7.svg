@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="340" viewBox="0 0 360 340">
+<rect x="0" y="0" width="360" height="340" fill="#fff"/>
+<polygon points="180,43.25 36.04,292.6 323.96,292.6" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="180" cy="209.48" r="83.12" fill="#c9c9c9" stroke="#222" stroke-width="2"/>
+<circle cx="180" cy="98.66" r="27.71" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="180" cy="61.72" r="9.24" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="180" cy="49.4" r="3.08" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="180" cy="45.3" r="1.03" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="84.02" cy="264.89" r="27.71" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="52.03" cy="283.36" r="9.24" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="41.37" cy="289.52" r="3.08" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="37.81" cy="291.57" r="1.03" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="275.98" cy="264.89" r="27.71" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="307.97" cy="283.36" r="9.24" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="318.63" cy="289.52" r="3.08" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<circle cx="322.19" cy="291.57" r="1.03" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<text x="180" y="35.25" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="28.04" y="316.6" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+<text x="331.96" y="316.6" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C</text>
+<text x="180" y="217.48" font-size="27" font-family="serif" text-anchor="middle" stroke="#c9c9c9" stroke-width="4" paint-order="stroke">C<tspan dy="6" font-size="20">0</tspan></text>
+</svg>

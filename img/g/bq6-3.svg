@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="320" viewBox="0 0 360 320">
+<rect x="0" y="0" width="360" height="320" fill="#fff"/>
+<polygon points="180,48.21 55.61,263.66 304.39,263.66" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="138.54,120.03 138.54,263.66 262.93,191.84" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="138.54,167.9 180,239.72 221.46,167.9" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="152.36,191.84 193.82,215.78 193.82,167.9" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="138.54" cy="120.03" r="4" fill="#222"/>
+<circle cx="138.54" cy="263.66" r="4" fill="#222"/>
+<circle cx="262.93" cy="191.84" r="4" fill="#222"/>
+<text x="180" y="38.21" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A<tspan dy="6" font-size="20">1</tspan></text>
+<text x="41.61" y="287.66" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B<tspan dy="6" font-size="20">1</tspan></text>
+<text x="318.39" y="287.66" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C<tspan dy="6" font-size="20">1</tspan></text>
+<text x="110.54" y="122.03" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A<tspan dy="6" font-size="20">2</tspan></text>
+<text x="138.54" y="291.66" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B<tspan dy="6" font-size="20">2</tspan></text>
+<text x="284.93" y="191.84" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C<tspan dy="6" font-size="20">2</tspan></text>
+</svg>

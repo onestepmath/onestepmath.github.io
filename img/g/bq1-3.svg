@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="310" viewBox="0 0 360 310">
+<rect x="0" y="0" width="360" height="310" fill="#fff"/>
+<polygon points="52,261.5 288.3,261.5 187,95.4 52,95.4" fill="#dce8f7"/>
+<path d="M52 261.5H340M52 302V20" stroke="#222" stroke-width="1.6" fill="none"/>
+<path d="M348 261.5l-10 -5v10zM52 12l-5 10h10z" fill="#222"/>
+<text x="348" y="289.5" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="64" y="28" font-size="27" font-family="serif" text-anchor="start" font-style="italic">y</text>
+<polyline points="52,261.5 288.3,261.5 187,95.4 52,95.4" fill="none" stroke="#222" stroke-width="2.6"/>
+<circle cx="288.3" cy="261.5" r="5" fill="#222"/>
+<circle cx="187" cy="95.4" r="5" fill="#222"/>
+<circle cx="52" cy="95.4" r="5" fill="#222"/>
+<text x="38" y="285.5" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="288.3" y="289.5" font-size="27" font-family="serif" text-anchor="middle">A<tspan dy="7" font-size="19">n</tspan></text>
+<text x="199" y="83.4" font-size="27" font-family="serif" text-anchor="middle">B<tspan dy="7" font-size="19">n</tspan></text>
+<text x="42" y="101.4" font-size="27" font-family="serif" text-anchor="end">C<tspan dy="7" font-size="19">n</tspan></text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="380" viewBox="0 0 360 380">
+<rect x="0" y="0" width="360" height="380" fill="#fff"/>
+<path d="M8 324.8H346M51.21 374V14" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M354 324.8l-11 -5v10zM51.21 6l-5 11h10z" fill="#222"/>
+<text x="346" y="312.8" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text>
+<text x="63.21" y="27" font-size="27" font-family="serif" font-style="italic">y</text>
+<polyline points="51.21,324.8 298.48,179.51 174.85,106.86 236.67,70.54 205.76,52.38 221.21,43.3 213.48,38.76 217.35,36.49 215.42,35.35" fill="none" stroke="#222" stroke-width="2.6" stroke-linejoin="round"/>
+<line x1="298.48" y1="324.8" x2="298.48" y2="179.51" stroke="#222" stroke-width="1.6" stroke-dasharray="6 5"/>
+<circle cx="298.48" cy="179.51" r="5" fill="#222"/>
+<circle cx="174.85" cy="106.86" r="5" fill="#222"/>
+<circle cx="236.67" cy="70.54" r="5" fill="#222"/>
+<text x="316.48" y="185.51" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P<tspan dy="6" font-size="20">1</tspan></text>
+<text x="154.85" y="110.86" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P<tspan dy="6" font-size="20">2</tspan></text>
+<text x="250.67" y="62.54" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P<tspan dy="6" font-size="20">3</tspan></text>
+<text x="298.48" y="352.8" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">12</text>
+<text x="314.48" y="261.15" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">9</text>
+<text x="37.21" y="350.8" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">O</text>
+</svg>

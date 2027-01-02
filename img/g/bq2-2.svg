@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="400" viewBox="0 0 360 400">
+<rect x="0" y="0" width="360" height="400" fill="#fff"/>
+
+<path d="M52 370H340M52 392V20" stroke="#222" stroke-width="1.6" fill="none"/>
+<path d="M348 370l-10 -5v10zM52 12l-5 10h10z" fill="#222"/>
+<text x="348" y="398" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="64" y="28" font-size="27" font-family="serif" text-anchor="start" font-style="italic">y</text>
+<polyline points="52,370 304,198.9" fill="none" stroke="#222" stroke-width="2.6"/>
+<polyline points="52,232.5 304,61.4" fill="none" stroke="#222" stroke-width="2.6"/>
+<polyline points="52,370 214,122.5" fill="none" stroke="#222" stroke-width="1.8"/>
+<line x1="214" y1="370" x2="214" y2="122.5" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<circle cx="214" cy="260" r="5" fill="#222"/>
+<circle cx="214" cy="122.5" r="5" fill="#222"/>
+<path d="M47 232.5h10" stroke="#222" stroke-width="1.8"/>
+<text x="38" y="394" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="214" y="398" font-size="27" font-family="serif" text-anchor="middle">3n</text>
+<text x="44" y="241.5" font-size="27" font-family="serif" text-anchor="end">15</text>
+<text x="226" y="282" font-size="27" font-family="serif" text-anchor="start">P<tspan dy="7" font-size="19">n</tspan></text>
+<text x="226" y="144.5" font-size="27" font-family="serif" text-anchor="start">Q<tspan dy="7" font-size="19">n</tspan></text>
+</svg>

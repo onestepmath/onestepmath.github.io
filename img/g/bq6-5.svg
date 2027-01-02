@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="340" viewBox="0 0 360 340">
+<rect x="0" y="0" width="360" height="340" fill="#fff"/>
+<polygon points="56.92,286.92 303.08,286.92 56.92,40.77" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="56.92,286.92 180,286.92 180,163.85 56.92,163.85" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="118.46" cy="225.38" r="61.54" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="180,286.92 241.54,286.92 241.54,225.38 180,225.38" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="210.77" cy="256.15" r="30.77" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="241.54,286.92 272.31,286.92 272.31,256.15 241.54,256.15" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="256.92" cy="271.54" r="15.38" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="272.31,286.92 287.69,286.92 287.69,271.54 272.31,271.54" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="280" cy="279.23" r="7.69" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="241.54,256.15 256.92,256.15 256.92,240.77 241.54,240.77" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="249.23" cy="248.46" r="7.69" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="180,225.38 210.77,225.38 210.77,194.62 180,194.62" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="195.38" cy="210" r="15.38" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="210.77,225.38 226.15,225.38 226.15,210 210.77,210" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="218.46" cy="217.69" r="7.69" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="180,194.62 195.38,194.62 195.38,179.23 180,179.23" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="187.69" cy="186.92" r="7.69" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="56.92,163.85 118.46,163.85 118.46,102.31 56.92,102.31" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="87.69" cy="133.08" r="30.77" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="118.46,163.85 149.23,163.85 149.23,133.08 118.46,133.08" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="133.85" cy="148.46" r="15.38" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="149.23,163.85 164.62,163.85 164.62,148.46 149.23,148.46" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="156.92" cy="156.15" r="7.69" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="118.46,133.08 133.85,133.08 133.85,117.69 118.46,117.69" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="126.15" cy="125.38" r="7.69" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="56.92,102.31 87.69,102.31 87.69,71.54 56.92,71.54" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="72.31" cy="86.92" r="15.38" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="87.69,102.31 103.08,102.31 103.08,86.92 87.69,86.92" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="95.38" cy="94.62" r="7.69" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<polygon points="56.92,71.54 72.31,71.54 72.31,56.15 56.92,56.15" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.62" cy="63.85" r="7.69" fill="#c9c9c9" stroke="#222" stroke-width="1.4"/>
+<text x="42.92" y="310.92" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">O</text>
+<text x="319.08" y="302.92" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<text x="40.92" y="44.77" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+<text x="180" y="314.92" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P<tspan dy="6" font-size="20">1</tspan></text>
+<text x="200" y="161.85" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">Q<tspan dy="6" font-size="20">1</tspan></text>
+<text x="34.92" y="171.85" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">R<tspan dy="6" font-size="20">1</tspan></text>
+</svg>

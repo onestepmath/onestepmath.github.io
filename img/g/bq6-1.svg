@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="350" viewBox="0 0 360 350">
+<rect x="0" y="0" width="360" height="350" fill="#fff"/>
+<circle cx="180" cy="175" r="154.69" fill="none" stroke="#222" stroke-width="2"/>
+<polygon points="289.38,65.62 70.62,65.62 70.62,284.38 289.38,284.38" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="180" cy="175" r="109.38" fill="none" stroke="#222" stroke-width="2"/>
+<polygon points="257.34,97.66 102.66,97.66 102.66,252.34 257.34,252.34" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="180" cy="175" r="77.34" fill="none" stroke="#222" stroke-width="2"/>
+<line x1="180" y1="175" x2="180" y2="329.69" stroke="#222" stroke-width="2.2"/>
+<circle cx="180" cy="175" r="4" fill="#222"/>
+<text x="194" y="315.48" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">6</text>
+<text x="166" y="167" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">O</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="350" viewBox="0 0 360 350">
+<rect x="0" y="0" width="360" height="350" fill="#fff"/>
+<polygon points="64.09,59.09 64.09,290.91 295.91,290.91 295.91,59.09" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="64.09,110.09 115.09,290.91 295.91,239.91 244.91,59.09" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="75.31,149.87 154.87,279.69 284.69,200.13 205.13,70.31" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="92.81,178.43 183.43,262.19 267.19,171.57 176.57,87.81" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="112.75,196.86 201.86,242.25 247.25,153.14 158.14,107.75" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.09" cy="110.09" r="4" fill="#222"/>
+<circle cx="115.09" cy="290.91" r="4" fill="#222"/>
+<circle cx="295.91" cy="239.91" r="4" fill="#222"/>
+<circle cx="244.91" cy="59.09" r="4" fill="#222"/>
+<text x="46.09" y="59.09" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A<tspan dy="6" font-size="20">1</tspan></text>
+<text x="46.09" y="306.91" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B<tspan dy="6" font-size="20">1</tspan></text>
+<text x="313.91" y="306.91" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C<tspan dy="6" font-size="20">1</tspan></text>
+<text x="313.91" y="59.09" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">D<tspan dy="6" font-size="20">1</tspan></text>
+<text x="44.09" y="118.09" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">A<tspan dy="6" font-size="20">2</tspan></text>
+<text x="115.09" y="318.91" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">B<tspan dy="6" font-size="20">2</tspan></text>
+<text x="317.91" y="247.91" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">C<tspan dy="6" font-size="20">2</tspan></text>
+<text x="244.91" y="49.09" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">D<tspan dy="6" font-size="20">2</tspan></text>
+</svg>

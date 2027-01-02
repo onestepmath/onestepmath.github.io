@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="430" viewBox="0 0 360 430">
+<rect x="0" y="0" width="360" height="430" fill="#fff"/>
+<path d="M8 380.95H346M41.95 424V14" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M354 380.95l-11 -5v10zM41.95 6l-5 11h10z" fill="#222"/>
+<text x="346" y="368.95" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text>
+<text x="53.95" y="27" font-size="27" font-family="serif" font-style="italic">y</text>
+<line x1="41.95" y1="380.95" x2="245.03" y2="33.43" stroke="#222" stroke-width="2.2"/>
+<line x1="41.95" y1="380.95" x2="338.59" y2="254.05" stroke="#222" stroke-width="2.2"/>
+<polyline points="224.5,68.57 224.5,302.86 87.58,302.86 87.58,361.43 53.36,361.43 53.36,376.07 44.8,376.07 44.8,379.73 42.66,379.73 42.66,380.65 42.12,380.65" fill="none" stroke="#222" stroke-width="3.4" stroke-linejoin="round"/>
+<circle cx="224.5" cy="68.57" r="5" fill="#222"/>
+<circle cx="224.5" cy="302.86" r="5" fill="#222"/>
+<circle cx="87.58" cy="302.86" r="5" fill="#222"/>
+<circle cx="87.58" cy="361.43" r="5" fill="#222"/>
+<text x="192.5" y="80.57" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P<tspan dy="6" font-size="20">1</tspan></text>
+<text x="236.5" y="330.86" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">Q<tspan dy="6" font-size="20">1</tspan></text>
+<text x="67.58" y="296.86" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">P<tspan dy="6" font-size="20">2</tspan></text>
+<text x="107.58" y="333.43" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">Q<tspan dy="6" font-size="20">2</tspan></text>
+<text x="225.03" y="37.43" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" font-style="italic">y = 2x</text>
+<text x="338.59" y="234.05" font-size="27" font-family="serif" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" font-style="italic">y = ½x</text>
+<text x="27.95" y="406.95" font-size="27" font-family="serif" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">O</text>
+</svg>

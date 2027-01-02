@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="350" viewBox="0 0 360 350">
+<rect x="0" y="0" width="360" height="350" fill="#fff"/>
+
+<path d="M52 320H340M52 342V20" stroke="#222" stroke-width="1.6" fill="none"/>
+<path d="M348 320l-10 -5v10zM52 12l-5 10h10z" fill="#222"/>
+<text x="348" y="348" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">n</text><text x="64" y="28" font-size="27" font-family="serif" text-anchor="start" font-style="italic">a<tspan dy="7" font-size="19">n</tspan></text>
+<line x1="52" y1="76.5" x2="93.5" y2="76.5" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="93.5" y1="320" x2="93.5" y2="76.5" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="42" y="85.5" font-size="27" font-family="serif" text-anchor="end">4</text>
+<text x="93.5" y="348" font-size="27" font-family="serif" text-anchor="middle">1</text>
+<line x1="52" y1="198.3" x2="135.1" y2="198.3" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="135.1" y1="320" x2="135.1" y2="198.3" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="42" y="207.3" font-size="27" font-family="serif" text-anchor="end">2</text>
+<text x="135.1" y="348" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<line x1="52" y1="259.1" x2="176.6" y2="259.1" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="176.6" y1="320" x2="176.6" y2="259.1" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="42" y="268.1" font-size="27" font-family="serif" text-anchor="end">1</text>
+<text x="176.6" y="348" font-size="27" font-family="serif" text-anchor="middle">3</text>
+<circle cx="93.5" cy="76.5" r="5" fill="#222"/>
+<circle cx="135.1" cy="198.3" r="5" fill="#222"/>
+<circle cx="176.6" cy="259.1" r="5" fill="#222"/>
+<circle cx="218.2" cy="289.6" r="5" fill="#222"/>
+<circle cx="259.7" cy="304.8" r="5" fill="#222"/>
+<circle cx="301.2" cy="312.4" r="5" fill="#222"/>
+<text x="38" y="344" font-size="27" font-family="serif" text-anchor="middle">O</text>
+</svg>

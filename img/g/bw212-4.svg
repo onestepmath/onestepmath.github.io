@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="290" viewBox="0 0 360 290">
+<rect x="0" y="0" width="360" height="290" fill="#fff"/>
+<polygon points="44.87,232.18 306.41,232.18 306.41,49.05" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<line x1="306.41" y1="232.18" x2="220.37" y2="109.3" stroke="#222" stroke-width="2.2"/>
+<polyline points="291.15,232.18 291.15,216.92 306.41,216.92" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="207.87,118.05 216.62,130.54 229.12,121.79" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="105.9,232.18 105.88,230.94 105.85,229.69 105.78,228.45 105.7,227.21 105.58,225.98 105.44,224.74 105.28,223.51 105.09,222.28 104.88,221.06 104.64,219.84 104.37,218.62 104.08,217.42 103.77,216.21 103.43,215.02 103.07,213.83 102.69,212.65 102.28,211.47 101.84,210.31 101.39,209.15 100.91,208.01 100.4,206.87 99.88,205.75 99.33,204.63 98.75,203.53 98.16,202.44 97.54,201.36 96.9,200.29 96.24,199.24 95.56,198.2 94.86,197.18" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="220.37" cy="109.3" r="5" fill="#222"/>
+<text x="34.87" y="256.18" font-size="27" font-family="serif" text-anchor="middle">A</text>
+<text x="320.41" y="256.18" font-size="27" font-family="serif" text-anchor="middle">C</text>
+<text x="320.41" y="45.05" font-size="27" font-family="serif" text-anchor="middle">B</text>
+<text x="208.37" y="97.3" font-size="27" font-family="serif" text-anchor="middle">H</text>
+<text x="175.64" y="260.18" font-size="27" font-family="serif" text-anchor="middle">6</text>
+<text x="134.23" y="214.74" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">θ</text>
+</svg>

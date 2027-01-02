@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="332" viewBox="0 0 360 332">
+<rect x="0" y="0" width="360" height="332" fill="#fff"/>
+<path d="M34 168.8H340M174.4 298V22.1" stroke="#222" stroke-width="1.6" fill="none"/><path d="M348 168.8l-10 -5v10zM174.4 14.100000000000001l-5 10h10z" fill="#222"/><text x="346" y="195.8" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text><text x="162.4" y="24.1" font-size="27" font-family="serif" text-anchor="end" font-style="italic">y</text>
+<circle cx="174.4" cy="168.8" r="112.31" fill="none" stroke="#222" stroke-width="1.8"/>
+<polygon points="286.7,168.8 271.8,113 119.6,70.8" fill="#c9daf2" stroke="#222" stroke-width="2"/>
+<line x1="174.4" y1="168.8" x2="271.8" y2="113" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<line x1="174.4" y1="168.8" x2="119.6" y2="70.8" stroke="#666" stroke-width="1.8" stroke-dasharray="7 5"/>
+<circle cx="286.7" cy="168.8" r="4.5" fill="#222"/>
+<circle cx="271.8" cy="113" r="4.5" fill="#222"/>
+<circle cx="119.6" cy="70.8" r="4.5" fill="#222"/>
+<text x="160.4" y="195.8" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="300.7" y="198.8" font-size="27" font-family="serif" text-anchor="middle">A</text>
+<text x="285.8" y="107" font-size="27" font-family="serif" text-anchor="start">P</text>
+<text x="107.6" y="62.8" font-size="27" font-family="serif" text-anchor="end">Q</text>
+</svg>

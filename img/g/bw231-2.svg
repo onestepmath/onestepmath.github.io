@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+<rect x="0" y="0" width="360" height="360" fill="#fff"/>
+<polygon points="61.7,298.3 298.3,298.3 298.3,61.7 61.7,61.7" fill="none" stroke="#222" stroke-width="2"/>
+<line x1="61.7" y1="298.3" x2="298.3" y2="86.7" stroke="#222" stroke-width="2"/>
+<line x1="61.7" y1="298.3" x2="167.5" y2="61.7" stroke="#222" stroke-width="2"/>
+<polyline points="90.7,233.5 90,233.2 89.3,232.9 88.6,232.6 87.9,232.4 87.2,232.1 86.5,231.8 85.8,231.6 85.1,231.3 84.4,231.1 83.7,230.8 83,230.6 82.3,230.4 81.6,230.2 80.8,230 80.1,229.8 79.4,229.6 78.7,229.4 77.9,229.2 77.2,229.1 76.5,228.9 75.8,228.7 75,228.6 74.3,228.5 73.6,228.3 72.8,228.2 72.1,228.1 71.3,228 70.6,227.9 69.9,227.8 69.1,227.7 68.4,227.7 67.6,227.6 66.9,227.5 66.1,227.5 65.4,227.4 64.7,227.4 63.9,227.4 63.2,227.3 62.4,227.3 61.7,227.3" fill="none" stroke="#222" stroke-width="1.6"/>
+<polyline points="125.2,241.5 124.6,240.9 124,240.2 123.3,239.6 122.7,238.9 122.1,238.3 121.5,237.6 120.8,237 120.2,236.4 119.5,235.8 118.9,235.2 118.2,234.6 117.5,234 116.8,233.4 116.2,232.8 115.5,232.3 114.8,231.7 114.1,231.1 113.4,230.6 112.6,230.1 111.9,229.5 111.2,229 110.5,228.5 109.7,228 109,227.5 108.2,227 107.5,226.5 106.7,226 106,225.6 105.2,225.1 104.4,224.6 103.6,224.2 102.9,223.8 102.1,223.3 101.3,222.9 100.5,222.5 99.7,222.1 98.9,221.7 98.1,221.3 97.3,220.9 96.4,220.6" fill="none" stroke="#222" stroke-width="1.6"/>
+<line x1="74.8" y1="237" x2="78.2" y2="220.8" stroke="#222" stroke-width="1.8"/>
+<line x1="107" y1="236.2" x2="116.8" y2="222.8" stroke="#222" stroke-width="1.8"/>
+<circle cx="298.3" cy="86.7" r="4.5" fill="#222"/>
+<circle cx="167.5" cy="61.7" r="4.5" fill="#222"/>
+<text x="47.7" y="322.3" font-size="27" font-family="serif" text-anchor="middle">A</text>
+<text x="312.3" y="322.3" font-size="27" font-family="serif" text-anchor="middle">B</text>
+<text x="312.3" y="53.7" font-size="27" font-family="serif" text-anchor="middle">C</text>
+<text x="47.7" y="53.7" font-size="27" font-family="serif" text-anchor="middle">D</text>
+<text x="316.3" y="96.7" font-size="27" font-family="serif" text-anchor="middle">E</text>
+<text x="167.5" y="51.7" font-size="27" font-family="serif" text-anchor="middle">F</text>
+<text x="180" y="328.3" font-size="27" font-family="serif" text-anchor="middle">1</text>
+</svg>

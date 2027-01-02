@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="330" viewBox="0 0 360 330">
+<rect x="0" y="0" width="360" height="330" fill="#fff"/>
+<path d="M8 275.71H346M51.46 324V14" stroke="#222" stroke-width="1.5" fill="none"/>
+<path d="M354 275.71l-11 -5v10zM51.46 6l-5 11h10z" fill="#222"/>
+<text x="346" y="263.71" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">x</text>
+<text x="63.46" y="27" font-size="27" font-family="serif" font-style="italic">y</text>
+<line x1="134.39" y1="275.71" x2="134.39" y2="74.42" stroke="#222" stroke-width="1.6" stroke-dasharray="7 5"/>
+<line x1="51.46" y1="74.42" x2="134.39" y2="74.42" stroke="#222" stroke-width="1.6" stroke-dasharray="7 5"/>
+<line x1="300.24" y1="275.71" x2="300.24" y2="154.94" stroke="#222" stroke-width="1.6" stroke-dasharray="7 5"/>
+<line x1="51.46" y1="154.94" x2="300.24" y2="154.94" stroke="#222" stroke-width="1.6" stroke-dasharray="7 5"/>
+<polyline points="51.46,235.45 134.39,74.42 300.24,154.94" fill="none" stroke="#222" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="51.46" cy="235.45" r="5" fill="#222"/>
+<circle cx="134.39" cy="74.42" r="5" fill="#222"/>
+<circle cx="300.24" cy="154.94" r="5" fill="#222"/>
+<text x="134.39" y="303.71" font-size="27" font-family="serif" text-anchor="middle">2</text>
+<text x="300.24" y="303.71" font-size="27" font-family="serif" text-anchor="middle">6</text>
+<text x="41.46" y="244.45" font-size="27" font-family="serif" text-anchor="end">1</text>
+<text x="41.46" y="163.94" font-size="27" font-family="serif" text-anchor="end">3</text>
+<text x="41.46" y="83.42" font-size="27" font-family="serif" text-anchor="end">5</text>
+<text x="37.46" y="301.71" font-size="27" font-family="serif" text-anchor="middle">O</text>
+<text x="233.9" y="74.42" font-size="27" font-family="serif" text-anchor="middle" font-style="italic">y = f(x)</text>
+</svg>

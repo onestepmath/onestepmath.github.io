@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200" font-family="'STIX Two Text','Times New Roman','Noto Serif KR',serif">
+<rect width="360" height="200" fill="#fff"/>
+<text x="71.4" y="109" font-size="27" text-anchor="middle" fill="#1f5fbf" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><tspan font-style="italic">F</tspan>(<tspan font-style="italic">x</tspan>) + <tspan font-style="italic">C</tspan></text>
+<text x="275.7" y="109" font-size="27" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>)</text>
+<line x1="118.8" y1="78" x2="229.2" y2="78.0" stroke="#222" stroke-width="3"/><polygon points="237.2,78 224.6,71.9 224.6,84.1" fill="#222"/>
+<text x="178" y="64" font-size="27" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">미분</text>
+<line x1="237.2" y1="122" x2="126.8" y2="122.0" stroke="#222" stroke-width="3"/><polygon points="118.8,122 131.4,128.1 131.4,115.9" fill="#222"/>
+<text x="178" y="156" font-size="27" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">적분</text>
+</svg>

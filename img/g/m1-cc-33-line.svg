@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200" font-family="'STIX Two Text','Times New Roman','Noto Serif KR',serif">
+<rect width="360" height="200" fill="#fff"/>
+<line x1="44.8" y1="113.2" x2="314.2" y2="113.2" stroke="#222" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="296.4" y1="113.2" x2="318.0" y2="113.2" stroke="#222" stroke-width="2"/><polygon points="326,113.2 313.4,107.1 313.4,119.3" fill="#222"/>
+<circle cx="89.2" cy="113.2" r="5.5" fill="#222"/>
+<text x="89.2" y="143.2" font-size="27" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">O</text>
+<line x1="133.6" y1="62.6" x2="244.0" y2="62.6" stroke="#1f5fbf" stroke-width="3"/><polygon points="252,62.6 239.4,56.5 239.4,68.7" fill="#1f5fbf"/>
+<text x="192.8" y="48.6" font-size="27" text-anchor="middle" fill="#1f5fbf" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><tspan font-style="italic">v</tspan> &gt; 0</text>
+<line x1="252" y1="146.2" x2="141.6" y2="146.2" stroke="#c0392b" stroke-width="3"/><polygon points="133.6,146.2 146.2,152.3 146.2,140.1" fill="#c0392b"/>
+<text x="192.8" y="178.2" font-size="27" text-anchor="middle" fill="#c0392b" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><tspan font-style="italic">v</tspan> &lt; 0</text>
+<circle cx="252" cy="113.2" r="7" fill="#1e7d46"/>
+<text x="252" y="99.2" font-size="27" text-anchor="middle" fill="#1e7d46" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">P</text>
+</svg>

@@ -1,7 +1,7 @@
 // 빠른 계산 (2026-12-30 사용자: 수능 문제를 풀 때 바로 나와야 하는 계산 연습): 유형별 연습 첫 화면 맨 위 칸
 // 한 판 10문제, 보기를 누르면 바로 다음 문제. 9개 이상 맞혀야 기록. 성취도 · 속도 등급 · 걸음 · 오답노트에는 안 들어감. 기록은 이 기기에만(localStorage)
 import { UNITS, PACKS, makeRound } from './calc-gen.js?v=2';
-import { mathText } from './paper.js?v=32';
+import { mathText } from './paper.js?v=33';
 import { Pad } from './pad.js?v=3';
 
 const N = 10, NEED = 9;

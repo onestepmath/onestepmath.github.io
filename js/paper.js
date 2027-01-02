@@ -60,7 +60,7 @@ function before(s, slash) {
   if (a < 0 || /[\^_]/.test(s[a - 1] || '')) return null;   // 지수의 중괄호는 덩어리가 아님
   const at = s[a - 1] === '√' ? a - 1 : a - /[A-Za-z]*$/.exec(s.slice(0, a))[0].length;
   const whole = at === a && e === slash - 1;
-  return { at, text: whole ? s.slice(a + 1, e) : s.slice(at, slash), big: s[a] === '{' || s[a - 1] === '√' || /[(){}]/.test(s.slice(a + 1, e)) };
+  return { at, whole, text: whole ? s.slice(a + 1, e) : s.slice(at, slash), big: s[a] === '{' || s[a - 1] === '√' || /[(){}]/.test(s.slice(a + 1, e)) };
 }
 function after(s, from) {
   const open = from + /^(?:√|[A-Za-z]+)?/.exec(s.slice(from))[0].length;
@@ -76,7 +76,7 @@ function bigFrac(s) {
   for (let i = s.indexOf('/'); i >= 0; i = s.indexOf('/', i + 1)) {
     const n = before(s, i), d = n && after(s, i + 1);
     if (!d || !(n.big || d.big || nested(n, d) || nested(d, n)) || !WORD.test(n.text) || !WORD.test(d.text)) continue;
-    const sign = /^[−-]./.test(n.text) ? 1 : 0;   // 부호는 분수선 앞
+    const sign = !n.whole && /^[−-]./.test(n.text) ? 1 : 0;   // 부호는 분수선 앞 (괄호로 묶은 분자의 − 는 분자 안에 그대로)
     return { at: n.at + sign, end: d.end, num: n.text.slice(sign), den: d.text };
   }
   return null;
